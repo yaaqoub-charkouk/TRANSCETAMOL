@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+
+# IntelliJ
+.idea/
+
+# VS Code
+.vscode/
+
+# Maven
+target/
+
+# Logs
+logs/
+*.log
+
+# Environment
+.env
+
+# Uploads
+storage/**
+
+!storage/**/
+!storage/**/.gitkeep

@@ -1,1 +1,19 @@
-# SA7A_O_YA_SAA77A_YA_LII_3DOWET_MOLAHA
+# TRANSCETAMOL
+
+Healthcare Management System
+
+## Tech Stack
+
+- React
+- Spring Boot
+- PostgreSQL
+- Docker
+- Spring Cloud Gateway
+
+## Architecture
+
+Microservices
+
+## Team
+
+...

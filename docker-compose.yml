@@ -112,4 +112,12 @@ services:
     networks:
       - transcetamol
 
+volumes:
+  postgres_data:
+  file_storage:
+
+networks:
+  transcetamol:
+    driver: bridge
+
 

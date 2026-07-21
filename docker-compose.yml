@@ -68,3 +68,27 @@ services:
     networks:
       - transcetamol
 
+  #Verification Doctor files and certification
+  doctor-verification-service:
+    build:
+      context: ../backend/services/doctor-verification-service
+      dockerfile: ../../docker/Dockerfile
+      args:
+        SERVICE_PATH: .
+        SERVICE_PORT: "8083"
+    container_name: transcetamol-doctor-verification-service
+    ports:
+      - "${DOCTOR_VERIFICATION_SERVICE_PORT}:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - transcetamol
+
+
+

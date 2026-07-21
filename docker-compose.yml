@@ -1,0 +1,123 @@
+services:
+
+  # Postgres config
+  postgres:
+    image: postgres:16-alpine
+    container_name: transcetamol-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - transcetamol
+    healthcheck:
+      # that for test if database is ready
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # File service config (upload and download files we need)
+  file-service:
+    build:
+      context: ../backend/services/file-service
+      dockerfile: ../../docker/Dockerfile
+      args:
+        SERVICE_PATH: .
+        SERVICE_PORT: "8081"
+    container_name: transcetamol-file-service
+    ports:
+      - "${FILE_SERVICE_PORT}:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      FILE_STORAGE_PATH: /storage
+      JWT_SECRET: ${JWT_SECRET}
+    volumes:
+      - file_storage:/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - transcetamol
+
+  # User service (CRUD and profiles privileges Roles)
+  user-service:
+    build:
+      context: ../backend/services/user-service
+      dockerfile: ../../docker/Dockerfile
+      args:
+        SERVICE_PATH: .
+        SERVICE_PORT: "8082"
+    container_name: transcetamol-user-service
+    ports:
+      - "${USER_SERVICE_PORT}:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - transcetamol
+
+  #Verification Doctor files and certification
+  doctor-verification-service:
+    build:
+      context: ../backend/services/doctor-verification-service
+      dockerfile: ../../docker/Dockerfile
+      args:
+        SERVICE_PATH: .
+        SERVICE_PORT: "8083"
+    container_name: transcetamol-doctor-verification-service
+    ports:
+      - "${DOCTOR_VERIFICATION_SERVICE_PORT}:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - transcetamol
+
+  #admin service
+  administration-service:
+    build:
+      context: ../backend/services/administration-service
+      dockerfile: ../../docker/Dockerfile
+      args:
+        SERVICE_PATH: .
+        SERVICE_PORT: "8085"
+    container_name: transcetamol-administration-service
+    ports:
+      - "${ADMINISTRATION_SERVICE_PORT}:8085"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - transcetamol
+
+volumes:
+  postgres_data:
+  file_storage:
+
+networks:
+  transcetamol:
+    driver: bridge
+
+

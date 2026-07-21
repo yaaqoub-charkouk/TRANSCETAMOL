@@ -1,0 +1,42 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: file-service
+
+  datasource:
+    # These are overridden by environment variables in docker-compose
+    url: jdbc:postgresql://localhost:5432/transcetamol
+    username: transcetamol
+    password: changeme_in_production
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # ddl-auto: validate = only checks if tables match entities
+      # Creates tables automatically in dev, safe in production
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        # Format SQL in logs for debugging (set to false in production)
+        format_sql: true
+        # Use PostgreSQL dialect for optimal SQL generation
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+# Custom config for file storage
+app:
+  file:
+    # Path where uploaded files are stored on disk
+    storage-path: ./storage
+    # Max file size in bytes (50 MB = 52428800)
+    max-size: 52428800
+    # Allowed MIME types for uploads
+    allowed-types:
+      - image/jpeg
+      - image/png
+      - image/gif
+      - application/pdf
+      - application/msword
+      - application/vnd.openxmlformats-officedocument.wordprocessingml.document

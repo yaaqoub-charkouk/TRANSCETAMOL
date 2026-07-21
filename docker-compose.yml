@@ -21,7 +21,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # File service config
+  # File service config (upload and download files we need)
   file-service:
     build:
       context: ../backend/services/file-service
@@ -45,3 +45,26 @@ services:
         condition: service_healthy
     networks:
       - transcetamol
+
+  # User service (CRUD and profiles privileges Roles)
+  user-service:
+    build:
+      context: ../backend/services/user-service
+      dockerfile: ../../docker/Dockerfile
+      args:
+        SERVICE_PATH: .
+        SERVICE_PORT: "8082"
+    container_name: transcetamol-user-service
+    ports:
+      - "${USER_SERVICE_PORT}:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - transcetamol
+

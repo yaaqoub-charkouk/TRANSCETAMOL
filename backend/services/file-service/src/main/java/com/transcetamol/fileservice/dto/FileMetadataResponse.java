@@ -1,50 +1,90 @@
 package com.transcetamol.fileservice.dto;
 
+import com.transcetamol.fileservice.entity.FileCategory;
+import com.transcetamol.fileservice.entity.FileStatus;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class FileMetadataResponse {
 
     private UUID id;
-    private String originalName;
-    private String contentType;
+    private FileCategory category;
+    private Integer version;
+    private String originalFilename;
+    private String mimeType;
+    private String extension;
     private Long size;
-    private UUID ownerId;
-    private LocalDateTime createdAt;
-    private String downloadUrl;
+    private String checksum;
+    private FileStatus status;
+    private UUID uploadedBy;
+    private LocalDateTime uploadedAt;
+    private LocalDateTime archivedAt;
+    private LocalDateTime restoredAt;
+    private String contentUrl;
 
     public FileMetadataResponse() {}
 
-    public FileMetadataResponse(UUID id, String originalName, String contentType,
-                                Long size, UUID ownerId, LocalDateTime createdAt,
-                                String downloadUrl) {
+    public FileMetadataResponse(UUID id, FileCategory category, Integer version,
+                                String originalFilename, String mimeType, String extension,
+                                Long size, String checksum, FileStatus status,
+                                UUID uploadedBy, LocalDateTime uploadedAt,
+                                LocalDateTime archivedAt, LocalDateTime restoredAt,
+                                String contentUrl) {
         this.id = id;
-        this.originalName = originalName;
-        this.contentType = contentType;
+        this.category = category;
+        this.version = version;
+        this.originalFilename = originalFilename;
+        this.mimeType = mimeType;
+        this.extension = extension;
         this.size = size;
-        this.ownerId = ownerId;
-        this.createdAt = createdAt;
-        this.downloadUrl = downloadUrl;
+        this.checksum = checksum;
+        this.status = status;
+        this.uploadedBy = uploadedBy;
+        this.uploadedAt = uploadedAt;
+        this.archivedAt = archivedAt;
+        this.restoredAt = restoredAt;
+        this.contentUrl = contentUrl;
     }
 
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
 
-    public String getOriginalName() { return originalName; }
-    public void setOriginalName(String originalName) { this.originalName = originalName; }
+    public FileCategory getCategory() { return category; }
+    public void setCategory(FileCategory category) { this.category = category; }
 
-    public String getContentType() { return contentType; }
-    public void setContentType(String contentType) { this.contentType = contentType; }
+    public Integer getVersion() { return version; }
+    public void setVersion(Integer version) { this.version = version; }
+
+    public String getOriginalFilename() { return originalFilename; }
+    public void setOriginalFilename(String originalFilename) { this.originalFilename = originalFilename; }
+
+    public String getMimeType() { return mimeType; }
+    public void setMimeType(String mimeType) { this.mimeType = mimeType; }
+
+    public String getExtension() { return extension; }
+    public void setExtension(String extension) { this.extension = extension; }
 
     public Long getSize() { return size; }
     public void setSize(Long size) { this.size = size; }
 
-    public UUID getOwnerId() { return ownerId; }
-    public void setOwnerId(UUID ownerId) { this.ownerId = ownerId; }
+    public String getChecksum() { return checksum; }
+    public void setChecksum(String checksum) { this.checksum = checksum; }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public FileStatus getStatus() { return status; }
+    public void setStatus(FileStatus status) { this.status = status; }
 
-    public String getDownloadUrl() { return downloadUrl; }
-    public void setDownloadUrl(String downloadUrl) { this.downloadUrl = downloadUrl; }
+    public UUID getUploadedBy() { return uploadedBy; }
+    public void setUploadedBy(UUID uploadedBy) { this.uploadedBy = uploadedBy; }
+
+    public LocalDateTime getUploadedAt() { return uploadedAt; }
+    public void setUploadedAt(LocalDateTime uploadedAt) { this.uploadedAt = uploadedAt; }
+
+    public LocalDateTime getArchivedAt() { return archivedAt; }
+    public void setArchivedAt(LocalDateTime archivedAt) { this.archivedAt = archivedAt; }
+
+    public LocalDateTime getRestoredAt() { return restoredAt; }
+    public void setRestoredAt(LocalDateTime restoredAt) { this.restoredAt = restoredAt; }
+
+    public String getContentUrl() { return contentUrl; }
+    public void setContentUrl(String contentUrl) { this.contentUrl = contentUrl; }
 }

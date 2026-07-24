@@ -2,6 +2,7 @@ package com.transcetamol.fileservice.controller;
 
 import com.transcetamol.fileservice.dto.FileMetadataResponse;
 import com.transcetamol.fileservice.dto.FileUploadResponse;
+import com.transcetamol.fileservice.entity.FileCategory;
 import com.transcetamol.fileservice.service.FileService;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -10,7 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -23,19 +23,21 @@ public class FileController {
         this.fileService = fileService;
     }
 
-    @PostMapping
+    @PostMapping("/upload")
     public ResponseEntity<FileUploadResponse> upload(
             @RequestParam("file") MultipartFile file,
-            @RequestHeader("X-User-Id") UUID ownerId) {
-        FileUploadResponse response = fileService.upload(file, ownerId);
+            @RequestHeader("X-User-Id") UUID uploadedBy,
+            @RequestParam(value = "category", defaultValue = "OTHER") FileCategory category,
+            @RequestParam(value = "version", defaultValue = "1") Integer version) {
+        FileUploadResponse response = fileService.upload(file, uploadedBy, category, version);
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id}/content")
     public ResponseEntity<Resource> download(
             @PathVariable UUID id,
-            @RequestHeader("X-User-Id") UUID ownerId) {
-        Resource resource = fileService.download(id, ownerId);
+            @RequestHeader("X-User-Id") UUID uploadedBy) {
+        Resource resource = fileService.download(id, uploadedBy);
         return ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_OCTET_STREAM)
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment")
@@ -45,23 +47,32 @@ public class FileController {
     @GetMapping("/{id}/metadata")
     public ResponseEntity<FileMetadataResponse> getMetadata(
             @PathVariable UUID id,
-            @RequestHeader("X-User-Id") UUID ownerId) {
-        FileMetadataResponse response = fileService.getMetadata(id, ownerId);
+            @RequestHeader("X-User-Id") UUID uploadedBy) {
+        FileMetadataResponse response = fileService.getMetadata(id, uploadedBy);
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping
-    public ResponseEntity<List<FileMetadataResponse>> listFiles(
-            @RequestHeader("X-User-Id") UUID ownerId) {
-        List<FileMetadataResponse> files = fileService.listFiles(ownerId);
-        return ResponseEntity.ok(files);
+    @PutMapping("/{id}/archive")
+    public ResponseEntity<Void> archive(
+            @PathVariable UUID id,
+            @RequestHeader("X-User-Id") UUID uploadedBy) {
+        fileService.archive(id, uploadedBy);
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{id}/restore")
+    public ResponseEntity<Void> restore(
+            @PathVariable UUID id,
+            @RequestHeader("X-User-Id") UUID uploadedBy) {
+        fileService.restore(id, uploadedBy);
+        return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable UUID id,
-            @RequestHeader("X-User-Id") UUID ownerId) {
-        fileService.delete(id, ownerId);
+            @RequestHeader("X-User-Id") UUID uploadedBy) {
+        fileService.delete(id, uploadedBy);
         return ResponseEntity.noContent().build();
     }
 }

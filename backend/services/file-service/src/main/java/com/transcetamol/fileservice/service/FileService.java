@@ -141,6 +141,7 @@ public class FileService {
             metadata.getUploadedAt(),
             metadata.getArchivedAt(),
             metadata.getRestoredAt(),
+            metadata.getDeletedAt(),
             "/files/" + metadata.getId() + "/content"
         );
     }
@@ -179,6 +180,35 @@ public class FileService {
         if (metadata.getStatus() == FileStatus.ACTIVE) {
             throw new FileValidationException("Cannot delete an active file. Archive it first.");
         }
+
+        Path filePath = Paths.get(metadata.getStoragePath()).normalize();
+        try {
+            Files.deleteIfExists(filePath);
+        } catch (IOException e) {
+        }
+
+        fileMetadataRepository.delete(metadata);
+    }
+
+    @Transactional
+    public void deleteByUser(UUID fileId, UUID uploadedBy) {
+        FileMetadata metadata = findFileOrThrow(fileId, uploadedBy);
+
+        if (metadata.getStatus() == FileStatus.DELETED) {
+            throw new FileValidationException("File is already deleted");
+        }
+
+        metadata.setStatus(FileStatus.DELETED);
+        metadata.setDeletedAt(LocalDateTime.now());
+        fileMetadataRepository.save(metadata);
+    }
+
+    // add here the authorization for ADMIN made by adnino
+    @Transactional
+    public void deleteByAdmin(UUID fileId, String userRole) {
+
+        FileMetadata metadata = fileMetadataRepository.findById(fileId)
+            .orElseThrow(() -> new FileNotFoundException("File not found: " + fileId));
 
         Path filePath = Paths.get(metadata.getStoragePath()).normalize();
         try {

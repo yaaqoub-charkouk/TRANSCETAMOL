@@ -20,6 +20,7 @@ public class FileMetadataResponse {
     private LocalDateTime uploadedAt;
     private LocalDateTime archivedAt;
     private LocalDateTime restoredAt;
+    private LocalDateTime deletedAt;
     private String contentUrl;
 
     public FileMetadataResponse() {}
@@ -29,7 +30,7 @@ public class FileMetadataResponse {
                                 Long size, String checksum, FileStatus status,
                                 UUID uploadedBy, LocalDateTime uploadedAt,
                                 LocalDateTime archivedAt, LocalDateTime restoredAt,
-                                String contentUrl) {
+                                LocalDateTime deletedAt, String contentUrl) {
         this.id = id;
         this.category = category;
         this.version = version;
@@ -43,6 +44,7 @@ public class FileMetadataResponse {
         this.uploadedAt = uploadedAt;
         this.archivedAt = archivedAt;
         this.restoredAt = restoredAt;
+        this.deletedAt = deletedAt;
         this.contentUrl = contentUrl;
     }
 
@@ -84,6 +86,9 @@ public class FileMetadataResponse {
 
     public LocalDateTime getRestoredAt() { return restoredAt; }
     public void setRestoredAt(LocalDateTime restoredAt) { this.restoredAt = restoredAt; }
+
+    public LocalDateTime getDeletedAt() { return deletedAt; }
+    public void setDeletedAt(LocalDateTime deletedAt) { this.deletedAt = deletedAt; }
 
     public String getContentUrl() { return contentUrl; }
     public void setContentUrl(String contentUrl) { this.contentUrl = contentUrl; }

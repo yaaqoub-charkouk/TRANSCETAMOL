@@ -68,6 +68,22 @@ public class FileController {
         return ResponseEntity.ok().build();
     }
 
+    @PutMapping("/{id}/delete")
+    public ResponseEntity<Void> deleteByUser(
+            @PathVariable UUID id,
+            @RequestHeader("X-User-Id") UUID uploadedBy) {
+        fileService.deleteByUser(id, uploadedBy);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{id}/admin")
+    public ResponseEntity<Void> deleteByAdmin(
+            @PathVariable UUID id,
+            @RequestHeader("X-User-Role") String userRole) {
+        fileService.deleteByAdmin(id, userRole);
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @PathVariable UUID id,

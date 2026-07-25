@@ -3,6 +3,9 @@
 # use maven 3.9 + JDK 21 as the build environment
 FROM maven:3.9-eclipse-temurin-21 AS build
 
+ARG SERVICE_PATH
+ARG SERVICE_PORT
+
 WORKDIR /app
 
 

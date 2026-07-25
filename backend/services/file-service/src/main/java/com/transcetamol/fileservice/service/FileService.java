@@ -1,5 +1,6 @@
 package com.transcetamol.fileservice.service;
 
+import com.transcetamol.fileservice.config.FileStorageProperties;
 import com.transcetamol.fileservice.dto.FileMetadataResponse;
 import com.transcetamol.fileservice.dto.FileUploadResponse;
 import com.transcetamol.fileservice.entity.FileCategory;
@@ -8,7 +9,6 @@ import com.transcetamol.fileservice.entity.FileStatus;
 import com.transcetamol.fileservice.exception.FileNotFoundException;
 import com.transcetamol.fileservice.exception.FileValidationException;
 import com.transcetamol.fileservice.repository.FileMetadataRepository;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
@@ -34,17 +34,13 @@ public class FileService {
 
     private final FileMetadataRepository fileMetadataRepository;
     private final Path storageLocation;
-
-    @Value("${app.file.max-size}")
-    private long maxSize;
-
-    @Value("${app.file.allowed-types}")
-    private List<String> allowedTypes;
+    private final FileStorageProperties fileStorageProperties;
 
     public FileService(FileMetadataRepository fileMetadataRepository,
-                       @Value("${app.file.storage-path}") String storagePath) {
+                       FileStorageProperties fileStorageProperties) {
         this.fileMetadataRepository = fileMetadataRepository;
-        this.storageLocation = Paths.get(storagePath).toAbsolutePath().normalize();
+        this.fileStorageProperties = fileStorageProperties;
+        this.storageLocation = Paths.get(fileStorageProperties.getStoragePath()).toAbsolutePath().normalize();
         try {
             Files.createDirectories(this.storageLocation);
         } catch (IOException e) {
@@ -230,15 +226,15 @@ public class FileService {
             throw new FileValidationException("File is empty");
         }
 
-        if (file.getSize() > maxSize) {
+        if (file.getSize() > fileStorageProperties.getMaxSize()) {
             throw new FileValidationException(
-                "File size exceeds maximum allowed size of " + (maxSize / 1024 / 1024) + "MB");
+                "File size exceeds maximum allowed size of " + (fileStorageProperties.getMaxSize() / 1024 / 1024) + "MB");
         }
 
         String contentType = file.getContentType();
-        if (contentType == null || !allowedTypes.contains(contentType)) {
+        if (contentType == null || !fileStorageProperties.getAllowedTypes().contains(contentType)) {
             throw new FileValidationException(
-                "File type not allowed. Allowed types: " + String.join(", ", allowedTypes));
+                "File type not allowed. Allowed types: " + String.join(", ", fileStorageProperties.getAllowedTypes()));
         }
     }
 

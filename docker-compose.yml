@@ -24,10 +24,10 @@ services:
   # File service config (upload and download files we need)
   file-service:
     build:
-      context: ../backend/services/file-service
-      dockerfile: ../../docker/Dockerfile
+      context: .
+      dockerfile: docker/Dockerfile
       args:
-        SERVICE_PATH: .
+        SERVICE_PATH: backend/services/file-service
         SERVICE_PORT: "8081"
     container_name: transcetamol-file-service
     ports:
@@ -49,10 +49,10 @@ services:
   # User service (CRUD and profiles privileges Roles)
   user-service:
     build:
-      context: ../backend/services/user-service
-      dockerfile: ../../docker/Dockerfile
+      context: .
+      dockerfile: docker/Dockerfile
       args:
-        SERVICE_PATH: .
+        SERVICE_PATH: backend/services/user-service
         SERVICE_PORT: "8082"
     container_name: transcetamol-user-service
     ports:
@@ -71,10 +71,10 @@ services:
   #Verification Doctor files and certification
   doctor-verification-service:
     build:
-      context: ../backend/services/doctor-verification-service
-      dockerfile: ../../docker/Dockerfile
+      context: .
+      dockerfile: docker/Dockerfile
       args:
-        SERVICE_PATH: .
+        SERVICE_PATH: backend/services/doctor-verification-service
         SERVICE_PORT: "8083"
     container_name: transcetamol-doctor-verification-service
     ports:
@@ -93,10 +93,10 @@ services:
   #admin service
   administration-service:
     build:
-      context: ../backend/services/administration-service
-      dockerfile: ../../docker/Dockerfile
+      context: .
+      dockerfile: docker/Dockerfile
       args:
-        SERVICE_PATH: .
+        SERVICE_PATH: backend/services/administration-service
         SERVICE_PORT: "8085"
     container_name: transcetamol-administration-service
     ports:

@@ -56,6 +56,9 @@ public class FileMetadata {
     @Column(nullable = true)
     private LocalDateTime restoredAt;
 
+    @Column(nullable = true)
+    private LocalDateTime deletedAt;
+
     @PrePersist
     protected void onCreate() {
         this.uploadedAt = LocalDateTime.now();
@@ -124,4 +127,7 @@ public class FileMetadata {
 
     public LocalDateTime getRestoredAt() { return restoredAt; }
     public void setRestoredAt(LocalDateTime restoredAt) { this.restoredAt = restoredAt; }
+
+    public LocalDateTime getDeletedAt() { return deletedAt; }
+    public void setDeletedAt(LocalDateTime deletedAt) { this.deletedAt = deletedAt; }
 }

@@ -1,5 +1,24 @@
 services:
 
+  gateway:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_PATH: backend/services/api-gateway
+        SERVICE_PORT: "8080"
+    container_name: transcetamol-gateway
+    ports:
+      - "${GATEWAY_PORT}:8080"
+    depends_on:
+      - file-service
+      - user-service
+      - doctor-verification-service
+      - administration-service
+    networks:
+      - transcetamol
+
+
   # Postgres config
   postgres:
     image: postgres:16-alpine

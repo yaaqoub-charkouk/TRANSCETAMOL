@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: gateway
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: file-service
+              uri: ${FILE_SERVICE_URI}
+              predicates:
+                - Path=/files/**
+
+#            - id: user-service
+#              uri: ${USER_SERVICE_URI}
+#              predicates:
+#                - Path=/user/**
+
+
+
+server:
+  port: ${GATEWAY_PORT}
+
+logging:
+  level:
+    org.springframework.cloud.gateway: TRACE

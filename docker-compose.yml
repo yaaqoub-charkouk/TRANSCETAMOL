@@ -1,6 +1,31 @@
 services:
 
- # Postgres config
+  gateway:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_PATH: backend/services/api-gateway
+        SERVICE_PORT: ${GATEWAY_PORT}
+    container_name: transcetamol-gateway
+    ports:
+      - "${GATEWAY_PORT}:8080"
+    depends_on:
+      - file-service
+      - user-service
+      - doctor-verification-service
+      - administration-service
+    networks:
+      - transcetamol
+    # take only required data from env:
+    environment:
+      GATEWAY_PORT: ${GATEWAY_PORT}
+      FILE_SERVICE_URI: "http://${FILE_SERVICE_HOST}:${FILE_SERVICE_PORT}"
+      USER_SERVICE_URI: "http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}"
+      DOCTOR_VERIFICATION_SERVICE_URI: "http://${DOCTOR_VERIFICATION_SERVICE_HOST}:${DOCTOR_VERIFICATION_SERVICE_PORT}"
+      ADMINISTRATION_SERVICE_URI: "http://${ADMINISTRATION_SERVICE_HOST}:${ADMINISTRATION_SERVICE_PORT}"
+
+  # Postgres config
   postgres:
     image: postgres:16-alpine
     container_name: transcetamol-postgres

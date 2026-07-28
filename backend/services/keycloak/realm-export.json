@@ -1,0 +1,23 @@
+{
+  "realm": "ft_trancetamol",
+  "enabled": true,
+  "accessTokenLifespan": 900,
+  "clients" : [
+    {
+      "clientId": "file-service",
+      "enabled": true,
+
+      "secret": "file-secret",
+      "publicClient": false,
+
+      "redirectUris":["http://localhost:8081/*"],
+      "webOrigins" : ["http://localhost:8081"]
+    }
+  ],
+  "roles": {
+    "realm" : [
+    {"name" : "DOCTOR"},
+    {"name": "PATIENT"}
+    ]
+      }
+  }

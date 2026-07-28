@@ -8,12 +8,19 @@ spring:
         webmvc:
           routes:
             - id: file-service
-              uri: http://transcetamol-file-service:8081 # depend on the file service container
+              uri: ${FILE_SERVICE_URI}
               predicates:
                 - Path=/files/**
 
+#            - id: user-service
+#              uri: ${USER_SERVICE_URI}
+#              predicates:
+#                - Path=/user/**
+
+
+
 server:
-  port: 8080
+  port: ${GATEWAY_PORT}
 
 logging:
   level:

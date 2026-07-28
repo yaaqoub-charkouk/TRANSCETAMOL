@@ -1,4 +1,4 @@
-package com.transcetamol.fileservice.entity;
+package com.transcetamol.fileservice.models;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -13,50 +13,50 @@ public class FileMetadata {
     private UUID id;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "category", nullable = false, length = 50)
     private FileCategory category;
 
-    @Column(nullable = false)
+    @Column(name = "version", nullable = false)
     private Integer version = 1;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "stored_filename", nullable = false, unique = true)
     private String storedFilename;
 
-    @Column(nullable = false)
+    @Column(name = "original_filename", nullable = false)
     private String originalFilename;
 
-    @Column(nullable = false)
+    @Column(name = "mime_type", nullable = false)
     private String mimeType;
 
-    @Column(nullable = false)
+    @Column(name = "extension", nullable = false)
     private String extension;
 
-    @Column(nullable = false)
+    @Column(name = "size", nullable = false)
     private Long size;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "storage_path", nullable = false, unique = true)
     private String storagePath;
 
-    @Column(nullable = false, length = 64)
+    @Column(name = "checksum", nullable = false, length = 64)
     private String checksum;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "status", nullable = false)
     private FileStatus status = FileStatus.ACTIVE;
 
-    @Column(nullable = false)
+    @Column(name = "uploaded_by", nullable = false)
     private UUID uploadedBy;
 
-    @Column(nullable = false, updatable = false)
+    @Column(name = "uploaded_at", nullable = false, updatable = false)
     private LocalDateTime uploadedAt;
 
-    @Column(nullable = true)
+    @Column(name = "archived_at")
     private LocalDateTime archivedAt;
 
-    @Column(nullable = true)
+    @Column(name = "restored_at")
     private LocalDateTime restoredAt;
 
-    @Column(nullable = true)
+    @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
     @PrePersist

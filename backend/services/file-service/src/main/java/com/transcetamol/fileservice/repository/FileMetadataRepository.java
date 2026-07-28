@@ -1,7 +1,7 @@
 package com.transcetamol.fileservice.repository;
 
-import com.transcetamol.fileservice.entity.FileMetadata;
-import com.transcetamol.fileservice.entity.FileStatus;
+import com.transcetamol.fileservice.models.FileMetadata;
+import com.transcetamol.fileservice.models.FileStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

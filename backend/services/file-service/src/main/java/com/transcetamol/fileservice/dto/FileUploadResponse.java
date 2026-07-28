@@ -1,6 +1,6 @@
 package com.transcetamol.fileservice.dto;
 
-import com.transcetamol.fileservice.entity.FileCategory;
+import com.transcetamol.fileservice.models.FileCategory;
 import java.time.LocalDateTime;
 import java.util.UUID;
 

@@ -9,15 +9,28 @@
 
       "secret": "file-secret",
       "publicClient": false,
+      "serviceAccountsEnabled": true,
 
-      "redirectUris":["http://localhost:8081/*"],
-      "webOrigins" : ["http://localhost:8081"]
+      "redirectUris":["http://file-service:8081/*"],
+      "webOrigins" : ["http://file-service:8081"]
+    },
+    {
+      "clientId": "appointment-service",
+      "enabled": true,
+
+      "secret": "appointment-secret",
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+
+      "redirectUris": ["http://appointment-service:9091/*"],
+      "webOrigins": ["http://appointment-service:9091"]
     }
   ],
   "roles": {
     "realm" : [
     {"name" : "DOCTOR"},
-    {"name": "PATIENT"}
+    {"name": "PATIENT"},
+    {"name": "SECRETARY"}
     ]
       }
   }

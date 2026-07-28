@@ -1,4 +1,4 @@
-package com.transcetamol.fileservice.entity;
+package com.transcetamol.fileservice.models;
 
 public enum FileStatus {
     ACTIVE,

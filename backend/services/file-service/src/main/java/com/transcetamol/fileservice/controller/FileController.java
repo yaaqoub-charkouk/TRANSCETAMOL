@@ -2,7 +2,7 @@ package com.transcetamol.fileservice.controller;
 
 import com.transcetamol.fileservice.dto.FileMetadataResponse;
 import com.transcetamol.fileservice.dto.FileUploadResponse;
-import com.transcetamol.fileservice.entity.FileCategory;
+import com.transcetamol.fileservice.models.FileCategory;
 import com.transcetamol.fileservice.service.FileService;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;

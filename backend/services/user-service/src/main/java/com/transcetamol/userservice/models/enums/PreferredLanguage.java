@@ -1,4 +1,4 @@
-package com.transcetamol.userservice.entity.enums;
+package com.transcetamol.userservice.models.enums;
 
 public enum PreferredLanguage {
     EN,

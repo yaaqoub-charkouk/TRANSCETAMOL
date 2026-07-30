@@ -5,7 +5,9 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "files")
+@Table(name = "files", indexes = {
+    @Index(name = "idx_files_uploaded_by_status", columnList = "uploaded_by, status")
+})
 public class FileMetadata {
 
     @Id

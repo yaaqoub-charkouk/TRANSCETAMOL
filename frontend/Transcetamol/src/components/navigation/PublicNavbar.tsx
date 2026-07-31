@@ -1,21 +1,151 @@
-import { Link } from 'react-router';
+import { useState } from "react";
+import { Link } from "react-router";
+import logo from "../../assets/logo.svg";
+import menuIcon from "../../assets/menu.svg";
+import closeIcon from "../../assets/close.svg";
+import Button from "../ui/Button.tsx";
 
-export default function PublicNavbar(): React.ReactElement
-{
-    return (
-        <nav className="bg-canvas text-ink p-4">
-            <ul className="flex space-x-4 justify-center">
-                <li>
-                    <Link to="/" className="text-ink hover:text-primary">Home</Link>
-                </li>
-                <li>
-                    <Link to="/" className="text-ink hover:text-primary">About</Link>
-                </li>
-                <li>
-                    <Link to="/" className="text-ink hover:text-primary">Contact</Link>
-                </li>
-            </ul>
+export default function PublicNavbar(): React.ReactElement {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const setFalse = () => setMobileMenuOpen(false);
+  return (
+    <header className="bg-canvas sticky top-0 z-50 w-full py-4">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-8">
+        <div className="flex lg:flex-1">
+          <Link to="/" className="-m-1.5 flex items-center gap-2 p-1.5">
+            <img
+              src={logo}
+              alt="Transcetamol Homepage"
+              className="h-8 w-auto"
+            />
+          </Link>
+        </div>
+        <nav
+          className="bg-canvas hidden lg:flex lg:gap-x-12"
+          aria-label="Global"
+        >
+          <Link
+            to="/"
+            className="text-ink hover:text-primary text-sm leading-6 font-semibold transition-colors"
+          >
+            Home
+          </Link>
+          <Link
+            to="/about"
+            className="text-ink hover:text-primary text-sm leading-6 font-semibold transition-colors"
+          >
+            About
+          </Link>
+          <Link
+            to="/contact"
+            className="text-ink hover:text-primary text-sm leading-6 font-semibold transition-colors"
+          >
+            Contact
+          </Link>
         </nav>
-    );
+        <div className="hidden lg:flex lg:flex-1 lg:items-center lg:justify-end lg:gap-4">
+          <Link
+            to="/login"
+            className="text-ink hover:text-primary text-sm leading-6 font-semibold transition-colors"
+          >
+            Log in
+          </Link>
+          <Link to="/register">
+            <Button variant="primary" size="sm">
+              Sign up
+            </Button>
+          </Link>
+        </div>
+        {/* For Mobile Menu */}
+        <div className="flex lg:hidden">
+          <button
+            type="button"
+            className="text-ink -m-2.5 inline-flex items-center justify-center rounded-md p-2.5"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-expanded={mobileMenuOpen}
+          >
+            <span className="sr-only">Open main menu</span>
+            <img src={menuIcon} alt="" aria-hidden="true" className="h-6 w-6" />
+          </button>
+        </div>
+      </div>
+      {mobileMenuOpen && (
+        <div className="lg:hidden" role="dialog" aria-modal="true">
+          <div
+            className="bg-ink/20 fixed inset-0 z-50 backdrop-blur-sm"
+            onClick={setFalse}
+          />
+          <div className="bg-canvas sm:ring-ink/10 fixed inset-y-0 right-0 z-50 w-full overflow-y-auto px-6 py-4 sm:max-w-sm sm:ring-1">
+            <div className="flex items-center justify-between">
+              <Link to="/" className="-m-1.5 p-1.5" onClick={setFalse}>
+                <img
+                  src={logo}
+                  alt="Transcetamol Homepage"
+                  className="h-8 w-auto"
+                />
+              </Link>
+              <button
+                type="button"
+                className="text-ink -m-2.5 rounded-md p-2.5"
+                onClick={setFalse}
+              >
+                <span className="sr-only">Close main menu</span>
+                <img
+                  src={closeIcon}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-6 w-6"
+                />
+              </button>
+            </div>
+            <div className="mt-6 flow-root">
+              <div className="divide-border -my-6 divide-y">
+                <div className="space-y-2 py-6">
+                  <Link
+                    to="/"
+                    className="text-ink -mx-3 block rounded-lg px-3 py-2 text-base leading-7 font-semibold hover:bg-white"
+                    onClick={setFalse}
+                  >
+                    Home
+                  </Link>
+                  <Link
+                    to="/about"
+                    className="text-ink -mx-3 block rounded-lg px-3 py-2 text-base leading-7 font-semibold hover:bg-white"
+                    onClick={setFalse}
+                  >
+                    About
+                  </Link>
+                  <Link
+                    to="/contact"
+                    className="text-ink -mx-3 block rounded-lg px-3 py-2 text-base leading-7 font-semibold hover:bg-white"
+                    onClick={setFalse}
+                  >
+                    Contact
+                  </Link>
+                </div>
+                <div className="flex flex-col gap-4 py-6">
+                  <Link
+                    to="/login"
+                    className="text-ink -mx-3 block rounded-lg px-3 py-2 text-base leading-7 font-semibold hover:bg-white"
+                    onClick={setFalse}
+                  >
+                    Log in
+                  </Link>
+                  <Link to="/register" onClick={setFalse}>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      className="w-full justify-center"
+                    >
+                      Sign up
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
+  );
 }
-

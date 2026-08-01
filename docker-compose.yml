@@ -136,9 +136,64 @@ services:
         condition: service_healthy
     networks:
       - transcetamol
+  
+
+  appointment-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_PATH: backend/services/appointment-service
+        SERVICE_PORT: 9091
+    container_name:   appointment-service
+    restart: always
+    ports: 
+     - "9091:9091"
+    networks:
+      - transcetamol
+    depends_on:
+      - keycloak
+
+  keycloak_db:
+    image: postgres:16
+    container_name: keycloak_db
+    environment:
+      POSTGRES_DB: keycloak_db
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak
+    volumes:
+      - keycloak_data:/var/lib/postgresql/data
+    networks:
+      - transcetamol
+
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: keycloak
+    command: start-dev --import-realm
+    volumes:
+      - ./backend/services/keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak_db:5432/keycloak_db
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak
+      KC_HTTP_PORT: 9090
+      KC_HOSTNAME: keycloak # i had added (127.0.0.1   keycloak) to hosts file to test keycloak
+      # KC_HOSTNAME_STRICT: "false"
+      # KC_HTTP_ENABLED=true intil i remove the start-dev 
+    depends_on:
+      - keycloak_db
+    ports:
+      - "9090:9090"
+    networks:
+      - transcetamol
 
 volumes:
   postgres_data:
+  keycloak_data:
 
 networks:
   transcetamol:

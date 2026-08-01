@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name  : Appointment
+    name  : Appointment-service
 
   security:
     oauth2:

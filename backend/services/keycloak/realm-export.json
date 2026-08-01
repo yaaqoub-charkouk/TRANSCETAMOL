@@ -9,10 +9,7 @@
 
       "secret": "file-secret",
       "publicClient": false,
-      "serviceAccountsEnabled": true,
-
-      "redirectUris":["http://file-service:8081/*"],
-      "webOrigins" : ["http://file-service:8081"]
+      "serviceAccountsEnabled": true
     },
     {
       "clientId": "appointment-service",
@@ -20,10 +17,15 @@
 
       "secret": "appointment-secret",
       "serviceAccountsEnabled": true,
-      "publicClient": false,
+      "publicClient": false
+    },
+    {
+      "clientId": "frontend-service",
+      "enabled": true,
+      "publicClient": true,
 
-      "redirectUris": ["http://appointment-service:9091/*"],
-      "webOrigins": ["http://appointment-service:9091"]
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"]
     }
   ],
   "roles": {

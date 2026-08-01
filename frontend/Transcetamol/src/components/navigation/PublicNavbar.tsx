@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import logo from "../../assets/logo.svg";
-import menuIcon from "../../assets/menu.svg";
-import closeIcon from "../../assets/close.svg";
+import logo from "../../assets/svg/logo.svg";
+import menuIcon from "../../assets/svg/menu.svg";
+import closeIcon from "../../assets/svg/close.svg";
 import Button from "../ui/Button.tsx";
 
 export default function PublicNavbar(): React.ReactElement {
@@ -31,13 +31,13 @@ export default function PublicNavbar(): React.ReactElement {
             Home
           </Link>
           <Link
-            to="/about"
+            to="/#about"
             className="text-ink hover:text-primary text-sm leading-6 font-semibold transition-colors"
           >
             About
           </Link>
           <Link
-            to="/contact"
+            to="/#contact"
             className="text-ink hover:text-primary text-sm leading-6 font-semibold transition-colors"
           >
             Contact
@@ -109,14 +109,14 @@ export default function PublicNavbar(): React.ReactElement {
                     Home
                   </Link>
                   <Link
-                    to="/about"
+                    to="/#about"
                     className="text-ink -mx-3 block rounded-lg px-3 py-2 text-base leading-7 font-semibold hover:bg-white"
                     onClick={setFalse}
                   >
                     About
                   </Link>
                   <Link
-                    to="/contact"
+                    to="/#contact"
                     className="text-ink -mx-3 block rounded-lg px-3 py-2 text-base leading-7 font-semibold hover:bg-white"
                     onClick={setFalse}
                   >
@@ -134,7 +134,7 @@ export default function PublicNavbar(): React.ReactElement {
                   <Link to="/register" onClick={setFalse}>
                     <Button
                       variant="primary"
-                      size="sm"
+                      size="lg"
                       className="w-full justify-center"
                     >
                       Sign up

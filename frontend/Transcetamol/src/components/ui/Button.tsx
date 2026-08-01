@@ -7,7 +7,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 export default function Button({ variant = 'primary', size = 'md', className = '', ...props} : ButtonProps)
 {
-    const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-full transition-colors';
+    const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-full transition-colors cursor-pointer';
     const variantStyles = {
         primary: 'bg-primary text-white hover:brightness-95',
         ghost: 'bg-transparent text-ink hover:bg-black/5',

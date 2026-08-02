@@ -1,0 +1,34 @@
+package com.transcetamol.userservice.controller;
+
+import com.transcetamol.userservice.dto.*;
+import com.transcetamol.userservice.service.UserService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/specialties")
+public class SpecialtyController {
+
+    private final UserService userService;
+
+    public SpecialtyController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<SpecialtyResponse>> getAllSpecialties() {
+        return ResponseEntity.ok(userService.getAllSpecialties());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<SpecialtyResponse> getSpecialtyById(@PathVariable UUID id) {
+        return ResponseEntity.ok(userService.getSpecialtyById(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<SpecialtyResponse> createSpecialty(@RequestBody CreateSpecialtyRequest request) {
+        return ResponseEntity.ok(userService.createSpecialty(request));
+    }
+}

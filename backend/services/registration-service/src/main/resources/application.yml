@@ -1,0 +1,12 @@
+server:
+  port: 9092
+
+spring:
+  application:
+    name : registration-service
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://keycloak:9090/realms/ft_trancetamol

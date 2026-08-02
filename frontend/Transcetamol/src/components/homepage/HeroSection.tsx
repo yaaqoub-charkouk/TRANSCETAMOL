@@ -6,7 +6,7 @@ import Button from "../ui/Button.tsx";
 export default function HeroSection() {
   const [searchQuery, setSearchQuery] = useState("");
   const handleSearch = () => {
-    //TODO: Implement search functionality after backend is ready.
+    // TODO: Implement search functionality after backend is ready.
   };
   return (
     <section className="bg-ink relative w-full overflow-hidden pt-24 pb-16 lg:pt-32 lg:pb-24">

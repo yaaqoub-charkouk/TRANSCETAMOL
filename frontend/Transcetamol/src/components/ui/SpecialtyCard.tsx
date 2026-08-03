@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router";
 
 export interface SpecialtyCardProps {
@@ -13,11 +12,12 @@ export default function SpecialtyCard({
   description,
   icon,
   href,
-}: SpecialtyCardProps) {
+  className
+}: SpecialtyCardProps & { className?: string }) {
   return (
     <Link
       to={href}
-      className="group ring-ink/5 hover:ring-ink/30 flex flex-col items-start rounded-2xl bg-white p-6 shadow-sm ring-1 transition-all hover:shadow-md"
+      className={`group ring-ink/5 hover:ring-ink/30 hover:bg-primary flex flex-col items-start rounded-2xl bg-white p-6 shadow-sm ring-1 transition-all hover:shadow-md ${className || ""}`}
     >
       <div className="bg-primary/10 group-hover:bg-primary mb-4 flex h-12 w-12 items-center justify-center rounded-xl transition-colors">
         <img
@@ -27,8 +27,10 @@ export default function SpecialtyCard({
           className="h-6 w-6 transition-all group-hover:brightness-0 group-hover:invert"
         />
       </div>
-      <h3 className="font-heading text-ink mb-2 text-lg font-bold">{title}</h3>
-      <p className="text-ink/70 text-sm leading-relaxed">{description}</p>
+      <h3 className="font-heading text-ink mb-2 text-lg font-bold transition-colors group-hover:text-white">
+        {title}
+      </h3>
+      <p className="text-ink/40 text-sm leading-relaxed">{description + " doctors"}</p>
     </Link>
   );
 }

@@ -9,4 +9,4 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://keycloak:9090/realms/ft_trancetamol
+          jwk-set-uri: http://keycloak:9090/realms/ft_trancetamol

@@ -1,5 +1,5 @@
 
-package com.adnan.appointment;
+package trancetamol.appointment;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -10,4 +10,6 @@ public class Controller {
     public String appointments() {
         return "Hello from Appointment Service";
     }
+
+    
 }

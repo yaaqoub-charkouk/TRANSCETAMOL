@@ -8,7 +8,11 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "users")
+@Table(name = "users", indexes = {
+    @Index(name = "idx_users_firstname", columnList = "first_name"),
+    @Index(name = "idx_users_lastname", columnList = "last_name"),
+    @Index(name = "idx_users_city", columnList = "city")
+})
 public class User {
 
     @Id

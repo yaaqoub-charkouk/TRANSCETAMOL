@@ -1,13 +1,13 @@
-package com.adnan.Payment;
+package trancetamol.appointment;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class PaymentApplication {
+public class AppointmentApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(PaymentApplication.class, args);
+		SpringApplication.run(AppointmentApplication.class, args);
 	}
 
 }

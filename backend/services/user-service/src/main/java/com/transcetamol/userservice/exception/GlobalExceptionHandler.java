@@ -2,8 +2,13 @@ package com.transcetamol.userservice.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -25,6 +30,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<Map<String, Object>> handleDuplicateResourceException(DuplicateResourceException ex) {
         return buildErrorResponse(HttpStatus.CONFLICT, "Resource already exists", ex.getMessage());
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class,
+            MethodArgumentTypeMismatchException.class,
+            MissingServletRequestParameterException.class})
+    public ResponseEntity<Map<String, Object>> handleMalformedRequest(Exception ex) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "Malformed request", ex.getMessage());
+    }
+
+    @ExceptionHandler({MissingRequestHeaderException.class, ServletRequestBindingException.class})
+    public ResponseEntity<Map<String, Object>> handleMissingRequestHeader(Exception ex) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "Malformed request", ex.getMessage());
     }
 
     @ExceptionHandler(Exception.class)

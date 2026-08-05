@@ -57,6 +57,8 @@ public class UserService {
 
     @Transactional
     public UUID createUserProfile(CreateUserRequest request) {
+        validateCreateUserRequest(request);
+
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new DuplicateResourceException("Email already in use: " + request.getEmail());
         }
@@ -79,16 +81,8 @@ public class UserService {
 
         userRepository.save(user);
 
-        String profileType = request.getProfileType();
-        if (profileType == null) {
-            throw new UserValidationException("Profile type is required");
-        }
-
-        switch (profileType.toUpperCase()) {
+        switch (request.getProfileType().toUpperCase()) {
             case "DOCTOR":
-                if (request.getLicenseNumber() == null || request.getLicenseNumber().isBlank()) {
-                    throw new UserValidationException("License number is required for doctor profiles");
-                }
                 if (doctorProfileRepository.existsByLicenseNumber(request.getLicenseNumber())) {
                     throw new DuplicateResourceException("License number already in use: " + request.getLicenseNumber());
                 }
@@ -131,10 +125,50 @@ public class UserService {
                 break;
 
             default:
-                throw new UserValidationException("Invalid profile type: " + profileType);
+                throw new UserValidationException("Invalid profile type: " + request.getProfileType());
         }
 
         return user.getId();
+    }
+
+    private void validateCreateUserRequest(CreateUserRequest request) {
+        if (request.getProfileType() == null || request.getProfileType().isBlank()) {
+            throw new UserValidationException("Profile type is required");
+        }
+        String profileType = request.getProfileType().toUpperCase();
+        if (!List.of("DOCTOR", "PATIENT", "RESPONSIBLE", "SECRETARY", "ADMIN").contains(profileType)) {
+            throw new UserValidationException("Invalid profile type: " + request.getProfileType());
+        }
+        if (request.getFirstname() == null || request.getFirstname().isBlank()) {
+            throw new UserValidationException("First name is required");
+        }
+        if (request.getLastname() == null || request.getLastname().isBlank()) {
+            throw new UserValidationException("Last name is required");
+        }
+        if (request.getEmail() == null || request.getEmail().isBlank()) {
+            throw new UserValidationException("Email is required");
+        }
+        if (request.getGender() == null) {
+            throw new UserValidationException("Gender is required");
+        }
+        if (request.getDateOfBirth() == null) {
+            throw new UserValidationException("Date of birth is required");
+        }
+        if (request.getPreferredLanguage() == null) {
+            throw new UserValidationException("Preferred language is required");
+        }
+
+        if ("DOCTOR".equals(profileType)) {
+            if (request.getLicenseNumber() == null || request.getLicenseNumber().isBlank()) {
+                throw new UserValidationException("License number is required for doctor profiles");
+            }
+            if (request.getConsultationMode() == null) {
+                throw new UserValidationException("Consultation mode is required for doctor profiles");
+            }
+            if (request.getSpecialtyId() != null && !specialtyRepository.existsById(request.getSpecialtyId())) {
+                throw new UserNotFoundException("Specialty not found with id: " + request.getSpecialtyId());
+            }
+        }
     }
 
     public UserResponse getUserById(UUID userId) {
@@ -201,9 +235,13 @@ public class UserService {
     }
 
     public List<UserResponse> searchUsers(String query) {
+        if (query == null || query.isBlank()) {
+            throw new UserValidationException("Search query is required");
+        }
+        String q = query.trim();
         List<User> users = userRepository
                 .findByFirstnameContainingIgnoreCaseOrLastnameContainingIgnoreCaseOrCityContainingIgnoreCase(
-                        query, query, query);
+                        q, q, q);
         return users.stream()
                 .map(this::mapToUserResponse)
                 .collect(Collectors.toList());
@@ -259,24 +297,31 @@ public class UserService {
     }
 
     public List<DoctorPublicResponse> searchDoctors(String specialty, String consultationMode, Integer minExperience) {
-        List<DoctorProfile> results;
+        List<DoctorProfile> results = doctorProfileRepository.findAll();
 
         if (specialty != null && !specialty.isBlank()) {
             Specialty spec = specialtyRepository.findByName(specialty)
                     .orElseThrow(() -> new UserNotFoundException("Specialty not found: " + specialty));
-            results = doctorProfileRepository.findBySpecialtyId(spec.getId());
-        } else if (consultationMode != null && !consultationMode.isBlank()) {
+            UUID specId = spec.getId();
+            results = results.stream()
+                    .filter(dp -> specId.equals(dp.getSpecialtyId()))
+                    .collect(Collectors.toList());
+        }
+        if (consultationMode != null && !consultationMode.isBlank()) {
             com.transcetamol.userservice.models.enums.ConsultationMode mode;
             try {
                 mode = com.transcetamol.userservice.models.enums.ConsultationMode.valueOf(consultationMode.toUpperCase());
             } catch (IllegalArgumentException e) {
                 throw new UserValidationException("Invalid consultation mode: " + consultationMode);
             }
-            results = doctorProfileRepository.findByConsultationMode(mode);
-        } else if (minExperience != null) {
-            results = doctorProfileRepository.findByYearsExperienceGreaterThanEqual(minExperience);
-        } else {
-            results = doctorProfileRepository.findAll();
+            results = results.stream()
+                    .filter(dp -> mode.equals(dp.getConsultationMode()))
+                    .collect(Collectors.toList());
+        }
+        if (minExperience != null) {
+            results = results.stream()
+                    .filter(dp -> dp.getYearsExperience() != null && dp.getYearsExperience() >= minExperience)
+                    .collect(Collectors.toList());
         }
 
         List<UUID> userIds = results.stream()
@@ -299,6 +344,9 @@ public class UserService {
                 .orElseThrow(() -> new UserNotFoundException("Doctor profile not found for user id: " + userId));
 
         if (request.getSpecialtyId() != null) {
+            if (!specialtyRepository.existsById(request.getSpecialtyId())) {
+                throw new UserNotFoundException("Specialty not found with id: " + request.getSpecialtyId());
+            }
             doctorProfile.setSpecialtyId(request.getSpecialtyId());
         }
         if (request.getYearsExperience() != null) {
@@ -588,6 +636,9 @@ public class UserService {
 
     @Transactional
     public SpecialtyResponse createSpecialty(CreateSpecialtyRequest request) {
+        if (request.getName() == null || request.getName().isBlank()) {
+            throw new UserValidationException("Specialty name is required");
+        }
         if (specialtyRepository.existsByName(request.getName())) {
             throw new DuplicateResourceException("Specialty name already exists: " + request.getName());
         }

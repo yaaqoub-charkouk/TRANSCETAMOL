@@ -1,9 +1,10 @@
-package com.adnan.appointment;
+package trancetamol.registration.config;
 
 import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+// import org.springframework.http.HttpMethod;
 
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -22,7 +23,15 @@ public class SecurityConfig {
         http
             .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf.disable())
+
             .authorizeHttpRequests(auth -> auth
+                // // CORS preflight
+                // .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                // // Public registration endpoint
+                .requestMatchers( "/register").permitAll()
+                // // Public test endpoint
+                .requestMatchers( "/register-greeting").permitAll()
+                // // Everything else requires authentication
                 .anyRequest().authenticated()
             )
             .oauth2ResourceServer(oauth ->
@@ -37,12 +46,26 @@ public class SecurityConfig {
 
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOrigins(List.of("http://localhost:5173"));
-        config.setAllowedMethods(List.of("*"));
-        config.setAllowedHeaders(List.of("*"));
+        config.setAllowedOrigins(
+            List.of("http://localhost:5173")
+        );
+
+        config.setAllowedMethods(
+            List.of(
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "OPTIONS"
+            )
+        );
+
+        config.setAllowedHeaders(
+            List.of("*")
+        );
 
         UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
+            new UrlBasedCorsConfigurationSource();
 
         source.registerCorsConfiguration("/**", config);
 

@@ -20,6 +20,14 @@
       "publicClient": false
     },
     {
+      "clientId": "registration-service",
+      "enabled": true,
+
+      "secret": "registration-secret",
+      "serviceAccountsEnabled": true,
+      "publicClient": false
+    },
+    {
       "clientId": "frontend-service",
       "enabled": true,
       "publicClient": true,

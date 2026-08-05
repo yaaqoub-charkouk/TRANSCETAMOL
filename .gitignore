@@ -25,3 +25,7 @@ storage/**
 
 # frontend service for testing
 frontend-service/**
+
+
+out/*
+out/

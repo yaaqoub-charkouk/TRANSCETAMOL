@@ -1,6 +1,7 @@
 import HeroSection from "../components/homepage/HeroSection.tsx";
 import SpecialtiesSection from "../components/homepage/SpecialtiesSection.tsx";
 import PublicNavbar from "../components/navigation/PublicNavbar.tsx";
+import DoctorSection from "../components/homepage/DoctorSection.tsx";
 
 export default function HomePage() {
   return (
@@ -9,6 +10,7 @@ export default function HomePage() {
       <main>
         <HeroSection />
         <SpecialtiesSection />
+        <DoctorSection />
       </main>
     </div>
   );

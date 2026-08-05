@@ -61,7 +61,7 @@ export default function HeroSection() {
             </Button>
           </form>
           <div className="grid grid-cols-2 gap-8 border-t border-white/20 pt-8 sm:grid-cols-3">
-            <div className="hidden sm:block">
+            <div className="sm:block">
               <p className="font-heading text-3xl font-black text-white">
                 12,000+
               </p>
@@ -77,7 +77,7 @@ export default function HeroSection() {
                 APPOINTMENTS BOOKED
               </span>
             </div>
-            <div className="hidden sm:block">
+            <div className="sm:block">
               <p className="font-heading text-3xl font-black text-white">98%</p>
               <span className="text-border/50 mt-3 text-sm">
                 SATISFACTION RATE

@@ -88,7 +88,7 @@ export default function SpecialtiesSection() {
           </h1>
           <Link
             to="/specialties"
-            className="text-primary flex items-center justify-end gap-1 text-sm font-semibold hover:underline"
+            className="text-primary mb-4 flex items-center justify-end gap-1 text-sm font-semibold hover:underline"
           >
             View all specialties
             <ArrowRight className="ml-1 inline h-4 w-4" />
@@ -105,7 +105,7 @@ export default function SpecialtiesSection() {
             <SpecialtyCard
               key={specialty.id}
               //   for mobile version
-              className={index >= 4 ? "hidden lg:block" : ""}
+              className={index >= 2 ? "hidden lg:block" : ""}
               title={specialty.name}
               description={specialty.doctors_count.toString()}
               icon={specialty.icon_url}

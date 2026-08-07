@@ -4,6 +4,7 @@ import PublicNavbar from "../components/navigation/PublicNavbar.tsx";
 import DoctorSection from "../components/homepage/DoctorSection.tsx";
 import FeaturesSection from "../components/homepage/FeaturesSection.tsx";
 import GettingStarted from "../components/homepage/GettingStarted.tsx";
+import AiAssistantSection from "../components/homepage/AiAssistantSection.tsx";
 
 export default function HomePage() {
   return (
@@ -15,7 +16,7 @@ export default function HomePage() {
         <DoctorSection />
         <FeaturesSection />
         <GettingStarted />
-        <DoctorSection />
+        <AiAssistantSection />
       </main>
     </div>
   );

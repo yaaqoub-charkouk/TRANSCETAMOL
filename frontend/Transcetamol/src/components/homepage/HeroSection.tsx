@@ -1,7 +1,7 @@
 import { useState } from "react";
 import heroImage from "../../assets/images/hero-doctor.png";
-import aiImg from "../../assets/svg/ai.svg";
 import Button from "../ui/Button.tsx";
+import { Bot } from "lucide-react";
 
 export default function HeroSection() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -21,7 +21,7 @@ export default function HeroSection() {
       <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
         <div className="max-w-2xl">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-semibold text-white backdrop-blur-md">
-            <img src={aiImg} alt="Robot icon" className="size-5 shrink-0" />
+            <Bot className="text-primary h-6 w-6" />
             <span>AI-POWERED HEALTHCARE</span>
           </div>
           <h1 className="font-heading mb-6 text-5xl font-black tracking-tight text-white sm:text-7xl">

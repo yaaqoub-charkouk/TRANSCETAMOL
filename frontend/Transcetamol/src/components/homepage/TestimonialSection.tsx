@@ -38,7 +38,7 @@ export default function TestimonialsSections() {
             TESTIMONIALS
           </h5>
           <h2 className="font-heading text-ink text-4xl leading-tight font-bold sm:text-5xl">
-            Heard from our community.
+            Heard from our community
           </h2>
         </div>
         <div className="hide-scrollbar grid w-full grid-cols-1 gap-8 md:grid-cols-3">

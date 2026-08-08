@@ -1,7 +1,7 @@
 import React from 'react';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>{
-    variant?: 'primary' | 'ghost' | 'outline';
+    variant?: 'primary' | 'secondary' | 'ghost' | 'outline';
     size?: 'sm' | 'md' | 'lg';
 }
 
@@ -10,6 +10,7 @@ export default function Button({ variant = 'primary', size = 'md', className = '
     const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-full transition-colors cursor-pointer';
     const variantStyles = {
         primary: 'bg-primary text-white hover:brightness-95',
+        secondary: 'bg-secondary text-primary hover:brightness-95',
         ghost: 'bg-transparent text-ink hover:bg-black/5',
         outline: 'border-2 border-border text-ink hover:border-primary',
     };

@@ -7,6 +7,7 @@ import GettingStarted from "../components/homepage/GettingStarted.tsx";
 import AiAssistantSection from "../components/homepage/AiAssistantSection.tsx";
 import TestimonialsSections from "../components/homepage/TestimonialSection.tsx";
 import RolesSection from "../components/homepage/RolesSection.tsx";
+import CtaSection from "../components/homepage/CtaSection.tsx";
 
 export default function HomePage() {
   return (
@@ -21,6 +22,7 @@ export default function HomePage() {
         <AiAssistantSection />
         <TestimonialsSections />
         <RolesSection />
+        <CtaSection />
       </main>
     </div>
   );

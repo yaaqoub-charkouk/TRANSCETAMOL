@@ -5,7 +5,8 @@ import { Link } from "react-router";
 export default function CtaSection() {
   return (
     <section className="w-full bg-white py-16 lg:py-24">
-      <div className="bg-primary mx-auto mb-6 flex max-w-7xl flex-col items-center justify-center rounded-4xl px-6 py-20 lg:px-8">
+      <div className="bg-primary relative mx-auto mb-6 flex max-w-7xl flex-col items-center justify-center overflow-hidden rounded-4xl px-6 py-20 lg:px-8">
+        <div className="pointer-events-none absolute inset-0 glow-bl"></div>
         <h2 className="font-heading mb-6 text-4xl font-bold text-white sm:text-5xl">
           Ready to take charge of your health?
         </h2>

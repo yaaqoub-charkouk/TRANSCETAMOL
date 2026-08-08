@@ -1,16 +1,12 @@
-import { Routes, Route } from "react-router";
-import HomePage from "./pages/Home.tsx";
+import { Outlet, ScrollRestoration } from "react-router";
 import ScrollToHash from "./utils/ScrollToHash.tsx";
 
 export default function App() {
   return (
     <>
+      <ScrollRestoration />
       <ScrollToHash />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        {/* //For the other routes */}
-        {/* <Route path='*' element={<NotFound />} */}
-      </Routes>
+      <Outlet />
     </>
   );
 }

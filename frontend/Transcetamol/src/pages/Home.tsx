@@ -5,10 +5,11 @@ import DoctorSection from "../components/homepage/DoctorSection.tsx";
 import FeaturesSection from "../components/homepage/FeaturesSection.tsx";
 import GettingStarted from "../components/homepage/GettingStarted.tsx";
 import AiAssistantSection from "../components/homepage/AiAssistantSection.tsx";
+import TestimonialsSections from "../components/homepage/TestimonialSection.tsx";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="bg-canvas text-ink min-h-screen">
       <PublicNavbar />
       <main>
         <HeroSection />
@@ -17,6 +18,7 @@ export default function HomePage() {
         <FeaturesSection />
         <GettingStarted />
         <AiAssistantSection />
+        <TestimonialsSections />
       </main>
     </div>
   );

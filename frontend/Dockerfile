@@ -1,19 +1,18 @@
-FROM node:20-alpine
+FROM node:22-alpine
 
+WORKDIR /app
 
+# Enable pnpm
+RUN corepack enable
 
+COPY package.json pnpm-lock.yaml* ./
 
-
-WORKDIR /Transcetamol
-
-COPY package.json package-lock.json ./
-
-RUN npm install
+RUN pnpm install
 
 COPY . .
 
-RUN npm run build
+RUN pnpm build
 
 EXPOSE 4173
 
-CMD ["npm", "run", "preview", "--", "--host"]
+CMD ["pnpm", "preview", "--host"]

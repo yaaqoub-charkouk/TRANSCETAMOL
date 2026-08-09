@@ -8,6 +8,8 @@ export default defineConfig({
   // added server so i can share the project on the same network
   server: {
     host: true,
+    allowedHosts: true, //for sharing with cloudflare
+    
   },
   plugins: [
     react(),

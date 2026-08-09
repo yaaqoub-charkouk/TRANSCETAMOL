@@ -5,6 +5,10 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // added server so i can share the project on the same network
+  server: {
+    host: true,
+  },
   plugins: [
     react(),
     tailwindcss(),

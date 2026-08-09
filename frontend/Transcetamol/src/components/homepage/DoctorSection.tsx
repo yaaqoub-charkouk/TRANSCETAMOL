@@ -59,7 +59,7 @@ export default function DoctorSection() {
       setDoctors(mockDoctors);
       setIsLoading(false);
     }, 800);
-  }, [doctors]);
+  }, []);
 
   return (
     <section className="bg-canvas w-full py-16 lg:py-24">

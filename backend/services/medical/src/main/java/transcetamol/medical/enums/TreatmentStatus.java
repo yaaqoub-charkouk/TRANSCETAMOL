@@ -4,5 +4,5 @@ public enum TreatmentStatus {
     ACTIVE,
     PAUSED,
     COMPLETED,
-    OVERDUE
+    CANCELLED
 }

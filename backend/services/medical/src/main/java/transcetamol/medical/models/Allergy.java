@@ -25,7 +25,7 @@ public class Allergy {
 
     // An allergy may originate from one consultation
     @ManyToOne
-    @JoinColumn(name = "source_consultation_id", nullable = false) // a doctor must confirm that allergy
+    @JoinColumn(name = "source_consultation_id") // a doctor must confirm that allergy
     private Consultation sourceConsultation;
 
     // Reference to the doctor in the User Service

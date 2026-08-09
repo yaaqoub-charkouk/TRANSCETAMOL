@@ -3,16 +3,17 @@ package transcetamol.medical.models;
 
 import jakarta.persistence.*;
 
+import java.util.List;
 import java.util.UUID;
 
+import lombok.Getter;
 import transcetamol.medical.enums.BloodType;
 import transcetamol.medical.enums.MedicalFolderStatus;
 import transcetamol.medical.enums.RhFactor;
 import java.time.LocalDateTime;
 
-
-
 @Entity
+@Getter
 public class MedicalFolder {
 
     // patient medical informations (independent)
@@ -20,7 +21,7 @@ public class MedicalFolder {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID    id;
 
-    @Column(name = "patient_id", nullable = false)
+    @Column(name = "patient_id", nullable = false, unique = true)
     private UUID patientId;
 
     @Enumerated(EnumType.STRING)
@@ -53,7 +54,8 @@ public class MedicalFolder {
     @OneToMany(mappedBy = "medicalFolder")
     private List<MedicalReport> medicalReports;
 
-
+    // allergies : retrieve active ones (using indexes)
+    // treatments : retrieve active ones (using indexes)
 
 
     // medical history : all CONSULTATIONS made

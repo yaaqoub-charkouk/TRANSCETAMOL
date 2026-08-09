@@ -1,1 +1,39 @@
 @import "tailwindcss";
+
+
+/*  design template. */
+
+@theme {
+  --color-primary: #4A988E;
+  --color-secondary: #FFFF;
+  --color-ink: #1A2421;
+  --color-canvas: #F7F5F0;
+  --color-border: #E4E1DA;
+  --color-card: #FFFFFF;
+
+  --color-status-active-bg: #E6F5F2;
+  --color-status-active-text: #2D7A6F;
+  --color-status-pending-bg: #FEF3C7;
+  --color-status-pending-text: #B45309;
+  --color-status-severe-bg: #FEE2E2;
+  --color-status-severe-text: #B91C1C;
+
+  --font-sans: 'Inter', sans-serif;
+  --font-heading: 'Manrope', sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 900;
+  }
+}
+
+@utility glow-bl {
+  background-image: radial-gradient(ellipse 80% 80% at bottom left, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.12) 45%, transparent 75%);
+}

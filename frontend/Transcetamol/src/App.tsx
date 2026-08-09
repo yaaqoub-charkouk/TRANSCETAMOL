@@ -1,11 +1,12 @@
+import { Outlet, ScrollRestoration } from "react-router";
+import ScrollToHash from "./utils/ScrollToHash.tsx";
 
-
-
-export default function App()
-{
+export default function App() {
   return (
-    <div>
-        <h2 className="flex justify-center">Transcetamol App</h2>
-    </div>
+    <>
+      <ScrollRestoration />
+      <ScrollToHash />
+      <Outlet />
+    </>
   );
 }

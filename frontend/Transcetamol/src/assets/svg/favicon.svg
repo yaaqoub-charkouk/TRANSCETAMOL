@@ -1,0 +1,21 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M49 22H15C8.92487 22 4 26.9249 4 33C4 39.0751 8.92487 44 15 44H49C55.0751 44 60 39.0751 60 33C60 26.9249 55.0751 22 49 22Z" fill="#4A9B8E"/>
+<mask id="mask0_61_793" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="4" y="22" width="56" height="22">
+<path d="M49 22H15C8.92487 22 4 26.9249 4 33C4 39.0751 8.92487 44 15 44H49C55.0751 44 60 39.0751 60 33C60 26.9249 55.0751 22 49 22Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_61_793)">
+<path d="M24 22H48L40 44H16L24 22Z" fill="#2E6B60"/>
+</g>
+<mask id="mask1_61_793" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="4" y="22" width="56" height="22">
+<path d="M49 22H15C8.92487 22 4 26.9249 4 33C4 39.0751 8.92487 44 15 44H49C55.0751 44 60 39.0751 60 33C60 26.9249 55.0751 22 49 22Z" fill="white"/>
+</mask>
+<g mask="url(#mask1_61_793)">
+<path d="M24 22L16 44" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+</g>
+<mask id="mask2_61_793" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="4" y="22" width="56" height="22">
+<path d="M49 22H15C8.92487 22 4 26.9249 4 33C4 39.0751 8.92487 44 15 44H49C55.0751 44 60 39.0751 60 33C60 26.9249 55.0751 22 49 22Z" fill="white"/>
+</mask>
+<g mask="url(#mask2_61_793)">
+<path d="M48 22L40 44" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+</g>
+</svg>

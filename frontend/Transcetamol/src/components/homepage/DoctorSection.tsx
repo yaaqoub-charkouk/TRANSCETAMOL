@@ -5,12 +5,12 @@ import DoctorCard from "../ui/DoctorCard.tsx";
 import { ArrowRight } from "lucide-react";
 
 // TODO: Fetch Doctors from backend when API is ready.
-export default function SpecialtiesSection() {
+export default function DoctorSection() {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const doctors: Doctor[] = [
+    const mockDoctors: Doctor[] = [
       {
         id: "d1",
         first_name: "Sarah",
@@ -56,10 +56,10 @@ export default function SpecialtiesSection() {
       },
     ];
     setTimeout(() => {
-      setDoctors(doctors);
+      setDoctors(mockDoctors);
       setIsLoading(false);
     }, 800);
-  }, []);
+  }, [doctors]);
 
   return (
     <section className="bg-canvas w-full py-16 lg:py-24">
@@ -83,7 +83,7 @@ export default function SpecialtiesSection() {
       <article className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
         {isLoading ? (
           <p className="text-ink/70 text-sm leading-relaxed">
-            Loading specialties...
+            Loading doctors...
           </p>
         ) : (
           doctors.map((doctor, index) => (

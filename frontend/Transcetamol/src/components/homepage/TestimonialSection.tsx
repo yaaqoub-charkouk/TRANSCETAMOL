@@ -1,6 +1,6 @@
 import TestimonialCard from "../ui/TestimonialCard";
 
-export default function TestimonialsSections() {
+export default function TestimonialSection() {
   const testimonies = [
     {
       id: 1,
@@ -31,14 +31,14 @@ export default function TestimonialsSections() {
     },
   ];
   return (
-    <section className="bg-canvas w-full py-16 lg:py-24">
+    <section id="community" className="bg-canvas w-full py-16 lg:py-24">
       <article className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="mb-16 flex flex-col items-center text-center">
           <h5 className="font-heading text-primary mb-4 text-sm font-bold tracking-widest">
             TESTIMONIALS
           </h5>
           <h2 className="font-heading text-ink text-4xl leading-tight font-bold sm:text-5xl">
-            Heard from our community
+            Hear from our community
           </h2>
         </div>
         <div className="hide-scrollbar grid w-full grid-cols-1 gap-8 md:grid-cols-3">

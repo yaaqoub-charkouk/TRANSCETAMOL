@@ -33,18 +33,20 @@ export default function RolesSection() {
   ];
 
   return (
-    <section className="bg-canvas w-full py-16 lg:py-24">
+    <section id="roles" className="bg-canvas w-full py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="mb-16 flex flex-col items-center text-center">
           <h5 className="font-heading text-primary mb-4 text-sm font-bold tracking-widest">
             FOR EVERYONE
           </h5>
-          <h2 className="font-heading text-ink text-4xl leading-tight font-bold sm:text-5xl">Built for every role</h2>
+          <h2 className="font-heading text-ink text-4xl leading-tight font-bold sm:text-5xl">
+            Built for every role
+          </h2>
         </div>
         <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-3">
-            {roles.map((role)=>(
-                <RoleCard key={role.title} {...role}/>
-            ))}
+          {roles.map((role) => (
+            <RoleCard key={role.title} {...role} />
+          ))}
         </div>
       </div>
     </section>

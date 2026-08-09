@@ -23,7 +23,7 @@ export default function SpecialtyCard({
         <img
           src={icon}
           alt=""
-          area-hidden="true"
+          aria-hidden="true"
           className="h-6 w-6 transition-all group-hover:brightness-0 group-hover:invert"
         />
       </div>

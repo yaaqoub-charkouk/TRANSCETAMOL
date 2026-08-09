@@ -5,7 +5,7 @@ import DoctorSection from "../components/homepage/DoctorSection.tsx";
 import FeaturesSection from "../components/homepage/FeaturesSection.tsx";
 import GettingStarted from "../components/homepage/GettingStarted.tsx";
 import AiAssistantSection from "../components/homepage/AiAssistantSection.tsx";
-import TestimonialsSections from "../components/homepage/TestimonialSection.tsx";
+import TestimonialSection from "../components/homepage/TestimonialSection.tsx";
 import RolesSection from "../components/homepage/RolesSection.tsx";
 import CtaSection from "../components/homepage/CtaSection.tsx";
 import Footer from "../components/navigation/Footer.tsx";
@@ -21,7 +21,7 @@ export default function HomePage() {
         <FeaturesSection />
         <GettingStarted />
         <AiAssistantSection />
-        <TestimonialsSections />
+        <TestimonialSection />
         <RolesSection />
         <CtaSection />
         <Footer/>

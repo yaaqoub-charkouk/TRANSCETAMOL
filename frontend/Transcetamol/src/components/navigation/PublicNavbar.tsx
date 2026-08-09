@@ -4,7 +4,7 @@ import logo from "../../assets/svg/logo.svg";
 import menuIcon from "../../assets/svg/menu.svg";
 import closeIcon from "../../assets/svg/close.svg";
 import Button from "../ui/Button.tsx";
-
+//TODO: maybe change the about from features to an about page.
 export default function PublicNavbar(): React.ReactElement {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const setFalse = () => setMobileMenuOpen(false);
@@ -31,7 +31,7 @@ export default function PublicNavbar(): React.ReactElement {
             Home
           </Link>
           <Link
-            to="/#about"
+            to="/#features"
             className="text-ink hover:text-primary text-sm leading-6 font-semibold transition-colors"
           >
             About
@@ -109,7 +109,7 @@ export default function PublicNavbar(): React.ReactElement {
                     Home
                   </Link>
                   <Link
-                    to="/#about"
+                    to="/#features"
                     className="text-ink -mx-3 block rounded-lg px-3 py-2 text-base leading-7 font-semibold hover:bg-white"
                     onClick={setFalse}
                   >

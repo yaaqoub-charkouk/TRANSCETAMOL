@@ -10,7 +10,7 @@ import aiIcon from "../../assets/svg/ai.svg";
 
 // TODO: Fetch specialties from backend when API is ready.
 export default function SpecialtiesSection() {
-  const [specialities, setSpecialties] = useState<Specialty[]>([]);
+  const [specialties, setSpecialties] = useState<Specialty[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -83,9 +83,9 @@ export default function SpecialtiesSection() {
           WHAT ARE YOU LOOKING FOR?
         </h5>
         <div className="flex flex-wrap items-center justify-between gap-6">
-          <h1 className="font-heading text-ink mb-6 justify-start text-3xl font-bold sm:text-4xl">
+          <h2 className="font-heading text-ink mb-6 justify-start text-3xl font-bold sm:text-4xl">
             Browse by specialty.
-          </h1>
+          </h2>
           <Link
             to="/specialties"
             className="text-primary mb-4 flex items-center justify-end gap-1 text-sm font-semibold hover:underline"
@@ -101,7 +101,7 @@ export default function SpecialtiesSection() {
             Loading specialties...
           </p>
         ) : (
-          specialities.map((specialty, index) => (
+          specialties.map((specialty, index) => (
             <SpecialtyCard
               key={specialty.id}
               //   for mobile version

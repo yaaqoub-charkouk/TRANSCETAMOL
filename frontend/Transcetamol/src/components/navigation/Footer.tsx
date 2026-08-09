@@ -1,10 +1,10 @@
 import { Link } from "react-router";
+import { SiX, SiFacebook, SiInstagram } from "@icons-pack/react-simple-icons";
 import logoImg from "../../assets/svg/logo.svg";
 import Button from "../ui/Button";
-import { SiX, SiFacebook, SiInstagram } from "@icons-pack/react-simple-icons";
 
 export default function Footer() {
-  const handelSubmit = () => {
+  const handleSubmit = () => {
     // TODO: Implement newsletter submission functionality.
   };
   const socialLinks = [
@@ -14,8 +14,8 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="w-full border-t-2 border-gray-100 bg-white py-16 lg:py-24">
-      <div className="mx-auto max-w-7xl bg-white px-6 py-16 lg:px-8 lg:py-24">
+    <footer id="contact" className="w-full border-t-2 border-gray-100 bg-white">
+      <div className="mx-auto max-w-7xl border-b border-gray-100 bg-white px-6 py-16 lg:px-8 lg:py-24">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           <div className="flex flex-col items-start gap-4">
             <Link to="/">
@@ -69,7 +69,7 @@ export default function Footer() {
               className="flex w-full items-center"
               onSubmit={(e) => {
                 e.preventDefault();
-                handelSubmit();
+                handleSubmit();
               }}
             >
               <div className="relative w-full">
@@ -88,6 +88,7 @@ export default function Footer() {
               </div>
               <Button
                 variant="primary"
+                type="submit"
                 size="md"
                 className="shrink-0 rounded-l-none rounded-r-xl"
               >
@@ -110,6 +111,24 @@ export default function Footer() {
             </div>
           </div>
         </div>
+      </div>
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-8 lg:px-8">
+        <div className="text-ink/70 flex items-center justify-start gap-8 text-sm">
+          {["Privacy Policy", "Terms of Service", "Cookie Policy"].map(
+            (item) => (
+              <Link
+                key={item}
+                to={`/${item.replaceAll(" ", "-").toLowerCase()}`}
+                className="hover:text-primary transition-colors"
+              >
+                {item}
+              </Link>
+            ),
+          )}
+        </div>
+        <p className="text-ink/70 text-sm text-center sm:text-right">
+          © {new Date().getFullYear()} Transcetamol. All rights reserved.
+        </p>
       </div>
     </footer>
   );

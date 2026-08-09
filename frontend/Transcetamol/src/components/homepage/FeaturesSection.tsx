@@ -33,7 +33,7 @@ export default function FeaturesSection() {
     },
   ];
   return (
-    <section id="about" className="w-full bg-white py-16 lg:py-24">
+    <section id="features" className="w-full bg-white py-16 lg:py-24">
       <article className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="mb-16 max-w-3xl">
           <h5 className="font-heading text-primary mb-6 text-sm font-bold tracking-widest sm:text-sm">

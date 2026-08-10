@@ -1,8 +1,9 @@
-package transcetamol.medical.dto;
+package transcetamol.medical.dto.consultation;
 
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import transcetamol.medical.dto.external.user_service.DoctorSummaryResponse;
 import transcetamol.medical.enums.ConsultationStatus;
 
 import java.time.LocalDateTime;

@@ -1,4 +1,4 @@
-package transcetamol.medical.dto;
+package transcetamol.medical.dto.medicalFolder;
 
 
 import lombok.AllArgsConstructor;

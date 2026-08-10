@@ -8,13 +8,14 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import transcetamol.medical.dto.ConsultationResponse;
-import transcetamol.medical.dto.PatientMedicalFolderResponse;
-import transcetamol.medical.models.Consultation;
+import transcetamol.medical.dto.consultation.ConsultationResponse;
+import transcetamol.medical.dto.medicalFolder.PatientMedicalFolderResponse;
 import transcetamol.medical.services.MedicalFolderService;
 import org.springframework.data.domain.Pageable;
 import java.util.UUID;
 
+
+// for each registred patient . a medical folder should be created for him CHANGES
 
 @RestController
 @RequestMapping("/api/medical/folders")

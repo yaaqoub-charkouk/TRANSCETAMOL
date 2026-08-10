@@ -25,6 +25,19 @@ services:
       DOCTOR_VERIFICATION_SERVICE_URI: "http://${DOCTOR_VERIFICATION_SERVICE_HOST}:${DOCTOR_VERIFICATION_SERVICE_PORT}"
       ADMINISTRATION_SERVICE_URI: "http://${ADMINISTRATION_SERVICE_HOST}:${ADMINISTRATION_SERVICE_PORT}"
 
+  # Front
+  frontend:
+    build:
+      context: ./frontend/Transcetamol
+      dockerfile: ../Dockerfile
+    container_name: transcetamol-frontend
+    ports:
+      - "4173:4173"
+    depends_on:
+      - gateway
+    networks:
+      - transcetamol
+
   # Postgres config
   postgres:
     image: postgres:16-alpine

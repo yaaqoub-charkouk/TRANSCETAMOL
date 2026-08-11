@@ -1,0 +1,20 @@
+package transcetamol.medical.repositories;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import transcetamol.medical.models.Consultation;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import java.util.UUID;
+
+
+public interface ConsultationRepository
+        extends JpaRepository<Consultation, UUID> {
+
+
+    Page<Consultation> findByMedicalFolderPatientId(
+            UUID patientId,
+            Pageable pageable
+    ); // the method to get all consultations that their medicalfolder.patientId == patientId;
+
+
+}

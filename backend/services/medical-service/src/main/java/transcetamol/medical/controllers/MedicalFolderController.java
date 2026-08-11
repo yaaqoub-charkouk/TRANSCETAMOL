@@ -8,8 +8,10 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import transcetamol.medical.dto.allergy.AllergyResponse;
 import transcetamol.medical.dto.consultation.ConsultationResponse;
 import transcetamol.medical.dto.medicalFolder.PatientMedicalFolderResponse;
+import transcetamol.medical.dto.treatment.TreatmentResponse;
 import transcetamol.medical.services.MedicalFolderService;
 import org.springframework.data.domain.Pageable;
 import java.util.UUID;
@@ -51,6 +53,33 @@ public class MedicalFolderController {
 
         return medicalFolderService.getPatientConsultations(userId, pageable);
     }
+
+    @GetMapping("/me/prescriptions")
+    public  Page<TreatmentResponse>  getMyTreatments(
+            @AuthenticationPrincipal Jwt jwt,
+            Pageable pageable
+    ) {
+
+        UUID    userId = UUID.fromString(jwt.getClaimAsString("userId"));
+
+        return medicalFolderService.getPatientTreatments(userId, pageable);
+    }
+
+
+    @GetMapping("/me/allergies")
+    public  Page<AllergyResponse>   getMyAllergies(
+            @AuthenticationPrincipal Jwt jwt,
+            Pageable pageable
+    ) {
+
+        UUID    userId = UUID.fromString(jwt.getClaimAsString("userId"));
+
+        return medicalFolderService.getPatientAllergies(userId, pageable);
+    }
+
+
+
+
 
 
 }

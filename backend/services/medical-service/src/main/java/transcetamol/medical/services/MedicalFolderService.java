@@ -5,16 +5,22 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import transcetamol.medical.clients.UserServiceClient;
+import transcetamol.medical.dto.allergy.AllergyResponse;
 import transcetamol.medical.dto.consultation.ConsultationResponse;
 import transcetamol.medical.dto.external.user_service.DoctorSummaryBatchRequest;
 import transcetamol.medical.dto.external.user_service.DoctorSummaryResponse;
 import transcetamol.medical.dto.medicalFolder.PatientMedicalFolderResponse;
+import transcetamol.medical.dto.treatment.TreatmentResponse;
 import transcetamol.medical.exceptions.MedicalFolderNotFoundException;
+import transcetamol.medical.models.Allergy;
 import transcetamol.medical.models.Consultation;
 import transcetamol.medical.models.MedicalFolder;
+import transcetamol.medical.models.Treatment;
+import transcetamol.medical.repositories.AllergyRepository;
 import transcetamol.medical.repositories.ConsultationRepository;
 import transcetamol.medical.repositories.MedicalFolderRepository;
 import org.springframework.data.domain.Pageable;
+import transcetamol.medical.repositories.TreatmentRepository;
 
 import java.util.List;
 import java.util.Map;
@@ -27,9 +33,14 @@ import java.util.stream.Collectors;
 @Service
 public class MedicalFolderService {
 
-    private final MedicalFolderRepository   medicalFolderRepository;
-    private final ConsultationRepository    consultationRepository;
     private final UserServiceClient         userServiceClient; // Bean for RestClient
+
+    // repositories
+    private final   MedicalFolderRepository     medicalFolderRepository;
+    private final   ConsultationRepository      consultationRepository;
+    private final   TreatmentRepository         treatmentRepository;
+    private final   AllergyRepository           allergyRepository;
+
 
 //    public MedicalFolderService(MedicalFolderRepository medicalFolderRepository
 //                                , ConsultationRepository consultationRepository) {
@@ -95,6 +106,68 @@ public class MedicalFolderService {
                 )
         );
     }
+
+
+
+    public Page<TreatmentResponse>  getPatientTreatments(
+            UUID        patientId,
+            Pageable    pageable
+    ) {
+
+        Page<Treatment> treatments =
+                treatmentRepository.findByMedicalFolderPatientId(
+                        patientId,
+                        pageable
+                );
+
+        return treatments.map(treatment ->
+                new TreatmentResponse(
+                        treatment.getId(),
+                        treatment.getTitle(),
+                        treatment.getDescription(),
+                        treatment.getStatus(),
+                        treatment.getStartDate(),
+                        treatment.getEndDate(),
+                        treatment.getCurrentInstructions(),
+                        treatment.getDiagnosis() != null
+                                ? treatment.getDiagnosis().getLabel()
+                                : null,
+                        treatment.getCreatedAt(),
+                        treatment.getUpdatedAt()
+                )
+        );
+
+    }
+
+
+    public Page<AllergyResponse>    getPatientAllergies(
+            UUID    patientId,
+            Pageable pageable
+    ) {
+
+        Page<Allergy>   allergies =
+                allergyRepository.findByMedicalFolderPatientId(
+                        patientId,
+                        pageable
+                );
+
+        return allergies.map(allergy ->
+                new AllergyResponse(
+                        allergy.getId(),
+                        allergy.getAllergen(),
+                        allergy.getAllergyType(),
+                        allergy.getReaction(),
+                        allergy.getSeverity(),
+                        allergy.getClinicalStatus(),
+                        allergy.getVerificationStatus(),
+                        allergy.getDiscoveredAt(),
+                        allergy.getNotes()
+                ));
+
+
+    }
+
+
 }
 
 

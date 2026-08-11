@@ -1,5 +1,6 @@
 package transcetamol.medical.models;
 
+import lombok.Getter;
 import transcetamol.medical.enums.TreatmentStatus;
 import jakarta.persistence.*;
 
@@ -8,7 +9,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 
-
+@Getter
 @Entity
 public class Treatment {
 
@@ -41,14 +42,14 @@ public class Treatment {
     @Column(name = "status")
     private TreatmentStatus status;
 
+    @Column(name = "current_instructions")
+    private String currentInstructions;
+
     @Column(name = "start_date")
     private LocalDate startDate;
 
     @Column(name = "end_date")
     private LocalDate endDate;
-
-    @Column(name = "current_instructions")
-    private String currentInstructions;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;

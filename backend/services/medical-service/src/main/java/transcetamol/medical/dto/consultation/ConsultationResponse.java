@@ -26,5 +26,4 @@ public class ConsultationResponse {
 
     private LocalDateTime closedAt;
 
-
 }

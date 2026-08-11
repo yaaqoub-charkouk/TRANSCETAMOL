@@ -2,13 +2,16 @@ package transcetamol.medical.models;
 
 
 import jakarta.persistence.*;
+import lombok.Getter;
 import transcetamol.medical.enums.PrescriptionStatus;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 
+@Getter
 @Entity
 public class Prescription {
 

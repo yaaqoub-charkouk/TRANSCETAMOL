@@ -1,6 +1,7 @@
 package transcetamol.medical.models;
 
 import jakarta.persistence.*;
+import lombok.Getter;
 import transcetamol.medical.enums.AllergyClinicalStatus;
 import transcetamol.medical.enums.AllergyType;
 import transcetamol.medical.enums.AllergyVerificationStatus;
@@ -10,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 
-
+@Getter
 @Entity
 public class Allergy {
 

@@ -4,6 +4,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import transcetamol.medical.models.Consultation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+
+import java.util.Optional;
 import java.util.UUID;
 
 
@@ -15,6 +17,11 @@ public interface ConsultationRepository
             UUID patientId,
             Pageable pageable
     ); // the method to get all consultations that their medicalfolder.patientId == patientId;
+
+
+    Optional<Consultation> findFirstByMedicalFolderPatientIdOrderByStartedAtDesc(
+            UUID patientId
+    );
 
 
 }

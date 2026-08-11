@@ -1,0 +1,26 @@
+package transcetamol.medical.dto.external.user_service;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import transcetamol.medical.enums.external.user_service.ConsultationMode;
+
+import java.util.UUID;
+
+
+@Getter
+@AllArgsConstructor
+public class DoctorPublicResponse {
+
+    private UUID id;
+    private UUID userId;
+    private String firstname;
+    private String lastname;
+    private String specialtyName;
+    private Integer yearsExperience;
+    private String biography;
+    private String officeAddress;
+    private ConsultationMode consultationMode;
+    private UUID profilePictureId;
+
+
+}

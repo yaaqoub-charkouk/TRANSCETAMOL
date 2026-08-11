@@ -1,6 +1,7 @@
 package transcetamol.medical.models;
 
 import jakarta.persistence.*;
+import lombok.Getter;
 import transcetamol.medical.enums.VaccinationStatus;
 
 import java.time.LocalDate;
@@ -9,7 +10,7 @@ import java.util.UUID;
 
 
 
-
+@Getter
 @Entity
 public class Vaccination {
 

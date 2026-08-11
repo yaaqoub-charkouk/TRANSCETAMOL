@@ -1,6 +1,7 @@
 package transcetamol.medical.controllers;
 
 
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -10,8 +11,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import transcetamol.medical.dto.allergy.AllergyResponse;
 import transcetamol.medical.dto.consultation.ConsultationResponse;
+import transcetamol.medical.dto.medicalFolder.MedicalFolderOverviewResponse;
 import transcetamol.medical.dto.medicalFolder.PatientMedicalFolderResponse;
+import transcetamol.medical.dto.medicalReport.MedicalReportResponse;
+import transcetamol.medical.dto.prescription.PrescriptionResponse;
 import transcetamol.medical.dto.treatment.TreatmentResponse;
+import transcetamol.medical.dto.vaccination.VaccinationResponse;
 import transcetamol.medical.services.MedicalFolderService;
 import org.springframework.data.domain.Pageable;
 import java.util.UUID;
@@ -79,7 +84,70 @@ public class MedicalFolderController {
 
 
 
+    @GetMapping("/me/vaccinations")
+    public  Page<VaccinationResponse>   getMyVaccinations(
+            @AuthenticationPrincipal Jwt jwt,
+            Pageable pageable
+    ) {
+
+        UUID userId = UUID.fromString(jwt.getClaimAsString("userId"));
+
+        return medicalFolderService.getPatientVaccinations(userId, pageable);
+    }
 
 
+
+    @GetMapping("/me/reports")
+    public Page<MedicalReportResponse>  getMyMedicalReports(
+            @AuthenticationPrincipal Jwt jwt,
+            Pageable    pageable
+    ) {
+
+        UUID userId = UUID.fromString(jwt.getClaimAsString("userId"));
+
+        return medicalFolderService.getPatientMedicalReports(userId, pageable);
+
+    }
+
+
+
+    @GetMapping("/me/prescriptions")
+    public  Page<PrescriptionResponse>  getMyPrescriptions(
+            @AuthenticationPrincipal Jwt jwt,
+            Pageable    pageable
+    ) {
+
+        UUID    userId = UUID.fromString(jwt.getClaimAsString("userId"));
+
+        return medicalFolderService.getPatientPrescriptions(
+                userId,
+                pageable
+        );
+
+    }
+
+
+    @GetMapping("/me/overview")
+    public MedicalFolderOverviewResponse    getMyMedicalFolderOverview(
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        UUID patientId =
+                UUID.fromString(jwt.getClaimAsString("userId"));
+
+        return medicalFolderService
+                .getPatientMedicalFolderOverview(patientId);
+
+    }
 
 }
+
+
+
+
+
+
+
+
+
+

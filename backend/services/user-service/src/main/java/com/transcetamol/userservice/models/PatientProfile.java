@@ -38,6 +38,10 @@ public class PatientProfile {
     public PatientProfile() {
     }
 
+    public PatientProfile(UUID userId) {
+        this.userId = userId;
+    }
+
     public PatientProfile(UUID userId, BloodType bloodType, String emergencyContactName,
                           String emergencyContactPhone, String emergencyContactRelationship) {
         this.userId = userId;

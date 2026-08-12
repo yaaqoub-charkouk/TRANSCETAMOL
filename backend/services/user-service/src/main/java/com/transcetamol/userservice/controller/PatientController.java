@@ -17,6 +17,14 @@ public class PatientController {
         this.userService = userService;
     }
 
+    @PutMapping("/me/complete-profile")
+    public ResponseEntity<Void> completeProfile(
+            @RequestHeader("X-User-Id") UUID userId,
+            @RequestBody CompletePatientProfileRequest request) {
+        userService.completePatientProfile(userId, request);
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<PatientProfileResponse> getPatientProfile(@PathVariable UUID id) {
         return ResponseEntity.ok(userService.getPatientProfile(id));

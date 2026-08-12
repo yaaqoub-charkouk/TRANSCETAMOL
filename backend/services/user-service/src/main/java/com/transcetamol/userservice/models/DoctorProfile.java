@@ -23,7 +23,7 @@ public class DoctorProfile {
     @Column(name = "specialty_id")
     private UUID specialtyId;
 
-    @Column(name = "license_number", nullable = false, unique = true, length = 100)
+    @Column(name = "license_number", unique = true, length = 100)
     private String licenseNumber;
 
     @Column(name = "years_experience")
@@ -36,7 +36,7 @@ public class DoctorProfile {
     private String officeAddress;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "consultation_mode", nullable = false)
+    @Column(name = "consultation_mode")
     private ConsultationMode consultationMode;
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -46,6 +46,10 @@ public class DoctorProfile {
     private LocalDateTime updatedAt;
 
     public DoctorProfile() {
+    }
+
+    public DoctorProfile(UUID userId) {
+        this.userId = userId;
     }
 
     public DoctorProfile(UUID userId, UUID specialtyId, String licenseNumber,

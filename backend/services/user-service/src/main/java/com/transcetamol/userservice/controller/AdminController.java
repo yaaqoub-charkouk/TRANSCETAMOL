@@ -1,0 +1,26 @@
+package com.transcetamol.userservice.controller;
+
+import com.transcetamol.userservice.dto.CompleteAdminProfileRequest;
+import com.transcetamol.userservice.service.UserService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/admins")
+public class AdminController {
+
+    private final UserService userService;
+
+    public AdminController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @PutMapping("/me/complete-profile")
+    public ResponseEntity<Void> completeProfile(
+            @RequestHeader("X-User-Id") UUID userId,
+            @RequestBody CompleteAdminProfileRequest request) {
+        userService.completeAdminProfile(userId, request);
+        return ResponseEntity.ok().build();
+    }
+}

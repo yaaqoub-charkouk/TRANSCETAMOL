@@ -18,6 +18,14 @@ public class ResponsibleController {
         this.userService = userService;
     }
 
+    @PutMapping("/me/complete-profile")
+    public ResponseEntity<Void> completeProfile(
+            @RequestHeader("X-User-Id") UUID userId,
+            @RequestBody CompleteResponsibleProfileRequest request) {
+        userService.completeResponsibleProfile(userId, request);
+        return ResponseEntity.ok().build();
+    }
+
     @PostMapping("/{id}/patients")
     public ResponseEntity<Void> assignPatient(
             @PathVariable UUID id,

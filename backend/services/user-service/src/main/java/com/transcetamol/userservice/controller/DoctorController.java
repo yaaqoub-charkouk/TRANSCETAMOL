@@ -17,6 +17,14 @@ public class DoctorController {
         this.userService = userService;
     }
 
+    @PutMapping("/me/complete-profile")
+    public ResponseEntity<Void> completeProfile(
+            @RequestHeader("X-User-Id") UUID userId,
+            @RequestBody CompleteDoctorProfileRequest request) {
+        userService.completeDoctorProfile(userId, request);
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping
     public ResponseEntity<List<DoctorPublicResponse>> getAllDoctors() {
         return ResponseEntity.ok(userService.getAllDoctors());

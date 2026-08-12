@@ -17,6 +17,14 @@ public class SecretaryController {
         this.userService = userService;
     }
 
+    @PutMapping("/me/complete-profile")
+    public ResponseEntity<Void> completeProfile(
+            @RequestHeader("X-User-Id") UUID userId,
+            @RequestBody CompleteSecretaryProfileRequest request) {
+        userService.completeSecretaryProfile(userId, request);
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping("/{id}/doctors")
     public ResponseEntity<List<DoctorSecretaryResponse>> getSecretaryDoctors(@PathVariable UUID id) {
         return ResponseEntity.ok(userService.getSecretaryDoctors(id));

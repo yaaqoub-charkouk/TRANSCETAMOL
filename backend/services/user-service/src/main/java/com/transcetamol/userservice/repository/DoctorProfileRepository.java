@@ -13,6 +13,7 @@ public interface DoctorProfileRepository extends JpaRepository<DoctorProfile, UU
     Optional<DoctorProfile> findByUserId(UUID userId);
     boolean existsByUserId(UUID userId);
     boolean existsByLicenseNumber(String licenseNumber);
+    boolean existsByLicenseNumberAndUserIdNot(String licenseNumber, UUID userId);
     List<DoctorProfile> findBySpecialtyId(UUID specialtyId);
     List<DoctorProfile> findByConsultationMode(ConsultationMode mode);
     List<DoctorProfile> findByYearsExperienceGreaterThanEqual(Integer years);

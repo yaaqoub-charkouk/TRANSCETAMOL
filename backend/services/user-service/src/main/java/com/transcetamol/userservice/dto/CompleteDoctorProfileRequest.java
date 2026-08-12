@@ -1,6 +1,5 @@
 package com.transcetamol.userservice.dto;
 
-import com.transcetamol.userservice.models.enums.BloodType;
 import com.transcetamol.userservice.models.enums.ConsultationMode;
 import com.transcetamol.userservice.models.enums.Gender;
 import com.transcetamol.userservice.models.enums.PreferredLanguage;
@@ -8,11 +7,9 @@ import com.transcetamol.userservice.models.enums.PreferredLanguage;
 import java.time.LocalDate;
 import java.util.UUID;
 
-public class CreateUserRequest {
+public class CompleteDoctorProfileRequest {
 
-    private String firstname;
-    private String lastname;
-    private String email;
+    // users table
     private String phoneNumber;
     private Gender gender;
     private LocalDate dateOfBirth;
@@ -22,9 +19,9 @@ public class CreateUserRequest {
     private String country;
     private PreferredLanguage preferredLanguage;
     private String timezone;
-    private String profileType;
+    private UUID profilePictureId;
 
-    // Doctor fields
+    // doctor_profiles table
     private UUID specialtyId;
     private String licenseNumber;
     private Integer yearsExperience;
@@ -32,26 +29,14 @@ public class CreateUserRequest {
     private String officeAddress;
     private ConsultationMode consultationMode;
 
-    // Patient fields
-    private BloodType bloodType;
-    private String emergencyContactName;
-    private String emergencyContactPhone;
-    private String emergencyContactRelationship;
-
-    public CreateUserRequest() {
+    public CompleteDoctorProfileRequest() {
     }
 
-    public CreateUserRequest(String firstname, String lastname, String email, String phoneNumber,
-                             Gender gender, LocalDate dateOfBirth, String addressLine, String city,
-                             String postalCode, String country, PreferredLanguage preferredLanguage,
-                             String timezone, String profileType, UUID specialtyId, String licenseNumber,
-                             Integer yearsExperience, String biography, String officeAddress,
-                             ConsultationMode consultationMode, BloodType bloodType,
-                             String emergencyContactName, String emergencyContactPhone,
-                             String emergencyContactRelationship) {
-        this.firstname = firstname;
-        this.lastname = lastname;
-        this.email = email;
+    public CompleteDoctorProfileRequest(String phoneNumber, Gender gender, LocalDate dateOfBirth,
+                                        String addressLine, String city, String postalCode, String country,
+                                        PreferredLanguage preferredLanguage, String timezone, UUID profilePictureId,
+                                        UUID specialtyId, String licenseNumber, Integer yearsExperience,
+                                        String biography, String officeAddress, ConsultationMode consultationMode) {
         this.phoneNumber = phoneNumber;
         this.gender = gender;
         this.dateOfBirth = dateOfBirth;
@@ -61,41 +46,13 @@ public class CreateUserRequest {
         this.country = country;
         this.preferredLanguage = preferredLanguage;
         this.timezone = timezone;
-        this.profileType = profileType;
+        this.profilePictureId = profilePictureId;
         this.specialtyId = specialtyId;
         this.licenseNumber = licenseNumber;
         this.yearsExperience = yearsExperience;
         this.biography = biography;
         this.officeAddress = officeAddress;
         this.consultationMode = consultationMode;
-        this.bloodType = bloodType;
-        this.emergencyContactName = emergencyContactName;
-        this.emergencyContactPhone = emergencyContactPhone;
-        this.emergencyContactRelationship = emergencyContactRelationship;
-    }
-
-    public String getFirstname() {
-        return firstname;
-    }
-
-    public void setFirstname(String firstname) {
-        this.firstname = firstname;
-    }
-
-    public String getLastname() {
-        return lastname;
-    }
-
-    public void setLastname(String lastname) {
-        this.lastname = lastname;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
     }
 
     public String getPhoneNumber() {
@@ -170,12 +127,12 @@ public class CreateUserRequest {
         this.timezone = timezone;
     }
 
-    public String getProfileType() {
-        return profileType;
+    public UUID getProfilePictureId() {
+        return profilePictureId;
     }
 
-    public void setProfileType(String profileType) {
-        this.profileType = profileType;
+    public void setProfilePictureId(UUID profilePictureId) {
+        this.profilePictureId = profilePictureId;
     }
 
     public UUID getSpecialtyId() {
@@ -224,37 +181,5 @@ public class CreateUserRequest {
 
     public void setConsultationMode(ConsultationMode consultationMode) {
         this.consultationMode = consultationMode;
-    }
-
-    public BloodType getBloodType() {
-        return bloodType;
-    }
-
-    public void setBloodType(BloodType bloodType) {
-        this.bloodType = bloodType;
-    }
-
-    public String getEmergencyContactName() {
-        return emergencyContactName;
-    }
-
-    public void setEmergencyContactName(String emergencyContactName) {
-        this.emergencyContactName = emergencyContactName;
-    }
-
-    public String getEmergencyContactPhone() {
-        return emergencyContactPhone;
-    }
-
-    public void setEmergencyContactPhone(String emergencyContactPhone) {
-        this.emergencyContactPhone = emergencyContactPhone;
-    }
-
-    public String getEmergencyContactRelationship() {
-        return emergencyContactRelationship;
-    }
-
-    public void setEmergencyContactRelationship(String emergencyContactRelationship) {
-        this.emergencyContactRelationship = emergencyContactRelationship;
     }
 }

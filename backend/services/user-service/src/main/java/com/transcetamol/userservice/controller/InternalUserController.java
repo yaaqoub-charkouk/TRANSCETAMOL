@@ -18,8 +18,24 @@ public class InternalUserController {
     }
 
     @PostMapping
-    public ResponseEntity<UUID> createUserProfile(@RequestBody CreateUserRequest request) {
+    public ResponseEntity<UUID> createUserProfile(@RequestBody CreateUserProfileRequest request) {
         return ResponseEntity.ok(userService.createUserProfile(request));
+    }
+
+    @PutMapping("/{id}/email-verification")
+    public ResponseEntity<Void> setEmailVerified(
+            @PathVariable UUID id,
+            @RequestBody SetEmailVerifiedRequest request) {
+        userService.setEmailVerified(id, request.isVerified());
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{id}/phone-verification")
+    public ResponseEntity<Void> setPhoneVerified(
+            @PathVariable UUID id,
+            @RequestBody SetPhoneVerifiedRequest request) {
+        userService.setPhoneVerified(id, request.isVerified());
+        return ResponseEntity.ok().build();
     }
 
     @GetMapping("/{id}")

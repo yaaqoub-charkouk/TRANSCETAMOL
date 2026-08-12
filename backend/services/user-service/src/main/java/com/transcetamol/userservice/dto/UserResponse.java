@@ -2,6 +2,7 @@ package com.transcetamol.userservice.dto;
 
 import com.transcetamol.userservice.models.enums.Gender;
 import com.transcetamol.userservice.models.enums.PreferredLanguage;
+import com.transcetamol.userservice.models.enums.RegistrationStatus;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -23,6 +24,10 @@ public class UserResponse {
     private PreferredLanguage preferredLanguage;
     private String timezone;
     private UUID profilePictureId;
+    private RegistrationStatus registrationStatus;
+    private boolean emailVerified;
+    private boolean phoneVerified;
+    private boolean profileCompleted;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -32,8 +37,9 @@ public class UserResponse {
     public UserResponse(UUID id, String firstname, String lastname, String email, String phoneNumber,
                         Gender gender, LocalDate dateOfBirth, String addressLine, String city,
                         String postalCode, String country, PreferredLanguage preferredLanguage,
-                        String timezone, UUID profilePictureId, LocalDateTime createdAt,
-                        LocalDateTime updatedAt) {
+                        String timezone, UUID profilePictureId, RegistrationStatus registrationStatus,
+                        boolean emailVerified, boolean phoneVerified, boolean profileCompleted,
+                        LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.firstname = firstname;
         this.lastname = lastname;
@@ -48,6 +54,10 @@ public class UserResponse {
         this.preferredLanguage = preferredLanguage;
         this.timezone = timezone;
         this.profilePictureId = profilePictureId;
+        this.registrationStatus = registrationStatus;
+        this.emailVerified = emailVerified;
+        this.phoneVerified = phoneVerified;
+        this.profileCompleted = profileCompleted;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -162,6 +172,38 @@ public class UserResponse {
 
     public void setProfilePictureId(UUID profilePictureId) {
         this.profilePictureId = profilePictureId;
+    }
+
+    public RegistrationStatus getRegistrationStatus() {
+        return registrationStatus;
+    }
+
+    public void setRegistrationStatus(RegistrationStatus registrationStatus) {
+        this.registrationStatus = registrationStatus;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerified;
+    }
+
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
+    }
+
+    public boolean isPhoneVerified() {
+        return phoneVerified;
+    }
+
+    public void setPhoneVerified(boolean phoneVerified) {
+        this.phoneVerified = phoneVerified;
+    }
+
+    public boolean isProfileCompleted() {
+        return profileCompleted;
+    }
+
+    public void setProfileCompleted(boolean profileCompleted) {
+        this.profileCompleted = profileCompleted;
     }
 
     public LocalDateTime getCreatedAt() {

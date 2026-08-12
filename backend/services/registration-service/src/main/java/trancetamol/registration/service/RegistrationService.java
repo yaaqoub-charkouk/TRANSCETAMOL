@@ -2,6 +2,8 @@ package trancetamol.registration.service;
 
 import trancetamol.registration.form.RegistrationForm;
 import trancetamol.registration.mapper.KeycloakMapper;
+
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -14,7 +16,7 @@ public class RegistrationService {
         this.keycloakAdminService = keycloakAdminService;
         this.keycloakMapper = keycloakMapper;
     }
-    public String createUser(RegistrationForm registrationForm){
+    public ResponseEntity<Object> createUser(RegistrationForm registrationForm){
 
         return keycloakAdminService.createUser(keycloakMapper.toDto(registrationForm), registrationForm.getPassword());
     }

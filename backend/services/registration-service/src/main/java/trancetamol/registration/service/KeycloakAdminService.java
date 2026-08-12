@@ -1,6 +1,11 @@
 package trancetamol.registration.service;
 
+
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 // import org.keycloak.admin.client.Keycloak;
@@ -8,11 +13,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+// import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestClientResponseException;
 
-// import trancetamol.registration.config.KeycloakAdminProperties;
+import trancetamol.registration.config.KeycloakAdminProperties;
 import trancetamol.registration.dto.KeycloakFormDto;
 import com.fasterxml.jackson.annotation.JsonProperty;
+
 
 record TokenResponse(
 
@@ -32,55 +39,104 @@ record Password_record(
 @Component
 public class KeycloakAdminService {
 
-    public String createUser(KeycloakFormDto keycloakFormDto, String password){
+    private final KeycloakAdminProperties keycloakAdminProperties;
+
+    public KeycloakAdminService(KeycloakAdminProperties keycloakAdminProperties){
+        this.keycloakAdminProperties = keycloakAdminProperties;
+    }
+
+    private ResponseEntity<Object> handleError(RestClientResponseException e){
+
+
+        HttpStatusCode statusCode = e.getStatusCode();
+
+
+        if (statusCode.value() == 400 || statusCode.value() == 409){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                 .body(Map.of("success", false,
+                                              "message", e.getResponseBodyAsString()
+            ));
+        }
+
+        return ResponseEntity.status(statusCode.value()).body(Map.of("success", false,
+                                                                     "message", "Registration service failed"));
+    }
+
+
+
+    public ResponseEntity<Object> createUser(KeycloakFormDto keycloakFormDto, String password){
 
         // first creating a body for authenticating the client(not the user)
         MultiValueMap<String, String> client_credentials = new LinkedMultiValueMap<>();
 
         client_credentials.add("grant_type", "client_credentials");
-        client_credentials.add("client_id", "registration-service");
-        client_credentials.add("client_secret", "registration-secret");
+        client_credentials.add("client_id", keycloakAdminProperties.clientId());
+        client_credentials.add("client_secret", keycloakAdminProperties.clientSecret());
         //---------
 
         // second is building a client to ask for a token in order to authenticate the client 
         RestClient restClient =  RestClient.builder().build();
 
         //sending an http request
-        ResponseEntity<Void> res = null;
+
+        TokenResponse token = null;
+        ResponseEntity<Void> userCreationRes = null;
         try{
-            TokenResponse token = restClient
+            token = restClient
             .post()
             .uri("http://keycloak:9090/realms/ft_trancetamol/protocol/openid-connect/token")
             .contentType(MediaType.APPLICATION_FORM_URLENCODED)
             .body(client_credentials)
             .retrieve()
             .body(TokenResponse.class);
-    
-            res = restClient.post()
+            
+        }catch(RestClientResponseException e){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success", false, "message", "Registration service failed"));
+        }
+
+        try{
+            userCreationRes = restClient.post()
             .uri("http://keycloak:9090/admin/realms/ft_trancetamol/users")
             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
+            .contentType(MediaType.APPLICATION_JSON)
             .body(keycloakFormDto)
             .retrieve()
             .toBodilessEntity();
+        }catch(RestClientResponseException e){
+            return handleError(e);
+        }
+        
 
-            String location = res.getHeaders().getLocation().toString();
-            String userId = location.substring(location.lastIndexOf("/") + 1);
+        String location = userCreationRes.getHeaders().getLocation().toString();
+        String userId = location.substring(location.lastIndexOf("/") + 1);
 
-            Password_record passRecrd = new Password_record("password", password, false);
-            ResponseEntity<Void> res2 = restClient.put()
+        Password_record passRecrd = new Password_record("password", password, false);
+        try{
+                restClient.put()
                 .uri("http://keycloak:9090/admin/realms/ft_trancetamol/users/" + userId + "/reset-password")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(passRecrd)
                 .retrieve()
                 .toBodilessEntity();
-            
         }catch(RestClientResponseException e){
-            System.out.println(e.getMessage());
-        }
-        catch(Exception e){
-            System.out.println(e.getMessage());
-        }
+            try{
+                restClient.delete()
+                        .uri("http://keycloak:9090/admin/realms/ft_trancetamol/users/" + userId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
+                        .retrieve()
+                        .toBodilessEntity();
+            }catch(RestClientResponseException de){
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
 
-        return res.toString();
+            }
+
+
+            return handleError(e);
+
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("success", true,
+                                                                        "message", "User created successfully",
+                                                                        "userId", userId));
     }
 }

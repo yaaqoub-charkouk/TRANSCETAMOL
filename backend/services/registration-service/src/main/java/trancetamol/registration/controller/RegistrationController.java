@@ -2,6 +2,7 @@ package trancetamol.registration.controller;
 
 import java.util.Map;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,7 +33,13 @@ public class RegistrationController {
     }
 
     @PostMapping("/register")
-    public Map<String, Object> saveInfo(@RequestBody RegistrationForm registrationForm) {
+    public ResponseEntity<Object> saveInfo(@RequestBody RegistrationForm registrationForm) {
+
+
+        return registrationService.createUser(registrationForm);
+    }
+}
+
 
         // //must send to keycloak
         // System.out.println("Username: " + body.getUsername());
@@ -56,11 +63,3 @@ public class RegistrationController {
         //         + body.getDoctorLicenseNumber());
         // System.out.println("Terms accepted: "
         //         + body.isTermsAccepted());
-
-        String res = registrationService.createUser(registrationForm);
-        return Map.of(
-        "success", true,
-        "message", "Registration request received",
-        "username", registrationForm.getUsername());
-    }
-}

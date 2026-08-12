@@ -29,3 +29,6 @@ frontend-service/**
 
 out/*
 out/
+
+node_modules/
+

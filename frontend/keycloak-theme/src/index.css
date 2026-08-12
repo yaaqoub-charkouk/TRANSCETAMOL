@@ -1,0 +1,49 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@900&display=swap");
+@import "tailwindcss";
+
+/*  design template. */
+
+@theme {
+  --color-primary: #4a988e;
+  --color-secondary: #ffff;
+  --color-ink: #1a2421;
+  --color-canvas: #f7f5f0;
+  --color-border: #e4e1da;
+  --color-card: #ffffff;
+
+  --color-status-active-bg: #e6f5f2;
+  --color-status-active-text: #2d7a6f;
+  --color-status-pending-bg: #fef3c7;
+  --color-status-pending-text: #b45309;
+  --color-status-severe-bg: #fee2e2;
+  --color-status-severe-text: #b91c1c;
+
+  --font-sans: "Inter", sans-serif;
+  --font-heading: "Manrope", sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    font-weight: 900;
+  }
+}
+
+@utility glow-bl {
+  background-image: radial-gradient(
+    ellipse 80% 80% at bottom left,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0.12) 45%,
+    transparent 75%
+  );
+}

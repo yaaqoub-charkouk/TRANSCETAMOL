@@ -29,6 +29,3 @@ frontend-service/**
 
 out/*
 out/
-
-# Tests
-**/src/test/

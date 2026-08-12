@@ -2,6 +2,7 @@
   "realm": "ft_trancetamol",
   "enabled": true,
   "accessTokenLifespan": 900,
+  "loginTheme": "trancetamol",
   "clients" : [
     {
       "clientId": "registration-service",

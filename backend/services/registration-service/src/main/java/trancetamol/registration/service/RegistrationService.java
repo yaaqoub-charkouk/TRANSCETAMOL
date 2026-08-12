@@ -16,7 +16,7 @@ public class RegistrationService {
     }
     public String createUser(RegistrationForm registrationForm){
 
-        return keycloakAdminService.createUser(keycloakMapper.toDto(registrationForm));
+        return keycloakAdminService.createUser(keycloakMapper.toDto(registrationForm), registrationForm.getPassword());
     }
 
 }

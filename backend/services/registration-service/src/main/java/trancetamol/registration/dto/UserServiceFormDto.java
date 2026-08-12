@@ -10,10 +10,7 @@ public class UserServiceFormDto {
     private String firstName;
     private String lastName;
     private String phone;
-    private String birthDate;
     private String role = "PATIENT";
-    private String doctorLicenseNumber;
-    private String patientInsuranceNumber;
     private boolean termsAccepted = false;
 
     // --- Getters and Setters ---
@@ -58,13 +55,6 @@ public class UserServiceFormDto {
         this.phone = phone;
     }
 
-    public String getBirthDate() {
-        return birthDate;
-    }
-
-    public void setBirthDate(String birthDate) {
-        this.birthDate = birthDate;
-    }
 
     public String getRole() {
         return role;
@@ -72,22 +62,6 @@ public class UserServiceFormDto {
 
     public void setRole(String role) {
         this.role = role;
-    }
-
-    public String getDoctorLicenseNumber() {
-        return doctorLicenseNumber;
-    }
-
-    public void setDoctorLicenseNumber(String doctorLicenseNumber) {
-        this.doctorLicenseNumber = doctorLicenseNumber;
-    }
-
-    public String getPatientInsuranceNumber() {
-        return patientInsuranceNumber;
-    }
-
-    public void setPatientInsuranceNumber(String patientInsuranceNumber) {
-        this.patientInsuranceNumber = patientInsuranceNumber;
     }
 
     public boolean isTermsAccepted() {

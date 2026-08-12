@@ -1,16 +1,37 @@
 package trancetamol.registration.form;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
 public class RegistrationForm {
+
+    @NotBlank(message = "Username is required")
+    @Size(min = 3, max=30, message = "Number of characters must be 3-30 characters")
+    @Pattern(regexp="^[A-Za-z0-9_]+$", message = "Letters, digits, underscores only")
     private String username;
+
+    @Email(message = "Must be a valid email")
+    @NotBlank(message = "Email is required")
     private String email;
+
+    @Size(min=8, max=64, message = "Password must be 8-64 chars")
+    @NotBlank
     private String password;
+
+    @NotBlank
+    @Pattern(regexp="^[a-zA-Z_]$", message = "letters, underscores only")
     private String firstName;
+    
+    @NotBlank
+    @Pattern(regexp="^[a-zA-Z_]$", message = "letters, underscores only")
     private String lastName;
+
+    @Pattern(regexp="^[+()0-9.\\s\\-]$", message = "Invalid phone number, (+()0-9.- space) only")
+    @NotBlank
     private String phone;
-    private String birthDate;
     private String role = "PATIENT";
-    private String doctorLicenseNumber;
-    private String patientInsuranceNumber;
     private boolean termsAccepted = false;
 
     // --- Getters and Setters ---
@@ -63,13 +84,6 @@ public class RegistrationForm {
         this.phone = phone;
     }
 
-    public String getBirthDate() {
-        return birthDate;
-    }
-
-    public void setBirthDate(String birthDate) {
-        this.birthDate = birthDate;
-    }
 
     public String getRole() {
         return role;
@@ -77,22 +91,6 @@ public class RegistrationForm {
 
     public void setRole(String role) {
         this.role = role;
-    }
-
-    public String getDoctorLicenseNumber() {
-        return doctorLicenseNumber;
-    }
-
-    public void setDoctorLicenseNumber(String doctorLicenseNumber) {
-        this.doctorLicenseNumber = doctorLicenseNumber;
-    }
-
-    public String getPatientInsuranceNumber() {
-        return patientInsuranceNumber;
-    }
-
-    public void setPatientInsuranceNumber(String patientInsuranceNumber) {
-        this.patientInsuranceNumber = patientInsuranceNumber;
     }
 
     public boolean isTermsAccepted() {

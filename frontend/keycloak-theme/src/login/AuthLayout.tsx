@@ -5,6 +5,11 @@ import Button from "../components/ui/Button";
 import type { KcContext } from "./KcContext";
 import { useAuthRole } from "./AuthRoleContext";
 
+import authDefaultBg from "../../public/images/auth-default.jpg";
+import patientBg from "../../public/images/patient-bg.png";
+import doctorBg from "../../public/images/doctor-bg.jpg";
+import secretaryBg from "../../public/images/secretary-bg.png";
+
 export default function AuthLayout({
   children,
   kcContext,
@@ -29,7 +34,7 @@ export default function AuthLayout({
         { label: "Doctors", value: "48" },
         { label: "Satisfaction", value: "98%" },
       ],
-      bgImage: "url('/images/auth-default.jpg')",
+      bgImage: `url(${authDefaultBg})`,
     },
     patient: {
       title: "Take control of your health journey.",
@@ -40,7 +45,7 @@ export default function AuthLayout({
         { label: "Bookings", value: "15k+" },
         { label: "Satisfaction", value: "98%" },
       ],
-      bgImage: "url('/images/patient-bg.png')",
+      bgImage: `url(${patientBg})`,
     },
     doctor: {
       title: "Focus on care, not paperwork.",
@@ -51,7 +56,7 @@ export default function AuthLayout({
         { label: "Time Saved", value: "12hrs/wk" },
         { label: "Accuracy", value: "99%" },
       ],
-      bgImage: "url('/images/doctor-bg.jpg')",
+      bgImage: `url(${doctorBg})`,
     },
     secretary: {
       title: "Master the front desk.",
@@ -62,7 +67,7 @@ export default function AuthLayout({
         { label: "Efficiency", value: "+40%" },
         { label: "Errors", value: "-80%" },
       ],
-      bgImage: "url('/images/secretary-bg.png')",
+      bgImage: `url(${secretaryBg})`,
     },
   };
   const isRegister = pageId === "register.ftl";

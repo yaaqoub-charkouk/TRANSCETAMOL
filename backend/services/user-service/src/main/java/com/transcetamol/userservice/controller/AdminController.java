@@ -1,4 +1,4 @@
-git package com.transcetamol.userservice.controller;
+package com.transcetamol.userservice.controller;
 
 import com.transcetamol.userservice.dto.CompleteAdminProfileRequest;
 import com.transcetamol.userservice.service.UserService;

@@ -2,6 +2,7 @@ package com.transcetamol.userservice.controller;
 
 import com.transcetamol.userservice.dto.*;
 import com.transcetamol.userservice.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -30,7 +31,7 @@ public class UserController {
     @PutMapping("/me")
     public ResponseEntity<UserResponse> updateMyProfile(
             @RequestHeader("X-User-Id") UUID userId,
-            @RequestBody UpdateUserRequest request) {
+            @RequestBody @Valid UpdateUserRequest request) {
         return ResponseEntity.ok(userService.updateUserProfile(userId, request));
     }
 

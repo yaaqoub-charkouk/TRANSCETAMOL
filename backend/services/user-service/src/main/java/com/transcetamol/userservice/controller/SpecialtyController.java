@@ -2,6 +2,7 @@ package com.transcetamol.userservice.controller;
 
 import com.transcetamol.userservice.dto.*;
 import com.transcetamol.userservice.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -28,7 +29,7 @@ public class SpecialtyController {
     }
 
     @PostMapping
-    public ResponseEntity<SpecialtyResponse> createSpecialty(@RequestBody CreateSpecialtyRequest request) {
+    public ResponseEntity<SpecialtyResponse> createSpecialty(@Valid @RequestBody CreateSpecialtyRequest request) {
         return ResponseEntity.ok(userService.createSpecialty(request));
     }
 }

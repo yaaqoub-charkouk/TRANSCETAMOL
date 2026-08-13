@@ -32,3 +32,5 @@ out/
 
 node_modules/
 
+# Tests
+**/src/test/

@@ -1,0 +1,19 @@
+
+/* For example: */
+
+.login-pf body {
+    background: #f5f7fb;
+}
+
+.card-pf {
+    border-radius: 16px;
+    box-shadow: none;
+}
+
+#kc-login {
+    border-radius: 8px;
+}
+
+#kc-form-login input {
+    border-radius: 8px;
+}

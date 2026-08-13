@@ -2,6 +2,7 @@ package com.transcetamol.userservice.controller;
 
 import com.transcetamol.userservice.dto.*;
 import com.transcetamol.userservice.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -18,8 +19,24 @@ public class InternalUserController {
     }
 
     @PostMapping
-    public ResponseEntity<UUID> createUserProfile(@RequestBody CreateUserRequest request) {
+    public ResponseEntity<UUID> createUserProfile(@Valid @RequestBody CreateUserProfileRequest request) {
         return ResponseEntity.ok(userService.createUserProfile(request));
+    }
+
+    @PutMapping("/{id}/email-verification")
+    public ResponseEntity<Void> setEmailVerified(
+            @PathVariable UUID id,
+            @RequestBody SetEmailVerifiedRequest request) {
+        userService.setEmailVerified(id, request.isVerified());
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{id}/phone-verification")
+    public ResponseEntity<Void> setPhoneVerified(
+            @PathVariable UUID id,
+            @RequestBody SetPhoneVerifiedRequest request) {
+        userService.setPhoneVerified(id, request.isVerified());
+        return ResponseEntity.ok().build();
     }
 
     @GetMapping("/{id}")

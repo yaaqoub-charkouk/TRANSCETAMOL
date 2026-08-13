@@ -255,23 +255,6 @@ public class FileService {
         }
     }
 
-    private String computeChecksum(Path filePath) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] fileBytes = Files.readAllBytes(filePath);
-            byte[] hash = digest.digest(fileBytes);
-            StringBuilder hexString = new StringBuilder();
-            for (byte b : hash) {
-                String hex = Integer.toHexString(0xff & b);
-                if (hex.length() == 1) hexString.append('0');
-                hexString.append(hex);
-            }
-            return hexString.toString();
-        } catch (NoSuchAlgorithmException | IOException e) {
-            throw new FileValidationException("Failed to compute file checksum", e);
-        }
-    }
-
     private String getExtension(String filename) {
         if (filename == null || !filename.contains(".")) {
             return "";

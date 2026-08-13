@@ -6,7 +6,7 @@ spring:
     name: file-service
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/transcetamol
+    url: jdbc:postgresql://localhost:5434/file_db
     username: transcetamol
     password: changeme_in_production
     driver-class-name: org.postgresql.Driver

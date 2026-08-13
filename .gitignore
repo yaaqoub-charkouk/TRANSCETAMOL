@@ -30,5 +30,7 @@ frontend-service/**
 out/*
 out/
 
+node_modules/
+
 # Tests
 **/src/test/

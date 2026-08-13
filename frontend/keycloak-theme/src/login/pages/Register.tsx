@@ -4,7 +4,7 @@ import type { UserProfileFormFieldsProps } from "keycloakify/login/UserProfileFo
 import type { KcContext } from "../KcContext";
 import type { I18n } from "../i18n";
 import { useAuthRole } from "../AuthRoleContext";
-import RegisterForm from "./RegisterForm";
+import RegisterForm from "../../components/RegisterForm";
 
 export type RegisterProps = PageProps<
   Extract<KcContext, { pageId: "register.ftl" }>,

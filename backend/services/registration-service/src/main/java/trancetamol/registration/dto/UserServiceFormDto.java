@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class UserServiceFormDto {
     
+    private String userId;
     private String username;
     private String email;
     private String firstName;
@@ -15,6 +16,14 @@ public class UserServiceFormDto {
 
     // --- Getters and Setters ---
 
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserUserId(String userId) {
+        this.userId = userId;
+    }
+    
     public String getUsername() {
         return username;
     }

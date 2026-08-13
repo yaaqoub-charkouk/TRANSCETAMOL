@@ -35,6 +35,10 @@ record Password_record(
 
 ) {}
 
+record RealmRole(String id, String name){
+
+}
+
 
 @Component
 public class KeycloakAdminService {
@@ -93,7 +97,7 @@ public class KeycloakAdminService {
         }catch(RestClientResponseException e){
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success", false, "message", "Registration service failed"));
         }
-
+        //Creating the user
         try{
             userCreationRes = restClient.post()
             .uri("http://keycloak:9090/admin/realms/ft_trancetamol/users")
@@ -110,6 +114,7 @@ public class KeycloakAdminService {
         String location = userCreationRes.getHeaders().getLocation().toString();
         String userId = location.substring(location.lastIndexOf("/") + 1);
 
+        // setting the password
         Password_record passRecrd = new Password_record("password", password, false);
         try{
                 restClient.put()
@@ -119,7 +124,9 @@ public class KeycloakAdminService {
                 .body(passRecrd)
                 .retrieve()
                 .toBodilessEntity();
-        }catch(RestClientResponseException e){
+        }
+        catch(RestClientResponseException e)
+        {
             try{
                 restClient.delete()
                         .uri("http://keycloak:9090/admin/realms/ft_trancetamol/users/" + userId)
@@ -130,13 +137,25 @@ public class KeycloakAdminService {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
 
             }
-
-
             return handleError(e);
+        }
+
+        try{
+            RealmRole realmRole = restClient.get()
+            .uri("http://keycloak:9090/admin/realms/ft_trancetamol/roles/" + keycloakFormDto.getRole())
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
+            .retrieve()
+            .body(RealmRole.class);            
+        }
+        catch(RestClientResponseException e){
 
         }
+
+
+
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("success", true,
                                                                         "message", "User created successfully",
                                                                         "userId", userId));
     }
+
 }

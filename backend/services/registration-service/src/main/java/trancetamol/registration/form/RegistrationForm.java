@@ -31,7 +31,10 @@ public class RegistrationForm {
     @Pattern(regexp="^[+()0-9.\\s\\-]$", message = "Invalid phone number, (+()0-9.- space) only")
     @NotBlank
     private String phone;
-    private String role = "PATIENT";
+
+    // validating the role
+    @NotBlank
+    private String role;
     private boolean termsAccepted = false;
 
     // --- Getters and Setters ---

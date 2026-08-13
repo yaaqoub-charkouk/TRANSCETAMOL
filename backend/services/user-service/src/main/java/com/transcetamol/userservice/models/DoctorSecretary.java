@@ -2,9 +2,16 @@ package com.transcetamol.userservice.models;
 
 import com.transcetamol.userservice.models.enums.DoctorSecretaryStatus;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+@Getter
+@Setter
+@NoArgsConstructor
 @Entity
 @Table(name = "doctor_secretaries", indexes = {
     @Index(name = "idx_ds_secretary_id", columnList = "secretary_id")
@@ -30,9 +37,6 @@ public class DoctorSecretary {
     @Column(name = "ended_at")
     private LocalDateTime endedAt;
 
-    public DoctorSecretary() {
-    }
-
     public DoctorSecretary(UUID doctorId, UUID secretaryId, DoctorSecretaryStatus status,
                            LocalDateTime endedAt) {
         this.doctorId = doctorId;
@@ -44,45 +48,5 @@ public class DoctorSecretary {
     @PrePersist
     protected void onCreate() {
         this.assignedAt = LocalDateTime.now();
-    }
-
-    public UUID getDoctorId() {
-        return doctorId;
-    }
-
-    public void setDoctorId(UUID doctorId) {
-        this.doctorId = doctorId;
-    }
-
-    public UUID getSecretaryId() {
-        return secretaryId;
-    }
-
-    public void setSecretaryId(UUID secretaryId) {
-        this.secretaryId = secretaryId;
-    }
-
-    public DoctorSecretaryStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(DoctorSecretaryStatus status) {
-        this.status = status;
-    }
-
-    public LocalDateTime getAssignedAt() {
-        return assignedAt;
-    }
-
-    public void setAssignedAt(LocalDateTime assignedAt) {
-        this.assignedAt = assignedAt;
-    }
-
-    public LocalDateTime getEndedAt() {
-        return endedAt;
-    }
-
-    public void setEndedAt(LocalDateTime endedAt) {
-        this.endedAt = endedAt;
     }
 }

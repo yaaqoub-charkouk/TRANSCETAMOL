@@ -1,7 +1,8 @@
-package com.transcetamol.userservice.controller;
+git package com.transcetamol.userservice.controller;
 
 import com.transcetamol.userservice.dto.CompleteAdminProfileRequest;
 import com.transcetamol.userservice.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
@@ -19,7 +20,7 @@ public class AdminController {
     @PutMapping("/me/complete-profile")
     public ResponseEntity<Void> completeProfile(
             @RequestHeader("X-User-Id") UUID userId,
-            @RequestBody CompleteAdminProfileRequest request) {
+            @RequestBody @Valid CompleteAdminProfileRequest request) {
         userService.completeAdminProfile(userId, request);
         return ResponseEntity.ok().build();
     }

@@ -2,6 +2,7 @@ package com.transcetamol.userservice.controller;
 
 import com.transcetamol.userservice.dto.*;
 import com.transcetamol.userservice.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -18,7 +19,7 @@ public class InternalUserController {
     }
 
     @PostMapping
-    public ResponseEntity<UUID> createUserProfile(@RequestBody CreateUserProfileRequest request) {
+    public ResponseEntity<UUID> createUserProfile(@Valid @RequestBody CreateUserProfileRequest request) {
         return ResponseEntity.ok(userService.createUserProfile(request));
     }
 

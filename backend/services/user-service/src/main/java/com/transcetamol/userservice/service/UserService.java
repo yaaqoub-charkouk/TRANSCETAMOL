@@ -9,6 +9,7 @@ import com.transcetamol.userservice.models.enums.Gender;
 import com.transcetamol.userservice.models.enums.PreferredLanguage;
 import com.transcetamol.userservice.models.enums.RegistrationStatus;
 import com.transcetamol.userservice.models.enums.ResponsibleRelationship;
+import com.transcetamol.userservice.models.enums.Role;
 import com.transcetamol.userservice.exception.DuplicateResourceException;
 import com.transcetamol.userservice.exception.UserNotFoundException;
 import com.transcetamol.userservice.exception.UserValidationException;
@@ -20,7 +21,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -62,9 +62,6 @@ public class UserService {
 
     // ==================== USER PROFILE MANAGEMENT ====================
 
-    private static final Set<String> ROLE_TYPES = Set.of(
-            "DOCTOR", "PATIENT", "RESPONSIBLE", "SECRETARY", "ADMIN");
-
     @Transactional
     public UUID createUserProfile(CreateUserProfileRequest request) {
         validateCreateUserRequest(request);
@@ -78,8 +75,8 @@ public class UserService {
 
         User user = new User();
         user.setId(request.getUserId());
-        user.setFirstname(request.getFirstName());
-        user.setLastname(request.getLastName());
+        user.setFirstname(trimToNull(request.getFirstName()));
+        user.setLastname(trimToNull(request.getLastName()));
         user.setEmail(request.getEmail());
         user.setRegistrationStatus(RegistrationStatus.PENDING);
         user.setEmailVerified(false);
@@ -88,29 +85,26 @@ public class UserService {
 
         userRepository.save(user);
 
-        switch (request.getRole().toUpperCase()) {
-            case "DOCTOR":
+        switch (request.getRole()) {
+            case DOCTOR:
                 doctorProfileRepository.save(new DoctorProfile(user.getId()));
                 break;
 
-            case "PATIENT":
+            case PATIENT:
                 patientProfileRepository.save(new PatientProfile(user.getId()));
                 break;
 
-            case "RESPONSIBLE":
+            case RESPONSIBLE:
                 responsibleProfileRepository.save(new ResponsibleProfile(user.getId()));
                 break;
 
-            case "SECRETARY":
+            case SECRETARY:
                 secretaryProfileRepository.save(new SecretaryProfile(user.getId()));
                 break;
 
-            case "ADMIN":
+            case ADMIN:
                 adminProfileRepository.save(new AdminProfile(user.getId()));
                 break;
-
-            default:
-                throw new UserValidationException("Invalid role: " + request.getRole());
         }
 
         return user.getId();
@@ -120,21 +114,19 @@ public class UserService {
         if (request.getUserId() == null) {
             throw new UserValidationException("User ID is required");
         }
-        if (request.getRole() == null || request.getRole().isBlank()) {
+        if (request.getRole() == null) {
             throw new UserValidationException("Role is required");
-        }
-        if (!ROLE_TYPES.contains(request.getRole().toUpperCase())) {
-            throw new UserValidationException("Invalid role: " + request.getRole());
-        }
-        if (request.getFirstName() == null || request.getFirstName().isBlank()) {
-            throw new UserValidationException("First name is required");
-        }
-        if (request.getLastName() == null || request.getLastName().isBlank()) {
-            throw new UserValidationException("Last name is required");
         }
         if (request.getEmail() == null || request.getEmail().isBlank()) {
             throw new UserValidationException("Email is required");
         }
+    }
+
+    private String trimToNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 
     // ==================== REGISTRATION STATUS ====================

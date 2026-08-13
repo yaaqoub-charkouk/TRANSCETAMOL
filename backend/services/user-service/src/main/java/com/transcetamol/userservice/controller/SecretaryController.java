@@ -2,6 +2,7 @@ package com.transcetamol.userservice.controller;
 
 import com.transcetamol.userservice.dto.*;
 import com.transcetamol.userservice.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -20,7 +21,7 @@ public class SecretaryController {
     @PutMapping("/me/complete-profile")
     public ResponseEntity<Void> completeProfile(
             @RequestHeader("X-User-Id") UUID userId,
-            @RequestBody CompleteSecretaryProfileRequest request) {
+            @RequestBody @Valid CompleteSecretaryProfileRequest request) {
         userService.completeSecretaryProfile(userId, request);
         return ResponseEntity.ok().build();
     }

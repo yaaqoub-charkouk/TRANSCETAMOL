@@ -3,6 +3,7 @@ package com.transcetamol.userservice.controller;
 import com.transcetamol.userservice.dto.*;
 import com.transcetamol.userservice.models.enums.ResponsibleRelationship;
 import com.transcetamol.userservice.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -21,7 +22,7 @@ public class ResponsibleController {
     @PutMapping("/me/complete-profile")
     public ResponseEntity<Void> completeProfile(
             @RequestHeader("X-User-Id") UUID userId,
-            @RequestBody CompleteResponsibleProfileRequest request) {
+            @RequestBody @Valid CompleteResponsibleProfileRequest request) {
         userService.completeResponsibleProfile(userId, request);
         return ResponseEntity.ok().build();
     }

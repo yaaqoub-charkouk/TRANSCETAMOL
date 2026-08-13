@@ -1,7 +1,7 @@
-import Button from "../../components/ui/Button";
-import Input from "../../components/ui/Input";
-import type { UserRole } from "../AuthRoleContext";
-import type { KcContext } from "../KcContext";
+import Button from "./ui/Button";
+import Input from "./ui/Input";
+import type { UserRole } from "../login/AuthRoleContext";
+import type { KcContext } from "../login/KcContext";
 import { Calendar, Stethoscope, User, type LucideIcon } from "lucide-react";
 
 interface RegisterFormProps {

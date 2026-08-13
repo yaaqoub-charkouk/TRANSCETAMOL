@@ -2,23 +2,8 @@
   "realm": "ft_trancetamol",
   "enabled": true,
   "accessTokenLifespan": 900,
+  "loginTheme": "trancetamol",
   "clients" : [
-    {
-      "clientId": "file-service",
-      "enabled": true,
-
-      "secret": "file-secret",
-      "publicClient": false,
-      "serviceAccountsEnabled": true
-    },
-    {
-      "clientId": "appointment-service",
-      "enabled": true,
-
-      "secret": "appointment-secret",
-      "serviceAccountsEnabled": true,
-      "publicClient": false
-    },
     {
       "clientId": "registration-service",
       "enabled": true,
@@ -34,6 +19,36 @@
 
       "redirectUris": ["http://localhost:5173/*"],
       "webOrigins": ["http://localhost:5173"]
+    },
+    {
+      "clientId": "file-service",
+      "enabled": true,
+
+      "secret": "file-secret",
+      "publicClient": false,
+      "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "appointment-service",
+      "enabled": true,
+
+      "secret": "appointment-secret",
+      "serviceAccountsEnabled": true,
+      "publicClient": false
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-registration-service",
+      "enabled": true,
+      "serviceAccountClientId": "registration-service",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "query-users"
+        ]
+      }
     }
   ],
   "roles": {

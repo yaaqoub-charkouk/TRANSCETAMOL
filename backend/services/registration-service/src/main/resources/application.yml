@@ -10,3 +10,10 @@ spring:
       resourceserver:
         jwt:
           jwk-set-uri: http://keycloak:9090/realms/ft_trancetamol
+
+keycloak:
+  admin:
+    server-url: http://keycloak:9090
+    realm: ft_trancetamol
+    client-Id: registration-service
+    client-secret: registration-secret

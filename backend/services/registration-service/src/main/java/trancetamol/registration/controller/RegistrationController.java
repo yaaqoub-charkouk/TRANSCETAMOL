@@ -35,7 +35,6 @@ public class RegistrationController {
     @PostMapping("/register")
     public ResponseEntity<Object> saveInfo(@RequestBody RegistrationForm registrationForm) {
 
-
         return registrationService.createUser(registrationForm);
     }
 }

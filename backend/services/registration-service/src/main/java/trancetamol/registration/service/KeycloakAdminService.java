@@ -1,6 +1,7 @@
 package trancetamol.registration.service;
 
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -8,16 +9,16 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-// import org.keycloak.admin.client.Keycloak;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
-// import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestClientResponseException;
 
 import trancetamol.registration.config.KeycloakAdminProperties;
 import trancetamol.registration.dto.KeycloakFormDto;
+import trancetamol.registration.form.RegistrationForm;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 
@@ -68,7 +69,7 @@ public class KeycloakAdminService {
 
 
 
-    public ResponseEntity<Object> createUser(KeycloakFormDto keycloakFormDto, String password){
+    public ResponseEntity<Object> createUser(KeycloakFormDto keycloakFormDto, RegistrationForm registrationForm){
 
         // first creating a body for authenticating the client(not the user)
         MultiValueMap<String, String> client_credentials = new LinkedMultiValueMap<>();
@@ -115,7 +116,7 @@ public class KeycloakAdminService {
         String userId = location.substring(location.lastIndexOf("/") + 1);
 
         // setting the password
-        Password_record passRecrd = new Password_record("password", password, false);
+        Password_record passRecrd = new Password_record("password", registrationForm.getPassword(), false);
         try{
                 restClient.put()
                 .uri("http://keycloak:9090/admin/realms/ft_trancetamol/users/" + userId + "/reset-password")
@@ -140,17 +141,35 @@ public class KeycloakAdminService {
             return handleError(e);
         }
 
+        // getting role realm
+        RealmRole realmRole = null;
         try{
-            RealmRole realmRole = restClient.get()
-            .uri("http://keycloak:9090/admin/realms/ft_trancetamol/roles/" + keycloakFormDto.getRole())
+            System.out.println("-#####----->>>" + registrationForm.getRole());
+            realmRole = restClient.get()
+            .uri("http://keycloak:9090/admin/realms/ft_trancetamol/roles/" + registrationForm.getRole())
             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
             .retrieve()
             .body(RealmRole.class);            
         }
         catch(RestClientResponseException e){
-
+            System.out.println(e.getMessage());
+            System.out.println(e.getResponseBodyAsString());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success", false,
+                                                                                        "message", "Registration service failed."));
         }
 
+        // assigning the role to the user
+        try {
+            restClient.post()
+            .uri("http://keycloak:9090/admin/realms/ft_trancetamol/users/" + userId + "/role-mappings/realm")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(List.of(realmRole))
+            .retrieve()
+            .toBodilessEntity();
+        } catch (RestClientResponseException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success",false, "message", "Registration service failed to assign role"));
+        }
 
 
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("success", true,

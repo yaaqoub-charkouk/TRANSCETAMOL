@@ -2,9 +2,16 @@ package com.transcetamol.userservice.models;
 
 import com.transcetamol.userservice.models.enums.ConsultationMode;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+@Getter
+@Setter
+@NoArgsConstructor
 @Entity
 @Table(name = "doctor_profiles", indexes = {
     @Index(name = "idx_doctors_specialty", columnList = "specialty_id"),
@@ -23,7 +30,7 @@ public class DoctorProfile {
     @Column(name = "specialty_id")
     private UUID specialtyId;
 
-    @Column(name = "license_number", nullable = false, unique = true, length = 100)
+    @Column(name = "license_number", unique = true, length = 100)
     private String licenseNumber;
 
     @Column(name = "years_experience")
@@ -36,7 +43,7 @@ public class DoctorProfile {
     private String officeAddress;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "consultation_mode", nullable = false)
+    @Column(name = "consultation_mode")
     private ConsultationMode consultationMode;
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -45,7 +52,8 @@ public class DoctorProfile {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    public DoctorProfile() {
+    public DoctorProfile(UUID userId) {
+        this.userId = userId;
     }
 
     public DoctorProfile(UUID userId, UUID specialtyId, String licenseNumber,
@@ -69,85 +77,5 @@ public class DoctorProfile {
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public UUID getUserId() {
-        return userId;
-    }
-
-    public void setUserId(UUID userId) {
-        this.userId = userId;
-    }
-
-    public UUID getSpecialtyId() {
-        return specialtyId;
-    }
-
-    public void setSpecialtyId(UUID specialtyId) {
-        this.specialtyId = specialtyId;
-    }
-
-    public String getLicenseNumber() {
-        return licenseNumber;
-    }
-
-    public void setLicenseNumber(String licenseNumber) {
-        this.licenseNumber = licenseNumber;
-    }
-
-    public Integer getYearsExperience() {
-        return yearsExperience;
-    }
-
-    public void setYearsExperience(Integer yearsExperience) {
-        this.yearsExperience = yearsExperience;
-    }
-
-    public String getBiography() {
-        return biography;
-    }
-
-    public void setBiography(String biography) {
-        this.biography = biography;
-    }
-
-    public String getOfficeAddress() {
-        return officeAddress;
-    }
-
-    public void setOfficeAddress(String officeAddress) {
-        this.officeAddress = officeAddress;
-    }
-
-    public ConsultationMode getConsultationMode() {
-        return consultationMode;
-    }
-
-    public void setConsultationMode(ConsultationMode consultationMode) {
-        this.consultationMode = consultationMode;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
     }
 }

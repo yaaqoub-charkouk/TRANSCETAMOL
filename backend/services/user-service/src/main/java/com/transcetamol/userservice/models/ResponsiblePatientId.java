@@ -1,37 +1,22 @@
 package com.transcetamol.userservice.models;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class ResponsiblePatientId implements Serializable {
 
     private UUID responsibleId;
     private UUID patientId;
-
-    public ResponsiblePatientId() {
-    }
-
-    public ResponsiblePatientId(UUID responsibleId, UUID patientId) {
-        this.responsibleId = responsibleId;
-        this.patientId = patientId;
-    }
-
-    public UUID getResponsibleId() {
-        return responsibleId;
-    }
-
-    public void setResponsibleId(UUID responsibleId) {
-        this.responsibleId = responsibleId;
-    }
-
-    public UUID getPatientId() {
-        return patientId;
-    }
-
-    public void setPatientId(UUID patientId) {
-        this.patientId = patientId;
-    }
 
     @Override
     public boolean equals(Object o) {

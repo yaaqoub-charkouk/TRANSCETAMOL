@@ -6,7 +6,7 @@ spring:
     name: administration-service
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/transcetamol
+    url: jdbc:postgresql://localhost:5437/administration_db
     username: transcetamol
     password: changeme_in_production
     driver-class-name: org.postgresql.Driver

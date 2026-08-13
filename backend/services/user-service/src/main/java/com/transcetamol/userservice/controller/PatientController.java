@@ -2,6 +2,7 @@ package com.transcetamol.userservice.controller;
 
 import com.transcetamol.userservice.dto.*;
 import com.transcetamol.userservice.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -17,6 +18,14 @@ public class PatientController {
         this.userService = userService;
     }
 
+    @PutMapping("/me/complete-profile")
+    public ResponseEntity<Void> completeProfile(
+            @RequestHeader("X-User-Id") UUID userId,
+            @RequestBody @Valid CompletePatientProfileRequest request) {
+        userService.completePatientProfile(userId, request);
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<PatientProfileResponse> getPatientProfile(@PathVariable UUID id) {
         return ResponseEntity.ok(userService.getPatientProfile(id));
@@ -25,7 +34,7 @@ public class PatientController {
     @PutMapping("/{id}")
     public ResponseEntity<Void> updatePatientProfile(
             @PathVariable UUID id,
-            @RequestBody UpdatePatientProfileRequest request) {
+            @RequestBody @Valid UpdatePatientProfileRequest request) {
         userService.updatePatientProfile(id, request);
         return ResponseEntity.ok().build();
     }

@@ -1,0 +1,37 @@
+package com.transcetamol.userservice.dto;
+
+import com.transcetamol.userservice.models.enums.PreferredLanguage;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@ToString
+public class UpdateUserRequest {
+
+    @Size(max = 100, message = "First name must not exceed 100 characters")
+    private String firstname;
+    @Size(max = 100, message = "Last name must not exceed 100 characters")
+    private String lastname;
+    @Size(max = 30, message = "Phone number must not exceed 30 characters")
+    private String phoneNumber;
+    @Size(max = 255, message = "Address must not exceed 255 characters")
+    private String addressLine;
+    @Size(max = 100, message = "City must not exceed 100 characters")
+    private String city;
+    @Size(max = 30, message = "Postal code must not exceed 30 characters")
+    private String postalCode;
+    @Size(max = 100, message = "Country must not exceed 100 characters")
+    private String country;
+    private PreferredLanguage preferredLanguage;
+    @Size(max = 50, message = "Timezone must not exceed 50 characters")
+    private String timezone;
+}

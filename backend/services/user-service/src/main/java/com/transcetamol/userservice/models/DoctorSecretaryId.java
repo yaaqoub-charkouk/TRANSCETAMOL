@@ -1,37 +1,22 @@
 package com.transcetamol.userservice.models;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class DoctorSecretaryId implements Serializable {
 
     private UUID doctorId;
     private UUID secretaryId;
-
-    public DoctorSecretaryId() {
-    }
-
-    public DoctorSecretaryId(UUID doctorId, UUID secretaryId) {
-        this.doctorId = doctorId;
-        this.secretaryId = secretaryId;
-    }
-
-    public UUID getDoctorId() {
-        return doctorId;
-    }
-
-    public void setDoctorId(UUID doctorId) {
-        this.doctorId = doctorId;
-    }
-
-    public UUID getSecretaryId() {
-        return secretaryId;
-    }
-
-    public void setSecretaryId(UUID secretaryId) {
-        this.secretaryId = secretaryId;
-    }
 
     @Override
     public boolean equals(Object o) {

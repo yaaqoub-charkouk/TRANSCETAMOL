@@ -25,6 +25,18 @@ services:
       DOCTOR_VERIFICATION_SERVICE_URI: "http://${DOCTOR_VERIFICATION_SERVICE_HOST}:${DOCTOR_VERIFICATION_SERVICE_PORT}"
       ADMINISTRATION_SERVICE_URI: "http://${ADMINISTRATION_SERVICE_HOST}:${ADMINISTRATION_SERVICE_PORT}"
 
+ # Front
+  frontend:
+    build:
+      context: ./frontend/Transcetamol
+      dockerfile: ../Dockerfile
+    container_name: transcetamol-frontend
+    ports:
+      - "4173:4173"
+    depends_on:
+      - gateway
+    networks:
+      - transcetamol
 
   medical-service:
     build:
@@ -72,28 +84,6 @@ services:
       - "${MEDICAL_DB_PORT}:5432"
 
 
-
-  # Postgres config
-  postgres:
-    image: postgres:16-alpine
-    container_name: transcetamol-postgres
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    ports:
-      - "${POSTGRES_PORT}:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    networks:
-      - transcetamol
-    healthcheck:
-      # that for test if database is ready
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
   # File service config (upload and download files we need)
   file-service:
     build:
@@ -106,18 +96,37 @@ services:
     ports:
       - "${FILE_SERVICE_PORT}:8081"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${FILE_DB_HOST}:5432/${FILE_DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${FILE_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${FILE_DB_PASSWORD}
       APP_FILE_STORAGE_PATH: /storage
       JWT_SECRET: ${JWT_SECRET}
     volumes:
       - ./storage:/storage
     depends_on:
-      postgres:
+      file-db:
         condition: service_healthy
     networks:
       - transcetamol
+
+  file-db:
+    image: postgres:16-alpine
+    container_name: ${FILE_DB_HOST}
+    environment:
+      POSTGRES_DB: ${FILE_DB_NAME}
+      POSTGRES_USER: ${FILE_DB_USER}
+      POSTGRES_PASSWORD: ${FILE_DB_PASSWORD}
+    ports:
+      - "${FILE_DB_PORT}:5432"
+    volumes:
+      - file-db-data:/var/lib/postgresql/data
+    networks:
+      - transcetamol
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${FILE_DB_USER} -d ${FILE_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   # User service (CRUD and profiles privileges Roles)
   user-service:
@@ -131,17 +140,36 @@ services:
     ports:
       - "${USER_SERVICE_PORT}:8082"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${USER_DB_HOST}:5432/${USER_DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${USER_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${USER_DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
     depends_on:
-      postgres:
+      user-db:
         condition: service_healthy
     networks:
       - transcetamol
 
-  #Verification Doctor files and certification
+  user-db:
+    image: postgres:16-alpine
+    container_name: ${USER_DB_HOST}
+    environment:
+      POSTGRES_DB: ${USER_DB_NAME}
+      POSTGRES_USER: ${USER_DB_USER}
+      POSTGRES_PASSWORD: ${USER_DB_PASSWORD}
+    ports:
+      - "${USER_DB_PORT}:5432"
+    volumes:
+      - user-db-data:/var/lib/postgresql/data
+    networks:
+      - transcetamol
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${USER_DB_USER} -d ${USER_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Verification Doctor files and certification
   doctor-verification-service:
     build:
       context: .
@@ -153,17 +181,20 @@ services:
     ports:
       - "${DOCTOR_VERIFICATION_SERVICE_PORT}:8083"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${DOCTOR_VERIFICATION_DB_HOST}:5432/${DOCTOR_VERIFICATION_DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DOCTOR_VERIFICATION_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DOCTOR_VERIFICATION_DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
     depends_on:
-      postgres:
+      doctor-verification-db:
         condition: service_healthy
     networks:
       - transcetamol
 
-  #admin service
+#  doctor-verification-db:
+#   mn ba3d
+
+  # admin service
   administration-service:
     build:
       context: .
@@ -175,16 +206,19 @@ services:
     ports:
       - "${ADMINISTRATION_SERVICE_PORT}:8085"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${ADMINISTRATION_DB_HOST}:5432/${ADMINISTRATION_DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${ADMINISTRATION_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${ADMINISTRATION_DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
     depends_on:
-      postgres:
+      administration-db:
         condition: service_healthy
     networks:
       - transcetamol
-  
+
+#  administration-db:
+#   mn ba3d
+
 
   registration-service:
     build:
@@ -193,7 +227,7 @@ services:
       args:
         SERVICE_PATH: backend/services/registration-service
         SERVICE_PORT: 9092
-      
+
     container_name: registration-service
     restart: always
     networks:
@@ -213,8 +247,8 @@ services:
         SERVICE_PORT: 9091
     container_name:   appointment-service
     restart: always
-    ports: 
-     - "9091:9091"
+    ports:
+      - "9091:9091"
     networks:
       - transcetamol
     depends_on:
@@ -236,9 +270,15 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak:24.0
     container_name: keycloak
-    command: start-dev --import-realm
+    command:
+      - start-dev
+      - --import-realm
+      - --spi-theme-static-max-age=-1
+      - --spi-theme-cache-themes=false
+      - --spi-theme-cache-templates=false
     volumes:
       - ./backend/services/keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
+      - ./backend/services/keycloak/themes:/opt/keycloak/themes
     environment:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
@@ -249,7 +289,7 @@ services:
       KC_HTTP_PORT: 9090
       KC_HOSTNAME: keycloak # i had added (127.0.0.1   keycloak) to hosts file to test keycloak
       # KC_HOSTNAME_STRICT: "false"
-      # KC_HTTP_ENABLED=true intil i remove the start-dev 
+      # KC_HTTP_ENABLED=true intil i remove the start-dev
     depends_on:
       - keycloak_db
     ports:
@@ -261,8 +301,9 @@ volumes:
   postgres_data:
   keycloak_data:
   medical-db-data:
+  file-db-data:
+  user-db-data:
 
 networks:
   transcetamol:
     driver: bridge
-

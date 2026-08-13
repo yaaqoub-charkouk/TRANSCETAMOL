@@ -6,7 +6,7 @@ spring:
     name: doctor-verification-service
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/transcetamol
+    url: jdbc:postgresql://localhost:5436/doctor_verification_db
     username: transcetamol
     password: changeme_in_production
     driver-class-name: org.postgresql.Driver

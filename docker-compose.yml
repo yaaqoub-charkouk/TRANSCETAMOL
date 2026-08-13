@@ -1,193 +1,190 @@
 services:
 
-  # gateway:
-  #   build:
-  #     context: .
-  #     dockerfile: docker/Dockerfile
-  #     args:
-  #       SERVICE_PATH: backend/services/api-gateway
-  #       SERVICE_PORT: ${GATEWAY_PORT}
-  #   container_name: transcetamol-gateway
+  gateway:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_PATH: backend/services/api-gateway
+        SERVICE_PORT: ${GATEWAY_PORT}
+    container_name: transcetamol-gateway
+    ports:
+      - "${GATEWAY_PORT}:8080"
+    depends_on:
+      - file-service
+      - user-service
+      - doctor-verification-service
+      - administration-service
+    networks:
+      - transcetamol
+    # take only required data from env:
+    environment:
+      GATEWAY_PORT: ${GATEWAY_PORT}
+      FILE_SERVICE_URI: "http://${FILE_SERVICE_HOST}:${FILE_SERVICE_PORT}"
+      USER_SERVICE_URI: "http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}"
+      DOCTOR_VERIFICATION_SERVICE_URI: "http://${DOCTOR_VERIFICATION_SERVICE_HOST}:${DOCTOR_VERIFICATION_SERVICE_PORT}"
+      ADMINISTRATION_SERVICE_URI: "http://${ADMINISTRATION_SERVICE_HOST}:${ADMINISTRATION_SERVICE_PORT}"
+
+
+  medical-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_PATH: backend/services/medical-service
+        SERVICE_PORT: ${MEDICAL_SERVICE_PORT}
+
+    container_name: ${MEDICAL_SERVICE_HOST}
+
+    environment:
+      SERVER_PORT: ${MEDICAL_SERVICE_PORT}
+
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${MEDICAL_DB_HOST}:5432/${MEDICAL_DB}
+      SPRING_DATASOURCE_USERNAME: ${MEDICAL_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MEDICAL_DB_PASSWORD}
+      USER_SERVICE_HOST: ${USER_SERVICE_HOST}
+      USER_SERVICE_PORT: ${USER_SERVICE_PORT}
+
+    ports:
+      - "${MEDICAL_SERVICE_PORT}:${MEDICAL_SERVICE_PORT}"
+
+    depends_on:
+      - medical-db
+      - user-service
+      - file-service
+      - keycloak
+
+    restart: unless-stopped
+
+  medical-db:
+    image: postgres:16-alpine
+    container_name: ${MEDICAL_DB_HOST}
+
+    environment:
+      POSTGRES_DB: ${MEDICAL_DB}
+      POSTGRES_USER: ${MEDICAL_DB_USER}
+      POSTGRES_PASSWORD: ${MEDICAL_DB_PASSWORD}
+
+    volumes:
+      - medical-db-data:/var/lib/postgresql/data
+
+    ports:
+      - "${MEDICAL_DB_PORT}:5432"
+
+
+
+  # Postgres config
+  # postgres:
+  #   image: postgres:16-alpine
+  #   container_name: transcetamol-postgres
+  #   environment:
+  #     POSTGRES_DB: ${POSTGRES_DB}
+  #     POSTGRES_USER: ${POSTGRES_USER}
+  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
   #   ports:
-  #     - "${GATEWAY_PORT}:8080"
-  #   depends_on:
-  #     - file-service
-  #     - user-service
-  #     - doctor-verification-service
-  #     - administration-service
+  #     - "${POSTGRES_PORT}:5432"
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
   #   networks:
   #     - transcetamol
-  #   # take only required data from env:
-  #   environment:
-  #     GATEWAY_PORT: ${GATEWAY_PORT}
-  #     FILE_SERVICE_URI: "http://${FILE_SERVICE_HOST}:${FILE_SERVICE_PORT}"
-  #     USER_SERVICE_URI: "http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}"
-  #     DOCTOR_VERIFICATION_SERVICE_URI: "http://${DOCTOR_VERIFICATION_SERVICE_HOST}:${DOCTOR_VERIFICATION_SERVICE_PORT}"
-  #     ADMINISTRATION_SERVICE_URI: "http://${ADMINISTRATION_SERVICE_HOST}:${ADMINISTRATION_SERVICE_PORT}"
+  #   healthcheck:
+  #     # that for test if database is ready
+  #     test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 5
 
-
-  # medical-service:
+  # File service config (upload and download files we need)
+  # file-service:
   #   build:
   #     context: .
   #     dockerfile: docker/Dockerfile
   #     args:
-  #       SERVICE_PATH: backend/services/medical-service
-  #       SERVICE_PORT: ${MEDICAL_SERVICE_PORT}
-
-  #   container_name: ${MEDICAL_SERVICE_HOST}
-
-  #   environment:
-  #     SERVER_PORT: ${MEDICAL_SERVICE_PORT}
-
-  #     SPRING_DATASOURCE_URL: jdbc:postgresql://${MEDICAL_DB_HOST}:5432/${MEDICAL_DB}
-  #     SPRING_DATASOURCE_USERNAME: ${MEDICAL_DB_USER}
-  #     SPRING_DATASOURCE_PASSWORD: ${MEDICAL_DB_PASSWORD}
-  #     USER_SERVICE_HOST: ${USER_SERVICE_HOST}
-  #     USER_SERVICE_PORT: ${USER_SERVICE_PORT}
-
+  #       SERVICE_PATH: backend/services/file-service
+  #       SERVICE_PORT: "8081"
+  #   container_name: transcetamol-file-service
   #   ports:
-  #     - "${MEDICAL_SERVICE_PORT}:${MEDICAL_SERVICE_PORT}"
-
-  #   depends_on:
-  #     - medical-db
-  #     - user-service
-  #     - file-service
-  #     - keycloak
-
-  #   restart: unless-stopped
-
-  # medical-db:
-  #   image: postgres:16-alpine
-  #   container_name: ${MEDICAL_DB_HOST}
-
+  #     - "${FILE_SERVICE_PORT}:8081"
   #   environment:
-  #     POSTGRES_DB: ${MEDICAL_DB}
-  #     POSTGRES_USER: ${MEDICAL_DB_USER}
-  #     POSTGRES_PASSWORD: ${MEDICAL_DB_PASSWORD}
-
+  #     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+  #     SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+  #     SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+  #     APP_FILE_STORAGE_PATH: /storage
+  #     JWT_SECRET: ${JWT_SECRET}
   #   volumes:
-  #     - medical-db-data:/var/lib/postgresql/data
-
-  #   ports:
-  #     - "${MEDICAL_DB_PORT}:5432"
-
-
-
-  # File service config (upload and download files we need)
-  file-service:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-      args:
-        SERVICE_PATH: backend/services/file-service
-        SERVICE_PORT: "8081"
-    container_name: transcetamol-file-service
-    ports:
-      - "${FILE_SERVICE_PORT}:8081"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      APP_FILE_STORAGE_PATH: /storage
-      JWT_SECRET: ${JWT_SECRET}
-    volumes:
-      - ./storage:/storage
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - transcetamol
+  #     - ./storage:/storage
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   networks:
+  #     - transcetamol
 
   # User service (CRUD and profiles privileges Roles)
-  user-service:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-      args:
-        SERVICE_PATH: backend/services/user-service
-        SERVICE_PORT: "8082"
-    container_name: transcetamol-user-service
-    ports:
-      - "${USER_SERVICE_PORT}:8082"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - transcetamol
-
-  user-db:
-    image: postgres:16-alpine
-    container_name: ${USER_DB_HOST}
-    environment:
-      POSTGRES_DB: ${USER_DB_NAME}
-      POSTGRES_USER: ${USER_DB_USER}
-      POSTGRES_PASSWORD: ${USER_DB_PASSWORD}
-    ports:
-      - "${USER_DB_PORT}:5432"
-    volumes:
-      - user-db-data:/var/lib/postgresql/data
-    networks:
-      - transcetamol
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${USER_DB_USER} -d ${USER_DB_NAME}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+  # user-service:
+  #   build:
+  #     context: .
+  #     dockerfile: docker/Dockerfile
+  #     args:
+  #       SERVICE_PATH: backend/services/user-service
+  #       SERVICE_PORT: "8082"
+  #   container_name: transcetamol-user-service
+  #   ports:
+  #     - "${USER_SERVICE_PORT}:8082"
+  #   environment:
+  #     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+  #     SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+  #     SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+  #     JWT_SECRET: ${JWT_SECRET}
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   networks:
+  #     - transcetamol
 
   #Verification Doctor files and certification
-  doctor-verification-service:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-      args:
-        SERVICE_PATH: backend/services/doctor-verification-service
-        SERVICE_PORT: "8083"
-    container_name: transcetamol-doctor-verification-service
-    ports:
-      - "${DOCTOR_VERIFICATION_SERVICE_PORT}:8083"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - transcetamol
-
-#  doctor-verification-db:
-#   mn ba3d
+  # doctor-verification-service:
+  #   build:
+  #     context: .
+  #     dockerfile: docker/Dockerfile
+  #     args:
+  #       SERVICE_PATH: backend/services/doctor-verification-service
+  #       SERVICE_PORT: "8083"
+  #   container_name: transcetamol-doctor-verification-service
+  #   ports:
+  #     - "${DOCTOR_VERIFICATION_SERVICE_PORT}:8083"
+  #   environment:
+  #     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+  #     SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+  #     SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+  #     JWT_SECRET: ${JWT_SECRET}
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   networks:
+  #     - transcetamol
 
   #admin service
-  administration-service:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-      args:
-        SERVICE_PATH: backend/services/administration-service
-        SERVICE_PORT: "8085"
-    container_name: transcetamol-administration-service
-    ports:
-      - "${ADMINISTRATION_SERVICE_PORT}:8085"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - transcetamol
-
-  #  administration-service-db:
-  #   mn ba3d
+  # administration-service:
+  #   build:
+  #     context: .
+  #     dockerfile: docker/Dockerfile
+  #     args:
+  #       SERVICE_PATH: backend/services/administration-service
+  #       SERVICE_PORT: "8085"
+  #   container_name: transcetamol-administration-service
+  #   ports:
+  #     - "${ADMINISTRATION_SERVICE_PORT}:8085"
+  #   environment:
+  #     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+  #     SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+  #     SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+  #     JWT_SECRET: ${JWT_SECRET}
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   networks:
+  #     - transcetamol
+  
 
   registration-service:
     build:

@@ -73,27 +73,6 @@ services:
 
 
 
-  # Postgres config
-  postgres:
-    image: postgres:16-alpine
-    container_name: transcetamol-postgres
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    ports:
-      - "${POSTGRES_PORT}:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    networks:
-      - transcetamol
-    healthcheck:
-      # that for test if database is ready
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
   # File service config (upload and download files we need)
   file-service:
     build:
@@ -206,7 +185,9 @@ services:
         condition: service_healthy
     networks:
       - transcetamol
-  
+
+  #  administration-service-db:
+  #   mn ba3d
 
   registration-service:
     build:

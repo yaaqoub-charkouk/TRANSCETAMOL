@@ -57,13 +57,13 @@ public class KeycloakAdminService {
 
 
         if (statusCode.value() == 400 || statusCode.value() == 409){
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            return ResponseEntity.status(statusCode.value())
                                  .body(Map.of("success", false,
                                               "message", e.getResponseBodyAsString()
             ));
         }
 
-        return ResponseEntity.status(statusCode.value()).body(Map.of("success", false,
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success", false,
                                                                      "message", "Registration service failed"));
     }
 
@@ -144,7 +144,6 @@ public class KeycloakAdminService {
         // getting role realm
         RealmRole realmRole = null;
         try{
-            System.out.println("-#####----->>>" + registrationForm.getRole());
             realmRole = restClient.get()
             .uri("http://keycloak:9090/admin/realms/ft_trancetamol/roles/" + registrationForm.getRole())
             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())

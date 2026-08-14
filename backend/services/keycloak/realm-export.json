@@ -45,6 +45,7 @@
       "clientRoles": {
         "realm-management": [
           "manage-users",
+          "view-realm",
           "view-users",
           "query-users"
         ]

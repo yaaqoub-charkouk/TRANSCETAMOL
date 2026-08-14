@@ -11,7 +11,7 @@ import lombok.Setter;
 
 
 enum Role{
-    PATIENT, DOCTOR, SECRETARY
+    DOCTOR,PATIENT,RESPONSIBLE,SECRETARY,ADMIN
 }
 
 @Getter

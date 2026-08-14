@@ -18,7 +18,7 @@ public class RegistrationService {
     }
     public ResponseEntity<Object> createUser(RegistrationForm registrationForm){
 
-        return keycloakAdminService.createUser(keycloakMapper.toDto(registrationForm), registrationForm.getPassword());
+        return keycloakAdminService.createUser(keycloakMapper.toDto(registrationForm), registrationForm);
     }
 
 }

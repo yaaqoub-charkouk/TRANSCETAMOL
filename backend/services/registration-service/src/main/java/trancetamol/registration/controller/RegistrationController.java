@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
 
+import jakarta.validation.Valid;
 import trancetamol.registration.form.RegistrationForm;
 import trancetamol.registration.service.RegistrationService;
 
@@ -33,8 +34,7 @@ public class RegistrationController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<Object> saveInfo(@RequestBody RegistrationForm registrationForm) {
-
+    public ResponseEntity<Object> saveInfo(@Valid @RequestBody RegistrationForm registrationForm) {
 
         return registrationService.createUser(registrationForm);
     }

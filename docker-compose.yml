@@ -1,31 +1,30 @@
 services:
-
   gateway:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-      args:
-        SERVICE_PATH: backend/services/api-gateway
-        SERVICE_PORT: ${GATEWAY_PORT}
-    container_name: transcetamol-gateway
-    ports:
-      - "${GATEWAY_PORT}:8080"
-    depends_on:
-      - file-service
-      - user-service
-      - doctor-verification-service
-      - administration-service
-    networks:
-      - transcetamol
-    # take only required data from env:
-    environment:
-      GATEWAY_PORT: ${GATEWAY_PORT}
-      FILE_SERVICE_URI: "http://${FILE_SERVICE_HOST}:${FILE_SERVICE_PORT}"
-      USER_SERVICE_URI: "http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}"
-      DOCTOR_VERIFICATION_SERVICE_URI: "http://${DOCTOR_VERIFICATION_SERVICE_HOST}:${DOCTOR_VERIFICATION_SERVICE_PORT}"
-      ADMINISTRATION_SERVICE_URI: "http://${ADMINISTRATION_SERVICE_HOST}:${ADMINISTRATION_SERVICE_PORT}"
+      build:
+        context: .
+        dockerfile: docker/Dockerfile
+        args:
+          SERVICE_PATH: backend/services/api-gateway
+          SERVICE_PORT: ${GATEWAY_PORT}
+      container_name: transcetamol-gateway
+      ports:
+        - "${GATEWAY_PORT}:8080"
+      depends_on:
+        - file-service
+        - user-service
+        - doctor-verification-service
+        - administration-service
+      networks:
+        - transcetamol
+      # take only required data from env:
+      environment:
+        GATEWAY_PORT: ${GATEWAY_PORT}
+        FILE_SERVICE_URI: "http://${FILE_SERVICE_HOST}:${FILE_SERVICE_PORT}"
+        USER_SERVICE_URI: "http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}"
+        DOCTOR_VERIFICATION_SERVICE_URI: "http://${DOCTOR_VERIFICATION_SERVICE_HOST}:${DOCTOR_VERIFICATION_SERVICE_PORT}"
+        ADMINISTRATION_SERVICE_URI: "http://${ADMINISTRATION_SERVICE_HOST}:${ADMINISTRATION_SERVICE_PORT}"
 
-  # Front
+    # Front
   frontend:
     build:
       context: ./frontend/Transcetamol
@@ -226,46 +225,48 @@ services:
       dockerfile: docker/Dockerfile
       args:
         SERVICE_PATH: backend/services/registration-service
-        SERVICE_PORT: 9092
-
+        SERVICE_PORT: ${REGISTRATION_SERVICE_PORT}
+      
     container_name: registration-service
     restart: always
     networks:
       - transcetamol
     ports:
-      - "9092:9092"
+      - "${REGISTRATION_SERVICE_PORT}:9092"
     depends_on:
       - keycloak
 
-
+  #  appointment service
   appointment-service:
     build:
       context: .
       dockerfile: docker/Dockerfile
       args:
         SERVICE_PATH: backend/services/appointment-service
-        SERVICE_PORT: 9091
+        SERVICE_PORT: ${APPOINTMENT_SERVICE_PORT}
     container_name:   appointment-service
     restart: always
-    ports:
-      - "9091:9091"
+    ports: 
+     - "${APPOINTMENT_SERVICE_PORT}:9091"
     networks:
       - transcetamol
     depends_on:
       - keycloak
 
+  # keycloak database
   keycloak_db:
     image: postgres:16
     container_name: keycloak_db
     environment:
-      POSTGRES_DB: keycloak_db
-      POSTGRES_USER: keycloak
-      POSTGRES_PASSWORD: keycloak
+      POSTGRES_DB: ${KEYCLOAK_POSTGRES_DB}
+      POSTGRES_USER: ${KC_DB_USERNAME}
+      POSTGRES_PASSWORD: ${KC_DB_PASSWORD}
     volumes:
       - keycloak_data:/var/lib/postgresql/data
     networks:
       - transcetamol
 
+  #keycloak service for authentication
 
   keycloak:
     image: quay.io/keycloak/keycloak:24.0
@@ -280,20 +281,20 @@ services:
       - ./backend/services/keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
       - ./backend/services/keycloak/themes:/opt/keycloak/themes
     environment:
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
-      KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://keycloak_db:5432/keycloak_db
-      KC_DB_USERNAME: keycloak
-      KC_DB_PASSWORD: keycloak
-      KC_HTTP_PORT: 9090
-      KC_HOSTNAME: keycloak # i had added (127.0.0.1   keycloak) to hosts file to test keycloak
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: ${KC_DB}
+      KC_DB_URL: ${KC_DB_URL}
+      KC_DB_USERNAME: ${KC_DB_USERNAME}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
+      KC_HTTP_PORT: ${KEYCLOAK_SERVICE_PORT}
+      KC_HOSTNAME: ${KEYCLOAK_SERVICE_HOST} # i had added (127.0.0.1   keycloak) to hosts file to test keycloak
       # KC_HOSTNAME_STRICT: "false"
       # KC_HTTP_ENABLED=true intil i remove the start-dev
     depends_on:
       - keycloak_db
     ports:
-      - "9090:9090"
+      - "${KEYCLOAK_SERVICE_PORT}:9090"
     networks:
       - transcetamol
 

@@ -25,7 +25,7 @@ services:
       DOCTOR_VERIFICATION_SERVICE_URI: "http://${DOCTOR_VERIFICATION_SERVICE_HOST}:${DOCTOR_VERIFICATION_SERVICE_PORT}"
       ADMINISTRATION_SERVICE_URI: "http://${ADMINISTRATION_SERVICE_HOST}:${ADMINISTRATION_SERVICE_PORT}"
 
- # Front
+  # Front
   frontend:
     build:
       context: ./frontend/Transcetamol

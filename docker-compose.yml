@@ -284,7 +284,6 @@ services:
       - --spi-theme-cache-templates=false
     volumes:
       - ./backend/services/keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
-      # - ./backend/services/keycloak/themes:/opt/keycloak/themes
       - ./backend/services/keycloak/keycloak-theme-for-kc-22-to-25.jar:/opt/keycloak/providers/keycloak-theme.jar
     environment:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}

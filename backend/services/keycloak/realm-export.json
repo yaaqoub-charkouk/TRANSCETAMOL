@@ -56,7 +56,9 @@
     "realm" : [
     {"name" : "DOCTOR"},
     {"name": "PATIENT"},
-    {"name": "SECRETARY"}
+    {"name": "SECRETARY"},
+    {"name": "RESPONSIBLE"},
+    {"name": "ADMIN"}
     ]
       }
   }

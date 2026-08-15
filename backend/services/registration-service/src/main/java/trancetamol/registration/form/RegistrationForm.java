@@ -43,7 +43,6 @@ public class RegistrationForm {
     @NotBlank
     private String phone;
 
-    // validating the role
     @NotNull(message="role is required")
     private Role role;
 

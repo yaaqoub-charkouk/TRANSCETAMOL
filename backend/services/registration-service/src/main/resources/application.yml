@@ -1,5 +1,5 @@
 server:
-  port: 9092
+  port: ${REGISTRATION_SERVICE_PORT}
 
 spring:
   application:
@@ -9,11 +9,11 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: http://keycloak:9090/realms/ft_trancetamol
+          jwk-set-uri: http://${KEYCLOAK_SERVICE_HOST}:${KEYCLOAK_SERVICE_PORT}/realms/ft_transcetamol
 
 keycloak:
   admin:
-    server-url: http://keycloak:9090
-    realm: ft_trancetamol
-    client-Id: registration-service
-    client-secret: registration-secret
+    server-url: http://${KEYCLOAK_SERVICE_HOST}:${KEYCLOAK_SERVICE_PORT}
+    realm: ft_transcetamol
+    client-Id: ${REGISTRATION_SERVICE_CLIENT_ID}
+    client-secret: ${REGISTRATION_SERVICE_CLIENT_SECRET}

@@ -89,7 +89,7 @@ public class KeycloakAdminService {
         try{
             token = restClient
             .post()
-            .uri("http://keycloak:9090/realms/ft_trancetamol/protocol/openid-connect/token")
+            .uri("http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/token")
             .contentType(MediaType.APPLICATION_FORM_URLENCODED)
             .body(client_credentials)
             .retrieve()
@@ -101,7 +101,7 @@ public class KeycloakAdminService {
         //Creating the user
         try{
             userCreationRes = restClient.post()
-            .uri("http://keycloak:9090/admin/realms/ft_trancetamol/users")
+            .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users")
             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
             .contentType(MediaType.APPLICATION_JSON)
             .body(keycloakFormDto)
@@ -119,7 +119,7 @@ public class KeycloakAdminService {
         Password_record passRecrd = new Password_record("password", registrationForm.getPassword(), false);
         try{
                 restClient.put()
-                .uri("http://keycloak:9090/admin/realms/ft_trancetamol/users/" + userId + "/reset-password")
+                .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/" + userId + "/reset-password")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(passRecrd)
@@ -130,7 +130,7 @@ public class KeycloakAdminService {
         {
             try{
                 restClient.delete()
-                        .uri("http://keycloak:9090/admin/realms/ft_trancetamol/users/" + userId)
+                        .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/" + userId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
                         .retrieve()
                         .toBodilessEntity();
@@ -145,7 +145,7 @@ public class KeycloakAdminService {
         RealmRole realmRole = null;
         try{
             realmRole = restClient.get()
-            .uri("http://keycloak:9090/admin/realms/ft_trancetamol/roles/" + registrationForm.getRole())
+            .uri("http://keycloak:9090/admin/realms/ft_transcetamol/roles/" + registrationForm.getRole())
             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
             .retrieve()
             .body(RealmRole.class);            
@@ -154,13 +154,13 @@ public class KeycloakAdminService {
             System.out.println(e.getMessage());
             System.out.println(e.getResponseBodyAsString());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success", false,
-                                                                                        "message", "Registration service failed."));
+                                                                                        "message", "Registration service failed3"));
         }
 
         // assigning the role to the user
         try {
             restClient.post()
-            .uri("http://keycloak:9090/admin/realms/ft_trancetamol/users/" + userId + "/role-mappings/realm")
+            .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/" + userId + "/role-mappings/realm")
             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
             .contentType(MediaType.APPLICATION_JSON)
             .body(List.of(realmRole))
@@ -168,6 +168,16 @@ public class KeycloakAdminService {
             .toBodilessEntity();
         } catch (RestClientResponseException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success",false, "message", "Registration service failed to assign role"));
+        }
+
+        try {
+            restClient.put()
+            .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{user-id}/send-verify-email", userId)
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
+            .retrieve()
+            .toBodilessEntity();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success",false, "message", "Registration service failed to send email verification"));
         }
 
 

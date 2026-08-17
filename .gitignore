@@ -30,3 +30,11 @@ frontend-service/**
 
 out/*
 out/
+<<<<<<< HEAD
+=======
+
+node_modules/
+
+# Tests
+**/src/test/
+>>>>>>> 087040ef4c43d899071b9f00fe27db9bda0c09a1

@@ -1,22 +1,23 @@
 package trancetamol.registration.dto;
 
-import org.springframework.stereotype.Component;
 
+// import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
-import lombok.Setter;
+import trancetamol.registration.enums.Role;
+
 
 
 @Getter
-@Setter
-@Component
+@Builder
 public class UserServiceFormDto {
     
-    private String userId;
-    private String username;
-    private String email;
-    private String firstName;
-    private String lastName;
-    private String phone;
-    private String role = "PATIENT";
-    private boolean termsAccepted = false;
+    private final String userId;
+    // private final String username;
+    private final String email;
+    private final String firstName;
+    private final String lastName;
+    // private final String phone;
+    private final Role   role;
+    // private final boolean termsAccepted;
 }

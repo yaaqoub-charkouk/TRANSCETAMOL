@@ -226,7 +226,13 @@ services:
       args:
         SERVICE_PATH: backend/services/registration-service
         SERVICE_PORT: ${REGISTRATION_SERVICE_PORT}
-      
+    environment:
+      REGISTRATION_SERVICE_CLIENT_ID: ${REGISTRATION_SERVICE_CLIENT_ID}
+      REGISTRATION_SERVICE_CLIENT_SECRET: ${REGISTRATION_SERVICE_CLIENT_SECRET}
+      KEYCLOAK_SERVICE_HOST: ${KEYCLOAK_SERVICE_HOST}
+      KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
+      REGISTRATION_SERVICE_PORT: ${REGISTRATION_SERVICE_PORT}
+
     container_name: registration-service
     restart: always
     networks:
@@ -267,7 +273,6 @@ services:
       - transcetamol
 
   #keycloak service for authentication
-
   keycloak:
     image: quay.io/keycloak/keycloak:24.0
     container_name: keycloak
@@ -279,7 +284,7 @@ services:
       - --spi-theme-cache-templates=false
     volumes:
       - ./backend/services/keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
-      - ./backend/services/keycloak/themes:/opt/keycloak/themes
+      - ./backend/services/keycloak/keycloak-theme-for-kc-22-to-25.jar:/opt/keycloak/providers/keycloak-theme.jar
     environment:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
@@ -291,10 +296,37 @@ services:
       KC_HOSTNAME: ${KEYCLOAK_SERVICE_HOST} # i had added (127.0.0.1   keycloak) to hosts file to test keycloak
       # KC_HOSTNAME_STRICT: "false"
       # KC_HTTP_ENABLED=true intil i remove the start-dev
+      # TESTING EMAIL VERIFICATION
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SMTP_FROM: ft_transcetamole1337@gmail.com # transcetamol not trancetamole
+      SMTP_USER: ""
+      SMTP_PASSWORD: ""
+      SMTP_AUTH: "false"
+      SMTP_STARTTLS: "false"
+      #REALM'S CLIENTS
+      REGISTRATION_SERVICE_CLIENT_ID: ${REGISTRATION_SERVICE_CLIENT_ID}
+      REGISTRATION_SERVICE_CLIENT_SECRET: ${REGISTRATION_SERVICE_CLIENT_SECRET}
+      APPOINTMENT_SERVICE_CLIENT_ID: ${APPOINTMENT_SERVICE_CLIENT_ID}
+      APPOINTMENT_SERVICE_CLIENT_SECRET: ${APPOINTMENT_SERVICE_CLIENT_SECRET}
+      FILE_SERVICE_CLIENT_ID: ${FILE_SERVICE_CLIENT_ID}
+      FILE_SERVICE_CLIENT_SECRET: ${FILE_SERVICE_CLIENT_SECRET}
+
     depends_on:
       - keycloak_db
+      - mailpit
     ports:
       - "${KEYCLOAK_SERVICE_PORT}:9090"
+    networks:
+      - transcetamol
+  
+  # SMTP SERVER FOR TESTING EMAIL VERIFICATION
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
     networks:
       - transcetamol
 

@@ -825,6 +825,11 @@ public class UserService {
         return mapToPatientProfileResponse(patientProfile);
     }
 
+    public boolean isDoctorPatientRelationshipActive(UUID doctorId, UUID patientId) {
+        return doctorPatientRepository.existsByDoctorIdAndPatientIdAndStatus(
+                doctorId, patientId, DoctorPatientStatus.ACTIVE);
+    }
+
     // ==================== MAPPING HELPERS ====================
 
     private UserResponse mapToUserResponse(User user) {

@@ -9,11 +9,13 @@ import TestimonialSection from "../components/homepage/TestimonialSection.tsx";
 import RolesSection from "../components/homepage/RolesSection.tsx";
 import CtaSection from "../components/homepage/CtaSection.tsx";
 import Footer from "../components/navigation/Footer.tsx";
+import NavBar from "../components/navigation/NavBar.tsx";
 
 export default function HomePage() {
   return (
     <div className="bg-canvas text-ink min-h-screen">
-      <PublicNavbar />
+      {/* <PublicNavbar /> */}
+      <NavBar />
       <main>
         <HeroSection />
         <SpecialtiesSection />
@@ -24,7 +26,7 @@ export default function HomePage() {
         <TestimonialSection />
         <RolesSection />
         <CtaSection />
-        <Footer/>
+        <Footer />
       </main>
     </div>
   );

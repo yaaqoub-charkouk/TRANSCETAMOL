@@ -15,5 +15,6 @@ public class KeycloakFormDto {
     private final String firstName;
     private final String lastName;
     private final boolean enabled;
+    private final boolean emailVerified;
 
 }

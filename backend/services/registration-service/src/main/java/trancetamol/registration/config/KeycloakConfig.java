@@ -1,30 +1,30 @@
-package trancetamol.registration.config;
+// package trancetamol.registration.config;
 
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.keycloak.OAuth2Constants;
-import org.keycloak.admin.client.Keycloak;
-import org.keycloak.admin.client.KeycloakBuilder;
+// import org.springframework.context.annotation.Bean;
+// import org.springframework.context.annotation.Configuration;
+// import org.keycloak.OAuth2Constants;
+// import org.keycloak.admin.client.Keycloak;
+// import org.keycloak.admin.client.KeycloakBuilder;
 
-@Configuration
-public class KeycloakConfig {
+// @Configuration
+// public class KeycloakConfig {
 
-    @Bean
-    public Keycloak keycloak(KeycloakAdminProperties props) {
+//     @Bean
+//     public Keycloak keycloak(KeycloakAdminProperties props) {
 
-        return KeycloakBuilder.builder()
+//         return KeycloakBuilder.builder()
 
-                .serverUrl(props.serverUrl())
+//                 .serverUrl(props.serverUrl())
 
-                .realm(props.realm())
+//                 .realm(props.realm())
 
-                .clientId(props.clientId())
+//                 .clientId(props.clientId())
 
-                .clientSecret(props.clientSecret())
+//                 .clientSecret(props.clientSecret())
 
-                .grantType(OAuth2Constants.CLIENT_CREDENTIALS)
+//                 .grantType(OAuth2Constants.CLIENT_CREDENTIALS)
 
-                .build();
-    }
+//                 .build();
+//     }
 
-}
+// }

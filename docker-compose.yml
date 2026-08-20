@@ -1,28 +1,28 @@
 services:
   gateway:
-      build:
-        context: .
-        dockerfile: docker/Dockerfile
-        args:
-          SERVICE_PATH: backend/services/api-gateway
-          SERVICE_PORT: ${GATEWAY_PORT}
-      container_name: transcetamol-gateway
-      ports:
-        - "${GATEWAY_PORT}:8080"
-      depends_on:
-        - file-service
-        - user-service
-        - doctor-verification-service
-        - administration-service
-      networks:
-        - transcetamol
-      # take only required data from env:
-      environment:
-        GATEWAY_PORT: ${GATEWAY_PORT}
-        FILE_SERVICE_URI: "http://${FILE_SERVICE_HOST}:${FILE_SERVICE_PORT}"
-        USER_SERVICE_URI: "http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}"
-        DOCTOR_VERIFICATION_SERVICE_URI: "http://${DOCTOR_VERIFICATION_SERVICE_HOST}:${DOCTOR_VERIFICATION_SERVICE_PORT}"
-        ADMINISTRATION_SERVICE_URI: "http://${ADMINISTRATION_SERVICE_HOST}:${ADMINISTRATION_SERVICE_PORT}"
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_PATH: backend/services/api-gateway
+        SERVICE_PORT: ${GATEWAY_PORT}
+    container_name: transcetamol-gateway
+    ports:
+      - "${GATEWAY_PORT}:8080"
+    depends_on:
+      - file-service
+      - user-service
+      - doctor-verification-service
+      - administration-service
+    networks:
+      - transcetamol
+    # take only required data from env:
+    environment:
+      GATEWAY_PORT: ${GATEWAY_PORT}
+      FILE_SERVICE_URI: "http://${FILE_SERVICE_HOST}:${FILE_SERVICE_PORT}"
+      USER_SERVICE_URI: "http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}"
+      DOCTOR_VERIFICATION_SERVICE_URI: "http://${DOCTOR_VERIFICATION_SERVICE_HOST}:${DOCTOR_VERIFICATION_SERVICE_PORT}"
+      ADMINISTRATION_SERVICE_URI: "http://${ADMINISTRATION_SERVICE_HOST}:${ADMINISTRATION_SERVICE_PORT}"
 
     # Front
   frontend:
@@ -37,20 +37,20 @@ services:
     networks:
       - transcetamol
 
-  # medical-service:
-  #   build:
-  #     context: .
-  #     dockerfile: docker/Dockerfile
-  #     args:
-  #       SERVICE_PATH: backend/services/medical-service
-  #       SERVICE_PORT: ${MEDICAL_SERVICE_PORT}
+    # medical-service:
+    #   build:
+    #     context: .
+    #     dockerfile: docker/Dockerfile
+    #     args:
+    #       SERVICE_PATH: backend/services/medical-service
+    #       SERVICE_PORT: ${MEDICAL_SERVICE_PORT}
 
-  #   container_name: ${MEDICAL_SERVICE_HOST}
+    #   container_name: ${MEDICAL_SERVICE_HOST}
 
-  #   environment:
-  #     SERVER_PORT: ${MEDICAL_SERVICE_PORT}
+    #   environment:
+    #     SERVER_PORT: ${MEDICAL_SERVICE_PORT}
 
-  #     SPRING_DATASOURCE_URL: jdbc:postgresql://${MEDICAL_DB_HOST}:5432/${MEDICAL_DB}
+    #     SPRING_DATASOURCE_URL: jdbc:postgresql://${MEDICAL_DB_HOST}:5432/${MEDICAL_DB}
     #   SPRING_DATASOURCE_USERNAME: ${MEDICAL_DB_USER}
     #   SPRING_DATASOURCE_PASSWORD: ${MEDICAL_DB_PASSWORD}
     #   USER_SERVICE_HOST: ${USER_SERVICE_HOST}
@@ -60,20 +60,20 @@ services:
     #   - "${MEDICAL_SERVICE_PORT}:${MEDICAL_SERVICE_PORT}"
 
     # depends_on:
-  #     - medical-db
-  #     - user-service
-  #     - file-service
-  #     - keycloak
+    #     - medical-db
+    #     - user-service
+    #     - file-service
+    #     - keycloak
 
-  #   restart: unless-stopped
+    #   restart: unless-stopped
 
-  # medical-db:
-  #   image: postgres:16-alpine
-  #   container_name: ${MEDICAL_DB_HOST}
+    # medical-db:
+    #   image: postgres:16-alpine
+    #   container_name: ${MEDICAL_DB_HOST}
 
-  #   environment:
-  #     POSTGRES_DB: ${MEDICAL_DB}
-  #     POSTGRES_USER: ${MEDICAL_DB_USER}
+    #   environment:
+    #     POSTGRES_DB: ${MEDICAL_DB}
+    #     POSTGRES_USER: ${MEDICAL_DB_USER}
     #   POSTGRES_PASSWORD: ${MEDICAL_DB_PASSWORD}
 
     # volumes:
@@ -190,8 +190,8 @@ services:
     networks:
       - transcetamol
 
-#  doctor-verification-db:
-#   mn ba3d
+  #  doctor-verification-db:
+  #   mn ba3d
 
   # admin service
   administration-service:
@@ -215,8 +215,8 @@ services:
     networks:
       - transcetamol
 
-#  administration-db:
-#   mn ba3d
+  #  administration-db:
+  #   mn ba3d
 
 
   registration-service:
@@ -226,7 +226,13 @@ services:
       args:
         SERVICE_PATH: backend/services/registration-service
         SERVICE_PORT: ${REGISTRATION_SERVICE_PORT}
-      
+    environment:
+      REGISTRATION_SERVICE_CLIENT_ID: ${REGISTRATION_SERVICE_CLIENT_ID}
+      REGISTRATION_SERVICE_CLIENT_SECRET: ${REGISTRATION_SERVICE_CLIENT_SECRET}
+      KEYCLOAK_SERVICE_HOST: ${KEYCLOAK_SERVICE_HOST}
+      KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
+      REGISTRATION_SERVICE_PORT: ${REGISTRATION_SERVICE_PORT}
+
     container_name: registration-service
     restart: always
     networks:
@@ -246,8 +252,8 @@ services:
         SERVICE_PORT: ${APPOINTMENT_SERVICE_PORT}
     container_name:   appointment-service
     restart: always
-    ports: 
-     - "${APPOINTMENT_SERVICE_PORT}:9091"
+    ports:
+      - "${APPOINTMENT_SERVICE_PORT}:9091"
     networks:
       - transcetamol
     depends_on:
@@ -267,7 +273,6 @@ services:
       - transcetamol
 
   #keycloak service for authentication
-
   keycloak:
     image: quay.io/keycloak/keycloak:24.0
     container_name: keycloak
@@ -279,7 +284,7 @@ services:
       - --spi-theme-cache-templates=false
     volumes:
       - ./backend/services/keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
-      - ./backend/services/keycloak/themes:/opt/keycloak/themes
+      - ./backend/services/keycloak/keycloak-theme-for-kc-22-to-25.jar:/opt/keycloak/providers/keycloak-theme.jar
     environment:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
@@ -291,10 +296,37 @@ services:
       KC_HOSTNAME: ${KEYCLOAK_SERVICE_HOST} # i had added (127.0.0.1   keycloak) to hosts file to test keycloak
       # KC_HOSTNAME_STRICT: "false"
       # KC_HTTP_ENABLED=true intil i remove the start-dev
+      # TESTING EMAIL VERIFICATION
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SMTP_FROM: ft_transcetamole1337@gmail.com # transcetamol not trancetamole
+      SMTP_USER: ""
+      SMTP_PASSWORD: ""
+      SMTP_AUTH: "false"
+      SMTP_STARTTLS: "false"
+      #REALM'S CLIENTS
+      REGISTRATION_SERVICE_CLIENT_ID: ${REGISTRATION_SERVICE_CLIENT_ID}
+      REGISTRATION_SERVICE_CLIENT_SECRET: ${REGISTRATION_SERVICE_CLIENT_SECRET}
+      APPOINTMENT_SERVICE_CLIENT_ID: ${APPOINTMENT_SERVICE_CLIENT_ID}
+      APPOINTMENT_SERVICE_CLIENT_SECRET: ${APPOINTMENT_SERVICE_CLIENT_SECRET}
+      FILE_SERVICE_CLIENT_ID: ${FILE_SERVICE_CLIENT_ID}
+      FILE_SERVICE_CLIENT_SECRET: ${FILE_SERVICE_CLIENT_SECRET}
+
     depends_on:
       - keycloak_db
+      - mailpit
     ports:
       - "${KEYCLOAK_SERVICE_PORT}:9090"
+    networks:
+      - transcetamol
+  
+  # SMTP SERVER FOR TESTING EMAIL VERIFICATION
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
     networks:
       - transcetamol
 

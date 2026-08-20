@@ -9,5 +9,14 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://keycloak:9090/realms/ft_trancetamol
+          issuer-uri: http://${KEYCLOAK_SERVICE_HOST}:${KEYCLOAK_SERVICE_PORT}/realms/ft_transcetamol
+
+keycloak:
+  admin:
+    server-url: http://${KEYCLOAK_SERVICE_HOST}:${KEYCLOAK_SERVICE_PORT}
+    realm: ft_transcetamol
+    client-Id: ${APPOINTMENT_SERVICE_CLIENT_ID}
+    client-secret: ${APPOINTMENT_SERVICE_CLIENT_SECRET}
+
+
     

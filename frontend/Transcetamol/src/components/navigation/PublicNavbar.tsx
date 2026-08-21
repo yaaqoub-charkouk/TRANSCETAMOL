@@ -9,7 +9,7 @@ export default function PublicNavbar(): React.ReactElement {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const setFalse = () => setMobileMenuOpen(false);
   return (
-    <header className="bg-canvas sticky top-0 z-50 w-full py-4">
+    <header className="bg-white sticky top-0 z-50 w-full py-4">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-8">
         <div className="flex lg:flex-1">
           <Link to="/" className="-m-1.5 flex items-center gap-2 p-1.5">
@@ -21,7 +21,7 @@ export default function PublicNavbar(): React.ReactElement {
           </Link>
         </div>
         <nav
-          className="bg-canvas hidden lg:flex lg:gap-x-12"
+          className="bg-white hidden lg:flex lg:gap-x-12"
           aria-label="Global"
         >
           <Link

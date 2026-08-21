@@ -3,15 +3,16 @@ import { Link } from "react-router";
 import logo from "../../assets/svg/logo.svg";
 import menuIcon from "../../assets/svg/menu.svg";
 import closeIcon from "../../assets/svg/close.svg";
-import {BellIcon} from 'lucide-react'
+import { BellIcon } from "lucide-react";
 import Button from "../ui/Button.tsx";
-import Input from "../ui/Input.tsx";
+import { SearchBar } from "../ui/SearchBar.tsx";
+import Avatar from "../ui/Avatar.tsx";
 
 export default function NavBar(): React.ReactElement {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const setFalse = () => setMobileMenuOpen(false);
   return (
-    <header className="bg-canvas sticky top-0 z-50 w-full py-4">
+    <header className="sticky top-0 z-50 w-full bg-white py-4">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-8">
         <div className="flex lg:flex-1">
           <Link to="/" className="-m-1.5 flex items-center gap-2 p-1.5">
@@ -26,20 +27,16 @@ export default function NavBar(): React.ReactElement {
           className="bg-canvas hidden lg:flex lg:gap-x-12"
           aria-label="Global"
         >
-            <Input />
+          <SearchBar placeholder="Search Doctor, Pharmacy, etc..." />
         </nav>
         <div className="hidden lg:flex lg:flex-1 lg:items-center lg:justify-end lg:gap-4">
-          <Link
-            to="/login"
-            className="text-ink hover:text-primary text-sm leading-6 font-semibold transition-colors"
-          >
-            Log in
-          </Link>
-          <Link to="/register">
-            <Button variant="primary" size="sm">
-              Sign up
-            </Button>
-          </Link>
+          <BellIcon className="text-ink h-5 w-5" />
+          {/* //TODO: Replace this with the user's avatar*/}
+          <Avatar
+            firstName="Adnane"
+            lastName="Kharkhour"
+            className="h-10 w-10 text-sm"
+          />
         </div>
         {/* For Mobile Menu */}
         <div className="flex lg:hidden">

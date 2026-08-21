@@ -1,4 +1,5 @@
 import { Star } from "lucide-react";
+import Avatar from "./Avatar";
 
 interface TestimonialCardProps {
   starsNumber: number;
@@ -14,7 +15,6 @@ export default function TestimonialCard({
   role,
   firstName,
   lastName,
-  className,
 }: TestimonialCardProps & { className: string }) {
   return (
     <article className="flex h-full flex-col justify-between rounded-[2.5rem] bg-white p-8 shadow-sm">
@@ -27,12 +27,21 @@ export default function TestimonialCard({
         {text}
       </blockquote>
       <div className="flex items-center gap-4">
-        <div
+        {/* <div
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${className}`}
         >
           {firstName[0].toUpperCase()}
           {lastName[0].toUpperCase()}
-        </div>
+        </div> */}
+        <Avatar
+          src={undefined}
+          alt={`${firstName} ${lastName}`}
+          firstName={firstName}
+          lastName={lastName}
+          className={
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+          }
+        />
         <div className="flex flex-col">
           <span className="text-ink text-sm font-bold sm:text-base">
             {role !== "Patient" ? "Dr. " : ""}

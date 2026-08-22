@@ -4,7 +4,8 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 import "./index.css";
 import App from "./App.tsx";
 import HomePage from "./pages/Home.tsx";
-import Dashboard from "./pages/Dashboard.tsx";
+import DoctorView from "./features/doctor/DoctorView.tsx";
+import PatientView from "./features/patient/PatientView.tsx";
 
 const router = createBrowserRouter([
   {
@@ -18,8 +19,12 @@ const router = createBrowserRouter([
     ],
   },
   {
-    path: "/dashboard",
-    element: <Dashboard />,
+    path: "/patient",
+    element: <PatientView />,
+  },
+  {
+    path: "/doctor",
+    element: <DoctorView />,
   },
 ]);
 createRoot(document.getElementById("root")!).render(

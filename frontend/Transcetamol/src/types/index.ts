@@ -23,3 +23,12 @@ export interface Doctor {
   reviews_count: number;
   consultation_mode: "ONLINE" | "IN_PERSON" | "BOTH";
 }
+
+export const ROLES = {
+  DOCTOR: "doctor",
+  PATIENT: "patient",
+  SECRETARY: "secretary",
+  ADMIN: "admin",
+};
+
+export type Role = typeof ROLES[keyof typeof ROLES];

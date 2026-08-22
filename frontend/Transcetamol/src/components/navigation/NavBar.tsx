@@ -7,19 +7,30 @@ import { BellIcon } from "lucide-react";
 import Button from "../ui/Button.tsx";
 import { SearchBar } from "../ui/SearchBar.tsx";
 import Avatar from "../ui/Avatar.tsx";
+import type { Role } from "../../types/index.ts";
 
-export default function NavBar(): React.ReactElement {
+export default function NavBar({ role }: { role: Role }): React.ReactElement {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const setFalse = () => setMobileMenuOpen(false);
+  let placeHolder = "";
+  if (role === "patient") {
+    placeHolder = "Search Doctor, Pharmacy, etc...";
+  } else if (role === "doctor") {
+    placeHolder = "Search for patients, records, etc...";
+  } else if (role === "secretary") {
+    placeHolder = "Search for patients, prescriptions, etc...";
+  } else if (role === "admin") {
+    placeHolder = "Search for users, doctors, etc...";
+  }
   return (
     <header className="sticky top-0 z-50 w-full bg-white py-4">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-8">
+      <div className="mx-auto flex items-center justify-between px-6 lg:px-8">
         <div className="flex lg:flex-1">
           <Link to="/" className="-m-1.5 flex items-center gap-2 p-1.5">
             <img
               src={logo}
               alt="Transcetamol Homepage"
-              className="h-8 w-auto"
+              className="h-12 w-auto"
             />
           </Link>
         </div>
@@ -27,7 +38,7 @@ export default function NavBar(): React.ReactElement {
           className="bg-canvas hidden lg:flex lg:gap-x-12"
           aria-label="Global"
         >
-          <SearchBar placeholder="Search Doctor, Pharmacy, etc..." />
+          <SearchBar placeholder={placeHolder} />
         </nav>
         <div className="hidden lg:flex lg:flex-1 lg:items-center lg:justify-end lg:gap-4">
           <BellIcon className="text-ink h-5 w-5" />

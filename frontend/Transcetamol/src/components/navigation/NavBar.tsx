@@ -1,15 +1,21 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, NavLink } from "react-router";
 import logo from "../../assets/svg/logo.svg";
 import menuIcon from "../../assets/svg/menu.svg";
 import closeIcon from "../../assets/svg/close.svg";
 import { BellIcon } from "lucide-react";
-import Button from "../ui/Button.tsx";
 import { SearchBar } from "../ui/SearchBar.tsx";
 import Avatar from "../ui/Avatar.tsx";
 import type { Role } from "../../types/index.ts";
+import type { NavSection } from "../../types/nav.ts";
 
-export default function NavBar({ role }: { role: Role }): React.ReactElement {
+export default function NavBar({
+  role,
+  sections,
+}: {
+  role: Role;
+  sections: NavSection[];
+}): React.ReactElement {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const setFalse = () => setMobileMenuOpen(false);
   let placeHolder = "";
@@ -68,13 +74,13 @@ export default function NavBar({ role }: { role: Role }): React.ReactElement {
             className="bg-ink/20 fixed inset-0 z-50 backdrop-blur-sm"
             onClick={setFalse}
           />
-          <div className="bg-canvas sm:ring-ink/10 fixed inset-y-0 right-0 z-50 w-full overflow-y-auto px-6 py-4 sm:max-w-sm sm:ring-1">
+          <div className="sm:ring-ink/10 fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-white px-6 py-4 sm:max-w-sm sm:ring-1">
             <div className="flex items-center justify-between">
               <Link to="/" className="-m-1.5 p-1.5" onClick={setFalse}>
                 <img
                   src={logo}
                   alt="Transcetamol Homepage"
-                  className="h-8 w-auto"
+                  className="h-12 w-auto"
                 />
               </Link>
               <button
@@ -92,48 +98,58 @@ export default function NavBar({ role }: { role: Role }): React.ReactElement {
               </button>
             </div>
             <div className="mt-6 flow-root">
-              <div className="divide-border -my-6 divide-y">
-                <div className="space-y-2 py-6">
-                  <Link
-                    to="/"
-                    className="text-ink -mx-3 block rounded-lg px-3 py-2 text-base leading-7 font-semibold hover:bg-white"
-                    onClick={setFalse}
-                  >
-                    Home
-                  </Link>
-                  <Link
-                    to="/#features"
-                    className="text-ink -mx-3 block rounded-lg px-3 py-2 text-base leading-7 font-semibold hover:bg-white"
-                    onClick={setFalse}
-                  >
-                    About
-                  </Link>
-                  <Link
-                    to="/#contact"
-                    className="text-ink -mx-3 block rounded-lg px-3 py-2 text-base leading-7 font-semibold hover:bg-white"
-                    onClick={setFalse}
-                  >
-                    Contact
-                  </Link>
+              <div className="mb-4 flex flex-col items-center justify-around gap-4">
+                <div className="flex items-center gap-3">
+                  <Avatar
+                    firstName="Adnane"
+                    lastName="Kharkhour"
+                    className="h-10 w-10 text-sm"
+                  />
+                  <div className="flex flex-col">
+                    <span className="text-ink text-sm font-bold">
+                      Adnane Kharkhour
+                    </span>
+                    <span className="text-xs text-gray-500 capitalize">
+                      {role}
+                    </span>
+                  </div>
+                  <button className="relative rounded-full p-2 hover:bg-gray-100">
+                    <BellIcon className="text-ink h-5 w-5" />
+                  </button>
                 </div>
-                <div className="flex flex-col gap-4 py-6">
-                  <Link
-                    to="/login"
-                    className="text-ink -mx-3 block rounded-lg px-3 py-2 text-base leading-7 font-semibold hover:bg-white"
-                    onClick={setFalse}
-                  >
-                    Log in
-                  </Link>
-                  <Link to="/register" onClick={setFalse}>
-                    <Button
-                      variant="primary"
-                      size="lg"
-                      className="w-full justify-center"
-                    >
-                      Sign up
-                    </Button>
-                  </Link>
-                </div>
+                <SearchBar placeholder={placeHolder} className="bg-canvas" />
+              </div>
+              <div className="flex flex-col gap-8">
+                {sections?.map((section) => (
+                  <div key={section.title}>
+                    <h4 className="font-heading mb-3 text-xs font-bold tracking-wider text-gray-400 uppercase">
+                      {section.title}
+                    </h4>
+                    <ul className="flex flex-col gap-2">
+                      {section.links.map((link) => (
+                        <li key={link.label}>
+                          <NavLink
+                            to={link.href}
+                            onClick={setFalse}
+                            className={({ isActive }) =>
+                              `flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${isActive ? "bg-primary/10 text-primary" : "text-ink hover:bg-gray-100"}`
+                            }
+                          >
+                            <div className="flex items-center gap-3">
+                              <link.icon className="h-5 w-5" />
+                              {link.label}
+                            </div>
+                            {link.badge && (
+                              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
+                                {link.badge > 10 ? "10+" : link.badge}
+                              </span>
+                            )}
+                          </NavLink>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

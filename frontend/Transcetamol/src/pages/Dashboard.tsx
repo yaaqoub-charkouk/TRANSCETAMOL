@@ -12,7 +12,7 @@ export default function Dashboard({
 }) {
   return (
     <>
-      <NavBar role={role} />
+      <NavBar role={role} sections={sections} />
       <SideBar sections={sections} />
     </>
   );

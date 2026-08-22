@@ -16,7 +16,7 @@ export default function PublicNavbar(): React.ReactElement {
             <img
               src={logo}
               alt="Transcetamol Homepage"
-              className="h-8 w-auto"
+              className="h-12 w-auto"
             />
           </Link>
         </div>
@@ -81,7 +81,7 @@ export default function PublicNavbar(): React.ReactElement {
                 <img
                   src={logo}
                   alt="Transcetamol Homepage"
-                  className="h-8 w-auto"
+                  className="h-12 w-auto"
                 />
               </Link>
               <button

@@ -18,7 +18,7 @@ export default function AiChatWidget({
 }: AiChatWidgetProps) {
   return (
     <div className="rounded-[2.5rem] bg-[#efebe1] p-6 shadow-sm sm:p-8">
-      <div className="mb-8 flex items-center gap-4">
+      <div className="mb-8 flex items-center gap-4 border-b-2 border-stone-200 pb-3">
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm">
           <Bot className="text-primary h-6 w-6" />
         </div>

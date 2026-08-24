@@ -1,0 +1,51 @@
+import { ArrowRight, Plus } from "lucide-react";
+import Button from "../../components/ui/Button";
+import DashboardCard from "../../components/ui/DashboardCard";
+import AiChatWidget from "../../components/ui/AiChatWidget";
+
+export default function PatientDashboard() {
+  return (
+    <section className="space-y-6">
+      <article className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3">
+          <h2 className="text-ink font-heading text-4xl font-bold">
+            Good morning, Adnane
+          </h2>
+          <span className="text-sm text-gray-400">
+            {new Date().toLocaleString("en-GB", {
+              dateStyle: "full",
+              timeStyle: "short",
+            })}
+          </span>
+        </div>
+        <Button variant="primary" size="lg" className="gap-2">
+          <Plus className="h-5 w-5" />
+          Book an appointment
+        </Button>
+      </article>
+      <article className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6">
+        <DashboardCard>
+          <div className="flex justify-between">
+            <h3 className="font-heading text-xl">Allergies</h3>
+            <Button size="sm" variant="secondary" className="gap-2">
+              <Plus className="h-3 w-3" />
+              Add
+            </Button>
+          </div>
+        </DashboardCard>
+        <DashboardCard>
+          <div className="flex justify-between">
+            <h3 className="font-heading text-xl">Active Prescriptions</h3>
+            <Button size="sm" variant="secondary" className="gap-2 underline">
+              View all
+              <ArrowRight className="h-3 w-3" />
+            </Button>
+          </div>
+        </DashboardCard>
+      </article>
+      <DashboardCard>
+        <AiChatWidget messages={[]}></AiChatWidget>
+      </DashboardCard>
+    </section>
+  );
+}

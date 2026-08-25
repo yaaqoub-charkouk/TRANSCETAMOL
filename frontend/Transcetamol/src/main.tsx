@@ -7,6 +7,7 @@ import HomePage from "./pages/Home.tsx";
 import DoctorView from "./features/doctor/DoctorView.tsx";
 import PatientView from "./features/patient/PatientView.tsx";
 import PatientDashboard from "./pages/patient/PatientDashboard.tsx";
+import ProtectedRoute from "./components/ProtectedRoute.tsx";
 
 const router = createBrowserRouter([
   {
@@ -21,7 +22,11 @@ const router = createBrowserRouter([
   },
   {
     path: "/patient",
-    element: <PatientView />,
+    element: (
+      <ProtectedRoute allowedRole="patient">
+        <PatientView />
+      </ProtectedRoute>
+    ),
     children: [
       {
         index: true,
@@ -71,7 +76,11 @@ const router = createBrowserRouter([
   },
   {
     path: "/doctor",
-    element: <DoctorView />,
+    element: (
+      <ProtectedRoute allowedRole="doctor">
+        <DoctorView />
+      </ProtectedRoute>
+    ),
     children: [
       {
         index: true,
@@ -114,10 +123,6 @@ const router = createBrowserRouter([
         element: <></>,
       },
     ],
-  },
-  {
-    path: "/doctor",
-    element: <DoctorView />,
   },
 ]);
 createRoot(document.getElementById("root")!).render(

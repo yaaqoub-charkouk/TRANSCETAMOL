@@ -8,14 +8,16 @@ export default function PatientDashboard() {
     <section className="space-y-6">
       <article className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-3">
-          <h2 className="text-ink font-heading text-4xl font-bold">
+          <h2 className="text-ink font-heading text-3xl font-bold">
             Good morning, Adnane
           </h2>
           <span className="text-sm text-gray-400">
-            {new Date().toLocaleString("en-GB", {
-              dateStyle: "full",
-              timeStyle: "short",
-            })}
+            {new Date()
+              .toLocaleString("en-GB", {
+                dateStyle: "full",
+                timeStyle: "short",
+              })
+              .substring(0, 24)}
           </span>
         </div>
         <Button variant="primary" size="lg" className="gap-2">
@@ -26,7 +28,7 @@ export default function PatientDashboard() {
       <article className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6">
         <DashboardCard>
           <div className="flex justify-between">
-            <h3 className="font-heading text-xl">Allergies</h3>
+            <h3 className="font-heading text-lg">Allergies</h3>
             <Button size="sm" variant="secondary" className="gap-2">
               <Plus className="h-3 w-3" />
               Add
@@ -35,7 +37,7 @@ export default function PatientDashboard() {
         </DashboardCard>
         <DashboardCard>
           <div className="flex justify-between">
-            <h3 className="font-heading text-xl">Active Prescriptions</h3>
+            <h3 className="font-heading text-lg">Active Prescriptions</h3>
             <Button size="sm" variant="secondary" className="gap-2 underline">
               View all
               <ArrowRight className="h-3 w-3" />

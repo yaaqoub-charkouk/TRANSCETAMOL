@@ -8,6 +8,41 @@ export interface Specialty {
   doctors_count: number;
 }
 
+export const Gender = {
+  MALE: "MALE",
+  FEMALE: "FEMALE",
+} as const;
+
+export type Gender = (typeof Gender)[keyof typeof Gender];
+
+export const PreferredLanguage = {
+  EN: "ENGLISH",
+  FR: "FRENCH",
+  AR: "ARABIC",
+} as const;
+
+export type PreferredLanguage =
+  (typeof PreferredLanguage)[keyof typeof PreferredLanguage];
+
+export interface User {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string;
+  gender: Gender;
+  date_of_birth: Date;
+  address_line: string;
+  city: string;
+  postal_code: string;
+  country: string;
+  preferred_language: PreferredLanguage;
+  timezone: string;
+  profile_picture_id: string;
+  created_at: EpochTimeStamp;
+  updated_at: EpochTimeStamp;
+}
+
 export interface Doctor {
   id: string;
   first_name: string;
@@ -31,4 +66,4 @@ export const ROLES = {
   ADMIN: "admin",
 };
 
-export type Role = typeof ROLES[keyof typeof ROLES];
+export type Role = (typeof ROLES)[keyof typeof ROLES];

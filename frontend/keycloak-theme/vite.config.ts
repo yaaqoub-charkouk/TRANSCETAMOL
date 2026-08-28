@@ -5,6 +5,7 @@ import { keycloakify } from "keycloakify/vite-plugin";
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  envDir: "../../",
   plugins: [
     react(),
     tailwindcss(),

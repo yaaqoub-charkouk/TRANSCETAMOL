@@ -10,7 +10,7 @@ import { useAuth } from "../../context/AuthContext.ts";
 export default function PublicNavbar(): React.ReactElement {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const setFalse = () => setMobileMenuOpen(false);
-  const { isAuthenticated, login, register, logout, role } = useAuth();
+  const { isAuthenticated, login, logout, role } = useAuth();
   return (
     <header className="sticky top-0 z-50 w-full bg-white py-4">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-8">
@@ -56,14 +56,15 @@ export default function PublicNavbar(): React.ReactElement {
               >
                 Log in
               </Button>
-              <Button
-                onClick={() => register()}
-                variant="primary"
-                size="sm"
-                className="text-sm leading-6 font-semibold"
-              >
-                Sign up
-              </Button>
+              <Link to="/register">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="text-sm leading-6 font-semibold"
+                >
+                  Sign up
+                </Button>
+              </Link>
             </>
           ) : (
             <>
@@ -170,17 +171,18 @@ export default function PublicNavbar(): React.ReactElement {
                       >
                         Log in
                       </Button>
-                      <Button
-                        onClick={() => {
-                          setFalse();
-                          register();
-                        }}
-                        variant="primary"
-                        size="lg"
-                        className="w-full justify-center"
-                      >
-                        Sign up
-                      </Button>
+                      <Link to="/register">
+                        <Button
+                          onClick={() => {
+                            setFalse();
+                          }}
+                          variant="primary"
+                          size="lg"
+                          className="w-full justify-center"
+                        >
+                          Sign up
+                        </Button>
+                      </Link>
                     </>
                   ) : (
                     <>

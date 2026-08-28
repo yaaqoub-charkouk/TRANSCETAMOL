@@ -1,17 +1,18 @@
 import Button from "./Button";
 import Input from "./Input";
 import { useAuthRole, type UserRole } from "../../context/AuthRoleContext";
-import { Calendar, Stethoscope, User, type LucideIcon } from "lucide-react";
+import {
+  Calendar,
+  Loader2Icon,
+  Stethoscope,
+  User,
+  type LucideIcon,
+} from "lucide-react";
 import z from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRef, useState } from "react";
-import { secureFetch } from "../../services/api";
-
-interface RegisterFormProps {
-  activeRole: UserRole;
-  onRoleChange: (role: UserRole) => void;
-}
+import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 
 const RegistrationSchema = z
   .object({
@@ -20,12 +21,9 @@ const RegistrationSchema = z
     email: z.string().email("Invalid email address"),
     password: z.string().min(8, "Password must be at least 8 characters long"),
     "password-confirm": z.string(),
-    terms: z
-      .boolean()
-      .refine(
-        (value) => value === true,
-        "You must agree to the terms and policy",
-      ),
+    terms: z.literal(true, {
+      error: () => ({ message: "You must agree to the terms and policy" }),
+    }),
   })
   .refine((data) => data.password === data["password-confirm"], {
     message: "Passwords do not match",
@@ -33,16 +31,12 @@ const RegistrationSchema = z
   });
 
 type RegistrationInput = z.infer<typeof RegistrationSchema>;
-
-export default function RegisterForm({
-  activeRole,
-  onRoleChange,
-}: RegisterFormProps) {
-  const [activeRole, setActiveRole] = useAuthRole();
-  const [isSubmitting,setIsSubmitting] = useState(false);
+// TODO: Add password regex for strength
+export default function RegisterForm() {
+  const { activeRole, setActiveRole } = useAuthRole();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-
-  const formRef = useRef<HTMLFormElement>(null);
+  const { login } = useAuth();
 
   const {
     register,
@@ -51,9 +45,38 @@ export default function RegisterForm({
   } = useForm<RegistrationInput>({
     resolver: zodResolver(RegistrationSchema),
   });
-  const onSubmit =async (data:RegistrationInput) => {
+  const onSubmit = async (data: RegistrationInput) => {
     setIsSubmitting(true);
     setServerError(null);
+    try {
+      const response = await fetch(
+        import.meta.env.VITE_API_USER_SERVICE_URL + "/register",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            firstName: data.firstName,
+            lastName: data.lastName,
+            email: data.email,
+            password: data.password,
+            terms: data.terms,
+            role: activeRole.toUpperCase(),
+          }),
+        },
+      );
+      if (!response.ok) {
+        throw new Error("Registration failed, Please try again later.");
+      }
+      login({ loginHint: data.email });
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        setServerError(error.message);
+      } else {
+        setServerError("An unknown error occurred during registration");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const roles: { id: UserRole; label: string; icon: LucideIcon }[] = [
@@ -69,19 +92,18 @@ export default function RegisterForm({
         </h2>
         <p className="text-ink/60 text-sm">Choose your role to get started</p>
       </div>
-      <form
-        ref={formRef}
-        className="flex flex-col gap-5"
-        method="POST"
-        onSubmit={handleSubmit(onSubmit)}
-      >
-        <input type="hidden" name="user.attributes.role" value={activeRole} />
+      <form className="flex flex-col gap-5" onSubmit={handleSubmit(onSubmit)}>
+        {serverError && (
+          <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+            {serverError}
+          </div>
+        )}
         <div className="grid grid-cols-3 gap-2">
           {roles.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
-              onClick={() => onRoleChange(id)}
+              onClick={() => setActiveRole(id)}
               className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border p-3 transition-colors ${activeRole === id ? "border-primary bg-primary/10 text-primary" : "border-border hover:border-primary/50 text-ink/60"}`}
             >
               <Icon className="h-5 w-5" strokeWidth={2} />
@@ -94,46 +116,32 @@ export default function RegisterForm({
             label="First name"
             type="text"
             {...register("firstName")}
-            error={
-              errors.firstName?.message ||
-              messagesPerField.getFirstError("firstName")
-            }
+            error={errors.firstName?.message}
           />
           <Input
             label="Last name"
             type="text"
             {...register("lastName")}
-            error={
-              errors.lastName?.message ||
-              messagesPerField.getFirstError("lastName")
-            }
+            error={errors.lastName?.message}
           />
         </div>
         <Input
           label="Email address"
           type="email"
           {...register("email")}
-          error={
-            errors.email?.message || messagesPerField.getFirstError("email")
-          }
+          error={errors.email?.message}
         />
         <Input
           label="Password"
           type="password"
           {...register("password")}
-          error={
-            errors.password?.message ||
-            messagesPerField.getFirstError("password")
-          }
+          error={errors.password?.message}
         />
         <Input
           label="Confirm password"
           type="password"
           {...register("password-confirm")}
-          error={
-            errors["password-confirm"]?.message ||
-            messagesPerField.getFirstError("password-confirm")
-          }
+          error={errors["password-confirm"]?.message}
         />
         <div className="text-ink/60 mt-2 text-sm">
           <input
@@ -152,22 +160,37 @@ export default function RegisterForm({
             </a>
           </span>
         </div>
-        {(errors.terms?.message || messagesPerField.getFirstError("terms")) && (
+        {errors.terms?.message && (
           <span className="mt-1.5 block text-xs font-medium text-red-500">
-            {errors.terms?.message || messagesPerField.getFirstError("terms")}
+            {errors.terms?.message}
           </span>
         )}
-        <Button type="submit" variant="primary" className="mt-2 w-full py-3.5">
-          Get started
+        <Button
+          type="submit"
+          variant="primary"
+          className="mt-2 w-full py-3.5"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2Icon className="text-ink/30 h-5 w-5 animate-spin" />
+              Creating account...
+            </>
+          ) : (
+            "Get started"
+          )}
         </Button>
         <p className="text-ink/60 mt-4 text-center text-sm">
           Already have an account?{" "}
-          <a
-            href={kcContext.url.loginUrl}
-            className="text-primary text-sm font-bold underline"
+          <button
+            type="button"
+            onClick={() => {
+              login();
+            }}
+            className="text-primary cursor-pointer text-sm font-bold underline"
           >
             Log in
-          </a>
+          </button>
         </p>
       </form>
     </>

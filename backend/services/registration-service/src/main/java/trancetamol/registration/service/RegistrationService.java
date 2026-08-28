@@ -11,21 +11,27 @@ public class RegistrationService {
     
     private final KeycloakAdminService  keycloakAdminService;
     private final KeycloakMapper        keycloakMapper;
-    private final UserService           userService;
 
 
-    public RegistrationService(KeycloakAdminService keycloakAdminService, KeycloakMapper keycloakMapper, UserService  userService){
+    public RegistrationService(KeycloakAdminService keycloakAdminService, KeycloakMapper keycloakMapper){
         this.keycloakAdminService = keycloakAdminService;
         this.keycloakMapper = keycloakMapper;
-        this.userService = userService;
     }
     public ResponseEntity<Object> createUser(RegistrationForm registrationForm){
 
         return keycloakAdminService.createUser(keycloakMapper.toDto(registrationForm), registrationForm);
     }
+    
+    public ResponseEntity<Object> sendVerificationLink(String userId){
 
-    public ResponseEntity<Object> checkEmailVerificationState(String userId){
-        return userService.handleEmailVerificationState(userId);
+        return keycloakAdminService.sendVerificationLink(userId);
     }
 
+    public ResponseEntity<Object> checkEmailVerificationState(String userId){
+        return keycloakAdminService.checkEmailVerificationState(userId);
+    }
+
+
 }
+
+/**/

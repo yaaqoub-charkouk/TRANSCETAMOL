@@ -50,17 +50,19 @@ export default function RegisterForm() {
     setServerError(null);
     try {
       const response = await fetch(
-        import.meta.env.VITE_API_USER_SERVICE_URL + "/register",
+        import.meta.env.VITE_API_GATEWAY_URL + "/api/registration/register",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            firstName: data.firstName,
-            lastName: data.lastName,
+            username: data.email, // dummy value for now
             email: data.email,
             password: data.password,
-            terms: data.terms,
+            firstName: data.firstName,
+            lastName: data.lastName,
+            phone: "0000000000", // dummy value for now
             role: activeRole.toUpperCase(),
+            termsAccepted: data.terms,
           }),
         },
       );

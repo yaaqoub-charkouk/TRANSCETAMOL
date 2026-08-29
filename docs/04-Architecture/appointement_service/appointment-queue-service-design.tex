@@ -1,0 +1,718 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\definecolor{Primary}{HTML}{244A73}
+\definecolor{Secondary}{HTML}{EAF1F8}
+\definecolor{Accent}{HTML}{2D7A65}
+\definecolor{Muted}{HTML}{5D6773}
+\definecolor{Rule}{HTML}{C9D3DE}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Primary,
+  urlcolor=Accent,
+  pdftitle={Appointment and Queue Service Design}
+}
+
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\renewcommand{\UrlFont}{\ttfamily\small}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\important}[1]{%
+  \begin{center}
+    \fcolorbox{Rule}{Secondary}{\parbox{0.92\linewidth}{#1}}
+  \end{center}
+}
+
+\title{\textcolor{Primary}{Appointment and Queue Service Design}}
+\author{TRANSCETAMOL}
+\date{August 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This document explains what the Appointment Service must do and how to implement it. The service manages doctor availability, appointment booking, the daily patient queue, walk-ins, arrival tracking, and automatic next-patient selection. The first part explains the business workflow. The second part defines the database, enums, endpoints, DTOs, events, and technical rules.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Service Goal and Boundaries}
+
+The Appointment Service owns the complete path from an available doctor slot to the moment a patient enters a consultation. It has two connected responsibilities:
+
+\begin{itemize}
+  \item \textbf{Appointment management:} availability, booking, approval, confirmation, cancellation, and rescheduling.
+  \item \textbf{Queue management:} daily queue creation, walk-in admission, arrival tracking, position estimates, and automatic dispatch.
+\end{itemize}
+
+\important{An appointment protects a patient's planned time. The queue manages the real order on the day because patients may arrive early or late, consultations may overrun, and walk-ins may be accepted.}
+
+\subsection{What the service owns}
+
+\begin{itemize}
+  \item Doctor scheduling policy, weekly availability, and exceptional closures.
+  \item Available-slot calculation and prevention of double booking.
+  \item Appointment state and history.
+  \item One queue session for each doctor work session.
+  \item Protected appointment positions and reserved flexible positions.
+  \item Walk-in capacity and admission.
+  \item Check-in, arrival confirmation, live position, and estimated time.
+  \item Deterministic selection of the next patient.
+  \item Audit history and reliable domain events.
+\end{itemize}
+
+\subsection{What the service does not own}
+
+\begin{tabularx}{\textwidth}{L{3.5cm}Y}
+\toprule
+\textbf{Concern} & \textbf{Owning service} \\
+\midrule
+Login, tokens, and roles & Authentication Service and API Gateway \\
+Doctor and patient profiles & User Service \\
+Doctor verification & Doctor Verification Service \\
+Medical assessment and records & Clinical Service \\
+Email, SMS, and push delivery & Communication Service \\
+Payment and invoices & Payment Service \\
+\bottomrule
+\end{tabularx}
+
+The Appointment Service stores external user IDs as UUIDs. It must not create cross-service database foreign keys.
+
+\section{Roles and Responsibilities}
+
+\begin{longtable}{L{2.5cm}L{6.0cm}L{6.0cm}}
+\toprule
+\textbf{Role} & \textbf{Main actions} & \textbf{Limits} \\
+\midrule
+\endhead
+Patient & Search availability, request an appointment, view appointments, cancel or request rescheduling, follow queue position, request check-in, and allow early entry. & Cannot confirm their own arrival, approve a pending appointment, reorder the queue, or select the next patient. \\
+\addlinespace
+Secretary & Manage the doctor's calendar, create appointments for patients, approve or reject requests, cancel or reschedule, add walk-ins, verify arrival, operate the queue session, and view the full queue. & Cannot change medical records or silently bypass queue rules. Exceptional priority changes must include a reason and be audited. \\
+\addlinespace
+Doctor & Define or approve scheduling policy, view the current queue, call the next patient, start the consultation handoff, pause the queue, and authorize exceptional priority when clinically necessary. & Does not manually calculate positions. The dispatcher selects the normal next patient. \\
+\addlinespace
+System & Generate slots and queue positions, validate every command, send events for reminders, recalculate estimates, detect lateness and timeouts, dispatch fairly, and preserve consistency. & Must never overbook, call a future patient early without consent, or guarantee a walk-in when capacity is unavailable. \\
+\bottomrule
+\end{longtable}
+
+\section{Appointment Logic}
+
+\subsection{Doctor availability}
+
+The doctor or an authorized secretary configures:
+
+\begin{itemize}
+  \item Weekly working periods, such as Monday 09:00--12:00 and 14:00--18:00.
+  \item Default consultation duration and appointment mode.
+  \item Dates when the doctor is absent or uses different hours.
+  \item Booking mode: automatic confirmation or secretary approval.
+  \item Booking horizon, cancellation deadline, late grace period, and queue policy.
+  \item Reserved flexible capacity for walk-ins and delay recovery.
+\end{itemize}
+
+The service generates bookable slots from working periods, exceptions, consultation duration, existing appointments, and reserved flexible capacity. Flexible capacity is not shown as a normal appointment slot.
+
+\subsection{Booking workflow}
+
+\begin{enumerate}
+  \item The patient searches for available slots for one doctor, date range, and consultation mode.
+  \item The patient chooses a slot and submits the request.
+  \item The service validates the doctor, patient, availability, booking limits, overlaps, and current slot ownership in one transaction.
+  \item With \code{AUTO_CONFIRM}, the appointment becomes \code{CONFIRMED} immediately.
+  \item With \code{SECRETARY_APPROVAL_REQUIRED}, it becomes \code{PENDING_APPROVAL}. The slot is held temporarily until it is confirmed, rejected, or expires.
+  \item The service publishes an event so the Communication Service can send confirmation and reminders.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=6mm and 6mm,
+  box/.style={draw=Rule, rounded corners, fill=Secondary, minimum height=9mm, text width=23mm, align=center, font=\small},
+  decision/.style={diamond, draw=Rule, fill=white, aspect=2.2, align=center, font=\small, inner sep=1pt},
+  arrow/.style={-{Latex[length=2mm]}, thick, color=Primary}
+]
+  \node[box] (search) {Search slots};
+  \node[box, right=of search] (request) {Create request};
+  \node[decision, right=of request] (mode) {Approval?};
+  \node[box, above right=6mm and 7mm of mode] (pending) {Pending approval};
+  \node[box, below right=6mm and 7mm of mode] (confirmed) {Confirmed};
+  \node[box, right=of pending] (decision) {Confirm, reject, or expire};
+  \draw[arrow] (search) -- (request);
+  \draw[arrow] (request) -- (mode);
+  \draw[arrow] (mode) -- node[above left,font=\scriptsize]{Yes} (pending);
+  \draw[arrow] (mode) -- node[below left,font=\scriptsize]{No} (confirmed);
+  \draw[arrow] (pending) -- (decision);
+  \draw[arrow] (decision.south) |- (confirmed.east);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Appointment changes}
+
+\begin{itemize}
+  \item \textbf{Cancellation:} validate the cancellation policy, mark the appointment \code{CANCELLED}, release its capacity, and notify affected users.
+  \item \textbf{Rescheduling:} reserve the new slot and create the replacement appointment in the same transaction. Only then mark the old appointment \code{RESCHEDULED}. Keep the link between both records.
+  \item \textbf{Rejection or expiration:} release the temporary slot immediately.
+  \item \textbf{Completion and no-show:} these final states are normally produced from the daily queue outcome.
+\end{itemize}
+
+\subsection{Appointment state transitions}
+
+\begin{tabularx}{\textwidth}{L{3.2cm}L{4.2cm}Y}
+\toprule
+\textbf{Current state} & \textbf{Action} & \textbf{Next state} \\
+\midrule
+New request & Auto-confirm policy & \code{CONFIRMED} \\
+New request & Approval required & \code{PENDING_APPROVAL} \\
+\code{PENDING_APPROVAL} & Secretary confirms & \code{CONFIRMED} \\
+\code{PENDING_APPROVAL} & Secretary rejects & \code{REJECTED} \\
+\code{PENDING_APPROVAL} & Hold deadline passes & \code{EXPIRED} \\
+\code{PENDING_APPROVAL} or \code{CONFIRMED} & Authorized cancellation & \code{CANCELLED} \\
+\code{CONFIRMED} & Successful reschedule & \code{RESCHEDULED}; replacement is created \\
+\code{CONFIRMED} & Queue visit finishes & \code{COMPLETED} \\
+\code{CONFIRMED} & Patient never becomes available & \code{NO_SHOW} \\
+\bottomrule
+\end{tabularx}
+
+Terminal appointments cannot be edited. Corrections require a new audited command.
+
+\section{Queue Logic}
+
+\subsection{One queue session and one service timeline}
+
+Each doctor working period has one \code{QueueSession}. Before it opens, the service creates a timeline containing:
+
+\begin{itemize}
+  \item One protected position for every confirmed appointment.
+  \item Shared flexible positions according to the doctor's policy, for example one flexible position after every two appointments.
+\end{itemize}
+
+All confirmed appointment patients appear in the queue from session opening. They can see their reserved time, estimated time, and approximate turns before them. A future patient is visible but is not eligible to be called early unless they explicitly allow early entry and are ready.
+
+\begin{center}
+\begin{tabular}{ccl}
+\toprule
+\textbf{Position} & \textbf{Planned time} & \textbf{Type and owner} \\
+\midrule
+1 & 09:00 & Appointment - Patient A \\
+2 & 09:20 & Appointment - Patient B \\
+3 & 09:40 & Flexible - initially empty \\
+4 & 10:00 & Appointment - Patient C \\
+5 & 10:20 & Appointment - Patient D \\
+6 & 10:40 & Flexible - initially empty \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Walk-in admission}
+
+When the secretary adds a walk-in, the service searches for the earliest safe capacity:
+
+\begin{enumerate}
+  \item An unassigned flexible position.
+  \item A position released by cancellation or a confirmed no-show.
+  \item An optional standby opportunity that can safely finish before the next protected position.
+\end{enumerate}
+
+If a protected opportunity exists, the walk-in is \code{GUARANTEED}. If only an uncertain opening exists, the secretary may offer \code{STANDBY} and must tell the patient that service is not guaranteed. If no realistic same-day capacity exists, the service rejects guaranteed admission and proposes an appointment.
+
+\important{The service must never place unlimited walk-ins at the end of the queue. Every guaranteed walk-in owns a service opportunity, so the patient cannot wait forever.}
+
+\subsection{Arrival and readiness}
+
+\begin{itemize}
+  \item An in-person patient presses ``I have arrived,'' creating \code{CHECK_IN_REQUESTED}. The secretary verifies them and changes readiness to \code{ARRIVED}.
+  \item An online patient becomes ready when they join the virtual waiting room: \code{ONLINE_READY}.
+  \item An early appointment patient may enable \code{earlyEntryAllowed}. Their original position remains protected until they are actually served.
+  \item A late patient loses the missed turn after the grace period. On arrival, they become standby and do not automatically recover the old position.
+\end{itemize}
+
+\subsection{Automatic next-patient selection}
+
+When the doctor requests the next patient, the service locks the queue session and applies this deterministic algorithm:
+
+\begin{enumerate}
+  \item Inspect the next unresolved service position.
+  \item If its protected owner is ready, select that owner.
+  \item If the position is due and its owner is absent after the grace period, mark the entry \code{MISSED_TURN} and release the position.
+  \item If a guaranteed walk-in owns the position and is ready, select that walk-in.
+  \item For an empty or released position, select the eligible patient with the nearest protected deadline; otherwise use the oldest ready standby patient.
+  \item A future appointment may be selected early only when the patient is ready and \code{earlyEntryAllowed} is true.
+  \item An opportunistic patient is selected only when the estimated consultation plus safety buffer does not knowingly violate the next protected position.
+  \item If no patient is eligible, return \code{NO_PATIENT_READY}. The doctor waits instead of forcing a future patient to come early.
+\end{enumerate}
+
+The selected entry changes to \code{CALLED}. A timeout starts. If the patient does not respond, the entry becomes \code{MISSED_TURN} and the dispatcher can select again. Only one active entry may be \code{CALLED} or \code{IN_CONSULTATION} for a doctor.
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=7mm and 12mm,
+  box/.style={draw=Rule, rounded corners, fill=Secondary, minimum height=9mm, text width=31mm, align=center, font=\small},
+  decision/.style={diamond, draw=Rule, fill=white, aspect=2.3, align=center, font=\small, inner sep=1pt},
+  arrow/.style={-{Latex[length=2mm]}, thick, color=Primary}
+]
+  \node[box] (next) {Doctor requests next};
+  \node[decision, below=of next] (owner) {Owner ready?};
+  \node[box, below left=7mm and 14mm of owner] (call) {Call owner};
+  \node[decision, below right=7mm and 14mm of owner] (replacement) {Eligible replacement?};
+  \node[box, below left=7mm and 10mm of replacement] (callrep) {Call replacement};
+  \node[box, below right=7mm and 10mm of replacement] (wait) {Return no patient ready};
+  \draw[arrow] (next) -- (owner);
+  \draw[arrow] (owner) -- node[above left,font=\scriptsize]{Yes} (call);
+  \draw[arrow] (owner) -- node[above right,font=\scriptsize]{No} (replacement);
+  \draw[arrow] (replacement) -- node[above left,font=\scriptsize]{Yes} (callrep);
+  \draw[arrow] (replacement) -- node[above right,font=\scriptsize]{No} (wait);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Queue completion}
+
+When the doctor starts the visit, the entry becomes \code{IN_CONSULTATION} and the Appointment Service requests or announces the consultation handoff to the Clinical Service. When the Clinical Service confirms completion, the entry and appointment become \code{COMPLETED}. The next position is then recalculated.
+
+The Appointment Service stores no medical notes or diagnosis.
+
+\section{Secretary Daily Workflow}
+
+\subsection{Before the session}
+
+\begin{enumerate}
+  \item Review pending appointment requests and approve or reject them.
+  \item Review cancellations, exceptional doctor hours, and unresolved rescheduling requests.
+  \item Verify that the queue session and its appointment and flexible positions were generated correctly.
+\end{enumerate}
+
+\subsection{During the session}
+
+\begin{enumerate}
+  \item Open the queue when the doctor is ready.
+  \item Confirm the arrival of patients who requested check-in.
+  \item Add a walk-in only through the capacity check returned by the service.
+  \item Monitor called, late, missing, and temporarily unavailable patients.
+  \item Pause or resume the queue when the doctor is unavailable.
+  \item Use a manual priority override only for an exceptional reason. The reason, actor, old order, and new order must be audited.
+\end{enumerate}
+
+\subsection{At the end}
+
+\begin{enumerate}
+  \item Resolve every remaining guaranteed patient: serve, mark no-show, cancel with reason, or reschedule.
+  \item Close the queue session only when no entry is called or in consultation.
+  \item Standby patients who were not served must receive a clear final outcome, not remain waiting.
+\end{enumerate}
+
+\section{Important Business Rules and Edge Cases}
+
+\begin{longtable}{L{4.6cm}L{10.1cm}}
+\toprule
+\textbf{Situation} & \textbf{Required behavior} \\
+\midrule
+\endhead
+Two users request the same slot & Lock or atomically reserve the slot. Exactly one request succeeds; the other receives \code{SLOT_NOT_AVAILABLE}. \\
+Pending approval is ignored & Expire it after the configured deadline and release the slot. \\
+Doctor changes availability & Do not silently cancel existing appointments. Show conflicts to the secretary for explicit resolution. \\
+Appointment patient arrives early & Keep their protected position; allow earlier selection only with consent and readiness. \\
+Appointment patient is late & Keep the position during the grace period. After it passes, release the turn and put the patient in standby when they arrive. \\
+Walk-in requests service & Guarantee service only when a flexible or released position exists. Otherwise offer explicit standby or an appointment. \\
+Consultation finishes early & Use a ready walk-in or an early-consenting appointment if safe; otherwise wait. \\
+Consultation overruns & Shift estimates and notifications. Do not delete protected or guaranteed positions. \\
+Called patient does not respond & Wait for the configured timeout, mark \code{MISSED_TURN}, and dispatch again. \\
+Online patient is disconnected & Mark temporarily unavailable; use the same timeout and re-entry rules as an absent in-person patient. \\
+Doctor pauses the session & Stop dispatch and freeze timeouts that should not penalize patients. Recalculate estimates after resume. \\
+Doctor becomes unavailable for the day & Cancel or reschedule unresolved appointments through an explicit audited bulk operation and notify patients. \\
+Urgent clinical case & Allow an authorized manual override with a mandatory reason and audit record. \\
+Service restarts & Rebuild timers and live estimates from persisted state. Never depend only on in-memory queue data. \\
+Duplicate command or retry & Use an idempotency key and return the original result without repeating the transition. \\
+Session reaches closing time & Resolve guaranteed patients explicitly. Do not silently close while a guaranteed entry is waiting. \\
+\bottomrule
+\end{longtable}
+
+\section{Implementation Design}
+
+\subsection{Core aggregates}
+
+\begin{itemize}
+  \item \textbf{DoctorSchedule:} policy, weekly periods, and exceptions used to calculate slots.
+  \item \textbf{Appointment:} one booking and its lifecycle.
+  \item \textbf{QueueSession:} one doctor's operational queue for one work period.
+  \item \textbf{ServicePosition:} one planned service opportunity, either appointment or flexible.
+  \item \textbf{QueueEntry:} one patient's live participation in the queue.
+\end{itemize}
+
+Appointment booking locks the doctor and slot. Dispatch locks the queue session. These are separate transactional boundaries.
+
+\subsection{Database tables}
+
+All IDs are UUIDs. All timestamps are stored in UTC using \code{TIMESTAMPTZ}; the doctor's timezone is used only for display and schedule calculation. Enum values are stored as strings.
+
+\subsubsection{\texorpdfstring{\texttt{doctor\_scheduling\_policies}}{doctor scheduling policies}}
+
+\begin{tabularx}{\textwidth}{L{5.2cm}L{3.0cm}Y}
+\toprule
+\textbf{Column} & \textbf{Type} & \textbf{Purpose} \\
+\midrule
+\code{doctor_id} & UUID, PK & External doctor identifier. \\
+\code{timezone} & VARCHAR(64) & IANA timezone, such as \code{Africa/Casablanca}. \\
+\code{booking_mode} & VARCHAR(40) & Auto-confirm or secretary approval. \\
+\code{default_duration_minutes} & INTEGER & Expected consultation duration. \\
+\code{booking_horizon_days} & INTEGER & How far in advance patients may book. \\
+\code{approval_hold_minutes} & INTEGER & Lifetime of a pending slot hold. \\
+\code{cancellation_deadline_hours} & INTEGER & Patient self-cancellation limit. \\
+\code{queue_open_before_minutes} & INTEGER & Automatic queue opening lead time. \\
+\code{late_grace_minutes} & INTEGER & Delay allowed before missing a turn. \\
+\code{called_timeout_minutes} & INTEGER & Time allowed to answer a call. \\
+\code{flexible_after_appointments} & INTEGER & Insert one flexible position after this many appointments. \\
+\code{max_walk_ins_per_session} & INTEGER & Hard session admission limit. \\
+\code{walk_in_cutoff_minutes} & INTEGER & Stop accepting walk-ins before closing. \\
+\code{safety_buffer_minutes} & INTEGER & Protection before the next planned position. \\
+\code{allow_standby} & BOOLEAN & Whether uncertain walk-in admission is allowed. \\
+\code{version}, timestamps & BIGINT, TIMESTAMPTZ & Optimistic locking and audit timestamps. \\
+\bottomrule
+\end{tabularx}
+
+\subsubsection{\texorpdfstring{\texttt{weekly\_availability}}{weekly availability}}
+
+Columns: \code{id}, \code{doctor_id}, \code{day_of_week}, \code{start_time}, \code{end_time}, \code{mode}, \code{valid_from}, \code{valid_until}, \code{active}, and timestamps.
+
+Constraints: \code{start_time < end_time}; no overlapping active periods for the same doctor and date range. Index \code{(doctor_id, day_of_week, active)}.
+
+\subsubsection{\texorpdfstring{\texttt{availability\_exceptions}}{availability exceptions}}
+
+Columns: \code{id}, \code{doctor_id}, \code{exception_date}, \code{closed}, optional \code{start_time}, optional \code{end_time}, \code{reason}, and timestamps.
+
+Use an exception to close a day or replace normal hours. Unique index on \code{(doctor_id, exception_date, start_time)}.
+
+\subsubsection{\texorpdfstring{\texttt{appointments}}{appointments}}
+
+\begin{longtable}{L{4.6cm}L{3.0cm}L{6.7cm}}
+\toprule
+\textbf{Column} & \textbf{Type} & \textbf{Purpose} \\
+\midrule
+\endhead
+\code{id} & UUID, PK & Appointment identifier. \\
+\code{doctor_id}, \code{patient_id} & UUID, not null & External user identifiers. \\
+\code{scheduled_start}, \code{scheduled_end} & TIMESTAMPTZ & Protected appointment interval. \\
+\code{mode} & VARCHAR(30) & In-person or online. \\
+\code{status} & VARCHAR(40) & Appointment lifecycle state. \\
+\code{booking_source} & VARCHAR(30) & Patient or secretary. \\
+\code{created_by} & UUID & Actor who created it. \\
+\code{patient_note} & VARCHAR(500) & Optional non-medical booking note. \\
+\code{approval_expires_at} & TIMESTAMPTZ, nullable & Pending hold deadline. \\
+\code{confirmed_by}, \code{confirmed_at} & UUID, TIMESTAMPTZ & Approval audit. \\
+\code{cancelled_by}, \code{cancelled_at} & UUID, TIMESTAMPTZ & Cancellation audit. \\
+\code{cancellation_reason} & VARCHAR(500) & Required for staff cancellation. \\
+\code{replaces_appointment_id} & UUID, nullable, FK & Links a rescheduled appointment to the old one. \\
+\code{version} & BIGINT & Optimistic locking. \\
+\code{created_at}, \code{updated_at} & TIMESTAMPTZ & Audit timestamps. \\
+\bottomrule
+\end{longtable}
+
+Required indexes:
+
+\begin{itemize}
+  \item \code{(doctor_id, scheduled_start)} and \code{(patient_id, scheduled_start)}.
+  \item \code{(status, approval_expires_at)} for expiration jobs.
+  \item A PostgreSQL exclusion constraint or equivalent transactional lock preventing overlapping active appointments for the same doctor.
+  \item A rule preventing an active patient from holding overlapping appointments.
+\end{itemize}
+
+\subsubsection{\texorpdfstring{\texttt{queue\_sessions}}{queue sessions}}
+
+Columns: \code{id}, \code{doctor_id}, \code{session_date}, \code{planned_start}, \code{planned_end}, \code{status}, \code{opened_at}, \code{paused_at}, \code{closed_at}, \code{last_dispatched_at}, \code{version}, and timestamps.
+
+Unique constraint on \code{(doctor_id, planned_start)}. Index \code{(doctor_id, session_date, status)}.
+
+\subsubsection{\texorpdfstring{\texttt{service\_positions}}{service positions}}
+
+Columns: \code{id}, \code{queue_session_id}, \code{position_number}, \code{planned_at}, \code{type}, \code{status}, optional \code{protected_appointment_id}, and timestamps.
+
+Constraints:
+
+\begin{itemize}
+  \item Unique \code{(queue_session_id, position_number)}.
+  \item \code{protected_appointment_id} is required for \code{APPOINTMENT} positions and null for newly generated \code{FLEXIBLE} positions.
+  \item A confirmed appointment may protect only one position.
+\end{itemize}
+
+\subsubsection{\texorpdfstring{\texttt{queue\_entries}}{queue entries}}
+
+\begin{longtable}{L{4.2cm}L{3.3cm}L{6.8cm}}
+\toprule
+\textbf{Column} & \textbf{Type} & \textbf{Purpose} \\
+\midrule
+\endhead
+\code{id} & UUID, PK & Queue entry identifier. \\
+\code{queue_session_id} & UUID, FK & Owning session. \\
+\code{patient_id} & UUID & External patient identifier. \\
+\code{appointment_id} & UUID, nullable, FK & Required for appointment entries. \\
+\code{assigned_position_id} & UUID, nullable, FK & Protected or guaranteed position; null for standby. \\
+\code{source} & VARCHAR(30) & Appointment or walk-in. \\
+\code{admission_type} & VARCHAR(40) & Protected appointment, guaranteed walk-in, or standby. \\
+\code{status} & VARCHAR(40) & Operational queue state. \\
+\code{readiness} & VARCHAR(40) & Physical or online availability. \\
+\code{early_entry_allowed} & BOOLEAN & Patient consent for early service. \\
+\code{ready_since} & TIMESTAMPTZ, nullable & Fair standby ordering. \\
+\code{check_in_requested_at} & TIMESTAMPTZ, nullable & Patient check-in request. \\
+\code{arrival_confirmed_by} & UUID, nullable & Secretary verification. \\
+\code{arrived_at}, \code{called_at} & TIMESTAMPTZ, nullable & Arrival and call timing. \\
+\code{started_at}, \code{completed_at} & TIMESTAMPTZ, nullable & Service timing. \\
+\code{missed_turn_count} & INTEGER & Repeated missed-turn handling. \\
+\code{version}, timestamps & BIGINT, TIMESTAMPTZ & Locking and audit. \\
+\bottomrule
+\end{longtable}
+
+Required constraints and indexes:
+
+\begin{itemize}
+  \item One active queue entry per patient per session.
+  \item One active owner per assigned position.
+  \item Unique non-null \code{appointment_id}.
+  \item Index \code{(queue_session_id, status, readiness)} for dispatch.
+  \item Index \code{(queue_session_id, admission_type, ready_since)} for fairness.
+\end{itemize}
+
+\subsubsection{Audit and reliable events}
+
+\code{state_history}: \code{id}, \code{aggregate_type}, \code{aggregate_id}, \code{old_state}, \code{new_state}, \code{actor_id}, \code{actor_role}, \code{reason}, \code{metadata_json}, and \code{created_at}.
+
+\code{outbox_events}: \code{id}, \code{aggregate_type}, \code{aggregate_id}, \code{event_type}, \code{payload_json}, \code{created_at}, \code{published_at}, and \code{retry_count}.
+
+Every important state change and its outbox event must be written in the same database transaction.
+
+\subsection{Enums}
+
+\begin{longtable}{L{4.3cm}L{10.0cm}}
+\toprule
+\textbf{Enum} & \textbf{Values} \\
+\midrule
+\endhead
+\code{BookingMode} & \code{AUTO_CONFIRM}, \code{SECRETARY_APPROVAL_REQUIRED} \\
+\code{AppointmentStatus} & \code{PENDING_APPROVAL}, \code{CONFIRMED}, \code{REJECTED}, \code{EXPIRED}, \code{CANCELLED}, \code{RESCHEDULED}, \code{COMPLETED}, \code{NO_SHOW} \\
+\code{AppointmentMode} & \code{IN_PERSON}, \code{ONLINE} \\
+\code{BookingSource} & \code{PATIENT}, \code{SECRETARY} \\
+\code{QueueSessionStatus} & \code{SCHEDULED}, \code{OPEN}, \code{PAUSED}, \code{CLOSED}, \code{CANCELLED} \\
+\code{PositionType} & \code{APPOINTMENT}, \code{FLEXIBLE} \\
+\code{PositionStatus} & \code{PLANNED}, \code{AVAILABLE}, \code{ASSIGNED}, \code{IN_SERVICE}, \code{COMPLETED}, \code{SKIPPED} \\
+\code{QueueEntrySource} & \code{APPOINTMENT}, \code{WALK_IN} \\
+\code{AdmissionType} & \code{PROTECTED_APPOINTMENT}, \code{GUARANTEED_WALK_IN}, \code{STANDBY} \\
+\code{QueueEntryStatus} & \code{EXPECTED}, \code{WAITING}, \code{CALLED}, \code{IN_CONSULTATION}, \code{COMPLETED}, \code{MISSED_TURN}, \code{NO_SHOW}, \code{CANCELLED} \\
+\code{ReadinessStatus} & \code{REMOTE}, \code{NOTIFIED}, \code{ON_THE_WAY}, \code{CHECK_IN_REQUESTED}, \code{ARRIVED}, \code{ONLINE_READY}, \code{TEMPORARILY_UNAVAILABLE} \\
+\code{ActorRole} & \code{PATIENT}, \code{SECRETARY}, \code{DOCTOR}, \code{SYSTEM}, \code{ADMIN} \\
+\bottomrule
+\end{longtable}
+
+Persist enum names using \code{EnumType.STRING}. Never store ordinal numbers.
+
+\subsection{REST endpoints}
+
+Base path: \code{/api/v1}. Actor identity and role come from trusted gateway headers or JWT claims, never from request bodies.
+
+\subsubsection{Patient endpoints}
+
+\begin{longtable}{L{1.6cm}L{6.6cm}L{6.1cm}}
+\toprule
+\textbf{Method} & \textbf{Path} & \textbf{Purpose} \\
+\midrule
+\endhead
+GET & \code{/availability} & Search available doctor slots. \\
+POST & \code{/appointments} & Request an appointment. \\
+GET & \code{/appointments/me} & List the current patient's appointments. \\
+GET & \code{/appointments/{id}} & Get one authorized appointment. \\
+POST & \code{/appointments/{id}/cancel} & Cancel within policy. \\
+POST & \code{/appointments/{id}/reschedule} & Atomically request another slot. \\
+GET & \code{/queue-entries/{id}} & Get live position, estimate, and readiness. \\
+POST & \code{/queue-entries/{id}/check-in} & Request physical arrival confirmation. \\
+PUT & \code{/queue-entries/{id}/early-entry} & Allow or refuse early service. \\
+POST & \code{/queue-entries/{id}/online-ready} & Enter the online waiting room. \\
+\bottomrule
+\end{longtable}
+
+\subsubsection{Secretary and doctor endpoints}
+
+\begin{longtable}{L{1.6cm}L{7.4cm}L{5.3cm}}
+\toprule
+\textbf{Method} & \textbf{Path} & \textbf{Purpose} \\
+\midrule
+\endhead
+GET & \code{/management/appointments} & Filter the doctor's calendar and pending requests. \\
+POST & \code{/management/appointments} & Create an appointment for a patient. \\
+POST & \code{/management/appointments/{id}/confirm} & Confirm a pending request. \\
+POST & \code{/management/appointments/{id}/reject} & Reject and release the slot. \\
+POST & \code{/management/appointments/{id}/cancel} & Staff cancellation with reason. \\
+POST & \code{/management/appointments/{id}/reschedule} & Staff rescheduling. \\
+PUT & \code{/management/doctors/{doctorId}/policy} & Update scheduling and queue policy. \\
+PUT & \code{/management/doctors/{doctorId}/availability} & Replace weekly availability safely. \\
+POST & \code{/management/doctors/{doctorId}/exceptions} & Create a closure or special period. \\
+GET & \code{/management/queue-sessions/{id}} & Full operational queue snapshot. \\
+POST & \code{/management/queue-sessions/{id}/open} & Open a scheduled queue. \\
+POST & \code{/management/queue-sessions/{id}/pause} & Pause dispatch and timers. \\
+POST & \code{/management/queue-sessions/{id}/resume} & Resume and recalculate. \\
+POST & \code{/management/queue-sessions/{id}/close} & Close after validation. \\
+POST & \code{/management/queue-sessions/{id}/walk-ins} & Check capacity and add a walk-in. \\
+POST & \code{/management/queue-entries/{id}/confirm-arrival} & Verify an in-person check-in. \\
+POST & \code{/management/queue-sessions/{id}/dispatch-next} & Atomically select and call next. \\
+POST & \code{/management/queue-entries/{id}/start} & Start consultation handoff; doctor only. \\
+POST & \code{/management/queue-entries/{id}/override-priority} & Exceptional audited override. \\
+\bottomrule
+\end{longtable}
+
+Use the same resource endpoints for doctor and secretary operations, but enforce action-level authorization. For example, a secretary may operate only queues of assigned doctors, and only a doctor may start the consultation unless policy explicitly delegates it.
+
+\subsubsection{Internal endpoints}
+
+\begin{tabularx}{\textwidth}{L{1.6cm}L{7.2cm}Y}
+\toprule
+\textbf{Method} & \textbf{Path} & \textbf{Purpose} \\
+\midrule
+GET & \code{/internal/appointments/{id}} & Authorized service-to-service lookup. \\
+POST & \code{/internal/queue-entries/{id}/consultation-started} & Confirm Clinical Service handoff. \\
+POST & \code{/internal/queue-entries/{id}/consultation-completed} & Complete entry and appointment. \\
+\bottomrule
+\end{tabularx}
+
+Prefer events for completion updates when reliable messaging is available. Internal endpoints remain idempotent.
+
+\subsection{DTOs}
+
+Validation annotations shown here are logical requirements; Java DTOs should use Bean Validation equivalents such as \code{@NotNull}, \code{@Future}, \code{@Size}, and \code{@Positive}.
+
+\begin{longtable}{L{5.3cm}L{9.0cm}}
+\toprule
+\textbf{DTO} & \textbf{Required fields} \\
+\midrule
+\endhead
+\code{AvailabilityQuery} & \code{doctorId}, \code{from}, \code{to}, optional \code{mode} \\
+\code{AvailableSlotResponse} & \code{doctorId}, \code{start}, \code{end}, \code{mode}, \code{availabilityToken} \\
+\code{CreateAppointmentRequest} & \code{doctorId}, \code{scheduledStart}, \code{mode}, optional \code{patientNote}, \code{availabilityToken} \\
+\code{AppointmentDecisionRequest} & Optional \code{note}; rejection requires \code{reason} \\
+\code{CancelAppointmentRequest} & \code{reason} when performed by staff \\
+\code{RescheduleAppointmentRequest} & \code{newScheduledStart}, optional \code{mode}, \code{availabilityToken}, optional \code{reason} \\
+\code{AppointmentResponse} & \code{id}, doctor and patient IDs, start, end, mode, status, booking source, approval deadline, reschedule link, created and updated timestamps \\
+\code{SchedulePolicyRequest} & All policy fields from \code{doctor_scheduling_policies}; validate positive values and safe limits \\
+\code{WeeklyAvailabilityRequest} & List of day, start time, end time, mode, effective dates \\
+\code{AvailabilityExceptionRequest} & Date, closed flag, optional replacement hours, reason \\
+\code{CreateWalkInRequest} & \code{patientId}, \code{mode}; optional \code{acceptStandby}; optional non-medical note \\
+\code{WalkInAdmissionResponse} & Queue entry, admission type, guaranteed flag, assigned position, approximate turns, estimated time range \\
+\code{QueueEntryResponse} & IDs, source, admission type, status, readiness, reserved time, estimated range, approximate turns before, early-entry flag, last calculation time \\
+\code{QueueSnapshotResponse} & Session status and timing, doctor delay, ordered positions, entries, active consultation, and server version \\
+\code{DispatchResponse} & \code{result}, optional selected queue entry, call deadline, dispatch reason, updated queue version \\
+\code{PriorityOverrideRequest} & \code{queueEntryId}, \code{targetPositionId}, mandatory \code{reason} \\
+\code{ErrorResponse} & \code{code}, \code{message}, \code{fieldErrors}, \code{timestamp}, \code{traceId} \\
+\bottomrule
+\end{longtable}
+
+Every command endpoint accepts an \code{Idempotency-Key} header. Update requests also carry the expected version, through \code{If-Match} or a DTO field.
+
+\subsection{Events}
+
+Publish at least:
+
+\begin{itemize}
+  \item \code{appointment.pending-approval}, \code{appointment.confirmed}, \code{appointment.rejected}, \code{appointment.cancelled}, \code{appointment.rescheduled}.
+  \item \code{queue.session-opened}, \code{queue.entry-admitted}, \code{queue.entry-called}, \code{queue.estimate-changed}.
+  \item \code{consultation.requested}, \code{queue.entry-completed}, \code{patient.no-show}.
+\end{itemize}
+
+Consume relevant doctor, patient, secretary-assignment, and Clinical Service events. Consumers must be idempotent and record processed event IDs.
+
+\subsection{Authorization summary}
+
+\begin{tabularx}{\textwidth}{L{5.2cm}c c c}
+\toprule
+\textbf{Action} & \textbf{Patient} & \textbf{Secretary} & \textbf{Doctor} \\
+\midrule
+Request or view own appointment & Yes & On behalf & View own calendar \\
+Confirm or reject & No & Yes & Optional \\
+Manage availability and policy & No & Assigned doctor only & Yes \\
+Add walk-in and verify arrival & No & Yes & Optional \\
+View full queue & No & Assigned doctor only & Yes \\
+Dispatch next & No & If allowed & Yes \\
+Start consultation & No & No by default & Yes \\
+Manual priority override & No & Authorized only & Yes \\
+\bottomrule
+\end{tabularx}
+
+Always verify resource ownership and doctor-secretary assignment server-side. Never trust a role or user ID sent in the JSON body.
+
+\subsection{Concurrency, jobs, and reliability}
+
+\begin{itemize}
+  \item Book or reschedule under a doctor-slot lock and a database overlap constraint.
+  \item Dispatch under \code{SELECT ... FOR UPDATE} on the queue-session row. Re-read eligible entries inside the transaction.
+  \item Use optimistic \code{@Version} fields for normal updates.
+  \item Enforce idempotency for confirm, cancel, reschedule, check-in, dispatch, start, and complete commands.
+  \item Use the transactional outbox pattern for events.
+  \item Scheduled jobs expire pending approvals, create future queue sessions, send reminder events, detect late or called timeouts, and recover unfinished timers after restart.
+  \item Recalculate queue estimates after every appointment, queue, readiness, pause, or consultation change. Estimates are advisory, not guarantees.
+  \item Return a conflict response when the supplied version is stale. Do not silently overwrite newer secretary or doctor actions.
+\end{itemize}
+
+\subsection{Main error codes}
+
+\begin{tabularx}{\textwidth}{L{5.0cm}Y}
+\toprule
+\textbf{Code} & \textbf{Meaning} \\
+\midrule
+\code{SLOT_NOT_AVAILABLE} & Slot was taken, blocked, or falls outside availability. \\
+\code{APPOINTMENT_STATE_INVALID} & Command is not allowed from the current state. \\
+\code{CANCELLATION_DEADLINE_PASSED} & Patient self-cancellation is too late. \\
+\code{QUEUE_NOT_OPEN} & Queue operation requires an open session. \\
+\code{NO_WALK_IN_CAPACITY} & No guaranteed same-day position exists. \\
+\code{NO_PATIENT_READY} & Dispatcher found nobody eligible. \\
+\code{ARRIVAL_NOT_VERIFIED} & In-person patient has not been confirmed by staff. \\
+\code{ACTIVE_CONSULTATION_EXISTS} & Another patient is already in consultation. \\
+\code{VERSION_CONFLICT} & Resource changed since the client read it. \\
+\code{ACTION_NOT_AUTHORIZED} & Actor cannot perform the requested action. \\
+\bottomrule
+\end{tabularx}
+
+\section{Minimum Acceptance Checklist}
+
+The implementation is ready when all of the following are verified:
+
+\begin{itemize}
+  \item Two concurrent requests cannot obtain the same doctor slot.
+  \item Both booking modes work, and expired pending requests release capacity.
+  \item Cancellation and rescheduling preserve a complete audit history.
+  \item A queue session contains all confirmed appointments plus configured flexible positions.
+  \item A guaranteed walk-in always receives a position; full capacity produces a clear refusal or standby offer.
+  \item Appointment patients can see an approximate live position without seeing other patients' identities.
+  \item Early patients are never called without consent, and late patients do not automatically reclaim a missed turn.
+  \item Concurrent dispatch requests select at most one patient.
+  \item Pause, timeout, restart, no-show, online disconnection, and session-close cases are covered by tests.
+  \item Completing a queue visit completes the appointment without storing clinical content.
+  \item Every protected action is authorized, idempotent, audited, and published reliably through the outbox.
+\end{itemize}
+
+\section{Final Implementation Principle}
+
+Keep the implementation centered on five clear objects:
+
+\begin{center}
+\textbf{Doctor schedule $\rightarrow$ Appointment $\rightarrow$ Queue session $\rightarrow$ Service position $\rightarrow$ Queue entry}
+\end{center}
+
+The appointment protects planned access. The service position represents capacity. The queue entry represents the patient's live state. The dispatcher only selects eligible patients and never destroys a protected guarantee silently. This separation keeps the system understandable, testable, and safe under real clinic conditions.
+
+\end{document}

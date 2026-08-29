@@ -24,7 +24,7 @@ export default function HomePage() {
         <TestimonialSection />
         <RolesSection />
         <CtaSection />
-        <Footer/>
+        <Footer />
       </main>
     </div>
   );

@@ -21,6 +21,7 @@ export default function LoginForm({ kcContext }: LoginFormProps) {
   const { url, messagesPerField } = kcContext;
   const formRef = useRef<HTMLFormElement>(null);
 
+  const registrationUrl = import.meta.env.VITE_APP_URL + "/register";
   const {
     register,
     handleSubmit,
@@ -89,7 +90,7 @@ export default function LoginForm({ kcContext }: LoginFormProps) {
         <p className="text-ink/60 mt-4 text-center text-sm">
           Don&apos;t have an account?{" "}
           <a
-            href={url.registrationUrl}
+            href={registrationUrl}
             className="text-primary text-sm font-bold underline"
           >
             Register

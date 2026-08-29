@@ -1,10 +1,22 @@
 package trancetamol.registration.form;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 
+import trancetamol.registration.enums.Role;
+
+
+
+
+
+@Getter
+@Setter
 public class RegistrationForm {
 
     @NotBlank(message = "Username is required")
@@ -14,6 +26,7 @@ public class RegistrationForm {
 
     @Email(message = "Must be a valid email")
     @NotBlank(message = "Email is required")
+    @Size(max = 255, message = "Email must not exceed 255 characters")
     private String email;
 
     @Size(min=8, max=64, message = "Password must be 8-64 chars")
@@ -21,86 +34,24 @@ public class RegistrationForm {
     private String password;
 
     @NotBlank
-    @Pattern(regexp="^[a-zA-Z_]$", message = "letters, underscores only")
+    @Pattern(regexp="^[a-zA-Z_]+$", message = "letters, underscores only")
+    @Size(max = 100, message = "First name must not exceed 100 characters")
     private String firstName;
     
     @NotBlank
-    @Pattern(regexp="^[a-zA-Z_]$", message = "letters, underscores only")
+    @Pattern(regexp="^[a-zA-Z_]+$", message = "letters, underscores only")
+    @Size(max = 100, message = "Last name must not exceed 100 characters")
     private String lastName;
 
-    @Pattern(regexp="^[+()0-9.\\s\\-]$", message = "Invalid phone number, (+()0-9.- space) only")
+    @Pattern(regexp="^[+()0-9.\\s\\-]+$", message = "Invalid phone number, (+()0-9.- space) only")
     @NotBlank
     private String phone;
 
-    // validating the role
-    @NotBlank
-    private String role;
-    private boolean termsAccepted = false;
+    @NotNull(message="role is required")
+    private Role role;
 
-    // --- Getters and Setters ---
+    @AssertTrue(message="you must accept the terms")
+    private boolean termsAccepted;
 
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-
-    public String getRole() {
-        return role;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
-    }
-
-    public boolean isTermsAccepted() {
-        return termsAccepted;
-    }
-
-    public void setTermsAccepted(boolean termsAccepted) {
-        this.termsAccepted = termsAccepted;
-    }
+ 
 }

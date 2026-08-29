@@ -25,4 +25,10 @@ public class InternalDoctorController {
     public ResponseEntity<Boolean> doctorExists(@PathVariable UUID id) {
         return ResponseEntity.ok(userService.doctorExists(id));
     }
+
+    @GetMapping("/{doctorId}/patients/{patientId}/active")
+    public ResponseEntity<Boolean> isDoctorPatientRelationshipActive(
+            @PathVariable UUID doctorId, @PathVariable UUID patientId) {
+        return ResponseEntity.ok(userService.isDoctorPatientRelationshipActive(doctorId, patientId));
+    }
 }

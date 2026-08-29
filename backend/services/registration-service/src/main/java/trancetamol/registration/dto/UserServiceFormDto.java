@@ -1,83 +1,23 @@
 package trancetamol.registration.dto;
 
-import org.springframework.stereotype.Component;
 
-@Component
+// import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import trancetamol.registration.enums.Role;
+
+
+
+@Getter
+@Builder
 public class UserServiceFormDto {
     
-    private String userId;
-    private String username;
-    private String email;
-    private String firstName;
-    private String lastName;
-    private String phone;
-    private String role = "PATIENT";
-    private boolean termsAccepted = false;
-
-    // --- Getters and Setters ---
-
-    public String getUserId() {
-        return userId;
-    }
-
-    public void setUserUserId(String userId) {
-        this.userId = userId;
-    }
-    
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-
-    public String getRole() {
-        return role;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
-    }
-
-    public boolean isTermsAccepted() {
-        return termsAccepted;
-    }
-
-    public void setTermsAccepted(boolean termsAccepted) {
-        this.termsAccepted = termsAccepted;
-    }
+    private final String userId;
+    // private final String username;
+    private final String email;
+    private final String firstName;
+    private final String lastName;
+    // private final String phone;
+    private final Role   role;
+    // private final boolean termsAccepted;
 }

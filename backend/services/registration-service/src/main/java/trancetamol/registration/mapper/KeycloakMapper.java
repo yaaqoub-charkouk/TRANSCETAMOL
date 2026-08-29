@@ -14,8 +14,8 @@ public class KeycloakMapper {
         .lastName(registrationForm.getLastName())
         .username(registrationForm.getUsername())
         .email(registrationForm.getEmail())
-        .role(registrationForm.getRole())
         .enabled(true)
+        .emailVerified(false)
         .build();
     }
 

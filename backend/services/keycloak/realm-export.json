@@ -1,19 +1,29 @@
 {
-  "realm": "ft_trancetamol",
+  "realm": "ft_transcetamol",
   "enabled": true,
   "accessTokenLifespan": 900,
-  "loginTheme": "trancetamol",
+  "loginTheme": "keycloakify-starter",
+
+  "verifyEmail": true,
+
+  "smtpServer": {
+    "host": "${SMTP_HOST}",
+    "port": "${SMTP_PORT}",
+    "from": "${SMTP_FROM}",
+    "auth": "${SMTP_AUTH}",
+    "starttls": "${SMTP_STARTTLS}"
+  },
   "clients" : [
     {
-      "clientId": "registration-service",
+      "clientId": "${REGISTRATION_SERVICE_CLIENT_ID}",
       "enabled": true,
 
-      "secret": "registration-secret",
+      "secret": "${REGISTRATION_SERVICE_CLIENT_SECRET}",
       "serviceAccountsEnabled": true,
       "publicClient": false
     },
     {
-      "clientId": "frontend-service",
+      "clientId": "frontend_service",
       "enabled": true,
       "publicClient": true,
 
@@ -21,30 +31,39 @@
       "webOrigins": ["http://localhost:5173"]
     },
     {
-      "clientId": "file-service",
+      "clientId": "${FILE_SERVICE_CLIENT_ID}",
       "enabled": true,
 
-      "secret": "file-secret",
+      "secret": "${FILE_SERVICE_CLIENT_SECRET}",
       "publicClient": false,
       "serviceAccountsEnabled": true
     },
     {
-      "clientId": "appointment-service",
+      "clientId": "${USER_SERVICE_CLIENT_ID}",
       "enabled": true,
 
-      "secret": "appointment-secret",
+      "secret": "${USER_SERVICE_CLIENT_SECRET}",
+      "publicClient": false,
+      "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "${APPOINTMENT_SERVICE_CLIENT_ID}",
+      "enabled": true,
+
+      "secret": "${APPOINTMENT_SERVICE_CLIENT_SECRET}",
       "serviceAccountsEnabled": true,
       "publicClient": false
     }
   ],
   "users": [
     {
-      "username": "service-account-registration-service",
+      "username": "service_account_registration_service",
       "enabled": true,
-      "serviceAccountClientId": "registration-service",
+      "serviceAccountClientId": "${REGISTRATION_SERVICE_CLIENT_ID}",
       "clientRoles": {
         "realm-management": [
           "manage-users",
+          "view-realm",
           "view-users",
           "query-users"
         ]
@@ -53,9 +72,11 @@
   ],
   "roles": {
     "realm" : [
-    {"name" : "DOCTOR"},
+    {"name": "ADMIN"},
+    {"name": "DOCTOR"},
     {"name": "PATIENT"},
-    {"name": "SECRETARY"}
+    {"name": "SECRETARY"},
+    {"name": "RESPONSIBLE"}
     ]
       }
   }

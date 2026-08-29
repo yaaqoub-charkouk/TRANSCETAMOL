@@ -2,6 +2,7 @@ package com.transcetamol.userservice.repository;
 
 import com.transcetamol.userservice.models.DoctorPatient;
 import com.transcetamol.userservice.models.DoctorPatientId;
+import com.transcetamol.userservice.models.enums.DoctorPatientStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.List;
@@ -14,4 +15,5 @@ public interface DoctorPatientRepository extends JpaRepository<DoctorPatient, Do
     List<DoctorPatient> findByPatientId(UUID patientId);
     Optional<DoctorPatient> findByDoctorIdAndPatientId(UUID doctorId, UUID patientId);
     boolean existsByDoctorIdAndPatientId(UUID doctorId, UUID patientId);
+    boolean existsByDoctorIdAndPatientIdAndStatus(UUID doctorId, UUID patientId, DoctorPatientStatus status);
 }

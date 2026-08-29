@@ -24,6 +24,7 @@ storage/**
 !storage/**/.gitkeep
 
 # frontend service for testing
+frontend-service
 frontend-service/**
 
 

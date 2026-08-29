@@ -9,8 +9,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class RegistrationService {
     
-    private final KeycloakAdminService keycloakAdminService;
-    private final KeycloakMapper       keycloakMapper;
+    private final KeycloakAdminService  keycloakAdminService;
+    private final KeycloakMapper        keycloakMapper;
+
 
     public RegistrationService(KeycloakAdminService keycloakAdminService, KeycloakMapper keycloakMapper){
         this.keycloakAdminService = keycloakAdminService;
@@ -18,7 +19,19 @@ public class RegistrationService {
     }
     public ResponseEntity<Object> createUser(RegistrationForm registrationForm){
 
-        return keycloakAdminService.createUser(keycloakMapper.toDto(registrationForm), registrationForm.getPassword());
+        return keycloakAdminService.createUser(keycloakMapper.toDto(registrationForm), registrationForm);
+    }
+    
+    public ResponseEntity<Object> sendVerificationLink(String userId){
+
+        return keycloakAdminService.sendVerificationLink(userId);
     }
 
+    public ResponseEntity<Object> checkEmailVerificationState(String userId){
+        return keycloakAdminService.checkEmailVerificationState(userId);
+    }
+
+
 }
+
+/**/

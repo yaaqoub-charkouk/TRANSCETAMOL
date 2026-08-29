@@ -4,8 +4,6 @@ import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-// import org.springframework.http.HttpMethod;
-
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
@@ -25,17 +23,13 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
 
             .authorizeHttpRequests(auth -> auth
-                // // CORS preflight
-                // .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                // // Public registration endpoint
                 .requestMatchers( "/register").permitAll()
-                // // Public test endpoint
-                .requestMatchers( "/register-greeting").permitAll()
-                // // Everything else requires authentication
+                .requestMatchers("/send-email-verification/{userId}").permitAll()
+                .requestMatchers("/email-verification/status/{userId}").permitAll()
                 .anyRequest().authenticated()
             )
-            .oauth2ResourceServer(oauth ->
-                oauth.jwt(Customizer.withDefaults())
+            .oauth2ResourceServer(oauth -> oauth
+                .jwt(Customizer.withDefaults())
             );
 
         return http.build();

@@ -23,9 +23,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
 
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers( "/register").permitAll()
-                .requestMatchers("/send-email-verification/{userId}").permitAll()
-                .requestMatchers("/email-verification/status/{userId}").permitAll()
+                    .requestMatchers("/api/registration/**").permitAll()
                 .anyRequest().authenticated()
             )
             .oauth2ResourceServer(oauth -> oauth

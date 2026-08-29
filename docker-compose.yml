@@ -13,8 +13,7 @@ services:
     depends_on:
       - file-service
       - user-service
-      - doctor-verification-service
-      - administration-service
+      - registration-service
     networks:
       - transcetamol
 

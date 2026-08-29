@@ -1,0 +1,25 @@
+import NavBar from "../components/navigation/NavBar";
+import SideBar from "../components/navigation/SideBar";
+import type { Role } from "../types/index";
+import type { NavSection } from "../types/nav";
+import { Outlet } from "react-router";
+
+export default function Dashboard({
+  sections,
+  role,
+}: {
+  sections: NavSection[];
+  role: Role;
+}) {
+  return (
+    <div className="bg-canvas flex min-h-screen flex-col">
+      <NavBar role={role} sections={sections} />
+      <div className="flex flex-1">
+        <SideBar sections={sections} />
+        <main className="flex-1 p-6 lg:p-8">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

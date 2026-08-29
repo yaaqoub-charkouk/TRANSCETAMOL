@@ -18,6 +18,7 @@ import org.springframework.web.client.RestClientResponseException;
 import trancetamol.registration.config.KeycloakAdminProperties;
 import trancetamol.registration.dto.KeycloakFormDto;
 import trancetamol.registration.form.RegistrationForm;
+import trancetamol.registration.mapper.UserServiceMapper;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -54,9 +55,11 @@ record RealmRole(String id, String name){
 public class KeycloakAdminService {
 
     private final KeycloakAdminProperties keycloakAdminProperties;
+    private final UserServiceMapper userServiceMapper;
 
-    public KeycloakAdminService(KeycloakAdminProperties keycloakAdminProperties){
+    public KeycloakAdminService(KeycloakAdminProperties keycloakAdminProperties, UserServiceMapper userServiceMapper){
         this.keycloakAdminProperties = keycloakAdminProperties;
+        this.userServiceMapper = userServiceMapper;
     }
 
     private ResponseEntity<Object> handleError(RestClientResponseException e){
@@ -177,16 +180,16 @@ public class KeycloakAdminService {
         }
 
         // send user info to user service
-        // try {
-        //     restClient.post()
-        //     .uri("http://user-service:8082/internal/users")
-        //     .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
-        //     .body(userServiceMapper.toDto(registrationForm, userId))
-        //     .retrieve()
-        //     .toBodilessEntity();
-        // } catch (RestClientResponseException e) {
-        //     return handleError(e);
-        // }
+        try {
+            restClient.post()
+            .uri("http://user-service:8082/internal/users")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
+            .body(userServiceMapper.toDto(registrationForm, userId))
+            .retrieve()
+            .toBodilessEntity();
+        } catch (RestClientResponseException e) {
+            return handleError(e);
+        }
 
 
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("success", true,

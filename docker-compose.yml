@@ -293,7 +293,7 @@ services:
       # TESTING EMAIL VERIFICATION
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
-      SMTP_FROM: ft_transcetamole1337@gmail.com # transcetamol not trancetamole
+      SMTP_FROM: ft_transcetamol1337@gmail.com # transcetamol not trancetamole
       SMTP_USER: ""
       SMTP_PASSWORD: ""
       SMTP_AUTH: "false"

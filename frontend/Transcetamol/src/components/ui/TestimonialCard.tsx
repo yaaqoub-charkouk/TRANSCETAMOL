@@ -15,7 +15,7 @@ export default function TestimonialCard({
   role,
   firstName,
   lastName,
-}: TestimonialCardProps & { className: string }) {
+}: TestimonialCardProps & { className?: string }) {
   return (
     <article className="flex h-full flex-col justify-between rounded-[2.5rem] bg-white p-8 shadow-sm">
       <div className="mb-6 flex items-center gap-1.5">

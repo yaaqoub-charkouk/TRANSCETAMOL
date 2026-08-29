@@ -39,6 +39,14 @@
       "serviceAccountsEnabled": true
     },
     {
+      "clientId": "${USER_SERVICE_CLIENT_ID}",
+      "enabled": true,
+
+      "secret": "${USER_SERVICE_CLIENT_SECRET}",
+      "publicClient": false,
+      "serviceAccountsEnabled": true
+    },
+    {
       "clientId": "${APPOINTMENT_SERVICE_CLIENT_ID}",
       "enabled": true,
 

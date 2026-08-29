@@ -24,20 +24,29 @@ import java.util.UUID;
 
 // for each registred patient . a medical folder should be created for him CHANGES
 
+/**
+ * Provides patient-facing access to the authenticated user's Medical Folder.
+ *
+ * The frontend should use these endpoints to display the patient's medical
+ * folder overview and navigate through consultations, treatments, allergies,
+ * vaccinations, prescriptions, and medical reports.
+ *
+ * The patient identity is extracted from the authenticated JWT, so the
+ * frontend does not need to provide a patient ID.
+ */
+
 @RestController
-@RequestMapping("/api/medical/folders")
+@RequestMapping("/api/medical/folders/me")
 @RequiredArgsConstructor // only for final and @NotNull fields
-public class MedicalFolderController {
+public class MyMedicalFolderController {
 
     private final MedicalFolderService medicalFolderService;
 
-//    public MedicalFolderController(MedicalFolderService medicalFolderService) {
-//        this.medicalFolderService = medicalFolderService;
-//    }
+
 
 
     // only authenticated patien can call this !!
-    @GetMapping("/me")
+    @GetMapping
     public PatientMedicalFolderResponse getMyMedicalFolder(
             @AuthenticationPrincipal Jwt jwt) {
 
@@ -49,7 +58,7 @@ public class MedicalFolderController {
     }
 
 
-    @GetMapping("/me/consultations")
+    @GetMapping("/consultations")
     public Page<ConsultationResponse>   getMyConsultations(
             @AuthenticationPrincipal Jwt jwt,
             Pageable pageable) {
@@ -59,7 +68,7 @@ public class MedicalFolderController {
         return medicalFolderService.getPatientConsultations(userId, pageable);
     }
 
-    @GetMapping("/me/prescriptions")
+    @GetMapping("/treatments")
     public  Page<TreatmentResponse>  getMyTreatments(
             @AuthenticationPrincipal Jwt jwt,
             Pageable pageable
@@ -71,7 +80,7 @@ public class MedicalFolderController {
     }
 
 
-    @GetMapping("/me/allergies")
+    @GetMapping("/allergies")
     public  Page<AllergyResponse>   getMyAllergies(
             @AuthenticationPrincipal Jwt jwt,
             Pageable pageable
@@ -84,7 +93,7 @@ public class MedicalFolderController {
 
 
 
-    @GetMapping("/me/vaccinations")
+    @GetMapping("/vaccinations")
     public  Page<VaccinationResponse>   getMyVaccinations(
             @AuthenticationPrincipal Jwt jwt,
             Pageable pageable
@@ -97,7 +106,7 @@ public class MedicalFolderController {
 
 
 
-    @GetMapping("/me/reports")
+    @GetMapping("/reports")
     public Page<MedicalReportResponse>  getMyMedicalReports(
             @AuthenticationPrincipal Jwt jwt,
             Pageable    pageable
@@ -111,7 +120,7 @@ public class MedicalFolderController {
 
 
 
-    @GetMapping("/me/prescriptions")
+    @GetMapping("/prescriptions")
     public  Page<PrescriptionResponse>  getMyPrescriptions(
             @AuthenticationPrincipal Jwt jwt,
             Pageable    pageable
@@ -127,7 +136,7 @@ public class MedicalFolderController {
     }
 
 
-    @GetMapping("/me/overview")
+    @GetMapping("/overview")
     public MedicalFolderOverviewResponse    getMyMedicalFolderOverview(
             @AuthenticationPrincipal Jwt jwt
     ) {

@@ -17,7 +17,7 @@ services:
       - administration-service
     networks:
       - transcetamol
-      -
+
     environment:
       GATEWAY_PORT: ${GATEWAY_PORT}
       FILE_SERVICE_URI: "http://${FILE_SERVICE_HOST}:${FILE_SERVICE_PORT}"

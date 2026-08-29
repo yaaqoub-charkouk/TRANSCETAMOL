@@ -14,6 +14,7 @@ import trancetamol.registration.form.RegistrationForm;
 import trancetamol.registration.service.RegistrationService;
 
 @RestController
+@RequestMapping("/api/registration")
 public class RegistrationController {
 
     private final RegistrationService registrationService;

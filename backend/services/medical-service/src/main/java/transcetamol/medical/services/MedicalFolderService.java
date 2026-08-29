@@ -131,12 +131,12 @@ public class MedicalFolderService {
                         treatment.getTitle(),
                         treatment.getDescription(),
                         treatment.getStatus(),
-                        treatment.getStartDate(),
-                        treatment.getEndDate(),
                         treatment.getCurrentInstructions(),
                         treatment.getDiagnosis() != null
                                 ? treatment.getDiagnosis().getLabel()
                                 : null,
+                        treatment.getStartDate(),
+                        treatment.getEndDate(),
                         treatment.getCreatedAt(),
                         treatment.getUpdatedAt()
                 )

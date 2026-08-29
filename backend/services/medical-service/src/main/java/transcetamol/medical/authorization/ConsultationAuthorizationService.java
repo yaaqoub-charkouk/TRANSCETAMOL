@@ -1,0 +1,79 @@
+package transcetamol.medical.authorization;
+
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import transcetamol.medical.clients.UserServiceClient;
+import transcetamol.medical.enums.external.auth_service.Role;
+import transcetamol.medical.models.Consultation;
+
+import java.util.UUID;
+
+
+@Service
+@RequiredArgsConstructor
+public class ConsultationAuthorizationService {
+
+    private final UserServiceClient userServiceClient;
+
+    // authorization
+    public void authorizeRead(
+            Consultation consultation,
+            UUID userId,
+            Role role
+    ) {
+        switch (role) {
+
+            case PATIENT -> authorizePatient(
+                    consultation,
+                    userId
+            );
+
+            case DOCTOR -> authorizeDoctor(
+                    consultation,
+                    userId
+            );
+
+            default ->
+                    throw new AccessDeniedException("Access denied");
+        }
+    }
+
+    // the patient must own the consultation
+    private void authorizePatient(
+            Consultation consultation,
+            UUID userId
+    ) {
+        UUID patientId =
+                consultation.getMedicalFolder().getPatientId();
+
+        if (!patientId.equals(userId)) {
+            throw new AccessDeniedException("Access denied");
+        }
+    }
+
+    // 2 cases : the consultation is patient's or doctor's & the patient is currently the doctor's
+    private void authorizeDoctor(
+            Consultation consultation,
+            UUID doctorId
+    ) {
+        // if the consultation is the doctor's
+        if (consultation.getDoctorId().equals(doctorId)) {
+            return;
+        }
+
+        UUID patientId =
+                consultation.getMedicalFolder().getPatientId();
+        // if the patient has an active relationship with the doctor .
+        boolean hasActiveRelationship =
+                userServiceClient.hasActiveDoctorPatientRelationship(
+                        doctorId,
+                        patientId
+                );
+
+        if (!hasActiveRelationship) {
+            throw new AccessDeniedException("Access denied");
+        }
+    }
+}

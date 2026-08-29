@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface VaccinationRepository extends JpaRepository<UUID, Vaccination> {
+public interface VaccinationRepository extends JpaRepository<Vaccination, UUID> {
 
     Page<Vaccination> findByMedicalFolderPatientId(
             UUID patientId,

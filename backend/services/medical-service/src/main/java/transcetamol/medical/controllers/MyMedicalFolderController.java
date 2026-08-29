@@ -68,7 +68,7 @@ public class MyMedicalFolderController {
         return medicalFolderService.getPatientConsultations(userId, pageable);
     }
 
-    @GetMapping("/prescriptions")
+    @GetMapping("/treatments")
     public  Page<TreatmentResponse>  getMyTreatments(
             @AuthenticationPrincipal Jwt jwt,
             Pageable pageable

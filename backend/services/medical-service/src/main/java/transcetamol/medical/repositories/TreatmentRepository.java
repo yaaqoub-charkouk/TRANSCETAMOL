@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 
-public interface TreatmentRepository extends JpaRepository<UUID, Treatment> {
+public interface TreatmentRepository extends JpaRepository<Treatment, UUID> {
 
     Page<Treatment> findByMedicalFolderPatientId(
             UUID patientId,

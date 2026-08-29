@@ -8,7 +8,7 @@ import transcetamol.medical.models.Prescription;
 import java.util.UUID;
 
 
-public interface PrescriptionRepository extends JpaRepository<UUID, Prescription> {
+public interface PrescriptionRepository extends JpaRepository<Prescription, UUID> {
 
     Page<Prescription> findByConsultationMedicalFolderPatientId(
             UUID patientId,

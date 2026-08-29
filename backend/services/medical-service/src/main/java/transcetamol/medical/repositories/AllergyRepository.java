@@ -13,7 +13,7 @@ import java.util.UUID;
 
 
 
-public interface AllergyRepository extends JpaRepository<UUID, Allergy> {
+public interface AllergyRepository extends JpaRepository<Allergy, UUID> {
 
     Page<Allergy> findByMedicalFolderPatientId(
             UUID patientId,

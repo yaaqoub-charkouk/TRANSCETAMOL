@@ -27,4 +27,11 @@ public interface UserServiceClient {
             @PathVariable UUID userId
     );
 
+    // for consultation authorization
+    @GetExchange("/internal/doctors/{doctorId}/patients/{patientId}/active")
+    boolean hasActiveDoctorPatientRelationship(
+            @PathVariable UUID doctorId,
+            @PathVariable UUID patientId
+    );
+
 }

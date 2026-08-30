@@ -62,7 +62,7 @@ services:
       - user-service
       - file-service
       - keycloak
-#    restart: unless-stopped
+  #    restart: unless-stopped
 
   medical-db:
     image: postgres:16-alpine
@@ -226,7 +226,7 @@ services:
       - transcetamol
 
   #  administration-db:
-  #   mn ba3d
+  #   mn ba3d 4adi t9ad
 
 
   registration-service:

@@ -11,11 +11,48 @@ spring:
     password: changeme_in_production
     driver-class-name: org.postgresql.Driver
 
+  flyway:
+    enabled: true
+
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: none
+    open-in-view: false
     show-sql: false
     properties:
       hibernate:
         format_sql: true
-        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+app:
+  integration:
+    user-service-uri: ${USER_SERVICE_URI:http://localhost:8082}
+    file-service-uri: ${FILE_SERVICE_URI:http://localhost:8081}
+    auth-access-endpoint: ${AUTH_SERVICE_URI:http://localhost:8087}/internal/auth/doctor-access
+    communication-events-endpoint: ${COMMUNICATION_SERVICE_URI:http://localhost:8084}/internal/notifications/verification-events
+  rules:
+    declaration-version: 1
+    max-documents-per-application: 20
+    max-submitted-documents: 20
+    allowed-evidence-mime-types:
+      - application/pdf
+      - image/jpeg
+      - image/png
+    allowed-evidence-file-categories:
+      - MEDICAL_RECORD
+      - PRESCRIPTION
+      - LAB_RESULT
+      - IMAGING
+      - IDENTIFICATION
+      - REPORT
+      - OTHER
+  outbox:
+    poll-interval-ms: 15000
+    batch-size: 20
+    max-attempts: 10
+  internal:
+    allowed-service-ids:
+      - api-gateway
+      - user-service
+      - clinical-service
+      - communication-service
+      - administration-service

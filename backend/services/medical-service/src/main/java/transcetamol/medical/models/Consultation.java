@@ -3,7 +3,9 @@ package transcetamol.medical.models;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import transcetamol.medical.enums.ConsultationMode;
 import transcetamol.medical.enums.ConsultationStatus;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -30,6 +32,10 @@ public class Consultation {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private ConsultationStatus status;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "mode", nullable = false)
+    private ConsultationMode mode;
 
     @Column(name = "chief_complaint")
     private String chiefComplaint;

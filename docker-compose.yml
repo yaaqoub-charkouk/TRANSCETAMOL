@@ -1,4 +1,5 @@
 services:
+
   gateway:
     build:
       context: .
@@ -12,19 +13,19 @@ services:
     depends_on:
       - file-service
       - user-service
-      - doctor-verification-service
-      - administration-service
+      - registration-service
     networks:
       - transcetamol
-    # take only required data from env:
+
     environment:
       GATEWAY_PORT: ${GATEWAY_PORT}
       FILE_SERVICE_URI: "http://${FILE_SERVICE_HOST}:${FILE_SERVICE_PORT}"
+      REGISTRATION_SERVICE_URI: "http://${REGISTRATION_SERVICE_HOST}:${REGISTRATION_SERVICE_PORT}"
       USER_SERVICE_URI: "http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}"
       DOCTOR_VERIFICATION_SERVICE_URI: "http://${DOCTOR_VERIFICATION_SERVICE_HOST}:${DOCTOR_VERIFICATION_SERVICE_PORT}"
       ADMINISTRATION_SERVICE_URI: "http://${ADMINISTRATION_SERVICE_HOST}:${ADMINISTRATION_SERVICE_PORT}"
 
-    # Front
+  # Front
   frontend:
     build:
       context: ./frontend/Transcetamol
@@ -37,50 +38,43 @@ services:
     networks:
       - transcetamol
 
-    # medical-service:
-    #   build:
-    #     context: .
-    #     dockerfile: docker/Dockerfile
-    #     args:
-    #       SERVICE_PATH: backend/services/medical-service
-    #       SERVICE_PORT: ${MEDICAL_SERVICE_PORT}
+  medical-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_PATH: backend/services/medical-service
+        SERVICE_PORT: ${MEDICAL_SERVICE_PORT}
+    container_name: ${MEDICAL_SERVICE_HOST}
 
-    #   container_name: ${MEDICAL_SERVICE_HOST}
+    environment:
+      SERVER_PORT: ${MEDICAL_SERVICE_PORT}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${MEDICAL_DB_HOST}:5432/${MEDICAL_DB}
+      SPRING_DATASOURCE_USERNAME: ${MEDICAL_DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MEDICAL_DB_PASSWORD}
+      USER_SERVICE_HOST: ${USER_SERVICE_HOST}
+      USER_SERVICE_PORT: ${USER_SERVICE_PORT}
 
-    #   environment:
-    #     SERVER_PORT: ${MEDICAL_SERVICE_PORT}
+    ports:
+      - "${MEDICAL_SERVICE_PORT}:${MEDICAL_SERVICE_PORT}"
+    depends_on:
+      - medical-db
+      - user-service
+      - file-service
+      - keycloak
+#    restart: unless-stopped
 
-    #     SPRING_DATASOURCE_URL: jdbc:postgresql://${MEDICAL_DB_HOST}:5432/${MEDICAL_DB}
-    #   SPRING_DATASOURCE_USERNAME: ${MEDICAL_DB_USER}
-    #   SPRING_DATASOURCE_PASSWORD: ${MEDICAL_DB_PASSWORD}
-    #   USER_SERVICE_HOST: ${USER_SERVICE_HOST}
-    #   USER_SERVICE_PORT: ${USER_SERVICE_PORT}
-
-    # ports:
-    #   - "${MEDICAL_SERVICE_PORT}:${MEDICAL_SERVICE_PORT}"
-
-    # depends_on:
-    #     - medical-db
-    #     - user-service
-    #     - file-service
-    #     - keycloak
-
-    #   restart: unless-stopped
-
-    # medical-db:
-    #   image: postgres:16-alpine
-    #   container_name: ${MEDICAL_DB_HOST}
-
-    #   environment:
-    #     POSTGRES_DB: ${MEDICAL_DB}
-    #     POSTGRES_USER: ${MEDICAL_DB_USER}
-    #   POSTGRES_PASSWORD: ${MEDICAL_DB_PASSWORD}
-
-    # volumes:
-    #   - medical-db-data:/var/lib/postgresql/data
-
-    # ports:
-    #   - "${MEDICAL_DB_PORT}:5432"
+  medical-db:
+    image: postgres:16-alpine
+    container_name: ${MEDICAL_DB_HOST}
+    environment:
+      POSTGRES_DB: ${MEDICAL_DB}
+      POSTGRES_USER: ${MEDICAL_DB_USER}
+      POSTGRES_PASSWORD: ${MEDICAL_DB_PASSWORD}
+    volumes:
+      - medical-db-data:/var/lib/postgresql/data
+    ports:
+      - "${MEDICAL_DB_PORT}:5432"
 
 
   # File service config (upload and download files we need)
@@ -315,7 +309,7 @@ services:
       # TESTING EMAIL VERIFICATION
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
-      SMTP_FROM: ft_transcetamole1337@gmail.com # transcetamol not trancetamole
+      SMTP_FROM: ft_transcetamol1337@gmail.com # transcetamol not trancetamole
       SMTP_USER: ""
       SMTP_PASSWORD: ""
       SMTP_AUTH: "false"
@@ -335,7 +329,7 @@ services:
       - "${KEYCLOAK_SERVICE_PORT}:9090"
     networks:
       - transcetamol
-  
+
   # SMTP SERVER FOR TESTING EMAIL VERIFICATION
   mailpit:
     image: axllent/mailpit:latest

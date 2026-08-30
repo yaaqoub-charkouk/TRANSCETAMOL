@@ -12,10 +12,15 @@ spring:
               predicates:
                 - Path=/files/**
 
-#            - id: user-service
-#              uri: ${USER_SERVICE_URI}
-#              predicates:
-#                - Path=/user/**
+            - id: registration-service
+              uri: ${REGISTRATION_SERVICE_URI}
+              predicates:
+                - Path=/api/registration/**
+
+            - id: user-service
+              uri: ${USER_SERVICE_URI}
+              predicates:
+                - Path=/users/**
 
 
 

@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import Button from "./Button";
 import { Star, BadgeCheck } from "lucide-react";
+import Avatar from "./Avatar";
 
 export interface DoctorCardProps {
   id: string;
@@ -28,7 +29,7 @@ export default function DoctorCard({
     >
       <div className="flex items-start gap-4">
         <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-indigo-500 text-xl font-bold text-white">
-          {imageUrl ? (
+          {/* {imageUrl ? (
             <img
               src={imageUrl}
               alt={`Dr. ${firstName} ${lastName}`}
@@ -39,7 +40,14 @@ export default function DoctorCard({
               {firstName[0].toUpperCase()}
               {lastName[0].toUpperCase()}
             </span>
-          )}
+          )} */}
+          <Avatar
+            src={imageUrl}
+            alt={`Dr. ${firstName} ${lastName}`}
+            firstName={firstName}
+            lastName={lastName}
+            className="h-full w-full rounded-full object-cover"
+          />
           <span className="absolute top-0 right-0 h-4 w-4 rounded-full border-2 border-white bg-green-500"></span>
         </div>
         <div className="flex min-w-0 flex-col">

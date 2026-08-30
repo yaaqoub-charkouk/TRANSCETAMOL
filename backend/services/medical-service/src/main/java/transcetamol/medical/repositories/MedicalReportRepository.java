@@ -10,7 +10,7 @@ import java.util.UUID;
 
 
 
-public interface MedicalReportRepository extends JpaRepository<UUID, MedicalReport> {
+public interface MedicalReportRepository extends JpaRepository<MedicalReport, UUID> {
 
     Page<MedicalReport> findByMedicalFolderPatientId(
             UUID patientId,

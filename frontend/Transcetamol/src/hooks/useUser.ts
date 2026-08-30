@@ -1,0 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
+import { secureFetch } from "../services/api";
+import type { User } from "../types";
+
+export function useCurrentUser() {
+  return useQuery({
+    queryKey: ["currentUser"],
+    queryFn: () => secureFetch("/users/me") as Promise<User>,
+  });
+}

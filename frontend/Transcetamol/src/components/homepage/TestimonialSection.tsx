@@ -9,7 +9,6 @@ export default function TestimonialSection() {
       firstName: "Miriam",
       lastName: "L",
       role: "Patient",
-      className: "bg-[#0bb29a]",
     },
     {
       id: 2,
@@ -18,7 +17,6 @@ export default function TestimonialSection() {
       firstName: "Amir",
       lastName: "K",
       role: "Cardiologist",
-      className: "bg-[#a855f7]",
     },
     {
       id: 3,
@@ -27,7 +25,6 @@ export default function TestimonialSection() {
       firstName: "Pray",
       lastName: "S",
       role: "Patient",
-      className: "bg-[#3b82f6]",
     },
   ];
   return (
@@ -50,7 +47,6 @@ export default function TestimonialSection() {
               firstName={testimony.firstName}
               lastName={testimony.lastName}
               role={testimony.role}
-              className={testimony.className}
             />
           ))}
         </div>

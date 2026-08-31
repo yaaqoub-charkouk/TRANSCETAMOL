@@ -1,5 +1,4 @@
 services:
-
   gateway:
     build:
       context: .
@@ -30,9 +29,15 @@ services:
     build:
       context: ./frontend/Transcetamol
       dockerfile: ../Dockerfile
+      args:
+        VITE_APP_URL: ${VITE_APP_URL}
+        VITE_API_GATEWAY_URL: ${VITE_API_GATEWAY_URL}
+        VITE_KEYCLOAK_URL: ${VITE_KEYCLOAK_URL}
+        VITE_KEYCLOAK_REALM: ${VITE_KEYCLOAK_REALM}
+        VITE_KEYCLOAK_CLIENT_ID: ${VITE_KEYCLOAK_CLIENT_ID}
     container_name: transcetamol-frontend
     ports:
-      - "4173:4173"
+      - "5173:5173"
     depends_on:
       - gateway
     networks:
@@ -75,7 +80,6 @@ services:
       - medical-db-data:/var/lib/postgresql/data
     ports:
       - "${MEDICAL_DB_PORT}:5432"
-
 
   # File service config (upload and download files we need)
   file-service:
@@ -228,7 +232,6 @@ services:
   #  administration-db:
   #   mn ba3d 4adi t9ad
 
-
   registration-service:
     build:
       context: .
@@ -260,7 +263,7 @@ services:
       args:
         SERVICE_PATH: backend/services/appointment-service
         SERVICE_PORT: ${APPOINTMENT_SERVICE_PORT}
-    container_name:   appointment-service
+    container_name: appointment-service
     restart: always
     ports:
       - "${APPOINTMENT_SERVICE_PORT}:9091"

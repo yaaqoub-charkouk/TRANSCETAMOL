@@ -1,5 +1,7 @@
 FROM node:22-alpine
 
+ENV CI=true
+
 WORKDIR /app
 
 # Enable pnpm
@@ -11,8 +13,21 @@ RUN pnpm install --ignore-scripts
 
 COPY . .
 
+# Build-time environment variables for Vite
+ARG VITE_APP_URL
+ARG VITE_API_GATEWAY_URL
+ARG VITE_KEYCLOAK_URL
+ARG VITE_KEYCLOAK_REALM
+ARG VITE_KEYCLOAK_CLIENT_ID
+
+ENV VITE_APP_URL=$VITE_APP_URL
+ENV VITE_API_GATEWAY_URL=$VITE_API_GATEWAY_URL
+ENV VITE_KEYCLOAK_URL=$VITE_KEYCLOAK_URL
+ENV VITE_KEYCLOAK_REALM=$VITE_KEYCLOAK_REALM
+ENV VITE_KEYCLOAK_CLIENT_ID=$VITE_KEYCLOAK_CLIENT_ID
+
 RUN pnpm build
 
-EXPOSE 4173
+EXPOSE 5173
 
-CMD ["pnpm", "preview", "--host"]
+CMD ["pnpm", "preview", "--host", "--port", "5173"]

@@ -119,19 +119,14 @@ export default function AuthLayout({
               Signup
             </Button>
           </Link>
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={() => login()}
-            className="w-full cursor-pointer"
+            size="md"
+            className="w-full justify-center"
           >
-            <Button
-              variant="secondary"
-              size="md"
-              className="w-full justify-center"
-            >
-              Login
-            </Button>
-          </button>
+            Login
+          </Button>
         </div>
         <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-sm sm:p-10">
           <img className="mx-auto mb-4 h-14 w-auto" src={logo} alt="logo" />

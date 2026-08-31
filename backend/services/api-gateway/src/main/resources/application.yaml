@@ -6,6 +6,7 @@ spring:
     gateway:
       server:
         webmvc:
+
           routes:
             - id: file-service
               uri: ${FILE_SERVICE_URI}

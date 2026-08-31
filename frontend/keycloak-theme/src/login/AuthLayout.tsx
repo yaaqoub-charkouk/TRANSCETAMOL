@@ -4,7 +4,7 @@ import { Activity, BadgeCheck, Shield } from "lucide-react";
 import Button from "../components/ui/Button";
 import type { KcContext } from "./KcContext";
 
-import authDefaultBg from "../../public/images/auth-default.jpg";
+import authDefaultBg from "../assets/auth-default.jpg";
 
 export default function AuthLayout({
   children,

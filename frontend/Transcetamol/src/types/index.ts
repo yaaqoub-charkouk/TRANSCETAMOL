@@ -25,7 +25,8 @@ export type PreferredLanguage =
   (typeof PreferredLanguage)[keyof typeof PreferredLanguage];
 
 export interface User {
-  id: string;
+  id: string | undefined;
+  username: string;
   first_name: string;
   last_name: string;
   email: string;

@@ -188,8 +188,24 @@ services:
     networks:
       - transcetamol
 
-  #  doctor-verification-db:
-  #   mn ba3d
+  doctor-verification-db:
+    image: postgres:16-alpine
+    container_name: ${DOCTOR_VERIFICATION_DB_HOST}
+    environment:
+      POSTGRES_DB: ${DOCTOR_VERIFICATION_DB_NAME}
+      POSTGRES_USER: ${DOCTOR_VERIFICATION_DB_USER}
+      POSTGRES_PASSWORD: ${DOCTOR_VERIFICATION_DB_PASSWORD}
+    ports:
+      - "${DOCTOR_VERIFICATION_DB_PORT}:5432"
+    volumes:
+      - doctor-verification-db-data:/var/lib/postgresql/data
+    networks:
+      - transcetamol
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DOCTOR_VERIFICATION_DB_USER} -d ${DOCTOR_VERIFICATION_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   # admin service
   administration-service:
@@ -214,7 +230,7 @@ services:
       - transcetamol
 
   #  administration-db:
-  #   mn ba3d
+  #   mn ba3d 4adi t9ad
 
   registration-service:
     build:
@@ -333,6 +349,7 @@ volumes:
   medical-db-data:
   file-db-data:
   user-db-data:
+  doctor-verification-db-data:
 
 networks:
   transcetamol:

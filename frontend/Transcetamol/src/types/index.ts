@@ -30,18 +30,18 @@ export interface User {
   first_name: string;
   last_name: string;
   email: string;
-  phone_number: string;
-  gender: Gender;
-  date_of_birth: Date;
-  address_line: string;
-  city: string;
-  postal_code: string;
-  country: string;
-  preferred_language: PreferredLanguage;
-  timezone: string;
-  profile_picture_id: string;
-  created_at: EpochTimeStamp;
-  updated_at: EpochTimeStamp;
+  phone_number?: string;
+  gender?: Gender;
+  date_of_birth?: Date;
+  address_line?: string;
+  city?: string;
+  postal_code?: string;
+  country?: string;
+  preferred_language?: PreferredLanguage;
+  timezone?: string;
+  profile_picture_id?: string;
+  created_at?: EpochTimeStamp;
+  updated_at?: EpochTimeStamp;
 }
 
 export interface Doctor {

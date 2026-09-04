@@ -12,6 +12,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     const fallbackId = useId();
     const id = props.id || fallbackId;
     const isPassword = type === "password";
+    const isDate = type === "date";
     const inputType = isPassword ? (showPassword ? "text" : "password") : type;
 
     return (
@@ -24,6 +25,11 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={!!error}
             aria-describedby={error ? `${id}-error` : undefined}
             type={inputType}
+            onClick={
+              isDate
+                ? (e) => (e.currentTarget as HTMLInputElement).showPicker?.()
+                : props.onClick
+            }
             className={`peer bg-canvas text-ink w-full rounded-xl border px-4 py-3 text-sm transition-colors outline-none ${isPassword ? "pr-10" : ""} ${
               error
                 ? "border-red-500 focus:border-red-500"

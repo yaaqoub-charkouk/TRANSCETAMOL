@@ -3,7 +3,6 @@ import { AuthContext } from "./AuthContext";
 import keycloak from "../services/keycloak";
 import Loader from "../components/ui/Loader";
 import { type Role, ROLES, type User } from "../types";
-import { secureFetch } from "../services/api";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -24,22 +23,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .then((authenticated) => {
         setIsAuthenticated(authenticated);
         if (authenticated && keycloak.tokenParsed) {
-          const tokenParsed = keycloak.tokenParsed;
-          const userId = tokenParsed.sub || "";
-          secureFetch(`/users/${userId}`)
-            .then((userData) => {
-              setUser(userData);
-            })
-            .catch((err) => {
-              console.error("Failed to fetch user profile backend", err);
-              setUser({
-                id: userId,
-                email: tokenParsed.email,
-                first_name: tokenParsed.given_name,
-                last_name: tokenParsed.family_name,
-                username: tokenParsed.preferred_username,
-              } as User);
-            });
+          setUser({
+            id: keycloak.tokenParsed.sub,
+            email: keycloak.tokenParsed.email,
+            first_name: keycloak.tokenParsed.given_name,
+            last_name: keycloak.tokenParsed.family_name,
+            username: keycloak.tokenParsed.preferred_username,
+          });
         }
       })
       .catch((err) => {

@@ -9,8 +9,12 @@
   "smtpServer": {
     "host": "${SMTP_HOST}",
     "port": "${SMTP_PORT}",
+    "fromDisplayName": "${FROM_DESPLAY_NAME}",
     "from": "${SMTP_FROM}",
+    "user": "${SMTP_USER}",
+    "password": "${SMTP_PASSWORD}",
     "auth": "${SMTP_AUTH}",
+    "ssl":"${SSL}",
     "starttls": "${SMTP_STARTTLS}"
   },
   "clients" : [

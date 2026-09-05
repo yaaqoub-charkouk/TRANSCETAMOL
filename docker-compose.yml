@@ -315,13 +315,15 @@ services:
       # KC_HOSTNAME_STRICT: "false"
       # KC_HTTP_ENABLED=true intil i remove the start-dev
       # TESTING EMAIL VERIFICATION
-      SMTP_HOST: mailpit
-      SMTP_PORT: 1025
-      SMTP_FROM: ft_transcetamol1337@gmail.com # transcetamol not trancetamole
-      SMTP_USER: ""
-      SMTP_PASSWORD: ""
-      SMTP_AUTH: "false"
-      SMTP_STARTTLS: "false"
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      FROM_DESPLAY_NAME: ${FROM_DESPLAY_NAME}
+      SMTP_FROM: ${SMTP_FROM}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: "${SMTP_PASSWORD}"
+      SMTP_AUTH: "${SMTP_AUTH}"
+      SMTP_STARTTLS: "${SMTP_STARTTLS}"
+      SSL: ${SSL}
       #REALM'S CLIENTS
       REGISTRATION_SERVICE_CLIENT_ID: ${REGISTRATION_SERVICE_CLIENT_ID}
       REGISTRATION_SERVICE_CLIENT_SECRET: ${REGISTRATION_SERVICE_CLIENT_SECRET}
@@ -332,21 +334,13 @@ services:
 
     depends_on:
       - keycloak_db
-      - mailpit
+
     ports:
       - "${KEYCLOAK_SERVICE_PORT}:9090"
     networks:
       - transcetamol
 
-  # SMTP SERVER FOR TESTING EMAIL VERIFICATION
-  mailpit:
-    image: axllent/mailpit:latest
-    container_name: mailpit
-    ports:
-      - "8025:8025"
-      - "1025:1025"
-    networks:
-      - transcetamol
+
 
 volumes:
   postgres_data:

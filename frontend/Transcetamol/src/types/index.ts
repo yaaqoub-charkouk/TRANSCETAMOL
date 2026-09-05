@@ -60,6 +60,14 @@ export interface Doctor {
   consultation_mode: "ONLINE" | "IN_PERSON" | "BOTH";
 }
 
+export interface Patient extends User {
+  id: string;
+  blood_type: string;
+  emergency_contact_name: string;
+  emergency_contact_phone: string;
+  emergency_contact_relationship: string;
+}
+
 export const ROLES = {
   DOCTOR: "doctor",
   PATIENT: "patient",

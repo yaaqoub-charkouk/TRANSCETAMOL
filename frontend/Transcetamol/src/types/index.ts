@@ -1,13 +1,3 @@
-export interface Specialty {
-  id: string;
-  name: string;
-  description: string;
-  display_order: number;
-  is_active: boolean;
-  icon_url: string;
-  doctors_count: number;
-}
-
 export const Gender = {
   MALE: "MALE",
   FEMALE: "FEMALE",
@@ -43,6 +33,15 @@ export interface User {
   created_at?: EpochTimeStamp;
   updated_at?: EpochTimeStamp;
 }
+export interface Specialty {
+  id: string;
+  name: string;
+  description: string;
+  display_order: number;
+  is_active: boolean;
+  icon_url: string;
+  doctors_count: number;
+}
 
 export interface Doctor {
   id: string;
@@ -60,12 +59,37 @@ export interface Doctor {
   consultation_mode: "ONLINE" | "IN_PERSON" | "BOTH";
 }
 
+export const BloodType = {
+  A_POSITIVE: "A+",
+  A_NEGATIVE: "A-",
+  B_POSITIVE: "B+",
+  B_NEGATIVE: "B-",
+  AB_POSITIVE: "AB+",
+  AB_NEGATIVE: "AB-",
+  O_POSITIVE: "O+",
+  O_NEGATIVE: "O-",
+  UNKNOWN: "UNKNOWN",
+} as const;
+
+export type BloodType = (typeof BloodType)[keyof typeof BloodType];
+
+export const ResponsibleRelationship = {
+  FATHER: "FATHER",
+  MOTHER: "MOTHER",
+  SIBLING: "SIBLING",
+  SPOUSE: "SPOUSE",
+  CHILD: "CHILD",
+  OTHER: "OTHER",
+} as const;
+
+export type ResponsibleRelationship =
+  (typeof ResponsibleRelationship)[keyof typeof ResponsibleRelationship];
 export interface Patient extends User {
   id: string;
-  blood_type: string;
+  blood_type: BloodType;
   emergency_contact_name: string;
   emergency_contact_phone: string;
-  emergency_contact_relationship: string;
+  emergency_contact_relationship: ResponsibleRelationship;
 }
 
 export const ROLES = {
@@ -73,6 +97,6 @@ export const ROLES = {
   PATIENT: "patient",
   SECRETARY: "secretary",
   ADMIN: "admin",
-};
+} as const;
 
 export type Role = (typeof ROLES)[keyof typeof ROLES];

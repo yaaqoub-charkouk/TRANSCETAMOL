@@ -6,14 +6,17 @@ import BasicProfileForm, {
   type UserProfileInput,
 } from "../forms/BasicProfileForm";
 import Button from "../components/ui/Button";
-import PatientProfileForm from "../forms/PatientProfileForm";
+import PatientProfileForm, {
+  type PatientProfileInput,
+} from "../forms/PatientProfileForm";
 import { Gender, PreferredLanguage } from "../types";
+import NavBar from "../components/navigation/NavBar";
 // import DoctorProfileForm from "../forms/DoctorProfileForm";
 // import SecretaryProfileForm from "../forms/SecretaryProfileForm";
 
 export default function ProfileCompletionLayout() {
   const { role, isLoading } = useAuth();
-  const [currentStep, setCurrenStep] = useState(2);
+  const [currentStep, setCurrenStep] = useState(1);
   const [basicFormData, setBasicFormData] = useState<UserProfileInput>({
     gender: Gender.MALE,
     date_of_birth: "",
@@ -25,6 +28,9 @@ export default function ProfileCompletionLayout() {
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     profile_picture_id: "",
   });
+  const [patientFormData, setPatientFormData] = useState<
+    Partial<PatientProfileInput>
+  >({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const handleStepOneComplete = (formData: UserProfileInput) => {
@@ -38,6 +44,7 @@ export default function ProfileCompletionLayout() {
   // if (!user) return <Loader />;
   return (
     <>
+      <NavBar role={role} hideSearchBar={true} />
       <div className="bg-canvas flex min-h-screen items-center justify-center p-6">
         <section className="w-full max-w-3xl rounded-3xl bg-white p-8 shadow-sm sm:p-10">
           <article className="mb-6">
@@ -82,6 +89,7 @@ export default function ProfileCompletionLayout() {
             {currentStep === 1 && (
               <BasicProfileForm
                 id="profile-form-step-1"
+                basicData={basicFormData}
                 onNext={handleStepOneComplete}
               />
             )}
@@ -89,6 +97,8 @@ export default function ProfileCompletionLayout() {
               <PatientProfileForm
                 id="profile-form-step-2"
                 basicData={basicFormData}
+                patientData={patientFormData}
+                onSave={setPatientFormData}
                 setIsSubmitting={setIsSubmitting}
               />
             )}

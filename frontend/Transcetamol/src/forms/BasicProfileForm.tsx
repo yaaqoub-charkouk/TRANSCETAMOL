@@ -1,19 +1,14 @@
 import z from "zod";
 import { Gender, PreferredLanguage } from "../types";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { countries } from "countries-list";
 import Input from "../components/ui/Input";
 import Select from "../components/ui/Select";
+import DatePicker from "../components/ui/DatePicker";
+import { getFlagEmoji } from "../utils/getFlagEmoji";
 
 // Making flags emoji from the ISO code
-function getFlagEmoji(code: string) {
-  const base = 0x1f1e6 - "A".charCodeAt(0);
-  return String.fromCodePoint(
-    base + code.charCodeAt(0),
-    base + code.charCodeAt(1),
-  );
-}
 
 const countryOptions = Object.entries(countries)
   .map(([code, country]) => ({
@@ -63,17 +58,21 @@ export type UserProfileInput = z.infer<typeof UserProfileSchema>;
 export default function BasicProfileForm({
   id,
   onNext,
+  basicData,
 }: {
   id: string;
   onNext: (data: UserProfileInput) => void;
+  basicData?: UserProfileInput;
 }) {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm<UserProfileInput>({
     resolver: zodResolver(UserProfileSchema),
     defaultValues: {
+      ...basicData,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       preferred_language: PreferredLanguage.EN,
     },
@@ -135,11 +134,19 @@ export default function BasicProfileForm({
           <option value={PreferredLanguage.AR}>Arabic</option>
         </Select>
       </div>
-      <Input
-        label="Date of Birth*"
-        type="date"
-        {...register("date_of_birth")}
-        error={errors.date_of_birth?.message}
+      <Controller
+        control={control}
+        name="date_of_birth"
+        render={({ field }) => (
+          <DatePicker
+            label="Date of Birth*"
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            error={errors.date_of_birth?.message}
+            toDate={new Date()}
+          />
+        )}
       />
       <Input
         label="Address*"

@@ -38,6 +38,7 @@ const BloodTypeOptions = Object.values(BloodType).map((bloodType) => (
     {bloodType}
   </option>
 ));
+
 const ResponsibleRelationshipOptions = Object.values(
   ResponsibleRelationship,
 ).map((relationship) => (
@@ -45,6 +46,7 @@ const ResponsibleRelationshipOptions = Object.values(
     {relationship}
   </option>
 ));
+
 export default function PatientProfileForm({
   id,
   basicData,

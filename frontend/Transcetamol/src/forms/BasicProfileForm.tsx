@@ -7,6 +7,9 @@ import Input from "../components/ui/Input";
 import Select from "../components/ui/Select";
 import DatePicker from "../components/ui/DatePicker";
 import { getFlagEmoji } from "../utils/getFlagEmoji";
+import Avatar from "../components/ui/Avatar";
+import { useRef, useState } from "react";
+import { useAuth } from "../context/AuthContext";
 
 // Making flags emoji from the ISO code
 
@@ -64,6 +67,12 @@ export default function BasicProfileForm({
   onNext: (data: UserProfileInput) => void;
   basicData?: UserProfileInput;
 }) {
+  const [preview, setPreview] = useState<string | undefined>(undefined);
+
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const { user } = useAuth();
+
   const {
     register,
     handleSubmit,
@@ -180,6 +189,31 @@ export default function BasicProfileForm({
           ))}
         </Select>
       </div>
+      <input
+        ref={fileRef}
+        hidden
+        type="file"
+        accept="image/*"
+        // {...register("profile_picture_id")}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            const read = new FileReader();
+            read.onloadend = () => {
+              setPreview(read.result as string);
+            };
+            read.readAsDataURL(file);
+          }
+        }}
+      />
+      <Avatar
+        alt="profile-picture"
+        src={preview}
+        firstName={user?.first_name || ""}
+        lastName={user?.last_name || ""}
+        className="bg-canvas border-border cursor-pointer border hover:bg-gray-200"
+        onClick={() => fileRef.current?.click()}
+      />
       <input type="hidden" {...register("timezone")} />
       {/* <Button
         type="button"

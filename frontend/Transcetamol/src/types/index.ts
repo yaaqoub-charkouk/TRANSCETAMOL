@@ -14,6 +14,14 @@ export const PreferredLanguage = {
 export type PreferredLanguage =
   (typeof PreferredLanguage)[keyof typeof PreferredLanguage];
 
+export const RegistrationStatus = {
+  PENDING: "PENDING",
+  ACTIVE: "ACTIVE",
+  SUSPENDED: "SUSPENDED",
+} as const;
+
+export type RegistrationStatus =
+  (typeof RegistrationStatus)[keyof typeof RegistrationStatus];
 export interface User {
   id: string | undefined;
   username: string;
@@ -32,6 +40,10 @@ export interface User {
   profile_picture_id?: string;
   created_at?: EpochTimeStamp;
   updated_at?: EpochTimeStamp;
+  registration_status?: RegistrationStatus;
+  email_verified?: boolean;
+  phone_verified?: boolean;
+  profile_completed?: boolean;
 }
 export interface Specialty {
   id: string;

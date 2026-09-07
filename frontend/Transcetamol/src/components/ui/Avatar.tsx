@@ -6,6 +6,7 @@ interface AvatarProps {
   lastName: string;
   alt?: string;
   className?: string;
+  onClick?: () => void;
 }
 
 const BACKGROUND_COLORS = [
@@ -40,6 +41,7 @@ export default function Avatar({
   firstName,
   lastName,
   className,
+  onClick,
 }: AvatarProps) {
   const fullName = `${firstName} ${lastName}`;
   const backgroundColor = getAvatarColor(fullName);
@@ -51,18 +53,20 @@ export default function Avatar({
           src={src}
           alt={alt || fullName}
           className={cn(
-            "relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-xl font-bold text-white object-cover",
-            backgroundColor,
-            className
+            "relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full object-cover text-xl font-bold text-white",
+            // backgroundColor,
+            className,
           )}
+          onClick={onClick}
         />
       ) : (
         <div
           className={cn(
             "relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-xl font-bold text-white",
             backgroundColor,
-            className
+            className,
           )}
+          onClick={onClick}
         >
           {`${firstName.charAt(0).toUpperCase()}${lastName.charAt(0).toUpperCase()}`}
         </div>

@@ -113,6 +113,7 @@ export default function DatePicker({
           <DayPicker
             mode="single"
             selected={selected}
+            defaultMonth={selected}
             onSelect={handleSelect}
             captionLayout="dropdown"
             startMonth={fromDate}

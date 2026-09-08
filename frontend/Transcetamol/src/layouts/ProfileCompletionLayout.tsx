@@ -26,7 +26,7 @@ export default function ProfileCompletionLayout() {
     country: "",
     preferred_language: PreferredLanguage.EN,
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    profile_picture_id: "",
+    profile_picture_id: undefined,
   });
   const [patientFormData, setPatientFormData] = useState<
     Partial<PatientProfileInput>

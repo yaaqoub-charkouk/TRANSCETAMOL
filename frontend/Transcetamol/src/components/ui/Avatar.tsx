@@ -1,3 +1,4 @@
+import { User } from "lucide-react";
 import { cn } from "../../utils/cn";
 
 interface AvatarProps {
@@ -59,7 +60,7 @@ export default function Avatar({
           )}
           onClick={onClick}
         />
-      ) : (
+      ) : firstName && lastName ? (
         <div
           className={cn(
             "relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-xl font-bold text-white",
@@ -70,6 +71,14 @@ export default function Avatar({
         >
           {`${firstName.charAt(0).toUpperCase()}${lastName.charAt(0).toUpperCase()}`}
         </div>
+      ) : (
+        <User
+          className={cn(
+            "stroke-primary shrink-0 cursor-pointer items-center justify-center rounded-full object-cover",
+            className,
+          )}
+          onClick={onClick}
+        />
       )}
     </>
   );

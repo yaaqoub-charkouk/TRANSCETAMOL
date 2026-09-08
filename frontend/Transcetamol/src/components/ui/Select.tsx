@@ -1,8 +1,4 @@
-import {
-  type SelectHTMLAttributes,
-  forwardRef,
-  useId,
-} from "react";
+import { type SelectHTMLAttributes, forwardRef, useId } from "react";
 
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;

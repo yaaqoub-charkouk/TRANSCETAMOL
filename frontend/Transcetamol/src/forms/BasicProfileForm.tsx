@@ -7,9 +7,7 @@ import Input from "../components/ui/Input";
 import Select from "../components/ui/Select";
 import DatePicker from "../components/ui/DatePicker";
 import { getFlagEmoji } from "../utils/getFlagEmoji";
-import Avatar from "../components/ui/Avatar";
-import { useRef, useState } from "react";
-import { useAuth } from "../context/AuthContext";
+import AvatarUpload from "../components/ui/AvatarUpload";
 
 // Making flags emoji from the ISO code
 
@@ -53,7 +51,7 @@ const UserProfileSchema = z.object({
     PreferredLanguage.AR,
   ]),
   timezone: z.string(),
-  profile_picture_id: z.string().optional(),
+  profile_picture_id: z.instanceof(File).optional(),
 });
 
 export type UserProfileInput = z.infer<typeof UserProfileSchema>;
@@ -67,16 +65,11 @@ export default function BasicProfileForm({
   onNext: (data: UserProfileInput) => void;
   basicData?: UserProfileInput;
 }) {
-  const [preview, setPreview] = useState<string | undefined>(undefined);
-
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  const { user } = useAuth();
-
   const {
     register,
     handleSubmit,
     control,
+    setValue,
     formState: { errors },
   } = useForm<UserProfileInput>({
     resolver: zodResolver(UserProfileSchema),
@@ -116,13 +109,22 @@ export default function BasicProfileForm({
     <form
       id={id}
       onSubmit={handleSubmit(onNext)}
-      className="flex flex-col gap-6"
+      className="mb-6 flex flex-col gap-6"
     >
       {/* {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
           {error}
         </div>
       )} */}
+      <div className="flex flex-col items-center justify-center">
+        <label className="text-ink/60 mb-2 text-sm font-semibold">
+          Upload Profile Picture
+        </label>
+        <AvatarUpload
+          className="border-border h-24 w-24 cursor-pointer border hover:bg-gray-50"
+          onChange={(file) => setValue("profile_picture_id", file)}
+        />
+      </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Select
           label="Gender*"
@@ -189,31 +191,7 @@ export default function BasicProfileForm({
           ))}
         </Select>
       </div>
-      <input
-        ref={fileRef}
-        hidden
-        type="file"
-        accept="image/*"
-        // {...register("profile_picture_id")}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) {
-            const read = new FileReader();
-            read.onloadend = () => {
-              setPreview(read.result as string);
-            };
-            read.readAsDataURL(file);
-          }
-        }}
-      />
-      <Avatar
-        alt="profile-picture"
-        src={preview}
-        firstName={user?.first_name || ""}
-        lastName={user?.last_name || ""}
-        className="bg-canvas border-border cursor-pointer border hover:bg-gray-200"
-        onClick={() => fileRef.current?.click()}
-      />
+
       <input type="hidden" {...register("timezone")} />
       {/* <Button
         type="button"

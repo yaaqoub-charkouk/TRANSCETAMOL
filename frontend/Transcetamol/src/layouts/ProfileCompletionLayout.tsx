@@ -6,13 +6,14 @@ import BasicProfileForm, {
   type UserProfileInput,
 } from "../forms/BasicProfileForm";
 import Button from "../components/ui/Button";
-import PatientProfileForm, {
-  type PatientProfileInput,
-} from "../forms/PatientProfileForm";
+// import PatientProfileForm, {
+//   type PatientProfileInput,
+// } from "../forms/PatientProfileForm";
 import { Gender, PreferredLanguage } from "../types";
 import NavBar from "../components/navigation/NavBar";
-// import DoctorProfileForm from "../forms/DoctorProfileForm";
-// import SecretaryProfileForm from "../forms/SecretaryProfileForm";
+import DoctorProfileForm, {
+  type DoctorProfileInput,
+} from "../forms/DoctorProfileForm";
 
 export default function ProfileCompletionLayout() {
   const { role, isLoading } = useAuth();
@@ -28,8 +29,11 @@ export default function ProfileCompletionLayout() {
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     profile_picture_id: undefined,
   });
-  const [patientFormData, setPatientFormData] = useState<
-    Partial<PatientProfileInput>
+  // const [patientFormData, setPatientFormData] = useState<
+  //   Partial<PatientProfileInput>
+  // >({});
+  const [doctorFormData, setDoctorFormData] = useState<
+    Partial<DoctorProfileInput>
   >({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
@@ -39,7 +43,7 @@ export default function ProfileCompletionLayout() {
   };
 
   if (isLoading) return <Loader />;
-  const activeRole = role?.toUpperCase() || "PATIENT";
+  const activeRole = role?.toUpperCase() || "DOCTOR";
   // REMOVE IT WHEN THE PROTECTED ROUTE IS READY!
   // if (!user) return <Loader />;
   return (
@@ -93,7 +97,7 @@ export default function ProfileCompletionLayout() {
                 onNext={handleStepOneComplete}
               />
             )}
-            {currentStep === 2 /*&& role === ROLES.PATIENT*/ && (
+            {/* {currentStep === 2 && (
               <PatientProfileForm
                 id="profile-form-step-2"
                 basicData={basicFormData}
@@ -101,8 +105,17 @@ export default function ProfileCompletionLayout() {
                 onSave={setPatientFormData}
                 setIsSubmitting={setIsSubmitting}
               />
+            )} */}
+            {currentStep === 3 /*&& role === ROLES.DOCTOR*/ && (
+              <DoctorProfileForm
+                id="profile-form-step-2"
+                basicData={basicFormData}
+                doctorData={doctorFormData}
+                onSave={setDoctorFormData}
+                setIsSubmitting={setIsSubmitting}
+              />
             )}
-            {/* {currenStep === 2 && role === ROLES.DOCTOR && <DoctorProfileForm basicData={basicFormData} setIsSubmitting={setIsSubmitting} />} */}
+
             {/* {currenStep === 2 && role === ROLES.SECRETARY && <SecretaryProfileForm basicData={basicFormData} setIsSubmitting={setIsSubmitting} />} */}
           </div>
           <div className="border-border mt-2 flex items-center justify-between border-t pt-4">

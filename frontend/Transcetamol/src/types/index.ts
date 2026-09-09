@@ -55,20 +55,32 @@ export interface Specialty {
   doctors_count: number;
 }
 
-export interface Doctor {
+export const ConsultationMode = {
+  ONLINE: "ONLINE",
+  IN_PERSON: "IN_PERSON",
+  BOTH: "BOTH",
+} as const;
+
+export type ConsultationMode =
+  (typeof ConsultationMode)[keyof typeof ConsultationMode];
+
+export interface DoctorSummary {
   id: string;
   first_name: string;
   last_name: string;
   specialty_name: string;
-  // Do not need them for now
-  // license_number: string;
-  // years_experience: number;
-  // biography: string;
-  // office_address: string;
+  consultation_mode: ConsultationMode;
   image_url: string;
   rating: number;
   reviews_count: number;
-  consultation_mode: "ONLINE" | "IN_PERSON" | "BOTH";
+}
+export interface Doctor extends User {
+  specialty_id: string;
+  license_number: string;
+  years_experience: number;
+  biography: string;
+  office_address: string;
+  consultation_mode: ConsultationMode;
 }
 
 export const BloodType = {
@@ -97,7 +109,7 @@ export const ResponsibleRelationship = {
 export type ResponsibleRelationship =
   (typeof ResponsibleRelationship)[keyof typeof ResponsibleRelationship];
 export interface Patient extends User {
-  id: string;
+  // id: string;
   blood_type: BloodType;
   emergency_contact_name: string;
   emergency_contact_phone: string;

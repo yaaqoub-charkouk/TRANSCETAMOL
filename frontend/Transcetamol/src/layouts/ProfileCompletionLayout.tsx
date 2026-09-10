@@ -106,7 +106,7 @@ export default function ProfileCompletionLayout() {
                 setIsSubmitting={setIsSubmitting}
               />
             )} */}
-            {currentStep === 3 /*&& role === ROLES.DOCTOR*/ && (
+            {currentStep === 2 /*&& role === ROLES.DOCTOR*/ && (
               <DoctorProfileForm
                 id="profile-form-step-2"
                 basicData={basicFormData}

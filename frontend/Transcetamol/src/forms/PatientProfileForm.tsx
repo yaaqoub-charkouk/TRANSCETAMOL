@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { UserProfileInput } from "./BasicProfileForm";
 import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
-import { Navigate } from "react-router";
+import { useNavigate } from "react-router";
 import Select from "../components/ui/Select";
 import z from "zod";
 import { BloodType, ResponsibleRelationship } from "../types";
@@ -54,6 +54,7 @@ export default function PatientProfileForm({
   onSave,
   setIsSubmitting,
 }: PatientProfileFormProps) {
+  const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const {
     register,
@@ -93,7 +94,7 @@ export default function PatientProfileForm({
       if (!response.ok) {
         throw new Error("Failed to update profile, Please try again.");
       }
-      <Navigate to="/dashboard" />;
+      navigate("/dashboard");
     } catch (error: unknown) {
       if (error instanceof Error) {
         setError(error.message);
@@ -130,7 +131,7 @@ export default function PatientProfileForm({
         <span className="text-ink/60 absolute top-0 left-4 translate-y-[-50%] bg-white px-2 text-sm">
           Emergency Contact Information
         </span>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2">
           <Input
             label="Full Name*"
             type="text"

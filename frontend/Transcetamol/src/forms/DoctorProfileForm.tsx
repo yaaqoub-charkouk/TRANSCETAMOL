@@ -2,11 +2,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { UserProfileInput } from "./BasicProfileForm";
 import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
-import { Navigate } from "react-router";
+import { useNavigate } from "react-router";
 import Select from "../components/ui/Select";
 import z from "zod";
-import { BloodType, ConsultationMode } from "../types";
+import { ConsultationMode } from "../types";
 import Input from "../components/ui/Input";
+import clsx from "clsx";
 
 interface DoctorProfileFormProps {
   id: string;
@@ -16,6 +17,7 @@ interface DoctorProfileFormProps {
   setIsSubmitting: (isSubmitting: boolean) => void;
 }
 
+// TODO: fetch the specialties
 const tempSpecialties = [
   "Dentist",
   "General Practitioner",
@@ -33,17 +35,17 @@ const tempSpecialties = [
   "Anesthesiologist",
   "Radiologist",
   "Pathologist",
-] as const;
+];
 
 const DoctorProfileSchema = z.object({
   specialty_id: z.enum(tempSpecialties, "Specialty is required"),
+  office_address: z.string().min(5, "Address must be at least 5 characters"),
   license_number: z.string().min(1, "License number is required"),
   years_experience: z
-    .number()
-    .min(0, "Years of experience must be non-negative"),
-  biography: z.string(),
-  office_address: z.string(),
+    .number({ error: "Years of experience must be a number" })
+    .nonnegative("Years of experience must be 0 or more"), //TODO: discuss if 0 should be allowed
   consultation_mode: z.enum(Object.values(ConsultationMode)),
+  biography: z.string().min(200, "Biography must be at least 200 characters"),
 });
 
 export type DoctorProfileInput = z.infer<typeof DoctorProfileSchema>;
@@ -57,7 +59,8 @@ const SpecialtyOptions = tempSpecialties.map((specialty) => (
 const ConsultationModeOptions = Object.values(ConsultationMode).map(
   (consultationMode) => (
     <option key={consultationMode} value={consultationMode}>
-      {consultationMode}
+      {consultationMode[0] +
+        consultationMode.slice(1).toLowerCase().replaceAll("_", " ")}
     </option>
   ),
 );
@@ -69,6 +72,7 @@ export default function DoctorProfileForm({
   onSave,
   setIsSubmitting,
 }: DoctorProfileFormProps) {
+  const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const {
     register,
@@ -108,7 +112,7 @@ export default function DoctorProfileForm({
       if (!response.ok) {
         throw new Error("Failed to update profile, Please try again.");
       }
-      <Navigate to="/dashboard" />;
+      navigate("/dashboard");
     } catch (error: unknown) {
       if (error instanceof Error) {
         setError(error.message);
@@ -141,34 +145,54 @@ export default function DoctorProfileForm({
         </option>
         {SpecialtyOptions}
       </Select>
-      <div className="border-primary/40 relative flex flex-col justify-between gap-8 rounded-2xl border p-6">
-        <span className="text-ink/60 absolute top-0 left-4 translate-y-[-50%] bg-white px-2 text-sm">
-          Emergency Contact Information
-        </span>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <Input
-            label="Office Address*"
-            type="text"
-            {...register("office_address")}
-            error={errors.office_address?.message}
-          />
-          <Input
-            label="Years of Experience*"
-            type="number"
-            {...register("years_experience")}
-            error={errors.years_experience?.message}
-          />
-        </div>
-        <Select
-          label="Consultation Mode*"
-          {...register("consultation_mode")}
-          error={errors.consultation_mode?.message}
-        >
-          <option value="" disabled selected>
-            Select consultation mode
-          </option>
-          {ConsultationModeOptions}
-        </Select>
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+        <Input
+          label="Office Address*"
+          type="text"
+          {...register("office_address")}
+          error={errors.office_address?.message}
+        />
+        <Input
+          label="License Number*"
+          type="text"
+          {...register("license_number")}
+          error={errors.license_number?.message}
+        />
+        <Input
+          label="Years of Experience*"
+          type="number"
+          min={0}
+          {...register("years_experience", { valueAsNumber: true })}
+          error={errors.years_experience?.message}
+        />
+      </div>
+      <Select
+        label="Consultation Mode*"
+        {...register("consultation_mode")}
+        error={errors.consultation_mode?.message}
+      >
+        <option value="" disabled selected>
+          Select consultation mode
+        </option>
+        {ConsultationModeOptions}
+      </Select>
+      <div className="flex flex-col gap-3">
+        <label className="text-ink/60 block text-sm font-semibold">
+          Biography*
+        </label>
+        <textarea
+          {...register("biography")}
+          placeholder="Tell us about your professional experience and qualifications..."
+          className={clsx(
+            "focus:ring-primary/80 bg-canvas text-ink placeholder:text-ink/30 border-border block h-32 w-full rounded-lg border px-4 py-3 text-sm shadow-sm focus:outline-none",
+            errors.biography?.message
+              ? "border-red-500 focus:border-red-500"
+              : "focus:border-primary",
+          )}
+        />
+        {errors.biography?.message && (
+          <p className="text-sm text-red-600">{errors.biography.message}</p>
+        )}
       </div>
     </form>
   );

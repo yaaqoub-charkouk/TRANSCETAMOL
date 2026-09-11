@@ -8,7 +8,7 @@ import DoctorView from "./features/doctor/DoctorView.tsx";
 import PatientView from "./features/patient/PatientView.tsx";
 import PatientDashboard from "./pages/patient/PatientDashboard.tsx";
 import PatientMedicalFolder from "./pages/patient/PatientMedicalFolder.tsx";
-// import ProtectedRoute from "./components/ProtectedRoute.tsx";
+import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import RegisterPage from "./pages/RegisterPage.tsx";
 import ProfileCompletionLayout from "./layouts/ProfileCompletionLayout.tsx";
 
@@ -28,17 +28,20 @@ const router = createBrowserRouter([
       {
         path: "complete-profile",
         element: (
-          //<ProtectedRoute>
-          <ProfileCompletionLayout />
-          //</ProtectedRoute>
+          <ProtectedRoute
+            allowedRoles={["patient", "doctor"]}
+            requireProfileCompleted={false}
+          >
+            <ProfileCompletionLayout />
+          </ProtectedRoute>
         ),
       },
       {
         path: "patient",
         element: (
-          // <ProtectedRoute allowedRole="patient">
-          <PatientView />
-          // </ProtectedRoute>
+          <ProtectedRoute allowedRole="patient">
+            <PatientView />
+          </ProtectedRoute>
         ),
         children: [
           {
@@ -90,9 +93,9 @@ const router = createBrowserRouter([
       {
         path: "doctor",
         element: (
-          // <ProtectedRoute allowedRole="doctor">
-          <DoctorView />
-          // </ProtectedRoute>
+          <ProtectedRoute allowedRole="doctor">
+            <DoctorView />
+          </ProtectedRoute>
         ),
         children: [
           {

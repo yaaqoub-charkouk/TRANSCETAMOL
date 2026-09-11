@@ -8,8 +8,9 @@ import DoctorView from "./features/doctor/DoctorView.tsx";
 import PatientView from "./features/patient/PatientView.tsx";
 import PatientDashboard from "./pages/patient/PatientDashboard.tsx";
 import PatientMedicalFolder from "./pages/patient/PatientMedicalFolder.tsx";
-// import ProtectedRoute from "./components/ProtectedRoute.tsx";
+import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import RegisterPage from "./pages/RegisterPage.tsx";
+import ProfileCompletionLayout from "./layouts/ProfileCompletionLayout.tsx";
 
 const router = createBrowserRouter([
   {
@@ -17,116 +18,127 @@ const router = createBrowserRouter([
     element: <App />,
     children: [
       {
-        path: "/",
+        index: true,
         element: <HomePage />,
       },
-    ],
-  },
-  {
-    path: "/register",
-    element: <RegisterPage />,
-  },
-  {
-    path: "/patient",
-    element: (
-      // <ProtectedRoute allowedRole="patient">
-      <PatientView />
-      // </ProtectedRoute>
-    ),
-    children: [
       {
-        index: true,
-        element: <Navigate to="dashboard" replace />,
+        path: "register",
+        element: <RegisterPage />,
       },
       {
-        path: "dashboard",
-        element: <PatientDashboard />,
+        path: "complete-profile",
+        element: (
+          <ProtectedRoute
+            allowedRoles={["patient", "doctor"]}
+            requireProfileCompleted={false}
+          >
+            <ProfileCompletionLayout />
+          </ProtectedRoute>
+        ),
       },
       {
-        path: "folder",
-        element: <PatientMedicalFolder />,
+        path: "patient",
+        element: (
+          <ProtectedRoute allowedRole="patient">
+            <PatientView />
+          </ProtectedRoute>
+        ),
+        children: [
+          {
+            index: true,
+            element: <Navigate to="dashboard" replace />,
+          },
+          {
+            path: "dashboard",
+            element: <PatientDashboard />,
+          },
+          {
+            path: "folder",
+            element: <PatientMedicalFolder />,
+          },
+          {
+            path: "prescriptions",
+            element: <></>,
+          },
+          {
+            path: "allergies",
+            element: <></>,
+          },
+          {
+            path: "documents",
+            element: <></>,
+          },
+          {
+            path: "reservations",
+            element: <></>,
+          },
+          {
+            path: "search",
+            element: <></>,
+          },
+          {
+            path: "family",
+            element: <></>,
+          },
+          {
+            path: "chat",
+            element: <></>,
+          },
+          {
+            path: "ai",
+            element: <></>,
+          },
+        ],
       },
       {
-        path: "prescriptions",
-        element: <></>,
-      },
-      {
-        path: "allergies",
-        element: <></>,
-      },
-      {
-        path: "documents",
-        element: <></>,
-      },
-      {
-        path: "reservations",
-        element: <></>,
-      },
-      {
-        path: "search",
-        element: <></>,
-      },
-      {
-        path: "family",
-        element: <></>,
-      },
-      {
-        path: "chat",
-        element: <></>,
-      },
-      {
-        path: "ai",
-        element: <></>,
-      },
-    ],
-  },
-  {
-    path: "/doctor",
-    element: (
-      // <ProtectedRoute allowedRole="doctor">
-      <DoctorView />
-      // </ProtectedRoute>
-    ),
-    children: [
-      {
-        index: true,
-        element: <Navigate to="dashboard" replace />,
-      },
-      {
-        path: "dashboard",
-        element: <></>,
-      },
-      {
-        path: "patients",
-        element: <></>,
-      },
-      {
-        path: "appointments",
-        element: <></>,
-      },
-      {
-        path: "records",
-        element: <></>,
-      },
-      {
-        path: "prescriptions",
-        element: <></>,
-      },
-      {
-        path: "ai",
-        element: <></>,
-      },
-      {
-        path: "chat",
-        element: <></>,
-      },
-      {
-        path: "verify",
-        element: <></>,
-      },
-      {
-        path: "settings",
-        element: <></>,
+        path: "doctor",
+        element: (
+          <ProtectedRoute allowedRole="doctor">
+            <DoctorView />
+          </ProtectedRoute>
+        ),
+        children: [
+          {
+            index: true,
+            element: <Navigate to="dashboard" replace />,
+          },
+          {
+            path: "dashboard",
+            element: <></>,
+          },
+          {
+            path: "patients",
+            element: <></>,
+          },
+          {
+            path: "appointments",
+            element: <></>,
+          },
+          {
+            path: "records",
+            element: <></>,
+          },
+          {
+            path: "prescriptions",
+            element: <></>,
+          },
+          {
+            path: "ai",
+            element: <></>,
+          },
+          {
+            path: "chat",
+            element: <></>,
+          },
+          {
+            path: "verify",
+            element: <></>,
+          },
+          {
+            path: "settings",
+            element: <></>,
+          },
+        ],
       },
     ],
   },

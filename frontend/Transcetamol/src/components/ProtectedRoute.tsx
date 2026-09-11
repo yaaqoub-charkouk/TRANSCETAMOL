@@ -2,30 +2,60 @@ import { useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import type { Role } from "../types";
 import { Navigate } from "react-router";
+import { useCurrentUser } from "../hooks/useUser";
+import Loader from "./ui/Loader";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  allowedRole: Role;
+  allowedRole?: Role;
+  allowedRoles?: Role[];
+  requireProfileCompleted?: boolean;
 }
+
 export default function ProtectedRoute({
   children,
   allowedRole,
+  allowedRoles,
+  requireProfileCompleted = true,
 }: ProtectedRouteProps) {
   const { isAuthenticated, login, role } = useAuth();
+  const {
+    data: user,
+    isLoading,
+    isError,
+  } = useCurrentUser({
+    enabled: isAuthenticated && requireProfileCompleted,
+  });
 
   useEffect(() => {
     if (!isAuthenticated) {
       login();
     }
   }, [isAuthenticated, login]);
+
   if (!isAuthenticated) {
     return null;
   }
-  if (allowedRole && role !== allowedRole) {
+
+  if (requireProfileCompleted) {
+    if (isLoading) {
+      return <Loader />;
+    }
+
+    if (isError || (user && !user.profile_completed)) {
+      return <Navigate to="/complete-profile" replace />;
+    }
+  }
+
+  if (
+    (allowedRole && role !== allowedRole) ||
+    (allowedRoles && (!role || !allowedRoles.includes(role)))
+  ) {
     if (role) {
       return <Navigate to={`/${role.toLowerCase()}/dashboard`} replace />;
     }
     return <Navigate to="/" replace />;
   }
+
   return <>{children}</>;
 }

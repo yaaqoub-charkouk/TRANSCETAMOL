@@ -1,11 +1,13 @@
 import { createContext, useContext } from "react";
 import keycloak from "../services/keycloak";
-import type { Role } from "../types";
+import type { Role, User } from "../types";
 
 interface AuthContextType {
   isAuthenticated: boolean;
   token: string | undefined;
+  user: User | null;
   role: Role | null;
+  isLoading: boolean;
   login: (options?: Parameters<typeof keycloak.login>[0]) => void;
   register: (options?: Parameters<typeof keycloak.register>[0]) => void;
   logout: (options?: Parameters<typeof keycloak.logout>[0]) => void;

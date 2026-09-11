@@ -1,10 +1,26 @@
-import { ArrowRight, Plus, HardDriveUpload } from "lucide-react";
+import { HardDriveUpload } from "lucide-react";
 import Button from "../../components/ui/Button";
-import DashboardCard from "../../components/ui/DashboardCard";
-import AiChatWidget from "../../components/ui/AiChatWidget";
+import { useState } from "react";
+import {
+  AllergiesSection,
+  AllSection,
+  DocumentsSection,
+  PrescriptionsSection,
+} from "./MedicalFolderSections";
 
+type Tab = "all" | "prescriptions" | "allergies" | "documents";
 //TODO: complete this page
 export default function PatientMedicalFolder() {
+  const [activeTab, setActiveTab] = useState<Tab>("all");
+  const getTabClass = ({ isActive }: { isActive: boolean }) =>
+    `px-4 py-2 cursor-pointer transition-all duration-300
+    ${isActive ? "border-b-2 border-primary text-primary font-semibold" : "text-ink/60 hover:scale-105 hover:text-ink"}`;
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "all", label: "All" },
+    { id: "prescriptions", label: "Prescriptions" },
+    { id: "allergies", label: "Allergies" },
+    { id: "documents", label: "Documents" },
+  ];
   return (
     <section className="space-y-6">
       <article className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -15,38 +31,24 @@ export default function PatientMedicalFolder() {
         </div>
         <Button variant="primary" size="md" className="gap-2">
           <HardDriveUpload className="h-5 w-5" />
-          Upload Medical Records
+          Upload Medical Record
         </Button>
       </article>
-      <ul className="flex gap-6 px-4 py-2 border-b-2 border-stone-200">
-        <li>All</li>
-        <li>Prescriptions</li>
-        <li>Allergies</li>
-        <li>Documents</li>
+      <ul className="flex gap-6 border-b border-stone-200">
+        {tabs.map((tab) => (
+          <li
+            key={tab.id}
+            className={getTabClass({ isActive: activeTab === tab.id })}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            {tab.label}
+          </li>
+        ))}
       </ul>
-      <article className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6">
-        <DashboardCard>
-          <div className="flex justify-between">
-            <h3 className="font-heading text-lg">Allergies</h3>
-            <Button size="sm" variant="secondary" className="gap-2">
-              <Plus className="h-3 w-3" />
-              Add
-            </Button>
-          </div>
-        </DashboardCard>
-        <DashboardCard>
-          <div className="flex justify-between">
-            <h3 className="font-heading text-lg">Active Prescriptions</h3>
-            <Button size="sm" variant="secondary" className="gap-2 underline">
-              View all
-              <ArrowRight className="h-3 w-3" />
-            </Button>
-          </div>
-        </DashboardCard>
-      </article>
-      <DashboardCard>
-        <AiChatWidget messages={[]}></AiChatWidget>
-      </DashboardCard>
+      {activeTab === "all" && <AllSection />}
+      {activeTab === "prescriptions" && <PrescriptionsSection />}
+      {activeTab === "allergies" && <AllergiesSection />}
+      {activeTab === "documents" && <DocumentsSection />}
     </section>
   );
 }

@@ -1,16 +1,16 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
-import type { Doctor } from "../../types/index.ts";
+import type { DoctorSummary } from "../../types/index.ts";
 import DoctorCard from "../ui/DoctorCard.tsx";
 import { ArrowRight } from "lucide-react";
 
 // TODO: Fetch Doctors from backend when API is ready.
 export default function DoctorSection() {
-  const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [doctors, setDoctors] = useState<DoctorSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const mockDoctors: Doctor[] = [
+    const mockDoctors: DoctorSummary[] = [
       {
         id: "d1",
         first_name: "Sarah",

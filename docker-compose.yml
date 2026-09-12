@@ -188,8 +188,24 @@ services:
     networks:
       - transcetamol
 
-  #  doctor-verification-db:
-  #   mn ba3d
+  doctor-verification-db:
+    image: postgres:16-alpine
+    container_name: ${DOCTOR_VERIFICATION_DB_HOST}
+    environment:
+      POSTGRES_DB: ${DOCTOR_VERIFICATION_DB_NAME}
+      POSTGRES_USER: ${DOCTOR_VERIFICATION_DB_USER}
+      POSTGRES_PASSWORD: ${DOCTOR_VERIFICATION_DB_PASSWORD}
+    ports:
+      - "${DOCTOR_VERIFICATION_DB_PORT}:5432"
+    volumes:
+      - doctor-verification-db-data:/var/lib/postgresql/data
+    networks:
+      - transcetamol
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DOCTOR_VERIFICATION_DB_USER} -d ${DOCTOR_VERIFICATION_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   # admin service
   administration-service:
@@ -214,7 +230,7 @@ services:
       - transcetamol
 
   #  administration-db:
-  #   mn ba3d
+  #   mn ba3d 4adi t9ad
 
   registration-service:
     build:
@@ -294,13 +310,15 @@ services:
       # KC_HOSTNAME_STRICT: "false"
       # KC_HTTP_ENABLED=true intil i remove the start-dev
       # TESTING EMAIL VERIFICATION
-      SMTP_HOST: mailpit
-      SMTP_PORT: 1025
-      SMTP_FROM: ft_transcetamol1337@gmail.com # transcetamol not trancetamole
-      SMTP_USER: ""
-      SMTP_PASSWORD: ""
-      SMTP_AUTH: "false"
-      SMTP_STARTTLS: "false"
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      FROM_DESPLAY_NAME: ${FROM_DESPLAY_NAME}
+      SMTP_FROM: ${SMTP_FROM}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: "${SMTP_PASSWORD}"
+      SMTP_AUTH: "${SMTP_AUTH}"
+      SMTP_STARTTLS: "${SMTP_STARTTLS}"
+      SSL: ${SSL}
       #REALM'S CLIENTS
       REGISTRATION_SERVICE_CLIENT_ID: ${REGISTRATION_SERVICE_CLIENT_ID}
       REGISTRATION_SERVICE_CLIENT_SECRET: ${REGISTRATION_SERVICE_CLIENT_SECRET}
@@ -311,21 +329,13 @@ services:
 
     depends_on:
       - keycloak_db
-      - mailpit
+
     ports:
       - "${KEYCLOAK_SERVICE_PORT}:9090"
     networks:
       - transcetamol
 
-  # SMTP SERVER FOR TESTING EMAIL VERIFICATION
-  mailpit:
-    image: axllent/mailpit:latest
-    container_name: mailpit
-    ports:
-      - "8025:8025"
-      - "1025:1025"
-    networks:
-      - transcetamol
+
 
 volumes:
   postgres_data:
@@ -333,6 +343,7 @@ volumes:
   medical-db-data:
   file-db-data:
   user-db-data:
+  doctor-verification-db-data:
 
 networks:
   transcetamol:

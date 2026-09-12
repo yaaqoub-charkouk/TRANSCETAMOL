@@ -1,0 +1,31 @@
+name: keycloak-theme
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "frontend/keycloak-theme/**"
+  push:
+    branches:
+      - main
+    paths:
+      - "frontend/keycloak-theme/**"
+
+jobs:
+  build:
+    name: Build Keycloak Theme
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/keycloak-theme
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: pnpm/action-setup@v4
+        with:
+          version: latest
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build-keycloak-theme

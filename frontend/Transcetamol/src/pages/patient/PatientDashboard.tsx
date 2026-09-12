@@ -2,6 +2,8 @@ import { ArrowRight, Plus } from "lucide-react";
 import Button from "../../components/ui/Button";
 import DashboardCard from "../../components/ui/DashboardCard";
 import AiChatWidget from "../../components/ui/AiChatWidget";
+import PrescriptionCard from "../../components/ui/patient/PrescriptionCard";
+import { getDaysRemaining } from "../../utils/getDaysRemaining";
 
 export default function PatientDashboard() {
   return (
@@ -35,14 +37,44 @@ export default function PatientDashboard() {
             </Button>
           </div>
         </DashboardCard>
-        <DashboardCard>
-          <div className="flex justify-between">
+        <DashboardCard className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
             <h3 className="font-heading text-lg">Active Prescriptions</h3>
-            <Button size="sm" variant="secondary" className="gap-2 underline">
+            <Button
+              size="sm"
+              variant="secondary"
+              className="gap-2 px-0 underline"
+            >
               View all
               <ArrowRight className="h-3 w-3" />
             </Button>
           </div>
+          <PrescriptionCard
+            title="Amoxicillin 500mg"
+            prescription="Twice daily — 10 days"
+            status="active"
+            date={new Date("2026-08-25")}
+            days={getDaysRemaining(new Date(), new Date("2026-09-25"), 10)}
+            doctor="Dr. Sarah Smith"
+            addStatus={true}
+          />
+          <PrescriptionCard
+            title="Metformin 850mg"
+            prescription="Once daily with meals — 30 days"
+            status="active"
+            date={new Date("2026-08-15")}
+            days={14}
+            doctor="Dr. Robert Chen"
+            addStatus={true}
+          />
+          <PrescriptionCard
+            title="Azithromycin 250mg"
+            prescription="Once daily — 5 days"
+            status="expired"
+            date={new Date("2026-03-18")}
+            doctor="Dr. Robert Chen"
+            addStatus={true}
+          />
         </DashboardCard>
       </article>
       <DashboardCard>

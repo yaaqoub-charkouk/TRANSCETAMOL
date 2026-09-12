@@ -12,9 +12,11 @@ import type { NavSection } from "../../types/nav.ts";
 export default function NavBar({
   role,
   sections,
+  hideSearchBar = false,
 }: {
-  role: Role;
-  sections: NavSection[];
+  role: Role | null;
+  sections?: NavSection[];
+  hideSearchBar?: boolean;
 }): React.ReactElement {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const setFalse = () => setMobileMenuOpen(false);
@@ -44,7 +46,7 @@ export default function NavBar({
           className="bg-canvas hidden lg:flex lg:gap-x-12"
           aria-label="Global"
         >
-          <SearchBar placeholder={placeHolder} />
+          {!hideSearchBar && <SearchBar placeholder={placeHolder} />}
         </nav>
         <div className="hidden lg:flex lg:flex-1 lg:items-center lg:justify-end lg:gap-4">
           <BellIcon className="text-ink h-5 w-5" />
@@ -117,7 +119,9 @@ export default function NavBar({
                     <BellIcon className="text-ink h-5 w-5" />
                   </button>
                 </div>
-                <SearchBar placeholder={placeHolder} className="bg-canvas" />
+                {!hideSearchBar && (
+                  <SearchBar placeholder={placeHolder} className="bg-canvas" />
+                )}
               </div>
               <div className="flex flex-col gap-8">
                 {sections?.map((section) => (

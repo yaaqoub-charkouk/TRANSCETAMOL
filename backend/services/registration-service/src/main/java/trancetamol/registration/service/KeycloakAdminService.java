@@ -296,4 +296,19 @@ public class KeycloakAdminService {
                                                                         "message", "email verified successfully",
                                                                         "userId", userId));
     }
+
+//    public ResponseEntity<Object> enable2fa(){
+//
+//        MultiValueMap<String, String> credentials = new LinkedMultiValueMap<>();
+//
+//        credentials.add("grant_type", "client_credentials");
+//        credentials.add("client_id", keycloakAdminProperties.clientId());
+//        credentials.add("client_secret", keycloakAdminProperties.clientSecret());
+//
+//        String userID;
+//
+//
+//
+//        return ;
+//    }
 }

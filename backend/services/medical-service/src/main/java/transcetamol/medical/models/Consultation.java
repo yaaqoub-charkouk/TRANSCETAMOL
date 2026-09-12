@@ -3,6 +3,7 @@ package transcetamol.medical.models;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.Setter;
 import transcetamol.medical.enums.ConsultationMode;
 import transcetamol.medical.enums.ConsultationStatus;
 
@@ -13,6 +14,7 @@ import java.util.UUID;
 
 
 @Getter
+@Setter
 @Entity
 public class Consultation {
 

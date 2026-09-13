@@ -12,6 +12,7 @@ export async function secureFetch(endpoint: string, options: RequestInit = {}) {
     ...options.headers,
     "Content-Type": "application/json",
     Authorization: `Bearer ${keycloak.token}`,
+    "X-User-Id": keycloak.tokenParsed?.sub || "",
   };
   const response = await fetch(
     `${import.meta.env.VITE_API_GATEWAY_URL}/api${endpoint}`,

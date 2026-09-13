@@ -117,10 +117,10 @@ export interface Patient extends User {
 }
 
 export const ROLES = {
-  DOCTOR: "doctor",
-  PATIENT: "patient",
-  SECRETARY: "secretary",
-  ADMIN: "admin",
+  DOCTOR: "DOCTOR",
+  PATIENT: "PATIENT",
+  SECRETARY: "SECRETARY",
+  ADMIN: "ADMIN",
 } as const;
 
 export type Role = (typeof ROLES)[keyof typeof ROLES];

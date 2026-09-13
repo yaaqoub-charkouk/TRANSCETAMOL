@@ -29,7 +29,7 @@ const router = createBrowserRouter([
         path: "complete-profile",
         element: (
           <ProtectedRoute
-            allowedRoles={["patient", "doctor"]}
+            allowedRoles={["PATIENT", "DOCTOR"]}
             requireProfileCompleted={false}
           >
             <ProfileCompletionLayout />
@@ -39,7 +39,7 @@ const router = createBrowserRouter([
       {
         path: "patient",
         element: (
-          <ProtectedRoute allowedRole="patient">
+          <ProtectedRoute allowedRole="PATIENT">
             <PatientView />
           </ProtectedRoute>
         ),
@@ -93,7 +93,7 @@ const router = createBrowserRouter([
       {
         path: "doctor",
         element: (
-          <ProtectedRoute allowedRole="doctor">
+          <ProtectedRoute allowedRole="DOCTOR">
             <DoctorView />
           </ProtectedRoute>
         ),

@@ -82,6 +82,8 @@ export default function RegisterForm() {
     return () => clearInterval(pollInterval);
   }, [isSuccess, userId, login, getValues]);
 
+
+
   const onSubmit = async (data: RegistrationInput) => {
     setIsSubmitting(true);
     setServerError(null);

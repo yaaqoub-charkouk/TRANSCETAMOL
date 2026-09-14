@@ -1,6 +1,7 @@
 package transcetamol.medical.repositories;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import transcetamol.medical.enums.ConsultationStatus;
 import transcetamol.medical.models.Consultation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,5 +24,8 @@ public interface ConsultationRepository
             UUID patientId
     );
 
-
+    boolean existsByMedicalFolder_IdAndStatus(
+            UUID medicalFolderId,
+            ConsultationStatus status
+    );
 }

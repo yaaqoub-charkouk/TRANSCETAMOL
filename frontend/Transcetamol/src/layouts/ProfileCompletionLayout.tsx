@@ -1,14 +1,14 @@
 import { CheckIcon, Loader } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-// import { ROLES } from "../types";
+import { ROLES } from "../types";
 import { useState } from "react";
 import BasicProfileForm, {
   type UserProfileInput,
 } from "../forms/BasicProfileForm";
 import Button from "../components/ui/Button";
-// import PatientProfileForm, {
-//   type PatientProfileInput,
-// } from "../forms/PatientProfileForm";
+import PatientProfileForm, {
+  type PatientProfileInput,
+} from "../forms/PatientProfileForm";
 import { Gender, PreferredLanguage } from "../types";
 import NavBar from "../components/navigation/NavBar";
 import DoctorProfileForm, {
@@ -29,9 +29,9 @@ export default function ProfileCompletionLayout() {
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     profile_picture_id: undefined,
   });
-  // const [patientFormData, setPatientFormData] = useState<
-  //   Partial<PatientProfileInput>
-  // >({});
+  const [patientFormData, setPatientFormData] = useState<
+    Partial<PatientProfileInput>
+  >({});
   const [doctorFormData, setDoctorFormData] = useState<
     Partial<DoctorProfileInput>
   >({});
@@ -97,7 +97,7 @@ export default function ProfileCompletionLayout() {
                 onNext={handleStepOneComplete}
               />
             )}
-            {/* {currentStep === 2 && (
+            {currentStep === 2 && role === ROLES.PATIENT && (
               <PatientProfileForm
                 id="profile-form-step-2"
                 basicData={basicFormData}
@@ -105,8 +105,8 @@ export default function ProfileCompletionLayout() {
                 onSave={setPatientFormData}
                 setIsSubmitting={setIsSubmitting}
               />
-            )} */}
-            {currentStep === 2 /*&& role === ROLES.DOCTOR*/ && (
+            )}
+            {currentStep === 2 && role === ROLES.DOCTOR && (
               <DoctorProfileForm
                 id="profile-form-step-2"
                 basicData={basicFormData}

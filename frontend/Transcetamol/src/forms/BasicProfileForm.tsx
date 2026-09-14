@@ -186,7 +186,7 @@ export default function BasicProfileForm({
           <option value="">Select country</option>
           {countryOptions.map((c) => (
             <option key={c.code} value={c.name}>
-              {c.name}
+              {c.emoji} {c.name}
             </option>
           ))}
         </Select>

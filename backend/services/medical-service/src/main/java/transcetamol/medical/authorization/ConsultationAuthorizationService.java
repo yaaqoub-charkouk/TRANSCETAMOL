@@ -5,7 +5,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import transcetamol.medical.clients.UserServiceClient;
+import transcetamol.medical.enums.ConsultationStatus;
 import transcetamol.medical.enums.external.auth_service.Role;
+import transcetamol.medical.exceptions.ConsultationClosedException;
 import transcetamol.medical.models.Consultation;
 
 import java.util.UUID;
@@ -74,6 +76,37 @@ public class ConsultationAuthorizationService {
 
         if (!hasActiveRelationship) {
             throw new AccessDeniedException("Access denied");
+        }
+    }
+
+
+
+    public void authorizeStartConsultation(Role role) {
+        if (role != Role.DOCTOR)
+        {
+            throw new AccessDeniedException("Only verified doctors can start consultations");
+        }
+    }
+
+    public void authorizeModifyConsultation(
+            Consultation consultation,
+            UUID doctorId,
+            Role role
+    ) {
+        if (role != Role.DOCTOR) {
+            throw new AccessDeniedException(
+                    "Only doctors can modify consultations"
+            );
+        }
+
+        if (!consultation.getDoctorId().equals(doctorId)) {
+            throw new AccessDeniedException(
+                    "You cannot modify this consultation"
+            );
+        }
+
+        if (consultation.getStatus() == ConsultationStatus.CLOSED) {
+            throw new ConsultationClosedException();
         }
     }
 }

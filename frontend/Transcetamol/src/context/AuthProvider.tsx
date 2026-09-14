@@ -1,18 +1,19 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AuthContext } from "./AuthContext";
 import keycloak from "../services/keycloak";
 import Loader from "../components/ui/Loader";
 import { type Role, ROLES, type User } from "../types";
 
+let keycloakInitialized = false;
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  const isInitializedRef = useRef(false);
 
   useEffect(() => {
-    if (isInitializedRef.current) return;
-    isInitializedRef.current = true;
+    if (keycloakInitialized) return;
+    keycloakInitialized = true;
 
     keycloak
       .init({

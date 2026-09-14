@@ -4,6 +4,8 @@ import type { KcContext } from "./KcContext";
 import { useI18n } from "./i18n";
 import DefaultPage from "keycloakify/login/DefaultPage";
 import Template from "./Template";
+import LoginResetPassword from "./pages/LoginResetPassword";
+import LoginUpdatePassword from "./pages/LoginUpdatePassword";
 
 const UserProfileFormFields = lazy(
   () => import("keycloakify/login/UserProfileFormFields"),
@@ -34,6 +36,22 @@ export default function KcPage(props: { kcContext: KcContext }) {
           case "login-verify-email.ftl":
             return (
               <LoginVerifyEmail
+                {...{ kcContext, i18n, classes }}
+                Template={Template}
+                doUseDefaultCss={true}
+              />
+            );
+          case "login-reset-password.ftl":
+            return (
+              <LoginResetPassword
+                {...{ kcContext, i18n, classes }}
+                Template={Template}
+                doUseDefaultCss={true}
+              />
+            );
+          case "login-update-password.ftl":
+            return (
+              <LoginUpdatePassword
                 {...{ kcContext, i18n, classes }}
                 Template={Template}
                 doUseDefaultCss={true}

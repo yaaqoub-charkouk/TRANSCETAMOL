@@ -11,7 +11,7 @@ export type LoginVerifyEmailProps = PageProps<
 export default function LoginVerifyEmail(props: LoginVerifyEmailProps) {
   const { kcContext, i18n } = props;
   const { msg } = i18n;
-  const { url, user } = kcContext;
+  const { url, user, message } = kcContext;
 
   return (
     <section className="bg-canvas flex min-h-screen w-full items-center justify-center p-6">
@@ -24,6 +24,16 @@ export default function LoginVerifyEmail(props: LoginVerifyEmailProps) {
           <h2 className="font-heading text-ink mb-2 text-2xl font-bold">
             Verify your email
           </h2>
+
+          {message && (
+            <p
+              className={`mb-4 text-sm font-medium ${
+                message.type === "error" ? "text-red-500" : "text-primary"
+              }`}
+            >
+              {message.summary}
+            </p>
+          )}
 
           <p className="text-ink/70 mb-6 text-sm leading-relaxed">
             {msg("emailVerifyInstruction1", user?.email ?? "")}

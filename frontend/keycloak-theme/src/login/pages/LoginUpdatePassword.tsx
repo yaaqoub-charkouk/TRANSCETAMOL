@@ -14,30 +14,30 @@ export type LoginUpdatePasswordProps = PageProps<
   I18n
 >;
 
-const UpdatePasswordSchema = z
-  .object({
-    password: z
-      .string()
-      .min(8, "Password is too short")
-      .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-      .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-      .regex(/\d/, "Password must contain at least one number")
-      .regex(
-        /[^A-Za-z0-9]/,
-        "Password must contain at least one special character",
-      ),
-    "password-confirm": z.string().min(1, "Confirm Password is too short"),
-  })
-  .refine(
-    (data) =>
-      data.password &&
-      data["password-confirm"].length > 0 &&
-      data.password === data["password-confirm"],
-    {
-      message: "Passwords do not match",
-      path: ["password-confirm"],
-    },
-  );
+const UpdatePasswordSchema = z.object({
+  password: z
+    .string()
+    .min(8, "Password is too short")
+    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+    .regex(/\d/, "Password must contain at least one number")
+    .regex(
+      /[^A-Za-z0-9]/,
+      "Password must contain at least one special character",
+    ),
+  "password-confirm": z.string().min(1, "Confirm Password is too short"),
+});
+// TODO: maybe just let the backend handle it
+// .refine(
+//   (data) =>
+//     data.password &&
+//     data["password-confirm"].length > 0 &&
+//     data.password === data["password-confirm"],
+//   {
+//     message: "Passwords do not match",
+//     path: ["password-confirm"],
+//   },
+// );
 
 type UpdatePasswordInput = z.infer<typeof UpdatePasswordSchema>;
 
@@ -130,7 +130,7 @@ export default function LoginUpdatePassword(props: LoginUpdatePasswordProps) {
                     }`}
                   >
                     {passed ? (
-                      <CircleCheck className="h-3.5 w-3.5 shrink-0 stroke-emerald-600" />
+                      <CircleCheck className="stroke-primary h-3.5 w-3.5 shrink-0" />
                     ) : (
                       <CircleX className="h-3.5 w-3.5 shrink-0 stroke-red-500" />
                     )}

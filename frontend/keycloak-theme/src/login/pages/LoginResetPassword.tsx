@@ -4,16 +4,45 @@ import type { I18n } from "../i18n";
 import { LockKeyholeIcon } from "lucide-react";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRef } from "react";
 
 export type LoginResetPasswordProps = PageProps<
   Extract<KcContext, { pageId: "login-reset-password.ftl" }>,
   I18n
 >;
 
+const ResetPasswordSchema = z.object({
+  username: z
+    .string()
+    .min(1, "Email address is required")
+    .email("Please enter a valid email address"),
+});
+
+type ResetPasswordInput = z.infer<typeof ResetPasswordSchema>;
+
 export default function LoginResetPassword(props: LoginResetPasswordProps) {
   const { kcContext, i18n } = props;
   const { msg } = i18n;
-  const { url, auth } = kcContext;
+  const { url, auth, message } = kcContext;
+
+  const formRef = useRef<HTMLFormElement>(null);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ResetPasswordInput>({
+    resolver: zodResolver(ResetPasswordSchema),
+    defaultValues: {
+      username: auth.attemptedUsername ?? "",
+    },
+  });
+
+  const onSubmit = () => {
+    formRef.current?.submit();
+  };
 
   return (
     <section className="bg-canvas flex min-h-screen w-full items-center justify-center p-6">
@@ -32,13 +61,26 @@ export default function LoginResetPassword(props: LoginResetPasswordProps) {
             your password.
           </p>
 
-          <form action={url.loginAction} method="post">
+          <form
+            ref={formRef}
+            onSubmit={handleSubmit(onSubmit)}
+            action={url.loginAction}
+            method="post"
+            className="w-full"
+          >
+            {message && (
+              <p
+                className={`mb-4 text-sm ${message.type === "error" ? "text-red-500" : "text-primary"}`}
+              >
+                {message.summary}
+              </p>
+            )}
             <Input
               label="Email address"
               type="email"
-              name="username"
               autoFocus
-              defaultValue={auth.attemptedUsername ?? ""}
+              {...register("username")}
+              error={errors.username?.message}
             />
             <Button
               type="submit"
@@ -49,7 +91,7 @@ export default function LoginResetPassword(props: LoginResetPasswordProps) {
             </Button>
             <a
               href={url.loginUrl}
-              className="text-primary mt-4 block text-sm underline transition-all hover:scale-120"
+              className="text-primary mt-4 block text-sm underline transition-all hover:opacity-80"
             >
               {msg("backToLogin")}
             </a>

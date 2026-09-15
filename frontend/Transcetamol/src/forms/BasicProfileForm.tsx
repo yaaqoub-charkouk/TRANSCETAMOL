@@ -51,7 +51,10 @@ const UserProfileSchema = z.object({
     PreferredLanguage.AR,
   ]),
   timezone: z.string(),
-  profile_picture_id: z.instanceof(File).optional(),
+  profile_picture_id: z
+    .instanceof(File)
+    .nullable()
+    .optional(),
 });
 
 export type UserProfileInput = z.infer<typeof UserProfileSchema>;

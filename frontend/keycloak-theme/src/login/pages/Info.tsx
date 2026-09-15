@@ -8,6 +8,7 @@ export type LoginInfoProps = PageProps<
   I18n
 >;
 
+
 export default function LoginInfo(props: LoginInfoProps) {
   const { kcContext, i18n } = props;
   const { msg } = i18n;

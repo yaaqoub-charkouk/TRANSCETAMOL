@@ -1,6 +1,7 @@
 package com.transcetamol.doctorverificationservice.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,5 +15,6 @@ public class RevokeDoctorRequest {
     private String reason;
 
     @NotBlank
+    @Pattern(regexp = "^REVOKE$", message = "confirmation must exactly equal 'REVOKE'")
     private String confirmation;
 }

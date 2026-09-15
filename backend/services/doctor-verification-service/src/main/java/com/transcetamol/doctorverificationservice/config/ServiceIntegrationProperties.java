@@ -1,0 +1,16 @@
+package com.transcetamol.doctorverificationservice.config;
+
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+@Getter
+@Setter
+@ConfigurationProperties(prefix = "app.integration")
+public class ServiceIntegrationProperties {
+
+    private String userServiceUri = "http://localhost:8082";
+    private String fileServiceUri = "http://localhost:8081";
+    private String authAccessEndpoint = "http://localhost:8087/internal/auth/doctor-access";
+    private String communicationEventsEndpoint = "http://localhost:8084/internal/notifications/verification-events";
+}

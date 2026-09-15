@@ -16,6 +16,8 @@ jobs:
   build:
     name: Build Keycloak Theme
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: frontend/keycloak-theme
@@ -29,3 +31,15 @@ jobs:
           version: latest
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build-keycloak-theme
+
+      - name: Copy built theme to backend
+        working-directory: .
+        run: |
+          mkdir -p backend/services/keycloak/
+          cp frontend/keycloak-theme/dist_keycloak/*.jar backend/services/keycloak/
+
+      - name: Auto-commit the updated jar files
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore: update keycloak theme jars"
+          file_pattern: "backend/services/keycloak/*.jar"

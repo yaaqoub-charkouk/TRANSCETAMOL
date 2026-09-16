@@ -1,16 +1,18 @@
 import Button from "./Button";
 import Input from "./Input";
+import VerifyEmailSuccess from "./VerifyEmailSuccess";
 import { useAuthRole, type UserRole } from "../../context/AuthRoleContext";
 import {
   Calendar,
+  CircleCheck,
+  CircleX,
   Loader2Icon,
-  Mail,
   Stethoscope,
   User,
   type LucideIcon,
 } from "lucide-react";
 import z from "zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
@@ -20,7 +22,16 @@ const RegistrationSchema = z
     firstName: z.string().min(3, "First Name is required"),
     lastName: z.string().min(3, "Last Name is required"),
     email: z.string().email("Invalid email address"),
-    password: z.string().min(8, "Password must be at least 8 characters long"),
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters long")
+      .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+      .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+      .regex(/\d/, "Password must contain at least one number")
+      .regex(
+        /[^A-Za-z0-9]/,
+        "Password must contain at least one special character",
+      ),
     "password-confirm": z.string(),
     terms: z.literal(true, {
       error: () => ({ message: "You must agree to the terms and policy" }),
@@ -32,7 +43,18 @@ const RegistrationSchema = z
   });
 
 type RegistrationInput = z.infer<typeof RegistrationSchema>;
-// TODO: Add password regex for strength
+
+const PASSWORD_RULES = [
+  { label: "At least 8 characters", test: (v: string) => v.length >= 8 },
+  { label: "One uppercase letter", test: (v: string) => /[A-Z]/.test(v) },
+  { label: "One lowercase letter", test: (v: string) => /[a-z]/.test(v) },
+  { label: "One number", test: (v: string) => /\d/.test(v) },
+  {
+    label: "One special character",
+    test: (v: string) => /[^A-Za-z0-9]/.test(v),
+  },
+] as const;
+
 export default function RegisterForm() {
   const { activeRole, setActiveRole } = useAuthRole();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,9 +72,15 @@ export default function RegisterForm() {
     register,
     handleSubmit,
     getValues,
+    control,
     formState: { errors },
   } = useForm<RegistrationInput>({
     resolver: zodResolver(RegistrationSchema),
+  });
+  const passwordValue = useWatch({
+    control,
+    name: "password",
+    defaultValue: "",
   });
 
   useEffect(() => {
@@ -60,27 +88,6 @@ export default function RegisterForm() {
     const timer = setInterval(() => setCooldown((prev) => prev - 1), 1000);
     return () => clearInterval(timer);
   }, [cooldown]);
-
-  useEffect(() => {
-    if (!isSuccess || !userId) return;
-    const pollInterval = setInterval(async () => {
-      try {
-        const response = await fetch(
-          `${import.meta.env.VITE_API_GATEWAY_URL}/api/users/${userId}`,
-        );
-        if (response.ok) {
-          const userData = await response.json();
-          if (userData.emailVerified === true) {
-            clearInterval(pollInterval);
-            login({ loginHint: getValues("email") });
-          }
-        }
-      } catch (error) {
-        console.error("Failed to poll user verification status:", error);
-      }
-    }, 5000);
-    return () => clearInterval(pollInterval);
-  }, [isSuccess, userId, login, getValues]);
 
   const onSubmit = async (data: RegistrationInput) => {
     setIsSubmitting(true);
@@ -92,6 +99,7 @@ export default function RegisterForm() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            //Todo: remove username and make a phone field
             username: `${data.firstName}_${data.lastName}`, // dummy value for now
             email: data.email,
             password: data.password,
@@ -164,53 +172,14 @@ export default function RegisterForm() {
   ];
   if (isSuccess) {
     return (
-      <div className="flex flex-col items-center text-center">
-        <div className="bg-primary/10 text-primary mb-6 flex h-16 w-16 items-center justify-center rounded-full">
-          <Mail className="h-8 w-8" />
-        </div>
-
-        <h2 className="font-heading text-ink mb-2 text-2xl font-bold">
-          Verify your email
-        </h2>
-
-        <p className="text-ink/70 mb-6 text-sm leading-relaxed">
-          An email with instructions to verify your email address has been sent
-          to your address{" "}
-          <span className="font-bold">{getValues("email")}</span>.
-        </p>
-
-        <p className="text-ink/60 mb-6 text-sm leading-relaxed">
-          Haven't received a verification code in your email?{" "}
-          <button
-            type="button"
-            onClick={handleResend}
-            disabled={isResending || cooldown > 0}
-            className="text-primary font-bold hover:underline disabled:opacity-50"
-          >
-            {isResending
-              ? "Resending..."
-              : cooldown > 0
-                ? `Resend in ${cooldown}s`
-                : "Click here"}
-          </button>{" "}
-          to re-send the email.
-        </p>
-
-        {resendMessage && (
-          <p className="text-primary bg-primary/10 mb-6 rounded-full px-3 py-1.5 text-sm font-medium">
-            {resendMessage}
-          </p>
-        )}
-
-        <Button
-          variant="primary"
-          type="button"
-          className="mt-2 w-full py-3.5"
-          onClick={() => login({ loginHint: getValues("email") })}
-        >
-          Go to Login
-        </Button>
-      </div>
+      <VerifyEmailSuccess
+        email={getValues("email")}
+        onResend={handleResend}
+        isResending={isResending}
+        cooldown={cooldown}
+        resendMessage={resendMessage}
+        onLogin={() => login({ loginHint: getValues("email") })}
+      />
     );
   }
   return (
@@ -272,6 +241,26 @@ export default function RegisterForm() {
           {...register("password-confirm")}
           error={errors["password-confirm"]?.message}
         />
+        <ul className="flex flex-col gap-1.5 rounded-xl bg-slate-50 px-4 py-3 text-left">
+          {PASSWORD_RULES.map((rule) => {
+            const passed = rule.test(passwordValue);
+            return (
+              <li
+                key={rule.label}
+                className={`flex items-center gap-2 text-xs font-medium transition-colors ${
+                  passed ? "text-primary" : "text-slate-400"
+                }`}
+              >
+                {passed ? (
+                  <CircleCheck className="stroke-primary h-3.5 w-3.5 shrink-0" />
+                ) : (
+                  <CircleX className="h-3.5 w-3.5 shrink-0 stroke-red-500" />
+                )}
+                {rule.label}
+              </li>
+            );
+          })}
+        </ul>
         <div className="text-ink/60 mt-2 text-sm">
           <input
             type="checkbox"

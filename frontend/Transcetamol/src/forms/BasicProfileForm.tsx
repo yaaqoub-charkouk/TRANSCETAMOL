@@ -51,7 +51,10 @@ const UserProfileSchema = z.object({
     PreferredLanguage.AR,
   ]),
   timezone: z.string(),
-  profile_picture_id: z.instanceof(File).optional(),
+  profile_picture_id: z
+    .instanceof(File)
+    .nullable()
+    .optional(),
 });
 
 export type UserProfileInput = z.infer<typeof UserProfileSchema>;
@@ -186,7 +189,7 @@ export default function BasicProfileForm({
           <option value="">Select country</option>
           {countryOptions.map((c) => (
             <option key={c.code} value={c.name}>
-              {c.name}
+              {c.emoji} {c.name}
             </option>
           ))}
         </Select>

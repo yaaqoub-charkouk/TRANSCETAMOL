@@ -7,6 +7,7 @@ import Select from "../components/ui/Select";
 import z from "zod";
 import { BloodType, ResponsibleRelationship } from "../types";
 import Input from "../components/ui/Input";
+import { secureFetch } from "../services/api";
 
 interface PatientProfileFormProps {
   id: string;
@@ -83,17 +84,11 @@ export default function PatientProfileForm({
     };
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_GATEWAY_URL}/api/patients`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(finalPayLoad),
-        },
-      );
-      if (!response.ok) {
-        throw new Error("Failed to update profile, Please try again.");
-      }
+      // TODO: should it be patients or just users
+      await secureFetch("/patients/me/complete-profile", {
+        method: "PUT",
+        body: JSON.stringify(finalPayLoad),
+      });
       navigate("/dashboard");
     } catch (error: unknown) {
       if (error instanceof Error) {
@@ -122,7 +117,7 @@ export default function PatientProfileForm({
         {...register("blood_type")}
         error={errors.blood_type?.message}
       >
-        <option value="" disabled selected>
+        <option value="" disabled>
           Select blood type
         </option>
         {BloodTypeOptions}
@@ -150,7 +145,7 @@ export default function PatientProfileForm({
           {...register("emergency_contact_relationship")}
           error={errors.emergency_contact_relationship?.message}
         >
-          <option value="" disabled selected>
+          <option value="" disabled>
             Select relationship
           </option>
           {ResponsibleRelationshipOptions}

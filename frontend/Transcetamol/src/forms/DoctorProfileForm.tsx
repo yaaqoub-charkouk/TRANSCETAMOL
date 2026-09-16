@@ -8,6 +8,7 @@ import z from "zod";
 import { ConsultationMode } from "../types";
 import Input from "../components/ui/Input";
 import clsx from "clsx";
+import { secureFetch } from "../services/api";
 
 interface DoctorProfileFormProps {
   id: string;
@@ -101,17 +102,11 @@ export default function DoctorProfileForm({
     };
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_GATEWAY_URL}/api/doctors`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(finalPayLoad),
-        },
-      );
-      if (!response.ok) {
-        throw new Error("Failed to update profile, Please try again.");
-      }
+      // TODO: should it be doctors or just users
+      await secureFetch("/doctors/me/complete-profile", {
+        method: "PUT",
+        body: JSON.stringify(finalPayLoad),
+      });
       navigate("/dashboard");
     } catch (error: unknown) {
       if (error instanceof Error) {
@@ -140,7 +135,7 @@ export default function DoctorProfileForm({
         {...register("specialty_id")}
         error={errors.specialty_id?.message}
       >
-        <option value="" disabled selected>
+        <option value="" disabled>
           Select specialty
         </option>
         {SpecialtyOptions}
@@ -171,7 +166,7 @@ export default function DoctorProfileForm({
         {...register("consultation_mode")}
         error={errors.consultation_mode?.message}
       >
-        <option value="" disabled selected>
+        <option value="" disabled>
           Select consultation mode
         </option>
         {ConsultationModeOptions}

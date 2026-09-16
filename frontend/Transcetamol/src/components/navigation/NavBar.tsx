@@ -21,13 +21,13 @@ export default function NavBar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const setFalse = () => setMobileMenuOpen(false);
   let placeHolder = "";
-  if (role === "patient") {
+  if (role === "PATIENT") {
     placeHolder = "Search Doctor, Pharmacy, etc...";
-  } else if (role === "doctor") {
+  } else if (role === "DOCTOR") {
     placeHolder = "Search for patients, records, etc...";
-  } else if (role === "secretary") {
+  } else if (role === "SECRETARY") {
     placeHolder = "Search for patients, prescriptions, etc...";
-  } else if (role === "admin") {
+  } else if (role === "ADMIN") {
     placeHolder = "Search for users, doctors, etc...";
   }
   return (

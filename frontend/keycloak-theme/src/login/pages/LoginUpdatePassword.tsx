@@ -8,6 +8,7 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef } from "react";
+import Template from "../Template";
 
 export type LoginUpdatePasswordProps = PageProps<
   Extract<KcContext, { pageId: "login-update-password.ftl" }>,
@@ -53,7 +54,7 @@ const PASSWORD_RULES = [
 ] as const;
 
 export default function LoginUpdatePassword(props: LoginUpdatePasswordProps) {
-  const { kcContext, i18n } = props;
+  const { kcContext, i18n, classes, doUseDefaultCss } = props;
   const { msg } = i18n;
   const { url, messagesPerField } = kcContext;
 
@@ -75,84 +76,88 @@ export default function LoginUpdatePassword(props: LoginUpdatePasswordProps) {
   };
 
   return (
-    <section className="bg-canvas flex min-h-screen w-full items-center justify-center p-6">
-      <article className="w-full max-w-md rounded-3xl bg-white p-8 shadow-sm sm:p-10">
-        <div className="flex flex-col items-center text-center">
-          <div className="bg-primary/10 text-primary mb-6 flex h-16 w-16 items-center justify-center rounded-full">
-            <LockKeyholeIcon className="h-8 w-8" />
-          </div>
-
-          <h2 className="font-heading text-ink mb-2 text-2xl font-bold">
-            {msg("updatePasswordTitle")}
-          </h2>
-
-          <p className="text-ink/70 mb-6 text-sm leading-relaxed">
-            {msg("resetPasswordMessage")}
-          </p>
-
-          <form
-            ref={formRef}
-            onSubmit={handleSubmit(onSubmit)}
-            action={url.loginAction}
-            method="post"
-            className="flex w-full flex-col gap-5"
-          >
-            <Input
-              label="New password"
-              type="password"
-              autoComplete="new-password"
-              {...register("password")}
-              error={
-                errors.password?.message ||
-                messagesPerField.getFirstError("password", "password-confirm")
-              }
-            />
-
-            <Input
-              label="Confirm Password"
-              type="password"
-              autoComplete="new-password"
-              {...register("password-confirm")}
-              error={
-                errors["password-confirm"]?.message ||
-                messagesPerField.getFirstError("password", "password-confirm")
-              }
-            />
-
-            <ul className="flex flex-col gap-1.5 rounded-xl bg-slate-50 px-4 py-3 text-left">
-              {PASSWORD_RULES.map((rule) => {
-                const passed = rule.test(passwordValue);
-                return (
-                  <li
-                    key={rule.label}
-                    className={`flex items-center gap-2 text-xs font-medium transition-colors ${
-                      passed ? "text-primary" : "text-slate-400"
-                    }`}
-                  >
-                    {passed ? (
-                      <CircleCheck className="stroke-primary h-3.5 w-3.5 shrink-0" />
-                    ) : (
-                      <CircleX className="h-3.5 w-3.5 shrink-0 stroke-red-500" />
-                    )}
-                    {rule.label}
-                  </li>
-                );
-              })}
-            </ul>
-
-            <Button type="submit" variant="primary" className="w-full py-3.5">
-              {msg("doSubmit")}
-            </Button>
-
-            <a
-              href={url.loginUrl}
-              className="text-primary block text-sm underline transition-all hover:opacity-80"
-            >
-              {msg("backToLogin")}
-            </a>
-          </form>
+    <Template
+      kcContext={kcContext}
+      i18n={i18n}
+      doUseDefaultCss={doUseDefaultCss}
+      classes={classes}
+      headerNode={null}
+    >
+      <div className="mb-8 flex flex-col items-center text-center">
+        <div className="bg-primary/10 text-primary mb-6 flex h-16 w-16 items-center justify-center rounded-full">
+          <LockKeyholeIcon className="h-8 w-8" />
         </div>
-      </article>
-    </section>
+
+        <h2 className="font-heading text-ink mb-2 text-2xl font-bold">
+          {msg("updatePasswordTitle")}
+        </h2>
+
+        <p className="text-ink/70 mb-6 text-sm leading-relaxed">
+          {msg("resetPasswordMessage")}
+        </p>
+
+        <form
+          ref={formRef}
+          onSubmit={handleSubmit(onSubmit)}
+          action={url.loginAction}
+          method="post"
+          className="flex w-full flex-col gap-5"
+        >
+          <Input
+            label="New password"
+            type="password"
+            autoComplete="new-password"
+            {...register("password")}
+            error={
+              errors.password?.message ||
+              messagesPerField.getFirstError("password", "password-confirm")
+            }
+          />
+
+          <Input
+            label="Confirm Password"
+            type="password"
+            autoComplete="new-password"
+            {...register("password-confirm")}
+            error={
+              errors["password-confirm"]?.message ||
+              messagesPerField.getFirstError("password", "password-confirm")
+            }
+          />
+
+          <ul className="flex flex-col gap-1.5 rounded-xl bg-slate-50 px-4 py-3 text-left">
+            {PASSWORD_RULES.map((rule) => {
+              const passed = rule.test(passwordValue);
+              return (
+                <li
+                  key={rule.label}
+                  className={`flex items-center gap-2 text-xs font-medium transition-colors ${
+                    passed ? "text-primary" : "text-slate-400"
+                  }`}
+                >
+                  {passed ? (
+                    <CircleCheck className="stroke-primary h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    <CircleX className="h-3.5 w-3.5 shrink-0 stroke-red-500" />
+                  )}
+                  {rule.label}
+                </li>
+              );
+            })}
+          </ul>
+
+          <Button type="submit" variant="primary" className="w-full py-3.5">
+            {msg("doSubmit")}
+          </Button>
+
+          <a
+            href={url.loginUrl}
+            className="text-primary block text-sm underline transition-all hover:opacity-80"
+          >
+            {msg("backToLogin")}
+          </a>
+        </form>
+      </div>
+    </Template>
   );
 }

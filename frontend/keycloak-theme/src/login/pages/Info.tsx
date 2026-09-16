@@ -2,20 +2,28 @@ import type { PageProps } from "keycloakify/login/pages/PageProps";
 import type { KcContext } from "../KcContext";
 import type { I18n } from "../i18n";
 import { CircleAlert, CircleCheck } from "lucide-react";
+// import Template from "../Template";
 
 export type LoginInfoProps = PageProps<
   Extract<KcContext, { pageId: "info.ftl" }>,
   I18n
 >;
 
-
 export default function LoginInfo(props: LoginInfoProps) {
   const { kcContext, i18n } = props;
   const { msg } = i18n;
-  const { message, messageHeader, pageRedirectUri } = kcContext;
+  const {
+    message,
+    messageHeader,
+    pageRedirectUri,
+    client,
+    actionUri,
+    skipLink,
+  } = kcContext;
 
   const isSuccess = message?.type === "success" || message?.type === "info";
 
+  console.log("KC Context: ", kcContext);
   return (
     <section className="bg-canvas flex min-h-screen w-full items-center justify-center p-6">
       <article className="w-full max-w-md rounded-3xl bg-white p-8 shadow-sm sm:p-10">
@@ -45,10 +53,26 @@ export default function LoginInfo(props: LoginInfoProps) {
             />
           )}
 
-          {pageRedirectUri && (
+          {actionUri && (
+            <a
+              href={actionUri}
+              className="bg-primary mt-4 mb-2 inline-flex w-full items-center justify-center rounded-full py-3.5 font-semibold text-white transition-colors hover:brightness-95"
+            >
+              {msg("proceedWithAction")}
+            </a>
+          )}
+          {!skipLink && client && client.baseUrl && (
+            <a
+              href={client.baseUrl}
+              className="bg-primary mt-4 mb-2 inline-flex w-full items-center justify-center rounded-full py-3.5 font-semibold text-white transition-colors hover:brightness-95"
+            >
+              {msg("backToApplication")}
+            </a>
+          )}
+          {!skipLink && pageRedirectUri && (
             <a
               href={pageRedirectUri}
-              className="bg-primary mt-4 inline-flex w-full items-center justify-center rounded-full py-3.5 font-semibold text-white transition-colors hover:brightness-95"
+              className="bg-primary mt-4 mb-2 inline-flex w-full items-center justify-center rounded-full py-3.5 font-semibold text-white transition-colors hover:brightness-95"
             >
               {msg("backToApplication")}
             </a>

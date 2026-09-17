@@ -1,7 +1,6 @@
 package trancetamol.registration.dto;
 
 
-// import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import trancetamol.registration.enums.Role;

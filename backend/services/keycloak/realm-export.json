@@ -25,7 +25,10 @@
 
       "secret": "${REGISTRATION_SERVICE_CLIENT_SECRET}",
       "serviceAccountsEnabled": true,
-      "publicClient": false
+      "publicClient": false,
+
+      "redirectUris": ["http://localhost:5173/*"]
+
     },
     {
       "clientId": "frontend_service",

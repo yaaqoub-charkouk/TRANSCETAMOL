@@ -1,26 +1,29 @@
 package trancetamol.registration.service;
 
-
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Component;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import trancetamol.registration.config.KeycloakAdminProperties;
 import trancetamol.registration.dto.KeycloakFormDto;
 import trancetamol.registration.form.RegistrationForm;
 import trancetamol.registration.mapper.UserServiceMapper;
-
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 
 
@@ -45,13 +48,13 @@ record Password_record(
 ) {}
 
 record RealmRole(String id, String name){
-
+    
 }
 
+record RequiredAction(List<String> requiredActions){}
 
 
-
-@Component
+@Service 
 public class KeycloakAdminService {
 
     private final KeycloakAdminProperties keycloakAdminProperties;
@@ -227,12 +230,22 @@ public class KeycloakAdminService {
         // send email verification 
         try {
             restClient.put()
-            .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{user-id}/send-verify-email", userId)
+            .uri(
+                uriBuilder -> uriBuilder
+                .scheme("http")
+                .host("keycloak")
+                .port(9090)
+                .path("/admin/realms/ft_transcetamol/users/{user-id}/send-verify-email")
+                .queryParam("client_id", keycloakAdminProperties.clientId())
+                .queryParam("redirect_uri", "http://localhost:5173/")//ADTODO: FIX THE PATH
+                .build(userId)
+            )
             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
             .retrieve()
             .toBodilessEntity();
         } catch (RestClientResponseException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success",false, "message", "Registration service failed to send email verification"));
+            System.out.println(e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success",false, "message", e.getMessage()));
         }
 
         return ResponseEntity.status(HttpStatus.OK).body(Map.of("success", true,
@@ -297,18 +310,71 @@ public class KeycloakAdminService {
                                                                         "userId", userId));
     }
 
-//    public ResponseEntity<Object> enable2fa(){
-//
-//        MultiValueMap<String, String> credentials = new LinkedMultiValueMap<>();
-//
-//        credentials.add("grant_type", "client_credentials");
-//        credentials.add("client_id", keycloakAdminProperties.clientId());
-//        credentials.add("client_secret", keycloakAdminProperties.clientSecret());
-//
-//        String userID;
-//
-//
-//
-//        return ;
-//    }
+   public ResponseEntity<Object> enable2fa(){
+
+       MultiValueMap<String, String> credentials = new LinkedMultiValueMap<>();
+
+       credentials.add("grant_type", "client_credentials");
+       credentials.add("client_id", keycloakAdminProperties.clientId());
+       credentials.add("client_secret", keycloakAdminProperties.clientSecret());
+
+       Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+       String userId = null;
+       if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt){
+            userId = jwt.getSubject();
+       }
+
+
+       RestClient restClient = RestClient.builder().build();
+       TokenResponse tokenResponse = null;
+       try {
+            tokenResponse = restClient
+        .post()
+        .uri("http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/token")
+        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+        .body(credentials)
+        .retrieve()
+        .body(TokenResponse.class);
+       } catch (RestClientResponseException e) {
+            return handleError(e);
+       }
+
+       RequiredAction requiredActions = null;
+       try {
+            requiredActions = restClient.get()
+           .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{user-id}", userId)
+           .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponse.accessToken())
+           .retrieve()
+           .body(RequiredAction.class);
+       } catch (RestClientResponseException e) {
+            return handleError(e);
+       }
+       
+       
+       List<String> action = requiredActions.requiredActions() == null ? 
+                    new ArrayList<>() : 
+                    new ArrayList<>(requiredActions.requiredActions());
+    
+       if(!action.contains("CONFIGURE_TOTP"))
+            action.add("CONFIGURE_TOTP");
+
+
+       try {
+           restClient
+           .put()
+           .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{user-id}", userId)
+           .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenResponse.accessToken())
+           .body(new RequiredAction(action))
+           .retrieve()
+           .body(Object.class);
+       } catch (RestClientResponseException e) {
+            return handleError(e);
+       }
+
+       return ResponseEntity.status(HttpStatus.OK).body(Map.of("success", true,
+                                                                "message", "2FA configured successfully",
+                                                                 "userId", userId));
+   }
 }
+
+

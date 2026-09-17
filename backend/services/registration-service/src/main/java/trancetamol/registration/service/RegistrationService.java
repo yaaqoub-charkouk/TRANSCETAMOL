@@ -1,12 +1,12 @@
 package trancetamol.registration.service;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+
 import trancetamol.registration.form.RegistrationForm;
 import trancetamol.registration.mapper.KeycloakMapper;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Component;
-
-@Component
+@Service
 public class RegistrationService {
     
     private final KeycloakAdminService  keycloakAdminService;
@@ -31,7 +31,10 @@ public class RegistrationService {
         return keycloakAdminService.checkEmailVerificationState(userId);
     }
 
+    public ResponseEntity<Object> enable2fa(){
+        return keycloakAdminService.enable2fa();
+    }
+
 
 }
 
-/**/

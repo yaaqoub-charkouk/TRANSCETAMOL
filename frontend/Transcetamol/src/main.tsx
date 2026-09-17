@@ -11,6 +11,7 @@ import PatientMedicalFolder from "./pages/patient/PatientMedicalFolder.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import RegisterPage from "./pages/RegisterPage.tsx";
 import ProfileCompletionLayout from "./layouts/ProfileCompletionLayout.tsx";
+import { KcPage } from "./kc.gen";
 
 const router = createBrowserRouter([
   {
@@ -143,8 +144,17 @@ const router = createBrowserRouter([
     ],
   },
 ]);
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
-);
+
+if (window.kcContext) {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <KcPage kcContext={window.kcContext} />
+    </StrictMode>,
+  );
+} else {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <RouterProvider router={router} />
+    </StrictMode>,
+  );
+}

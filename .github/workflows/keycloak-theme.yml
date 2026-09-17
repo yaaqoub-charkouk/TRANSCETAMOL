@@ -9,6 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
     defaults:
       run:
         working-directory: frontend/Transcetamol
@@ -29,8 +30,13 @@ jobs:
           mkdir -p backend/services/keycloak/
           cp frontend/Transcetamol/dist_keycloak/*.jar backend/services/keycloak/
 
-      - name: Auto-commit the updated jar files
-        uses: stefanzweifel/git-auto-commit-action@v5
+      - name: Create pull request for updated jar files
+        uses: peter-evans/create-pull-request@v7
         with:
-          commit_message: "chore: update keycloak theme jars"
-          file_pattern: "backend/services/keycloak/*.jar"
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: update keycloak theme jars"
+          title: "chore: update keycloak theme jars"
+          body: "Automatically generated Keycloak theme JAR files."
+          branch: automation/keycloak-theme
+          base: main
+          add-paths: "backend/services/keycloak/*.jar"

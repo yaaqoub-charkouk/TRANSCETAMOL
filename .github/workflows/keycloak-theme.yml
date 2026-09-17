@@ -1,24 +1,18 @@
 name: keycloak-theme
 
 on:
-  pull_request:
-    branches:
-      - main
-    paths:
-      - "frontend/keycloak-theme/**"
-  push:
-    branches:
-      - main
-    paths:
-      - "frontend/keycloak-theme/**"
+  workflow_dispatch:
 
 jobs:
   build:
     name: Build Keycloak Theme
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     defaults:
       run:
-        working-directory: frontend/keycloak-theme
+        working-directory: frontend/Transcetamol
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,3 +23,20 @@ jobs:
           version: latest
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build-keycloak-theme
+
+      - name: Copy built theme to backend
+        working-directory: .
+        run: |
+          mkdir -p backend/services/keycloak/
+          cp frontend/Transcetamol/dist_keycloak/*.jar backend/services/keycloak/
+
+      - name: Create pull request for updated jar files
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: update keycloak theme jars"
+          title: "chore: update keycloak theme jars"
+          body: "Automatically generated Keycloak theme JAR files."
+          branch: automation/keycloak-theme
+          base: main
+          add-paths: "backend/services/keycloak/*.jar"

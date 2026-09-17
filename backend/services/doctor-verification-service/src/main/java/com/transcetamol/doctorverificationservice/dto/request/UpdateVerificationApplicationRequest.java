@@ -1,6 +1,7 @@
 package com.transcetamol.doctorverificationservice.dto.request;
 
 import com.transcetamol.doctorverificationservice.models.enums.ProfessionalCategory;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -27,4 +28,14 @@ public class UpdateVerificationApplicationRequest {
 
     @Size(max = 2000)
     private String applicantNote;
+
+    @AssertTrue(message = "at least one editable field must be provided")
+    public boolean isNonEmpty() {
+        return professionalCategory != null
+                || licenseIssuingAuthority != null
+                || licenseIssuingCountry != null
+                || licenseIssuedOn != null
+                || licenseExpiresOn != null
+                || applicantNote != null;
+    }
 }

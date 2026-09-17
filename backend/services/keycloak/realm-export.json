@@ -2,7 +2,10 @@
   "realm": "ft_transcetamol",
   "enabled": true,
   "accessTokenLifespan": 900,
-  "loginTheme": "keycloakify-starter",
+
+  "loginTheme": "transcetamol",
+  "emailTheme": "transcetamol",
+
   "resetPasswordAllowed": true,
 
   "verifyEmail": true,
@@ -15,10 +18,10 @@
     "user": "${SMTP_USER}",
     "password": "${SMTP_PASSWORD}",
     "auth": "${SMTP_AUTH}",
-    "ssl":"${SSL}",
+    "ssl": "${SSL}",
     "starttls": "${SMTP_STARTTLS}"
   },
-  "clients" : [
+  "clients": [
     {
       "clientId": "${REGISTRATION_SERVICE_CLIENT_ID}",
       "enabled": true,
@@ -79,12 +82,12 @@
     }
   ],
   "roles": {
-    "realm" : [
-    {"name": "ADMIN"},
-    {"name": "DOCTOR"},
-    {"name": "PATIENT"},
-    {"name": "SECRETARY"},
-    {"name": "RESPONSIBLE"}
+    "realm": [
+      { "name": "ADMIN" },
+      { "name": "DOCTOR" },
+      { "name": "PATIENT" },
+      { "name": "SECRETARY" },
+      { "name": "RESPONSIBLE" }
     ]
-      }
   }
+}

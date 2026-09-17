@@ -2,26 +2,27 @@ package transcetamol.medical.services;
 
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import transcetamol.medical.authorization.ConsultationAuthorizationService;
 import transcetamol.medical.clients.UserServiceClient;
-import transcetamol.medical.dto.consultation.ClinicalAssessmentResponse;
-import transcetamol.medical.dto.consultation.ConsultationDetailsResponse;
-import transcetamol.medical.dto.consultation.DoctorNoteResponse;
+import transcetamol.medical.dto.consultation.*;
 import transcetamol.medical.dto.diagnosis.DiagnosisResponse;
 import transcetamol.medical.dto.external.user_service.DoctorPublicResponse;
 import transcetamol.medical.dto.external.user_service.DoctorSummaryResponse;
 import transcetamol.medical.dto.prescription.PrescriptionDetailsResponse;
 import transcetamol.medical.dto.prescription.PrescriptionItemResponse;
+import transcetamol.medical.enums.ConsultationStatus;
 import transcetamol.medical.enums.external.auth_service.Role;
+import transcetamol.medical.exceptions.ConsultationAlreadyOpenException;
 import transcetamol.medical.exceptions.ConsultationNotFoundException;
-import transcetamol.medical.models.ClinicalAssessment;
-import transcetamol.medical.models.Consultation;
-import transcetamol.medical.models.DoctorNote;
-import transcetamol.medical.models.Prescription;
+import transcetamol.medical.exceptions.MedicalFolderNotFoundException;
+import transcetamol.medical.models.*;
 import transcetamol.medical.repositories.ConsultationRepository;
+import transcetamol.medical.repositories.MedicalFolderRepository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -32,6 +33,9 @@ public class ConsultationService {
     private final ConsultationAuthorizationService  consultationAuthorizationService;
     private final ConsultationRepository            consultationRepository;
     private final UserServiceClient                 userServiceClient;
+    private final MedicalFolderRepository           medicalFolderRepository;
+
+
 
 
     public ConsultationDetailsResponse  getConsultationDetails(
@@ -170,5 +174,89 @@ public class ConsultationService {
 
     }
 
+
+    public StartConsultationResponse     startConsultation(
+            StartConsultationRequest request,
+            UUID    doctorId,
+            Role    role
+    )   {
+
+        consultationAuthorizationService.authorizeStartConsultation(role); // CHANGE update it when appointement is done .
+
+        MedicalFolder   medicalFolder =
+                medicalFolderRepository.findByPatientId(request.getPatientId())
+                        .orElseThrow(MedicalFolderNotFoundException::new);
+
+        boolean hasOpenConsultation =
+                consultationRepository.existsByMedicalFolder_IdAndStatus(
+                        medicalFolder.getId(),
+                        ConsultationStatus.OPEN
+                );
+
+        if (hasOpenConsultation) {
+            throw new ConsultationAlreadyOpenException();
+        }
+
+
+        // create the consultation :
+        Consultation    consultation = new Consultation();
+
+        consultation.setMedicalFolder(medicalFolder);
+        consultation.setDoctorId(doctorId);
+        consultation.setStatus(ConsultationStatus.OPEN);
+        consultation.setMode(request.getMode());
+        LocalDateTime now = LocalDateTime.now();
+
+        consultation.setStartedAt(now);
+        consultation.setCreatedAt(now);
+
+
+        Consultation savedConsultation =
+                consultationRepository.save(consultation);
+
+        // create a doctor-patient relationship .
+        userServiceClient.assignPatientToDoctor(
+                doctorId,
+                request.getPatientId()
+        );
+
+        return new StartConsultationResponse(
+                savedConsultation.getId(),
+                savedConsultation.getStatus(),
+                savedConsultation.getMode(),
+                savedConsultation.getStartedAt()
+        );
+    }
+
+    public UpdateChiefComplaintResponse updateChiefComplaint(
+            UUID    consultationId,
+            UpdateChiefComplaintRequest request,
+            UUID    doctorId,
+            Role    role
+    ) {
+        Consultation consultation = consultationRepository.findById(consultationId)
+                .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        consultation.setChiefComplaint(
+                request.getChiefComplaint().trim()
+        );
+
+        consultation.setUpdatedAt(LocalDateTime.now());
+
+        Consultation savedConsultation =
+                consultationRepository.save(consultation);
+
+        return new UpdateChiefComplaintResponse(
+                savedConsultation.getId(),
+                savedConsultation.getChiefComplaint(),
+                savedConsultation.getUpdatedAt()
+        );
+    }
 
 }

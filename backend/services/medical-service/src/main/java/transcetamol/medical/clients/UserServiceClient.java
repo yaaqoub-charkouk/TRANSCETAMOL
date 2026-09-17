@@ -34,4 +34,12 @@ public interface UserServiceClient {
             @PathVariable UUID patientId
     );
 
+
+    // create a doctor-patient relationship
+    @PostExchange("/doctors/{doctorId}/patients/{patientId}")
+    void assignPatientToDoctor(
+            @PathVariable UUID doctorId,
+            @PathVariable UUID patientId
+    );
+
 }

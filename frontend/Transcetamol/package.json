@@ -6,17 +6,20 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build-keycloak-theme": "npm run build && keycloakify build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
     "@icons-pack/react-simple-icons": "^13.13.0",
+    "@keycloakify/email-native": "^260007.0.0",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-query": "^5.102.3",
     "clsx": "^2.1.1",
     "countries-list": "^2.6.1",
     "keycloak-js": "^26.2.4",
+    "keycloakify": "^11.16.0",
     "lucide-react": "^1.28.0",
     "react": "^19.2.7",
     "react-day-picker": "^10.0.1",

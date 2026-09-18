@@ -314,7 +314,6 @@ services:
       KC_HOSTNAME: ${KEYCLOAK_SERVICE_HOST} # i had added (127.0.0.1   keycloak) to hosts file to test keycloak
       # KC_HOSTNAME_STRICT: "false"
       # KC_HTTP_ENABLED=true intil i remove the start-dev
-      # TESTING EMAIL VERIFICATION
       SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT}
       FROM_DESPLAY_NAME: ${FROM_DESPLAY_NAME}

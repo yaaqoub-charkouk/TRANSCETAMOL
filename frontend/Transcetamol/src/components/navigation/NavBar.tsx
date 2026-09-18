@@ -8,6 +8,18 @@ import { SearchBar } from "../ui/SearchBar.tsx";
 import Avatar from "../ui/Avatar.tsx";
 import type { Role } from "../../types/index.ts";
 import type { NavSection } from "../../types/nav.ts";
+import Button from "../ui/Button.tsx";
+import { useAuth } from "../../context/AuthContext.ts";
+
+interface ProfileContent {
+  id: string;
+  label: string;
+  url: string;
+}
+const profileContent: ProfileContent[] = [
+  { id: "Profile", label: "Profile", url: "" },
+  { id: "Settings", label: "Settings", url: "" },
+];
 
 export default function NavBar({
   role,
@@ -20,6 +32,9 @@ export default function NavBar({
 }): React.ReactElement {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const setFalse = () => setMobileMenuOpen(false);
+  const [profileOpen, setProfileOpen] = useState<boolean>(false);
+  const { user, logout } = useAuth();
+
   let placeHolder = "";
   if (role === "PATIENT") {
     placeHolder = "Search Doctor, Pharmacy, etc...";
@@ -30,6 +45,7 @@ export default function NavBar({
   } else if (role === "ADMIN") {
     placeHolder = "Search for users, doctors, etc...";
   }
+
   return (
     <header className="sticky top-0 z-50 w-full bg-white py-4">
       <div className="mx-auto flex items-center justify-between px-6 lg:px-8">
@@ -50,12 +66,57 @@ export default function NavBar({
         </nav>
         <div className="hidden lg:flex lg:flex-1 lg:items-center lg:justify-end lg:gap-4">
           <BellIcon className="text-ink h-5 w-5" />
-          {/* //TODO: Replace this with the user's avatar*/}
-          <Avatar
-            firstName="Adnane"
-            lastName="Kharkhour"
-            className="h-10 w-10 text-sm"
-          />
+          {/* TODO: Replace this with the user's avatar */}
+          <div className="relative hidden lg:flex lg:flex-col lg:items-center lg:gap-4">
+            <Avatar
+              firstName={user?.first_name || "Adnane"}
+              lastName={user?.last_name || "Kh"}
+              className="h-10 w-10 cursor-pointer text-sm"
+              onClick={() => setProfileOpen(!profileOpen)}
+            />
+            {profileOpen && (
+              <div className="absolute top-full right-0 mt-2 flex min-w-60 flex-col gap-4 rounded-xl border border-gray-100 bg-white p-4 shadow-lg">
+                <div className="flex items-center gap-4 border-b border-gray-100 pb-4">
+                  <Avatar
+                    firstName={user?.first_name || "Adnane"}
+                    lastName={user?.last_name || "Kh"}
+                    className="h-10 w-10 text-sm"
+                  />
+                  <div className="flex flex-col">
+                    <h4 className="text-ink font-heading text-lg font-bold">
+                      {user?.first_name || "Adnane"} {user?.last_name || "Kh"}
+                    </h4>
+                    <span className="text-xs text-gray-500 capitalize">
+                      {role}
+                    </span>
+                  </div>
+                </div>
+                <ul className="flex flex-col gap-1">
+                  {profileContent.map((pr) => (
+                    <li key={pr.id}>
+                      <NavLink
+                        to={pr.url}
+                        className="text-ink hover:text-primary block rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-gray-50"
+                        onClick={() => setProfileOpen(false)}
+                      >
+                        {pr.label}
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+                <div className="border-t border-gray-100 pt-2">
+                  <Button
+                    variant="ghost"
+                    className="text-ink w-full justify-start text-sm font-semibold transition-colors hover:bg-red-50 hover:text-red-600"
+                    size="sm"
+                    onClick={() => logout()}
+                  >
+                    Logout
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
         {/* For Mobile Menu */}
         <div className="flex lg:hidden">

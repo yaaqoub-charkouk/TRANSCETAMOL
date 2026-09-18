@@ -15,7 +15,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleValidation(MethodArgumentNotValidException e){
 
 
-           return ResponseEntity.badRequest().body(Map.of("success", false,"message", 
+           return ResponseEntity
+           .badRequest()
+           .body(Map.of("success", false,"message", 
            e.getBindingResult()
            .getFieldErrors()
            .stream()

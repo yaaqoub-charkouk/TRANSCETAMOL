@@ -5,9 +5,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { countries } from "countries-list";
 import Input from "../components/ui/Input";
 import Select from "../components/ui/Select";
-import DatePicker from "../components/ui/DatePicker";
+import DatePicker from "../components/ui/form/DatePicker";
 import { getFlagEmoji } from "../utils/getFlagEmoji";
-import AvatarUpload from "../components/ui/AvatarUpload";
+import AvatarUpload from "../components/ui/form/AvatarUpload";
 
 // Making flags emoji from the ISO code
 

@@ -1,7 +1,7 @@
 import { ArrowRight, HardDriveUpload, Plus } from "lucide-react";
-import DashboardCard from "../../components/ui/DashboardCard";
+import DashboardCard from "../../components/cards/DashboardCard";
 import Button from "../../components/ui/Button";
-import PrescriptionCard from "../../components/ui/patient/PrescriptionCard";
+import PrescriptionCard from "../../components/cards/PrescriptionCard";
 import { getDaysRemaining } from "../../utils/getDaysRemaining";
 
 export function AllSection() {

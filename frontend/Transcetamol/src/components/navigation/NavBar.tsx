@@ -8,6 +8,7 @@ import { SearchBar } from "../ui/SearchBar.tsx";
 import Avatar from "../ui/Avatar.tsx";
 import type { Role } from "../../types/index.ts";
 import type { NavSection } from "../../types/nav.ts";
+import { useCurrentUser } from "../../hooks/useUser.ts";
 import Button from "../ui/Button.tsx";
 import { useAuth } from "../../context/AuthContext.ts";
 
@@ -21,6 +22,44 @@ const profileContent: ProfileContent[] = [
   { id: "Settings", label: "Settings", url: "" },
 ];
 
+function ProfileMenuLinks({
+  onNavigate,
+  onLogout,
+  linkHoverClass = "hover:bg-gray-50",
+}: {
+  onNavigate: () => void;
+  onLogout: () => void;
+  linkHoverClass?: string;
+}) {
+  return (
+    <>
+      <ul className="flex flex-col gap-1">
+        {profileContent.map((pr) => (
+          <li key={pr.id}>
+            <NavLink
+              to={pr.url}
+              className={`text-ink hover:text-primary block rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${linkHoverClass}`}
+              onClick={onNavigate}
+            >
+              {pr.label}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+      <div className="border-t border-gray-100 pt-2">
+        <Button
+          variant="ghost"
+          className="text-ink w-full justify-start text-sm font-semibold transition-colors hover:bg-red-50 hover:text-red-600"
+          size="sm"
+          onClick={onLogout}
+        >
+          Logout
+        </Button>
+      </div>
+    </>
+  );
+}
+
 export default function NavBar({
   role,
   sections,
@@ -33,7 +72,12 @@ export default function NavBar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const setFalse = () => setMobileMenuOpen(false);
   const [profileOpen, setProfileOpen] = useState<boolean>(false);
-  const { user, logout } = useAuth();
+  const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
+  const { user: authUser, logout } = useAuth();
+  const { data: dbUser } = useCurrentUser();
+
+  // Prefer dbUser for extra fields like profile_picture_id
+  const user = dbUser || authUser;
 
   let placeHolder = "";
   if (role === "PATIENT") {
@@ -69,52 +113,41 @@ export default function NavBar({
           {/* TODO: Replace this with the user's avatar */}
           <div className="relative hidden lg:flex lg:flex-col lg:items-center lg:gap-4">
             <Avatar
-              firstName={user?.first_name || "Adnane"}
-              lastName={user?.last_name || "Kh"}
+              src={user?.profile_picture_id}
+              firstName={user?.first_name || ""}
+              lastName={user?.last_name || ""}
               className="h-10 w-10 cursor-pointer text-sm"
               onClick={() => setProfileOpen(!profileOpen)}
             />
             {profileOpen && (
-              <div className="absolute top-full right-0 mt-2 flex min-w-60 flex-col gap-4 rounded-xl border border-gray-100 bg-white p-4 shadow-lg">
-                <div className="flex items-center gap-4 border-b border-gray-100 pb-4">
-                  <Avatar
-                    firstName={user?.first_name || "Adnane"}
-                    lastName={user?.last_name || "Kh"}
-                    className="h-10 w-10 text-sm"
-                  />
-                  <div className="flex flex-col">
-                    <h4 className="text-ink font-heading text-lg font-bold">
-                      {user?.first_name || "Adnane"} {user?.last_name || "Kh"}
-                    </h4>
-                    <span className="text-xs text-gray-500 capitalize">
-                      {role}
-                    </span>
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setProfileOpen(false)}
+                />
+                <div className="absolute top-full right-0 z-50 mt-2 flex min-w-60 flex-col gap-4 rounded-xl border border-gray-100 bg-white p-4 shadow-lg">
+                  <div className="flex items-center gap-4 border-b border-gray-100 pb-4">
+                    <Avatar
+                      src={user?.profile_picture_id}
+                      firstName={user?.first_name || ""}
+                      lastName={user?.last_name || ""}
+                      className="h-20 w-20 text-sm"
+                    />
+                    <div className="flex flex-col">
+                      <h4 className="text-ink font-heading text-lg font-bold">
+                        {user?.first_name} {user?.last_name}
+                      </h4>
+                      <span className="text-xs text-gray-500 capitalize">
+                        {role}
+                      </span>
+                    </div>
                   </div>
+                  <ProfileMenuLinks
+                    onNavigate={() => setProfileOpen(false)}
+                    onLogout={logout}
+                  />
                 </div>
-                <ul className="flex flex-col gap-1">
-                  {profileContent.map((pr) => (
-                    <li key={pr.id}>
-                      <NavLink
-                        to={pr.url}
-                        className="text-ink hover:text-primary block rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-gray-50"
-                        onClick={() => setProfileOpen(false)}
-                      >
-                        {pr.label}
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
-                <div className="border-t border-gray-100 pt-2">
-                  <Button
-                    variant="ghost"
-                    className="text-ink w-full justify-start text-sm font-semibold transition-colors hover:bg-red-50 hover:text-red-600"
-                    size="sm"
-                    onClick={() => logout()}
-                  >
-                    Logout
-                  </Button>
-                </div>
-              </div>
+              </>
             )}
           </div>
         </div>
@@ -162,15 +195,20 @@ export default function NavBar({
             </div>
             <div className="mt-6 flow-root">
               <div className="mb-4 flex flex-col items-center justify-around gap-4">
-                <div className="flex items-center gap-3">
+                <div className="flex w-full items-center gap-3">
                   <Avatar
-                    firstName="Adnane"
-                    lastName="Kharkhour"
-                    className="h-10 w-10 text-sm"
+                    src={user?.profile_picture_id}
+                    firstName={user?.first_name || ""}
+                    lastName={user?.last_name || ""}
+                    className="h-10 w-10 cursor-pointer text-sm"
+                    onClick={() => setMobileProfileOpen(!mobileProfileOpen)}
                   />
-                  <div className="flex flex-col">
+                  <div
+                    className="flex flex-1 cursor-pointer flex-col"
+                    onClick={() => setMobileProfileOpen(!mobileProfileOpen)}
+                  >
                     <span className="text-ink text-sm font-bold">
-                      Adnane Kharkhour
+                      {user?.first_name} {user?.last_name}
                     </span>
                     <span className="text-xs text-gray-500 capitalize">
                       {role}
@@ -180,42 +218,59 @@ export default function NavBar({
                     <BellIcon className="text-ink h-5 w-5" />
                   </button>
                 </div>
-                {!hideSearchBar && (
-                  <SearchBar placeholder={placeHolder} className="bg-canvas" />
+                {mobileProfileOpen ? (
+                  <div className="flex w-full flex-col gap-1 rounded-xl border border-gray-100 bg-gray-50 p-3">
+                    <ProfileMenuLinks
+                      onNavigate={setFalse}
+                      onLogout={logout}
+                      linkHoverClass="hover:bg-white"
+                    />
+                  </div>
+                ) : (
+                  <>
+                    {!hideSearchBar && (
+                      <SearchBar
+                        placeholder={placeHolder}
+                        className="bg-canvas"
+                      />
+                    )}
+                  </>
                 )}
               </div>
-              <div className="flex flex-col gap-8">
-                {sections?.map((section) => (
-                  <div key={section.title}>
-                    <h4 className="font-heading mb-3 text-xs font-bold tracking-wider text-gray-400 uppercase">
-                      {section.title}
-                    </h4>
-                    <ul className="flex flex-col gap-2">
-                      {section.links.map((link) => (
-                        <li key={link.label}>
-                          <NavLink
-                            to={link.href}
-                            onClick={setFalse}
-                            className={({ isActive }) =>
-                              `flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${isActive ? "bg-primary/10 text-primary" : "text-ink hover:bg-gray-100"}`
-                            }
-                          >
-                            <div className="flex items-center gap-3">
-                              <link.icon className="h-5 w-5" />
-                              {link.label}
-                            </div>
-                            {link.badge && (
-                              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
-                                {link.badge > 10 ? "10+" : link.badge}
-                              </span>
-                            )}
-                          </NavLink>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+              {!mobileProfileOpen && (
+                <div className="flex flex-col gap-8">
+                  {sections?.map((section) => (
+                    <div key={section.title}>
+                      <h4 className="font-heading mb-3 text-xs font-bold tracking-wider text-gray-400 uppercase">
+                        {section.title}
+                      </h4>
+                      <ul className="flex flex-col gap-2">
+                        {section.links.map((link) => (
+                          <li key={link.label}>
+                            <NavLink
+                              to={link.href}
+                              onClick={setFalse}
+                              className={({ isActive }) =>
+                                `flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${isActive ? "bg-primary/10 text-primary" : "text-ink hover:bg-gray-100"}`
+                              }
+                            >
+                              <div className="flex items-center gap-3">
+                                <link.icon className="h-5 w-5" />
+                                {link.label}
+                              </div>
+                              {link.badge && (
+                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
+                                  {link.badge > 10 ? "10+" : link.badge}
+                                </span>
+                              )}
+                            </NavLink>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

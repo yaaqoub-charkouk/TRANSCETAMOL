@@ -1,5 +1,5 @@
 import { Calendar, Stethoscope, UserRound } from "lucide-react";
-import RoleCard from "../ui/RoleCard";
+import RoleCard from "./RoleCard";
 
 export default function RolesSection() {
   const roles = [

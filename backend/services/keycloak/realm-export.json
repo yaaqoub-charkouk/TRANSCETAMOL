@@ -2,8 +2,11 @@
   "realm": "ft_transcetamol",
   "enabled": true,
   "accessTokenLifespan": 900,
+
   "loginTheme": "transcetamol",
   "emailTheme": "transcetamol",
+
+  "resetPasswordAllowed": true,
 
   "verifyEmail": true,
 
@@ -25,7 +28,10 @@
 
       "secret": "${REGISTRATION_SERVICE_CLIENT_SECRET}",
       "serviceAccountsEnabled": true,
-      "publicClient": false
+      "publicClient": false,
+
+      "redirectUris": ["http://localhost:5173/*"]
+
     },
     {
       "clientId": "frontend_service",

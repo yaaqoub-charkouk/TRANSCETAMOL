@@ -231,6 +231,34 @@ public class ConsultationController {
                 .body(response);
     }
 
+    @PostMapping("/{consultationId}/prescription/items")
+    public ResponseEntity<CreatePrescriptionItemResponse> createPrescriptionItem(
+            @PathVariable UUID consultationId,
+            @Valid @RequestBody CreatePrescriptionItemRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        UUID doctorId = UUID.fromString(
+                jwt.getClaimAsString("userId")
+        );
+
+        Role role = Role.valueOf(
+                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
+        );
+
+        CreatePrescriptionItemResponse response =
+                consultationService.createPrescriptionItem(
+                        consultationId,
+                        request,
+                        doctorId,
+                        role
+                );
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
+
     
 }
 

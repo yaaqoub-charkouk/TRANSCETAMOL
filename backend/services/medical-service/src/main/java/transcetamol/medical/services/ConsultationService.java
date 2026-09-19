@@ -37,7 +37,7 @@ public class ConsultationService {
     private final ClinicalAssessmentRepository      clinicalAssessmentRepository;
     private final DiagnosisRepository               diagnosisRepository;
     private final PrescriptionRepository            prescriptionRepository;
-
+    private final PrescriptionItemRepository        prescriptionItemRepository;
 
     @Transactional
     public ConsultationDetailsResponse  getConsultationDetails(
@@ -498,4 +498,70 @@ public class ConsultationService {
                 savedPrescription.getCreatedAt()
         );
     }
+
+
+    @Transactional
+    public CreatePrescriptionItemResponse createPrescriptionItem(
+            UUID consultationId,
+            CreatePrescriptionItemRequest request,
+            UUID doctorId,
+            Role role
+    ) {
+
+        Consultation consultation =
+                consultationRepository.findById(consultationId)
+                        .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        Prescription prescription =
+                prescriptionRepository.findByConsultation_Id(consultationId)
+                        .orElseThrow(PrescriptionNotFoundException::new);
+
+        if (prescription.getStatus() != PrescriptionStatus.DRAFT) {
+            throw new IllegalStateException(
+                    "Only draft prescriptions can be modified"
+            );
+        }
+
+        PrescriptionItem item = new PrescriptionItem();
+
+        item.setPrescription(prescription);
+        item.setType(request.getType());
+        item.setLabel(request.getLabel().trim());
+        item.setDetails(request.getDetails());
+        item.setDosage(request.getDosage());
+        item.setDosageUnit(request.getDosageUnit());
+        item.setFrequency(request.getFrequency());
+        item.setDuration(request.getDuration());
+        item.setRoute(request.getRoute());
+        item.setQuantity(request.getQuantity());
+        item.setInstructions(request.getInstructions());
+        item.setPriority(request.getPriority());
+        item.setCreatedAt(LocalDateTime.now());
+
+        PrescriptionItem savedItem =
+                prescriptionItemRepository.save(item);
+
+        return new CreatePrescriptionItemResponse(
+                savedItem.getId(),
+                savedItem.getType(),
+                savedItem.getLabel(),
+                savedItem.getDetails(),
+                savedItem.getDosage(),
+                savedItem.getDosageUnit(),
+                savedItem.getFrequency(),
+                savedItem.getDuration(),
+                savedItem.getRoute(),
+                savedItem.getQuantity(),
+                savedItem.getInstructions(),
+                savedItem.getPriority(),
+                savedItem.getCreatedAt()
+        );
+    }
+
 }

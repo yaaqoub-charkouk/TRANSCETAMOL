@@ -14,4 +14,6 @@ public interface PrescriptionRepository extends JpaRepository<Prescription, UUID
             UUID patientId,
             Pageable pageable
     );
+
+    boolean existsByConsultation_Id(UUID consultationId);
 }

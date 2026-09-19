@@ -1,7 +1,9 @@
 package transcetamol.medical.services;
 
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cglib.core.Local;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -14,13 +16,11 @@ import transcetamol.medical.dto.external.user_service.DoctorSummaryResponse;
 import transcetamol.medical.dto.prescription.PrescriptionDetailsResponse;
 import transcetamol.medical.dto.prescription.PrescriptionItemResponse;
 import transcetamol.medical.enums.ConsultationStatus;
+import transcetamol.medical.enums.PrescriptionStatus;
 import transcetamol.medical.enums.external.auth_service.Role;
-import transcetamol.medical.exceptions.ConsultationAlreadyOpenException;
-import transcetamol.medical.exceptions.ConsultationNotFoundException;
-import transcetamol.medical.exceptions.MedicalFolderNotFoundException;
+import transcetamol.medical.exceptions.*;
 import transcetamol.medical.models.*;
-import transcetamol.medical.repositories.ConsultationRepository;
-import transcetamol.medical.repositories.MedicalFolderRepository;
+import transcetamol.medical.repositories.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -34,10 +34,12 @@ public class ConsultationService {
     private final ConsultationRepository            consultationRepository;
     private final UserServiceClient                 userServiceClient;
     private final MedicalFolderRepository           medicalFolderRepository;
+    private final ClinicalAssessmentRepository      clinicalAssessmentRepository;
+    private final DiagnosisRepository               diagnosisRepository;
+    private final PrescriptionRepository            prescriptionRepository;
 
 
-
-
+    @Transactional
     public ConsultationDetailsResponse  getConsultationDetails(
             UUID    consultationId,
             UUID    userId,
@@ -174,7 +176,7 @@ public class ConsultationService {
 
     }
 
-
+    @Transactional
     public StartConsultationResponse     startConsultation(
             StartConsultationRequest request,
             UUID    doctorId,
@@ -194,7 +196,7 @@ public class ConsultationService {
                 );
 
         if (hasOpenConsultation) {
-            throw new ConsultationAlreadyOpenException();
+            throw new ConsultationAlreadyOpenException("Consultation already open");
         }
 
 
@@ -228,6 +230,7 @@ public class ConsultationService {
         );
     }
 
+    @Transactional
     public UpdateChiefComplaintResponse updateChiefComplaint(
             UUID    consultationId,
             UpdateChiefComplaintRequest request,
@@ -259,4 +262,240 @@ public class ConsultationService {
         );
     }
 
+
+    @Transactional
+    public ClinicalAssessmentResponse  updateClinicalAssessment(
+            UUID    consultationId,
+            ClinicalAssessmentRequest   request,
+            UUID    doctorId,
+            Role    role
+    ) {
+
+        Consultation    consultation = consultationRepository.findById(consultationId)
+                .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        // get the clinical assessment and then modify it and save it :
+
+        LocalDateTime now = LocalDateTime.now();
+
+        ClinicalAssessment  assessment =
+                clinicalAssessmentRepository.findByConsultation_Id(consultationId)
+                        .orElseGet(() -> {
+                            ClinicalAssessment      newAssessment = new ClinicalAssessment();
+
+                            newAssessment.setConsultation(consultation);
+                            newAssessment.setCreatedAt(now);
+
+                            return  newAssessment;
+                        }); // if not assessment found create one .
+
+        assessment.setSubjectiveNotes(request.getSubjectiveNotes());
+        assessment.setObjectiveFindings(request.getObjectiveFindings());
+        assessment.setAssessmentSummary(request.getAssessmentSummary());
+        assessment.setUpdatedAt(now);
+
+        // save the updated assessment :
+        ClinicalAssessment savedAssessment =
+                clinicalAssessmentRepository.save(assessment);
+
+
+        return new ClinicalAssessmentResponse(
+                savedAssessment.getId(),
+                savedAssessment.getSubjectiveNotes(),
+                savedAssessment.getObjectiveFindings(),
+                savedAssessment.getAssessmentSummary(),
+                savedAssessment.getCreatedAt(),
+                savedAssessment.getUpdatedAt()
+        );
+    }
+
+
+    @Transactional
+    public  CreateDiagnosisResponse  createDiagnosis(
+            UUID    consultationId,
+            CreateDiagnosisRequest  request,
+            UUID    doctorId,
+            Role    role
+    ) {
+
+        Consultation    consultation = consultationRepository.findById(consultationId)
+                .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        LocalDateTime now = LocalDateTime.now();
+
+        Diagnosis diagnosis = new Diagnosis();
+
+        diagnosis.setConsultation(consultation);
+        diagnosis.setCode(request.getCode());
+        diagnosis.setLabel(request.getLabel().trim());
+        diagnosis.setDescription(request.getDescription());
+        diagnosis.setStatus(request.getStatus());
+        diagnosis.setSeverity(request.getSeverity());
+        diagnosis.setPrimary(request.getPrimary());
+        diagnosis.setCreatedAt(now);
+
+        Diagnosis savedDiagnosis =
+                diagnosisRepository.save(diagnosis);
+
+        return new CreateDiagnosisResponse(
+                savedDiagnosis.getId(),
+                savedDiagnosis.getCode(),
+                savedDiagnosis.getLabel(),
+                savedDiagnosis.getDescription(),
+                savedDiagnosis.getStatus(),
+                savedDiagnosis.getSeverity(),
+                savedDiagnosis.isPrimary(),
+                savedDiagnosis.getCreatedAt()
+        );
+        // CHANGES ,TODO: enforce at most one primary diagnosis per consultation.
+    }
+
+    @Transactional
+    public void deleteDiagnosis(
+            UUID consultationId,
+            UUID diagnosisId,
+            UUID doctorId,
+            Role role
+    ) {
+
+        Consultation consultation =
+                consultationRepository.findById(consultationId)
+                        .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        Diagnosis diagnosis =
+                diagnosisRepository
+                        .findByIdAndConsultation_Id(
+                                diagnosisId,
+                                consultationId
+                        )
+                        .orElseThrow(DiagnosisNotFoundException::new);
+
+        diagnosisRepository.delete(diagnosis);
+    }
+
+
+    @Transactional
+    public CreateDiagnosisResponse updateDiagnosis(
+            UUID consultationId,
+            UUID diagnosisId,
+            UpdateDiagnosisRequest request,
+            UUID doctorId,
+            Role role
+    ) {
+
+        Consultation consultation =
+                consultationRepository.findById(consultationId)
+                        .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        Diagnosis diagnosis =
+                diagnosisRepository
+                        .findByIdAndConsultation_Id(diagnosisId, consultationId)
+                        .orElseThrow(DiagnosisNotFoundException::new);
+
+        if (request.getCode() != null)
+            diagnosis.setCode(request.getCode());
+
+        if (request.getLabel() != null)
+            diagnosis.setLabel(request.getLabel().trim());
+
+        if (request.getDescription() != null)
+            diagnosis.setDescription(request.getDescription());
+
+        if (request.getStatus() != null)
+            diagnosis.setStatus(request.getStatus());
+
+        if (request.getSeverity() != null)
+            diagnosis.setSeverity(request.getSeverity());
+
+        if (request.getPrimary() != null)
+            diagnosis.setPrimary(request.getPrimary());
+
+        Diagnosis savedDiagnosis =
+                diagnosisRepository.save(diagnosis);
+
+        return new CreateDiagnosisResponse(
+                savedDiagnosis.getId(),
+                savedDiagnosis.getCode(),
+                savedDiagnosis.getLabel(),
+                savedDiagnosis.getDescription(),
+                savedDiagnosis.getStatus(),
+                savedDiagnosis.getSeverity(),
+                savedDiagnosis.isPrimary(),
+                savedDiagnosis.getCreatedAt()
+        );
+    }
+
+
+    @Transactional
+    public CreatePrescriptionResponse createPrescription(
+            UUID consultationId,
+            CreatePrescriptionRequest request,
+            UUID doctorId,
+            Role role
+    ) {
+
+        Consultation consultation =
+                consultationRepository.findById(consultationId)
+                        .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        boolean prescriptionExists =
+                prescriptionRepository.existsByConsultation_Id(consultationId);
+
+        if (prescriptionExists) {
+            throw new PrescriptionAlreadyExistsException();
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+
+        Prescription prescription = new Prescription();
+
+        prescription.setConsultation(consultation);
+        prescription.setDoctorId(doctorId);
+        prescription.setStatus(PrescriptionStatus.DRAFT);
+        prescription.setGeneralInstructions(request.getGeneralInstructions());
+        prescription.setValidUntil(request.getValidUntil());
+        prescription.setCreatedAt(now);
+        prescription.setUpdatedAt(now);
+
+        Prescription savedPrescription =
+                prescriptionRepository.save(prescription);
+
+        return new CreatePrescriptionResponse(
+                savedPrescription.getId(),
+                savedPrescription.getStatus(),
+                savedPrescription.getGeneralInstructions(),
+                savedPrescription.getValidUntil(),
+                savedPrescription.getCreatedAt()
+        );
+    }
 }

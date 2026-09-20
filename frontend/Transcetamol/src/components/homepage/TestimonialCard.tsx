@@ -1,5 +1,5 @@
 import { Star } from "lucide-react";
-import Avatar from "./Avatar";
+import Avatar from "../ui/Avatar";
 
 interface TestimonialCardProps {
   starsNumber: number;

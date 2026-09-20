@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import { countries } from "countries-list";
-import { getFlagEmoji } from "../../utils/getFlagEmoji";
+import { getFlagEmoji } from "../../../utils/getFlagEmoji";
 
 const dialOptions = Object.entries(countries)
   .map(([code, c]) => ({

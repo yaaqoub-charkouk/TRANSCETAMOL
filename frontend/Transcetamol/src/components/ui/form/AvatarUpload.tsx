@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import Avatar from "./Avatar";
+import Avatar from "../Avatar";
 
 interface AvatarUploadProps {
   firstName?: string;

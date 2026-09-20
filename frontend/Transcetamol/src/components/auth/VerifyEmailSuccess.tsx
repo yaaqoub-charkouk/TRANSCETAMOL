@@ -1,5 +1,5 @@
 import { Mail } from "lucide-react";
-import Button from "./Button";
+import Button from "../ui/Button";
 
 interface VerifyEmailSuccessProps {
   email: string;
@@ -29,9 +29,7 @@ export default function VerifyEmailSuccess({
       </h2>
 
       {resendMessage && (
-        <p className="text-primary mb-4 text-sm font-medium">
-          {resendMessage}
-        </p>
+        <p className="text-primary mb-4 text-sm font-medium">{resendMessage}</p>
       )}
 
       <p className="text-ink/70 mb-6 text-sm leading-relaxed">

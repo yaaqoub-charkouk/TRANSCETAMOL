@@ -54,13 +54,13 @@ class FileControllerTest {
         FileUploadResponse response = new FileUploadResponse(
             fileId, FileCategory.MEDICAL_RECORD, 1, "test.pdf",
             "application/pdf", ".pdf", 12L, "checksum123",
-            LocalDateTime.now(), "/files/" + fileId + "/metadata"
+            LocalDateTime.now(), "/api/files/" + fileId + "/metadata"
         );
 
         when(fileService.upload(any(), eq(userId), eq(FileCategory.MEDICAL_RECORD), eq(1)))
             .thenReturn(response);
 
-        mockMvc.perform(multipart("/files/upload")
+        mockMvc.perform(multipart("/api/files/upload")
                 .file(file)
                 .header("X-User-Id", userId.toString())
                 .param("category", "MEDICAL_RECORD")
@@ -69,7 +69,7 @@ class FileControllerTest {
             .andExpect(jsonPath("$.id").value(fileId.toString()))
             .andExpect(jsonPath("$.category").value("MEDICAL_RECORD"))
             .andExpect(jsonPath("$.originalFilename").value("test.pdf"))
-            .andExpect(jsonPath("$.metadataUrl").value("/files/" + fileId + "/metadata"));
+            .andExpect(jsonPath("$.metadataUrl").value("/api/files/" + fileId + "/metadata"));
     }
 
     @Test
@@ -81,7 +81,7 @@ class FileControllerTest {
         when(fileService.upload(any(), eq(userId), eq(FileCategory.OTHER), eq(1)))
             .thenThrow(new FileValidationException("File is empty"));
 
-        mockMvc.perform(multipart("/files/upload")
+        mockMvc.perform(multipart("/api/files/upload")
                 .file(emptyFile)
                 .header("X-User-Id", userId.toString())
                 .param("category", "OTHER")
@@ -97,7 +97,7 @@ class FileControllerTest {
 
         when(fileService.download(fileId, userId)).thenReturn(resource);
 
-        mockMvc.perform(get("/files/" + fileId + "/content")
+        mockMvc.perform(get("/api/files/" + fileId + "/content")
                 .header("X-User-Id", userId.toString()))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_OCTET_STREAM))
@@ -109,7 +109,7 @@ class FileControllerTest {
         when(fileService.download(fileId, userId))
             .thenThrow(new FileNotFoundException("File not found"));
 
-        mockMvc.perform(get("/files/" + fileId + "/content")
+        mockMvc.perform(get("/api/files/" + fileId + "/content")
                 .header("X-User-Id", userId.toString()))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.error").value("File not found"));
@@ -121,19 +121,19 @@ class FileControllerTest {
             fileId, FileCategory.PRESCRIPTION, 2, "rx.pdf",
             "application/pdf", ".pdf", 2048L, "abc123",
             FileStatus.ACTIVE, userId, LocalDateTime.now(),
-            null, null, null, "/files/" + fileId + "/content"
+            null, null, null, "/api/files/" + fileId + "/content"
         );
 
         when(fileService.getMetadata(fileId, userId)).thenReturn(response);
 
-        mockMvc.perform(get("/files/" + fileId + "/metadata")
+        mockMvc.perform(get("/api/files/" + fileId + "/metadata")
                 .header("X-User-Id", userId.toString()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(fileId.toString()))
             .andExpect(jsonPath("$.category").value("PRESCRIPTION"))
             .andExpect(jsonPath("$.version").value(2))
             .andExpect(jsonPath("$.status").value("ACTIVE"))
-            .andExpect(jsonPath("$.contentUrl").value("/files/" + fileId + "/content"));
+            .andExpect(jsonPath("$.contentUrl").value("/api/files/" + fileId + "/content"));
     }
 
     @Test
@@ -141,7 +141,7 @@ class FileControllerTest {
         when(fileService.getMetadata(fileId, userId))
             .thenThrow(new FileNotFoundException("File not found"));
 
-        mockMvc.perform(get("/files/" + fileId + "/metadata")
+        mockMvc.perform(get("/api/files/" + fileId + "/metadata")
                 .header("X-User-Id", userId.toString()))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.error").value("File not found"));
@@ -149,7 +149,7 @@ class FileControllerTest {
 
     @Test
     void archive_activeFile_returns200() throws Exception {
-        mockMvc.perform(put("/files/" + fileId + "/archive")
+        mockMvc.perform(put("/api/files/" + fileId + "/archive")
                 .header("X-User-Id", userId.toString()))
             .andExpect(status().isOk());
 
@@ -161,7 +161,7 @@ class FileControllerTest {
         doThrow(new FileValidationException("File is already archived"))
             .when(fileService).archive(fileId, userId);
 
-        mockMvc.perform(put("/files/" + fileId + "/archive")
+        mockMvc.perform(put("/api/files/" + fileId + "/archive")
                 .header("X-User-Id", userId.toString()))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.message").value("File is already archived"));
@@ -169,7 +169,7 @@ class FileControllerTest {
 
     @Test
     void restore_archivedFile_returns200() throws Exception {
-        mockMvc.perform(put("/files/" + fileId + "/restore")
+        mockMvc.perform(put("/api/files/" + fileId + "/restore")
                 .header("X-User-Id", userId.toString()))
             .andExpect(status().isOk());
 
@@ -181,7 +181,7 @@ class FileControllerTest {
         doThrow(new FileValidationException("File is not archived"))
             .when(fileService).restore(fileId, userId);
 
-        mockMvc.perform(put("/files/" + fileId + "/restore")
+        mockMvc.perform(put("/api/files/" + fileId + "/restore")
                 .header("X-User-Id", userId.toString()))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.message").value("File is not archived"));
@@ -189,7 +189,7 @@ class FileControllerTest {
 
     @Test
     void deleteByUser_returns200() throws Exception {
-        mockMvc.perform(put("/files/" + fileId + "/delete")
+        mockMvc.perform(put("/api/files/" + fileId + "/delete")
                 .header("X-User-Id", userId.toString()))
             .andExpect(status().isOk());
 
@@ -201,7 +201,7 @@ class FileControllerTest {
         doThrow(new FileValidationException("File is already deleted"))
             .when(fileService).deleteByUser(fileId, userId);
 
-        mockMvc.perform(put("/files/" + fileId + "/delete")
+        mockMvc.perform(put("/api/files/" + fileId + "/delete")
                 .header("X-User-Id", userId.toString()))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.message").value("File is already deleted"));
@@ -209,7 +209,7 @@ class FileControllerTest {
 
     @Test
     void deleteByAdmin_returns204() throws Exception {
-        mockMvc.perform(delete("/files/" + fileId + "/admin")
+        mockMvc.perform(delete("/api/files/" + fileId + "/admin")
                 .header("X-User-Role", "ADMIN"))
             .andExpect(status().isNoContent());
 
@@ -221,7 +221,7 @@ class FileControllerTest {
         doThrow(new FileNotFoundException("File not found: " + fileId))
             .when(fileService).deleteByAdmin(fileId, "ADMIN");
 
-        mockMvc.perform(delete("/files/" + fileId + "/admin")
+        mockMvc.perform(delete("/api/files/" + fileId + "/admin")
                 .header("X-User-Role", "ADMIN"))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.error").value("File not found"));
@@ -229,7 +229,7 @@ class FileControllerTest {
 
     @Test
     void delete_archivedFile_returns204() throws Exception {
-        mockMvc.perform(delete("/files/" + fileId)
+        mockMvc.perform(delete("/api/files/" + fileId)
                 .header("X-User-Id", userId.toString()))
             .andExpect(status().isNoContent());
 
@@ -241,7 +241,7 @@ class FileControllerTest {
         doThrow(new FileValidationException("Cannot delete an active file. Archive it first."))
             .when(fileService).delete(fileId, userId);
 
-        mockMvc.perform(delete("/files/" + fileId)
+        mockMvc.perform(delete("/api/files/" + fileId)
                 .header("X-User-Id", userId.toString()))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.message").value("Cannot delete an active file. Archive it first."));
@@ -252,7 +252,7 @@ class FileControllerTest {
         doThrow(new RuntimeException("Unexpected error"))
             .when(fileService).download(fileId, userId);
 
-        mockMvc.perform(get("/files/" + fileId + "/content")
+        mockMvc.perform(get("/api/files/" + fileId + "/content")
                 .header("X-User-Id", userId.toString()))
             .andExpect(status().isInternalServerError())
             .andExpect(jsonPath("$.error").value("Internal server error"));

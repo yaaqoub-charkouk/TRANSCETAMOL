@@ -1,4 +1,4 @@
-import StepsCard from "../ui/StepsCard";
+import StepsCard from "./StepsCard";
 
 export default function GettingStarted() {
   const steps = [

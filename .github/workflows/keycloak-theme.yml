@@ -28,7 +28,7 @@ jobs:
         working-directory: .
         run: |
           mkdir -p backend/services/keycloak/
-          cp frontend/Transcetamol/dist_keycloak/*.jar backend/services/keycloak/
+          cp frontend/Transcetamol/dist_keycloak/*-to-*.jar backend/services/keycloak/
 
       - name: Create pull request for updated jar files
         uses: peter-evans/create-pull-request@v7

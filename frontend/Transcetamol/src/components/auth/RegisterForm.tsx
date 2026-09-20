@@ -1,5 +1,3 @@
-import Button from "./Button";
-import Input from "./Input";
 import VerifyEmailSuccess from "./VerifyEmailSuccess";
 import { useAuthRole, type UserRole } from "../../context/AuthRoleContext";
 import {
@@ -16,6 +14,8 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
+import Input from "../ui/Input";
+import Button from "../ui/Button";
 
 const RegistrationSchema = z
   .object({

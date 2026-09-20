@@ -8,7 +8,7 @@ import DoctorView from "./features/doctor/DoctorView.tsx";
 import PatientView from "./features/patient/PatientView.tsx";
 import PatientDashboard from "./pages/patient/PatientDashboard.tsx";
 import PatientMedicalFolder from "./pages/patient/PatientMedicalFolder.tsx";
-import ProtectedRoute from "./components/ProtectedRoute.tsx";
+import ProtectedRoute from "./components/auth/ProtectedRoute.tsx";
 import RegisterPage from "./pages/RegisterPage.tsx";
 import ProfileCompletionLayout from "./layouts/ProfileCompletionLayout.tsx";
 import { KcPage } from "./kc.gen";

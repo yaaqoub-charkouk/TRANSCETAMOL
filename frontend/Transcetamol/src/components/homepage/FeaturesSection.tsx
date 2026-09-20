@@ -1,5 +1,5 @@
 import { ShieldCheck, Sparkles, Clock, Lock } from "lucide-react";
-import FeaturesCard from "../ui/FeaturesCard";
+import FeaturesCard from "./FeaturesCard";
 
 export default function FeaturesSection() {
   const features = [

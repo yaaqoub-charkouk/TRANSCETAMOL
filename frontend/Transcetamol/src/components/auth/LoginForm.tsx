@@ -1,9 +1,9 @@
-import type { KcContext } from "../login/KcContext";
-import Input from "./ui/Input";
-import Button from "./ui/Button";
+import type { KcContext } from "keycloakify/login/KcContext";
 import z from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Input from "../ui/Input";
+import Button from "../ui/Button";
 
 interface LoginFormProps {
   kcContext: Extract<KcContext, { pageId: "login.ftl" }>;

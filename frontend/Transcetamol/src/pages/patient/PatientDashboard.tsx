@@ -1,8 +1,8 @@
 import { ArrowRight, Plus } from "lucide-react";
 import Button from "../../components/ui/Button";
-import DashboardCard from "../../components/ui/DashboardCard";
-import AiChatWidget from "../../components/ui/AiChatWidget";
-import PrescriptionCard from "../../components/ui/patient/PrescriptionCard";
+import DashboardCard from "../../components/cards/DashboardCard";
+import AiChatWidget from "../../components/features/AiChatWidget";
+import PrescriptionCard from "../../components/cards/PrescriptionCard";
 import { getDaysRemaining } from "../../utils/getDaysRemaining";
 
 export default function PatientDashboard() {

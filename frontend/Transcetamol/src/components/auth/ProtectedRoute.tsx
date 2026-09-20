@@ -1,9 +1,13 @@
 import { useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
-import type { Role } from "../types";
+
+
 import { Navigate } from "react-router";
-import { useCurrentUser } from "../hooks/useUser";
-import Loader from "./ui/Loader";
+import type { Role } from "../../types";
+import { useAuth } from "../../context/AuthContext";
+import { useCurrentUser } from "../../hooks/useUser";
+import { Loader } from "lucide-react";
+
+
 
 interface ProtectedRouteProps {
   children: React.ReactNode;

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/responsibles")
+@RequestMapping("/api/user/responsibles")
 public class ResponsibleController {
 
     private final UserService userService;

@@ -1,4 +1,4 @@
-import RegisterForm from "../components/ui/RegisterForm";
+import RegisterForm from "../components/auth/RegisterForm";
 import AuthRoleProvider from "../context/AuthRoleProvider";
 import AuthLayout from "../features/auth/AuthLayout";
 import { useAuth } from "../context/AuthContext";

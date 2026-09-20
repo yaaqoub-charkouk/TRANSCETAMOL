@@ -64,9 +64,9 @@ services:
       - "${MEDICAL_SERVICE_PORT}:${MEDICAL_SERVICE_PORT}"
     depends_on:
       - medical-db
-      - user-service
-      - file-service
-      - keycloak
+#      - user-service
+#      - file-service
+#      - keycloak
   #    restart: unless-stopped
 
   medical-db:

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import type { Specialty } from "../../types/index.ts";
-import SpecialtyCard from "../ui/SpecialtyCard.tsx";
+import SpecialtyCard from "../cards/SpecialtyCard.tsx";
 import { ArrowRight } from "lucide-react";
 import cardiologyIcon from "../../assets/svg/Cardiology.svg";
 import dermatologyIcon from "../../assets/svg/Dermatology.svg";

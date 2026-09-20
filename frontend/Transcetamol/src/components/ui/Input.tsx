@@ -1,6 +1,6 @@
 import { type InputHTMLAttributes, forwardRef, useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { PhoneInput } from "./PhoneInput";
+import { PhoneInput } from "./form/PhoneInput";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;

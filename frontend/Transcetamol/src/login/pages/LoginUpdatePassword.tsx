@@ -16,7 +16,7 @@ export type LoginUpdatePasswordProps = PageProps<
 >;
 
 const UpdatePasswordSchema = z.object({
-  password: z
+  "password-new": z
     .string()
     .min(8, "Password is too short")
     .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
@@ -69,11 +69,14 @@ export default function LoginUpdatePassword(props: LoginUpdatePasswordProps) {
 
   const passwordValue = useWatch({
     control,
-    name: "password",
+    name: "password-new",
     defaultValue: "",
   });
 
-  const onSubmit = (_data: UpdatePasswordInput, event?: React.BaseSyntheticEvent) => {
+  const onSubmit = (
+    _data: UpdatePasswordInput,
+    event?: React.BaseSyntheticEvent,
+  ) => {
     event?.target.submit();
   };
 
@@ -108,10 +111,10 @@ export default function LoginUpdatePassword(props: LoginUpdatePasswordProps) {
             label="New password"
             type="password"
             autoComplete="new-password"
-            {...register("password")}
+            {...register("password-new")}
             error={
-              errors.password?.message ||
-              messagesPerField.getFirstError("password", "password-confirm")
+              errors["password-new"]?.message ||
+              messagesPerField.getFirstError("password-new", "password-confirm")
             }
           />
 
@@ -122,7 +125,7 @@ export default function LoginUpdatePassword(props: LoginUpdatePasswordProps) {
             {...register("password-confirm")}
             error={
               errors["password-confirm"]?.message ||
-              messagesPerField.getFirstError("password", "password-confirm")
+              messagesPerField.getFirstError("password-new", "password-confirm")
             }
           />
 

@@ -1,4 +1,4 @@
-import TestimonialCard from "../ui/TestimonialCard";
+import TestimonialCard from "./TestimonialCard";
 
 export default function TestimonialSection() {
   const testimonies = [

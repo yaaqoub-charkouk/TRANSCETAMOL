@@ -82,7 +82,7 @@ class FileServiceTest {
         assertThat(response.getMimeType()).isEqualTo("application/pdf");
         assertThat(response.getExtension()).isEqualTo(".pdf");
         assertThat(response.getChecksum()).isNotBlank();
-        assertThat(response.getMetadataUrl()).isEqualTo("/files/" + fileId + "/metadata");
+        assertThat(response.getMetadataUrl()).isEqualTo("/api/files/" + fileId + "/metadata");
 
         verify(fileMetadataRepository, times(1)).save(any(FileMetadata.class));
     }
@@ -250,7 +250,7 @@ class FileServiceTest {
         assertThat(response.getVersion()).isEqualTo(2);
         assertThat(response.getStatus()).isEqualTo(FileStatus.ACTIVE);
         assertThat(response.getUploadedBy()).isEqualTo(userId);
-        assertThat(response.getContentUrl()).isEqualTo("/files/" + fileId + "/content");
+        assertThat(response.getContentUrl()).isEqualTo("/api/files/" + fileId + "/content");
     }
 
     @Test

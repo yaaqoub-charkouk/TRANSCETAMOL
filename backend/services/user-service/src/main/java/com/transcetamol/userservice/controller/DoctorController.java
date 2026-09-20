@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/doctors")
+@RequestMapping("/api/user/doctors")
 public class DoctorController {
 
     private final UserService userService;

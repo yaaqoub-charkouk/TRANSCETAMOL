@@ -105,7 +105,7 @@ export default function RegisterForm() {
             password: data.password,
             firstName: data.firstName,
             lastName: data.lastName,
-            phone: "0000000000", // dummy value for now
+            // phone: "0000000000", // dummy value for now
             role: activeRole.toUpperCase(),
             termsAccepted: data.terms,
           }),

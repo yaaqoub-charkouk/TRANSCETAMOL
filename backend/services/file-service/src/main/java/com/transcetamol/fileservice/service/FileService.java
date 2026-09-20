@@ -101,7 +101,7 @@ public class FileService {
             saved.getSize(),
             saved.getChecksum(),
             saved.getUploadedAt(),
-            "/files/" + saved.getId() + "/metadata"
+            "/api/files/" + saved.getId() + "/metadata"
         );
     }
 
@@ -138,7 +138,7 @@ public class FileService {
             metadata.getArchivedAt(),
             metadata.getRestoredAt(),
             metadata.getDeletedAt(),
-            "/files/" + metadata.getId() + "/content"
+            "/api/files/" + metadata.getId() + "/content"
         );
     }
 

@@ -181,6 +181,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://${DOCTOR_VERIFICATION_DB_HOST}:5432/${DOCTOR_VERIFICATION_DB_NAME}
       SPRING_DATASOURCE_USERNAME: ${DOCTOR_VERIFICATION_DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DOCTOR_VERIFICATION_DB_PASSWORD}
+      USER_SERVICE_URI: http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}
+      FILE_SERVICE_URI: http://${FILE_SERVICE_HOST}:${FILE_SERVICE_PORT}
       JWT_SECRET: ${JWT_SECRET}
     depends_on:
       doctor-verification-db:
@@ -207,27 +209,27 @@ services:
       timeout: 5s
       retries: 5
 
-  # admin service
-  administration-service:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-      args:
-        SERVICE_PATH: backend/services/administration-service
-        SERVICE_PORT: "8085"
-    container_name: transcetamol-administration-service
-    ports:
-      - "${ADMINISTRATION_SERVICE_PORT}:8085"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://${ADMINISTRATION_DB_HOST}:5432/${ADMINISTRATION_DB_NAME}
-      SPRING_DATASOURCE_USERNAME: ${ADMINISTRATION_DB_USER}
-      SPRING_DATASOURCE_PASSWORD: ${ADMINISTRATION_DB_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
-    depends_on:
-      administration-db:
-        condition: service_healthy
-    networks:
-      - transcetamol
+  # admin service — NOT IMPLEMENTED YET (scaffold only). Uncomment when built.
+  # administration-service:
+  #   build:
+  #     context: .
+  #     dockerfile: docker/Dockerfile
+  #     args:
+  #       SERVICE_PATH: backend/services/administration-service
+  #       SERVICE_PORT: "8085"
+  #   container_name: transcetamol-administration-service
+  #   ports:
+  #     - "${ADMINISTRATION_SERVICE_PORT}:8085"
+  #   environment:
+  #     SPRING_DATASOURCE_URL: jdbc:postgresql://${ADMINISTRATION_DB_HOST}:5432/${ADMINISTRATION_DB_NAME}
+  #     SPRING_DATASOURCE_USERNAME: ${ADMINISTRATION_DB_USER}
+  #     SPRING_DATASOURCE_PASSWORD: ${ADMINISTRATION_DB_PASSWORD}
+  #     JWT_SECRET: ${JWT_SECRET}
+  #   depends_on:
+  #     administration-db:
+  #       condition: service_healthy
+  #   networks:
+  #     - transcetamol
 
   #  administration-db:
   #   mn ba3d 4adi t9ad
@@ -269,6 +271,9 @@ services:
       - "${APPOINTMENT_SERVICE_PORT}:9091"
     networks:
       - transcetamol
+    environment:
+      KEYCLOAK_SERVICE_HOST: ${KEYCLOAK_SERVICE_HOST}
+      KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
     depends_on:
       - keycloak
 

@@ -22,6 +22,7 @@ export default function ProfileCompletionLayout() {
     gender: Gender.MALE,
     date_of_birth: "",
     address_line: "",
+    phone_number: "",
     city: "",
     postal_code: "",
     country: "",

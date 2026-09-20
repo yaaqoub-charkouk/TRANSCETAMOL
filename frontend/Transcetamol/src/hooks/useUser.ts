@@ -5,7 +5,7 @@ import type { User } from "../types";
 export function useCurrentUser(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ["currentUser"],
-    queryFn: () => secureFetch("/users/me") as Promise<User>,
+    queryFn: () => secureFetch("/user/users/me") as Promise<User>,
     enabled: options?.enabled,
   });
 }

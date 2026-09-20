@@ -9,7 +9,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import transcetamol.medical.dto.consultation.*;
+import transcetamol.medical.dto.diagnosis.DiagnosisResponse;
 import transcetamol.medical.enums.external.auth_service.Role;
+import transcetamol.medical.models.Diagnosis;
 import transcetamol.medical.services.ConsultationService;
 
 import java.util.Locale;
@@ -83,8 +85,34 @@ public class ConsultationController {
         String roleClaim = jwt.getClaimAsString("role");
         Role role = Role.valueOf(roleClaim);
 
+
         UpdateChiefComplaintResponse response =
                 consultationService.updateChiefComplaint(
+                        consultationId,
+                        request,
+                        doctorId,
+                        role
+                );
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{consultationId}/assessment") // MR FRONTEND : you have to send the whole assessment each time even if the request is PUT !!!
+    public  ResponseEntity<ClinicalAssessmentResponse> updateClinicalAssessment(
+            @PathVariable   UUID    consultationId,
+            @RequestBody    ClinicalAssessmentRequest   request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        UUID doctorId = UUID.fromString(
+                jwt.getClaimAsString("userId")
+        );
+
+        Role role = Role.valueOf(
+                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
+        );
+
+        ClinicalAssessmentResponse  response =
+                consultationService.updateClinicalAssessment(
                         consultationId,
                         request,
                         doctorId,
@@ -94,6 +122,144 @@ public class ConsultationController {
         return ResponseEntity.ok(response);
     }
 
+
+    @PostMapping("/{consultationId}/diagnoses")
+    public ResponseEntity<CreateDiagnosisResponse> createDiagnosis(
+            @PathVariable   UUID    consultationId,
+            @Valid @RequestBody    CreateDiagnosisRequest  request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        UUID doctorId = UUID.fromString(
+                jwt.getClaimAsString("userId")
+        );
+
+        Role role = Role.valueOf(
+                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
+        );
+
+        CreateDiagnosisResponse   createDiagnosisResponse =
+                consultationService.createDiagnosis(
+                        consultationId,
+                        request,
+                        doctorId,
+                        role
+                );
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED) // 201
+                .body(createDiagnosisResponse);
+    }
+
+    @DeleteMapping("/{consultationId}/diagnoses/{diagnosisId}")
+    public ResponseEntity<Void> deleteDiagnosis(
+            @PathVariable UUID consultationId,
+            @PathVariable UUID diagnosisId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        UUID doctorId = UUID.fromString(
+                jwt.getClaimAsString("userId")
+        );
+
+        Role role = Role.valueOf(
+                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
+        );
+
+        consultationService.deleteDiagnosis(
+                consultationId,
+                diagnosisId,
+                doctorId,
+                role
+        );
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{consultationId}/diagnoses/{diagnosisId}")
+    public ResponseEntity<CreateDiagnosisResponse> updateDiagnosis(
+            @PathVariable UUID consultationId,
+            @PathVariable UUID diagnosisId,
+            @RequestBody UpdateDiagnosisRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        UUID doctorId =
+                UUID.fromString(jwt.getClaimAsString("userId"));
+
+        Role role = Role.valueOf(
+                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
+        );
+
+        return ResponseEntity.ok(
+                consultationService.updateDiagnosis(
+                        consultationId,
+                        diagnosisId,
+                        request,
+                        doctorId,
+                        role
+                )
+        );
+    }
+
+
+    @PostMapping("/{consultationId}/prescription")
+    public ResponseEntity<CreatePrescriptionResponse> createPrescription(
+            @PathVariable UUID consultationId,
+            @RequestBody CreatePrescriptionRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        UUID doctorId = UUID.fromString(
+                jwt.getClaimAsString("userId")
+        );
+
+        Role role = Role.valueOf(
+                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
+        );
+
+        CreatePrescriptionResponse response =
+                consultationService.createPrescription(
+                        consultationId,
+                        request,
+                        doctorId,
+                        role
+                );
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
+
+    @PostMapping("/{consultationId}/prescription/items")
+    public ResponseEntity<CreatePrescriptionItemResponse> createPrescriptionItem(
+            @PathVariable UUID consultationId,
+            @Valid @RequestBody CreatePrescriptionItemRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        UUID doctorId = UUID.fromString(
+                jwt.getClaimAsString("userId")
+        );
+
+        Role role = Role.valueOf(
+                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
+        );
+
+        CreatePrescriptionItemResponse response =
+                consultationService.createPrescriptionItem(
+                        consultationId,
+                        request,
+                        doctorId,
+                        role
+                );
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
+
+    
 }
 
 

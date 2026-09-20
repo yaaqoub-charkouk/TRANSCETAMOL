@@ -1,6 +1,6 @@
 import { CheckCircle2 } from "lucide-react";
-import type { ChatMessage } from "../ui/AiChatWidget";
-import AiChatWidget from "../ui/AiChatWidget";
+import type { ChatMessage } from "../features/AiChatWidget";
+import AiChatWidget from "../features/AiChatWidget";
 
 export default function AiAssistantSection() {
   const features = [

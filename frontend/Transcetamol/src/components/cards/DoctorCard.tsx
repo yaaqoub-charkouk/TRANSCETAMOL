@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import Button from "./Button";
 import { Star, BadgeCheck } from "lucide-react";
-import Avatar from "./Avatar";
+import Avatar from "../ui/Avatar";
+import Button from "../ui/Button";
 
 export interface DoctorCardProps {
   id: string;

@@ -1,6 +1,7 @@
 package transcetamol.medical.models;
 
 import lombok.Getter;
+import lombok.Setter;
 import transcetamol.medical.enums.PrescriptionItemType;
 import jakarta.persistence.*;
 
@@ -8,7 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-
+@Setter
 @Getter
 @Entity
 public class PrescriptionItem {

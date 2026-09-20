@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import type { DoctorSummary } from "../../types/index.ts";
-import DoctorCard from "../ui/DoctorCard.tsx";
+import DoctorCard from "../cards/DoctorCard.tsx";
 import { ArrowRight } from "lucide-react";
 
 // TODO: Fetch Doctors from backend when API is ready.

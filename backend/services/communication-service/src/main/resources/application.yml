@@ -1,26 +1,46 @@
 server:
-  port: 8084
+  port: ${COMMUNICATION_SERVICE_PORT:8084}
 
 spring:
   application:
     name: communication-service
-
   datasource:
-    url: jdbc:postgresql://localhost:5432/transcetamol
-    username: transcetamol
-    password: changeme_in_production
-    driver-class-name: org.postgresql.Driver
-
+    url: jdbc:postgresql://${COMMUNICATION_DB_HOST:localhost}:${COMMUNICATION_DB_PORT:5438}/${COMMUNICATION_DB_NAME:communication_db}
+    username: ${COMMUNICATION_DB_USER:transcetamol}
+    password: ${COMMUNICATION_DB_PASSWORD:changeme_in_production}
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: update
-    show-sql: false
-    properties:
-      hibernate:
-        format_sql: true
-        dialect: org.hibernate.dialect.PostgreSQLDialect
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${COMMUNICATION_JWT_ISSUER:http://keycloak:9090/realms/ft_transcetamol}
+          jwk-set-uri: ${COMMUNICATION_JWK_SET_URI:http://localhost:9090/realms/ft_transcetamol/protocol/openid-connect/certs}
 
-# WebSocket configuration
-  websockets:
-    websocket:
-      path: /ws
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  chat:
+    user-service-uri: ${USER_SERVICE_URI:http://localhost:8082}
+    # Proposed AI contract is documented in README.md; unset until agreed.
+    ai-endpoint: ${AI_CHAT_ENDPOINT:}
+    ai-service-token: ${AI_SERVICE_TOKEN:}
+    user-service-token: ${USER_SERVICE_TOKEN:}
+    allowed-origins: ${CHAT_ALLOWED_ORIGINS:http://localhost:5173}
+    connect-timeout: 2s
+    read-timeout: 10s
+
+# Spring's default STOMP failure logger includes complete frame headers/payloads,
+# which may contain bearer tokens or private chat content.
+logging:
+  level:
+    org.springframework.web.socket.messaging.StompSubProtocolHandler: "OFF"

@@ -8,10 +8,15 @@ spring:
         webmvc:
 
           routes:
+            - id: communication-service
+              uri: ${COMMUNICATION_SERVICE_URI:http://localhost:8084}
+              predicates:
+                - Path=/api/chat/**
+
             - id: file-service
               uri: ${FILE_SERVICE_URI}
               predicates:
-                - Path=/files/**
+                - Path=/api/files/**
 
             - id: registration-service
               uri: ${REGISTRATION_SERVICE_URI}
@@ -21,7 +26,12 @@ spring:
             - id: user-service
               uri: ${USER_SERVICE_URI}
               predicates:
-                - Path=/users/**
+                - Path=/api/users/**,/api/doctors/**,/api/patients/**,/api/specialties/**,/api/secretaries/**,/api/responsibles/**,/api/admins/**
+
+            - id: doctor-verification-service
+              uri: ${DOCTOR_VERIFICATION_SERVICE_URI:http://localhost:8083}
+              predicates:
+                - Path=/api/doctor-verifications/**
 
 
 

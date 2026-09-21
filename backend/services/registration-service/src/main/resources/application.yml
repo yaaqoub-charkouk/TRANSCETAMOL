@@ -9,11 +9,12 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://${KEYCLOAK_SERVICE_HOST}:${KEYCLOAK_SERVICE_PORT}/realms/ft_transcetamol
+          issuer-uri: http://${KEYCLOAK_SERVICE_EXTERNAL_HOST}:${KEYCLOAK_SERVICE_PORT}/realms/ft_transcetamol
+          jwk-set-uri: http://${KEYCLOAK_SERVICE_INTERNAL_HOST}:${KEYCLOAK_SERVICE_PORT}/realms/ft_transcetamol/protocol/openid-connect/certs
 
 keycloak:
   admin:
-    server-url: http://${KEYCLOAK_SERVICE_HOST}:${KEYCLOAK_SERVICE_PORT}
+    server-url: http://${KEYCLOAK_SERVICE_INTERNAL_HOST}:${KEYCLOAK_SERVICE_PORT}
     realm: ft_transcetamol
     client-Id: ${REGISTRATION_SERVICE_CLIENT_ID}
     client-secret: ${REGISTRATION_SERVICE_CLIENT_SECRET}

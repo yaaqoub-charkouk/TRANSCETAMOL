@@ -51,8 +51,8 @@ export interface Specialty {
   description: string;
   display_order: number;
   is_active: boolean;
-  icon_url: string;
-  doctors_count: number;
+  icon_url?: string;
+  doctors_count?: number;
 }
 
 export const ConsultationMode = {

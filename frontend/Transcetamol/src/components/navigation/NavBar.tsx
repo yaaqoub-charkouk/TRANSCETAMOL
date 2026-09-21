@@ -11,6 +11,7 @@ import type { NavSection } from "../../types/nav.ts";
 import { useCurrentUser } from "../../hooks/useUser.ts";
 import Button from "../ui/Button.tsx";
 import { useAuth } from "../../context/AuthContext.ts";
+import { useProfilePicture } from "../../hooks/useProfilePicture.ts";
 
 interface ProfileContent {
   id: string;
@@ -78,18 +79,22 @@ export default function NavBar({
 
   // Prefer dbUser for extra fields like profile_picture_id
   const user = dbUser || authUser;
-
   let placeHolder = "";
-  if (role === "PATIENT") {
-    placeHolder = "Search Doctor, Pharmacy, etc...";
-  } else if (role === "DOCTOR") {
-    placeHolder = "Search for patients, records, etc...";
-  } else if (role === "SECRETARY") {
-    placeHolder = "Search for patients, prescriptions, etc...";
-  } else if (role === "ADMIN") {
-    placeHolder = "Search for users, doctors, etc...";
+  switch (role) {
+    case "PATIENT":
+      placeHolder = "Search Doctor, Pharmacy, etc...";
+      break;
+    case "DOCTOR":
+      placeHolder = "Search for patients, records, etc...";
+      break;
+    case "SECRETARY":
+      placeHolder = "Search for patients, prescriptions, etc...";
+      break;
+    case "ADMIN":
+      placeHolder = "Search for users, doctors, etc...";
+      break;
   }
-  // const src = user?.profile_picture_id ? 
+  const { data: pictureSrc } = useProfilePicture(user?.profile_picture_id);
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white py-4">
@@ -114,7 +119,7 @@ export default function NavBar({
           {/* TODO: Replace this with the user's avatar */}
           <div className="relative hidden lg:flex lg:flex-col lg:items-center lg:gap-4">
             <Avatar
-              src={user?.profile_picture_id}
+              src={pictureSrc}
               firstName={user?.first_name || ""}
               lastName={user?.last_name || ""}
               className="h-10 w-10 cursor-pointer text-sm"
@@ -129,7 +134,7 @@ export default function NavBar({
                 <div className="absolute top-full right-0 z-50 mt-2 flex min-w-60 flex-col gap-4 rounded-xl border border-gray-100 bg-white p-4 shadow-lg">
                   <div className="flex items-center gap-4 border-b border-gray-100 pb-4">
                     <Avatar
-                      src={user?.profile_picture_id}
+                      src={pictureSrc}
                       firstName={user?.first_name || ""}
                       lastName={user?.last_name || ""}
                       className="h-20 w-20 text-sm"
@@ -198,7 +203,7 @@ export default function NavBar({
               <div className="mb-4 flex flex-col items-center justify-around gap-4">
                 <div className="flex w-full items-center gap-3">
                   <Avatar
-                    src={user?.profile_picture_id}
+                    src={pictureSrc}
                     firstName={user?.first_name || ""}
                     lastName={user?.last_name || ""}
                     className="h-10 w-10 cursor-pointer text-sm"

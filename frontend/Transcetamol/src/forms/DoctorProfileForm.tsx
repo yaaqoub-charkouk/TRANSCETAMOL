@@ -9,6 +9,7 @@ import { ConsultationMode } from "../types";
 import Input from "../components/ui/Input";
 import clsx from "clsx";
 import { secureFetch } from "../services/api";
+import { useSpecialties } from "../hooks/useSpecialties";
 
 interface DoctorProfileFormProps {
   id: string;
@@ -18,44 +19,24 @@ interface DoctorProfileFormProps {
   setIsSubmitting: (isSubmitting: boolean) => void;
 }
 
-// TODO: fetch the specialties
-const tempSpecialties = [
-  "Dentist",
-  "General Practitioner",
-  "Surgeon",
-  "Orthopedist",
-  "Dermatologist",
-  "Ophthalmologist",
-  "ENT",
-  "Cardiologist",
-  "Neurologist",
-  "Gynecologist",
-  "Pediatrician",
-  "Psychiatrist",
-  "Urologist",
-  "Anesthesiologist",
-  "Radiologist",
-  "Pathologist",
-];
-
 const DoctorProfileSchema = z.object({
-  specialty_id: z.enum(tempSpecialties, "Specialty is required"),
+  specialty_id: z.string().uuid("Please select a valid specialty"),
   office_address: z.string().min(5, "Address must be at least 5 characters"),
   license_number: z.string().min(1, "License number is required"),
   years_experience: z
     .number({ error: "Years of experience must be a number" })
-    .nonnegative("Years of experience must be 0 or more"), //TODO: discuss if 0 should be allowed
+    .nonnegative("Years of experience must be 0 or more"),
   consultation_mode: z.enum(Object.values(ConsultationMode)),
   biography: z.string().min(200, "Biography must be at least 200 characters"),
 });
 
 export type DoctorProfileInput = z.infer<typeof DoctorProfileSchema>;
 
-const SpecialtyOptions = tempSpecialties.map((specialty) => (
-  <option key={specialty} value={specialty}>
-    {specialty}
-  </option>
-));
+// const SpecialtyOptions = tempSpecialties.map((specialty) => (
+//   <option key={specialty} value={specialty}>
+//     {specialty}
+//   </option>
+// ));
 
 const ConsultationModeOptions = Object.values(ConsultationMode).map(
   (consultationMode) => (
@@ -84,13 +65,24 @@ export default function DoctorProfileForm({
     resolver: zodResolver(DoctorProfileSchema),
     defaultValues: { ...doctorData },
   });
-
-  // Save current values when the component unmounts (clicking the Back button)
+  // Save values when the component unmounts
   useEffect(() => {
     return () => {
       onSave?.(getValues());
     };
   }, [getValues, onSave]);
+
+  const {
+    data: specialties,
+    isLoading,
+    error: specialtiesError,
+  } = useSpecialties();
+
+  const SpecialtyOptions = specialties?.map((specialty) => (
+    <option key={specialty.id} value={specialty.id}>
+      {specialty.name}
+    </option>
+  ));
 
   const onSubmit = async (data: DoctorProfileInput) => {
     setIsSubmitting(true);
@@ -102,7 +94,6 @@ export default function DoctorProfileForm({
     };
 
     try {
-      // TODO: should it be doctors or just users
       await secureFetch("/user/users/doctors/me/complete-profile", {
         method: "PUT",
         body: JSON.stringify(finalPayLoad),
@@ -132,13 +123,26 @@ export default function DoctorProfileForm({
       )}
       <Select
         label="Specialty*"
+        disabled={isLoading || !!specialtiesError}
         {...register("specialty_id")}
         error={errors.specialty_id?.message}
       >
-        <option value="" disabled>
-          Select specialty
-        </option>
-        {SpecialtyOptions}
+        {isLoading ? (
+          <option value="" disabled>
+            Loading specialties...
+          </option>
+        ) : specialtiesError ? (
+          <option value="" disabled>
+            Error fetching specialties
+          </option>
+        ) : (
+          <>
+            <option value="" disabled>
+              Select specialty
+            </option>
+            {SpecialtyOptions}
+          </>
+        )}
       </Select>
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
         <Input

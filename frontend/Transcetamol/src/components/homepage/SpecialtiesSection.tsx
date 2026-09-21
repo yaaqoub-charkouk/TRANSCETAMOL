@@ -107,8 +107,8 @@ export default function SpecialtiesSection() {
               //   for mobile version
               className={index >= 2 ? "hidden lg:block" : ""}
               title={specialty.name}
-              description={specialty.doctors_count.toString()}
-              icon={specialty.icon_url}
+              description={specialty.doctors_count?.toString() || ""}
+              icon={specialty.icon_url || ""}
               href={`/specialties/${specialty.id}`}
             />
           ))

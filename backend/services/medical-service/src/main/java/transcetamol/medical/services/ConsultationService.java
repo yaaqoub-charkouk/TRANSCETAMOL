@@ -38,6 +38,8 @@ public class ConsultationService {
     private final DiagnosisRepository               diagnosisRepository;
     private final PrescriptionRepository            prescriptionRepository;
     private final PrescriptionItemRepository        prescriptionItemRepository;
+    private final DoctorNoteRepository              doctorNoteRepository;
+
 
     @Transactional
     public ConsultationDetailsResponse  getConsultationDetails(
@@ -211,7 +213,7 @@ public class ConsultationService {
 
         consultation.setStartedAt(now);
         consultation.setCreatedAt(now);
-
+        consultation.setUpdatedAt(now);
 
         Consultation savedConsultation =
                 consultationRepository.save(consultation);
@@ -528,6 +530,8 @@ public class ConsultationService {
             );
         }
 
+        LocalDateTime now = LocalDateTime.now();
+
         PrescriptionItem item = new PrescriptionItem();
 
         item.setPrescription(prescription);
@@ -542,10 +546,13 @@ public class ConsultationService {
         item.setQuantity(request.getQuantity());
         item.setInstructions(request.getInstructions());
         item.setPriority(request.getPriority());
-        item.setCreatedAt(LocalDateTime.now());
+        item.setCreatedAt(now);
 
         PrescriptionItem savedItem =
                 prescriptionItemRepository.save(item);
+
+        prescription.setUpdatedAt(now); // dirty checking : jpa will save it automatically
+//        prescriptionRepository.save(prescription);
 
         return new CreatePrescriptionItemResponse(
                 savedItem.getId(),
@@ -562,6 +569,273 @@ public class ConsultationService {
                 savedItem.getPriority(),
                 savedItem.getCreatedAt()
         );
+    }
+
+
+    @Transactional
+    public void deletePrescriptionItem(
+            UUID consultationId,
+            UUID itemId,
+            UUID doctorId,
+            Role role
+    ) {
+
+        Consultation consultation =
+                consultationRepository.findById(consultationId)
+                        .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        Prescription prescription =
+                prescriptionRepository.findByConsultation_Id(consultationId)
+                        .orElseThrow(PrescriptionNotFoundException::new);
+
+        if (prescription.getStatus() != PrescriptionStatus.DRAFT) {
+            throw new IllegalStateException(
+                    "Only draft prescriptions can be modified"
+            );
+        }
+
+        PrescriptionItem item =
+                prescriptionItemRepository.findByIdAndPrescription_Id(
+                        itemId,
+                        prescription.getId()
+                ).orElseThrow(PrescriptionItemNotFoundException::new);
+
+        prescriptionItemRepository.delete(item);
+
+        prescription.setUpdatedAt(LocalDateTime.now());
+    }
+
+
+    @Transactional
+    public UpdatePrescriptionItemResponse updatePrescriptionItem(
+            UUID consultationId,
+            UUID itemId,
+            UpdatePrescriptionItemRequest request,
+            UUID doctorId,
+            Role role
+    ) {
+
+        Consultation consultation =
+                consultationRepository.findById(consultationId)
+                        .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        Prescription prescription =
+                prescriptionRepository.findByConsultation_Id(consultationId)
+                        .orElseThrow(PrescriptionNotFoundException::new);
+
+        if (prescription.getStatus() != PrescriptionStatus.DRAFT) {
+            throw new IllegalStateException(
+                    "Only draft prescriptions can be modified"
+            );
+        }
+
+        PrescriptionItem item =
+                prescriptionItemRepository.findByIdAndPrescription_Id(
+                        itemId,
+                        prescription.getId()
+                ).orElseThrow(PrescriptionItemNotFoundException::new);
+
+        if (request.getType() != null)
+            item.setType(request.getType());
+
+        if (request.getLabel() != null)
+            item.setLabel(request.getLabel().trim());
+
+        if (request.getDetails() != null)
+            item.setDetails(request.getDetails());
+
+        if (request.getDosage() != null)
+            item.setDosage(request.getDosage());
+
+        if (request.getDosageUnit() != null)
+            item.setDosageUnit(request.getDosageUnit());
+
+        if (request.getFrequency() != null)
+            item.setFrequency(request.getFrequency());
+
+        if (request.getDuration() != null)
+            item.setDuration(request.getDuration());
+
+        if (request.getRoute() != null)
+            item.setRoute(request.getRoute());
+
+        if (request.getQuantity() != null)
+            item.setQuantity(request.getQuantity());
+
+        if (request.getInstructions() != null)
+            item.setInstructions(request.getInstructions());
+
+        if (request.getPriority() != null)
+            item.setPriority(request.getPriority());
+
+        PrescriptionItem savedItem =
+                prescriptionItemRepository.save(item);
+
+        prescription.setUpdatedAt(LocalDateTime.now());
+
+        // TODO: add validation depending on PrescriptionItemType.
+
+        return new UpdatePrescriptionItemResponse(
+                savedItem.getId(),
+                savedItem.getType(),
+                savedItem.getLabel(),
+                savedItem.getDetails(),
+                savedItem.getDosage(),
+                savedItem.getDosageUnit(),
+                savedItem.getFrequency(),
+                savedItem.getDuration(),
+                savedItem.getRoute(),
+                savedItem.getQuantity(),
+                savedItem.getInstructions(),
+                savedItem.getPriority(),
+                savedItem.getCreatedAt()
+        );
+    }
+
+
+    @Transactional
+    public CreatePrescriptionResponse finalizePrescription(
+            UUID consultationId,
+            UUID doctorId,
+            Role role
+    ) {
+
+        Consultation consultation =
+                consultationRepository.findById(consultationId)
+                        .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        Prescription prescription =
+                prescriptionRepository.findByConsultation_Id(consultationId)
+                        .orElseThrow(PrescriptionNotFoundException::new);
+
+        if (prescription.getStatus() != PrescriptionStatus.DRAFT) {
+            throw new IllegalStateException(
+                    "Only draft prescriptions can be finalized"
+            );
+        }
+
+        prescription.setStatus(PrescriptionStatus.FINAL);
+        prescription.setUpdatedAt(LocalDateTime.now());
+
+        Prescription savedPrescription =
+                prescriptionRepository.save(prescription);
+
+        // TODO: validate that the prescription contains at least one item.
+
+        return new CreatePrescriptionResponse(
+                savedPrescription.getId(),
+                savedPrescription.getStatus(),
+                savedPrescription.getGeneralInstructions(),
+                savedPrescription.getValidUntil(),
+                savedPrescription.getCreatedAt()
+        );
+    }
+
+
+
+    @Transactional
+    public DoctorNoteResponse updateDoctorNote(
+            UUID consultationId,
+            DoctorNoteRequest request,
+            UUID doctorId,
+            Role role
+    ) {
+
+        Consultation consultation =
+                consultationRepository.findById(consultationId)
+                        .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        LocalDateTime now = LocalDateTime.now();
+
+        DoctorNote note =
+                doctorNoteRepository.findByConsultation_Id(consultationId)
+                        .orElseGet(() -> {
+                            DoctorNote newNote = new DoctorNote();
+
+                            newNote.setConsultation(consultation);
+                            newNote.setCreatedAt(now);
+
+                            return newNote;
+                        });
+
+        note.setContent(request.getContent());
+        note.setUpdatedAt(now);
+
+        DoctorNote savedNote =
+                doctorNoteRepository.save(note);
+
+        return new DoctorNoteResponse(
+                savedNote.getId(),
+                savedNote.getContent(),
+                savedNote.getCreatedAt(),
+                savedNote.getUpdatedAt()
+        );
+    }
+
+
+    @Transactional
+    public void closeConsultation(
+            UUID consultationId,
+            UUID doctorId,
+            Role role
+    ) {
+
+        Consultation consultation =
+                consultationRepository.findById(consultationId)
+                        .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        if (consultation.getChiefComplaint() == null ||
+                consultation.getChiefComplaint().isBlank()) {
+            throw new IllegalStateException(
+                    "Chief complaint is required before closing consultation"
+            );
+        }
+
+        boolean assessmentExists =
+                clinicalAssessmentRepository
+                        .existsByConsultation_Id(consultationId);
+
+        if (!assessmentExists) {
+            throw new IllegalStateException(
+                    "Clinical assessment is required before closing consultation"
+            );
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+
+        consultation.setStatus(ConsultationStatus.CLOSED);
+        consultation.setClosedAt(now);
+        consultation.setUpdatedAt(now);
     }
 
 }

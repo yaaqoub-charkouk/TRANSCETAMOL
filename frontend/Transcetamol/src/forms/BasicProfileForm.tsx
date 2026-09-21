@@ -39,6 +39,10 @@ const UserProfileSchema = z.object({
       }
       return true;
     }, "You must be at least 18 years old"),
+  phone_number: z.string().refine((val) => {
+    const digits = val.replace(/\D/g, "");
+    return digits.length >= 7 && digits.length <= 15;
+  }, "Phone number must be between 7 and 15 digits"),
   address_line: z
     .string()
     .min(5, "Address line must be at least 5 characters long"),
@@ -51,10 +55,7 @@ const UserProfileSchema = z.object({
     PreferredLanguage.AR,
   ]),
   timezone: z.string(),
-  profile_picture_id: z
-    .instanceof(File)
-    .nullable()
-    .optional(),
+  profile_picture_id: z.instanceof(File).nullable().optional(),
 });
 
 export type UserProfileInput = z.infer<typeof UserProfileSchema>;
@@ -148,6 +149,12 @@ export default function BasicProfileForm({
           <option value={PreferredLanguage.AR}>Arabic</option>
         </Select>
       </div>
+      <Input
+        label="Phone Number*"
+        type="tel"
+        {...register("phone_number")}
+        error={errors.phone_number?.message}
+      />
       <Controller
         control={control}
         name="date_of_birth"

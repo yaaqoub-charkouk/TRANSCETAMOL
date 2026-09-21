@@ -89,6 +89,7 @@ export default function NavBar({
   } else if (role === "ADMIN") {
     placeHolder = "Search for users, doctors, etc...";
   }
+  // const src = user?.profile_picture_id ? 
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white py-4">

@@ -24,5 +24,9 @@ export async function secureFetch(endpoint: string, options: RequestInit = {}) {
   if (!response.ok) {
     throw new Error(`API Error: ${response.statusText}`);
   }
-  return response.json();
+
+  
+  // return response.json();
+  const body = await response.text();
+  return body ? JSON.parse(body) : undefined;
 }

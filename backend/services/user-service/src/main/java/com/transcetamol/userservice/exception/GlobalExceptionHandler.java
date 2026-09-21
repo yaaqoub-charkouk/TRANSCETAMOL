@@ -10,6 +10,7 @@ import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -60,6 +61,21 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error",
             "An unexpected error occurred. Please try again later.");
     }
+
+
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleNoResourceFound(
+            NoResourceFoundException ex) {
+        return buildErrorResponse(
+                HttpStatus.NOT_FOUND,
+                "Not found",
+                "The requested endpoint or resource does not exist."
+        );
+    }
+
+
+
 
     private ResponseEntity<Map<String, Object>> buildErrorResponse(
             HttpStatus status, String error, String message) {

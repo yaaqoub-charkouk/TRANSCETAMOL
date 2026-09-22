@@ -20,7 +20,6 @@ const countryOptions = Object.entries(countries)
   .sort((a, b) => a.name.localeCompare(b.name));
 
 const UserProfileSchema = z.object({
-  // phone_number: z.string().min(10, "Phone number must be at least 10 characters long"), // TODO: if we wont use it on the register form
   gender: z.enum([Gender.MALE, Gender.FEMALE], "Gender is required"),
   date_of_birth: z
     .string()

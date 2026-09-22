@@ -6,9 +6,9 @@ export const Gender = {
 export type Gender = (typeof Gender)[keyof typeof Gender];
 
 export const PreferredLanguage = {
-  EN: "ENGLISH",
-  FR: "FRENCH",
-  AR: "ARABIC",
+  EN: "EN",
+  FR: "FR",
+  AR: "AR",
 } as const;
 
 export type PreferredLanguage =

@@ -89,7 +89,7 @@ export default function PatientProfileForm({
         method: "PUT",
         body: JSON.stringify(finalPayLoad),
       });
-      navigate("/dashboard");
+      navigate(`/patient/dashboard`);
     } catch (error: unknown) {
       if (error instanceof Error) {
         setError(error.message);

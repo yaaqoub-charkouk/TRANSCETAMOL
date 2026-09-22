@@ -1,16 +1,23 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import logo from "../../assets/svg/logo.svg";
 import menuIcon from "../../assets/svg/menu.svg";
 import closeIcon from "../../assets/svg/close.svg";
 import Button from "../ui/Button.tsx";
 import { useAuth } from "../../context/AuthContext.ts";
+import { ROLES } from "../../types/index.ts";
 
 //TODO: maybe change the about from features to an about page.
 export default function PublicNavbar(): React.ReactElement {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const setFalse = () => setMobileMenuOpen(false);
-  const { isAuthenticated, login, logout, role } = useAuth();
+  const navigate = useNavigate();
+  const { isAuthenticated, isMockAuth, login, logout, role, setMockRole } = useAuth();
+
+  const switchMockRole = (nextRole: "PATIENT" | "DOCTOR") => {
+    setMockRole?.(nextRole);
+    navigate(`/${nextRole.toLowerCase()}/dashboard`);
+  };
   return (
     <header className="sticky top-0 z-50 w-full bg-white py-4">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-8">
@@ -68,6 +75,24 @@ export default function PublicNavbar(): React.ReactElement {
             </>
           ) : (
             <>
+              {isMockAuth && (
+                <div className="flex items-center gap-1 rounded-lg bg-gray-100 p-1 text-xs font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => switchMockRole(ROLES.PATIENT)}
+                    className={`rounded-md px-2 py-1 ${role === ROLES.PATIENT ? "bg-white text-primary shadow-sm" : "text-gray-500"}`}
+                  >
+                    Patient
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => switchMockRole(ROLES.DOCTOR)}
+                    className={`rounded-md px-2 py-1 ${role === ROLES.DOCTOR ? "bg-white text-primary shadow-sm" : "text-gray-500"}`}
+                  >
+                    Doctor
+                  </button>
+                </div>
+              )}
               {role && (
                 <Link to={`/${role.toLowerCase()}/dashboard`}>
                   <Button variant="primary" size="sm">
@@ -186,6 +211,16 @@ export default function PublicNavbar(): React.ReactElement {
                     </>
                   ) : (
                     <>
+                      {isMockAuth && (
+                        <div className="flex gap-2 py-2">
+                          <Button variant="secondary" className="flex-1" onClick={() => switchMockRole(ROLES.PATIENT)}>
+                            Patient view
+                          </Button>
+                          <Button variant="secondary" className="flex-1" onClick={() => switchMockRole(ROLES.DOCTOR)}>
+                            Doctor view
+                          </Button>
+                        </div>
+                      )}
                       {role && (
                         <Link
                           to={`/${role.toLowerCase()}/dashboard`}

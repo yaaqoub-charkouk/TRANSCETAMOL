@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
 import logo from "../../assets/svg/logo.svg";
 import menuIcon from "../../assets/svg/menu.svg";
 import closeIcon from "../../assets/svg/close.svg";
@@ -11,6 +11,7 @@ import type { NavSection } from "../../types/nav.ts";
 import { useCurrentUser } from "../../hooks/useUser.ts";
 import Button from "../ui/Button.tsx";
 import { useAuth } from "../../context/AuthContext.ts";
+import { ROLES } from "../../types/index.ts";
 import { useProfilePicture } from "../../hooks/useProfilePicture.ts";
 
 interface ProfileContent {
@@ -74,8 +75,14 @@ export default function NavBar({
   const setFalse = () => setMobileMenuOpen(false);
   const [profileOpen, setProfileOpen] = useState<boolean>(false);
   const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
-  const { user: authUser, logout } = useAuth();
-  const { data: dbUser } = useCurrentUser();
+  const navigate = useNavigate();
+  const { user: authUser, isMockAuth, logout, role: authRole, setMockRole } = useAuth();
+  const { data: dbUser } = useCurrentUser({ enabled: !isMockAuth });
+
+  const switchMockRole = (nextRole: "PATIENT" | "DOCTOR") => {
+    setMockRole?.(nextRole);
+    navigate(`/${nextRole.toLowerCase()}/dashboard`);
+  };
 
   // Prefer dbUser for extra fields like profile_picture_id
   const user = dbUser || authUser;
@@ -116,6 +123,24 @@ export default function NavBar({
         </nav>
         <div className="hidden lg:flex lg:flex-1 lg:items-center lg:justify-end lg:gap-4">
           <BellIcon className="text-ink h-5 w-5" />
+          {isMockAuth && (
+            <div className="flex items-center gap-1 rounded-lg bg-gray-100 p-1 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => switchMockRole(ROLES.PATIENT)}
+                className={`rounded-md px-2 py-1 ${authRole === ROLES.PATIENT ? "bg-white text-primary shadow-sm" : "text-gray-500"}`}
+              >
+                Patient
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMockRole(ROLES.DOCTOR)}
+                className={`rounded-md px-2 py-1 ${authRole === ROLES.DOCTOR ? "bg-white text-primary shadow-sm" : "text-gray-500"}`}
+              >
+                Doctor
+              </button>
+            </div>
+          )}
           {/* TODO: Replace this with the user's avatar */}
           <div className="relative hidden lg:flex lg:flex-col lg:items-center lg:gap-4">
             <Avatar
@@ -201,6 +226,16 @@ export default function NavBar({
             </div>
             <div className="mt-6 flow-root">
               <div className="mb-4 flex flex-col items-center justify-around gap-4">
+                {isMockAuth && (
+                  <div className="flex w-full gap-2">
+                    <Button variant="secondary" className="flex-1" onClick={() => switchMockRole(ROLES.PATIENT)}>
+                      Patient view
+                    </Button>
+                    <Button variant="secondary" className="flex-1" onClick={() => switchMockRole(ROLES.DOCTOR)}>
+                      Doctor view
+                    </Button>
+                  </div>
+                )}
                 <div className="flex w-full items-center gap-3">
                   <Avatar
                     src={pictureSrc}

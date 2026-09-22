@@ -22,13 +22,13 @@ export default function ProtectedRoute({
   allowedRoles,
   requireProfileCompleted = true,
 }: ProtectedRouteProps) {
-  const { isAuthenticated, login, role } = useAuth();
+  const { isAuthenticated, isMockAuth, login, role } = useAuth();
   const {
     data: user,
     isLoading,
     isError,
   } = useCurrentUser({
-    enabled: isAuthenticated && requireProfileCompleted,
+    enabled: isAuthenticated && requireProfileCompleted && !isMockAuth,
   });
 
   useEffect(() => {

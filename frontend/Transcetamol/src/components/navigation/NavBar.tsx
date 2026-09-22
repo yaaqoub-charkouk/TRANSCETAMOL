@@ -67,7 +67,7 @@ export default function NavBar({
   hideSearchBar = false,
 }: {
   role: Role | null;
-  sections?: NavSection[];
+  sections?: NavSection[] | undefined;
   hideSearchBar?: boolean;
 }): React.ReactElement {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

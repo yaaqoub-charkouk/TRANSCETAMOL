@@ -23,6 +23,7 @@ services:
       USER_SERVICE_URI: "http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}"
       DOCTOR_VERIFICATION_SERVICE_URI: "http://${DOCTOR_VERIFICATION_SERVICE_HOST}:${DOCTOR_VERIFICATION_SERVICE_PORT}"
       ADMINISTRATION_SERVICE_URI: "http://${ADMINISTRATION_SERVICE_HOST}:${ADMINISTRATION_SERVICE_PORT}"
+      COMMUNICATION_SERVICE_URI: "http://communication-service:8084"
 
   # Front
   frontend:
@@ -209,6 +210,56 @@ services:
       timeout: 5s
       retries: 5
 
+  # Chat owns its database; user relationships and AI remain external REST dependencies.
+  communication-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_PATH: backend/services/communication-service
+        SERVICE_PORT: "8084"
+    container_name: transcetamol-communication-service
+    ports:
+      - "${COMMUNICATION_SERVICE_PORT:-8084}:8084"
+    environment:
+      COMMUNICATION_SERVICE_PORT: 8084
+      COMMUNICATION_DB_HOST: communication-db
+      COMMUNICATION_DB_PORT: 5432
+      COMMUNICATION_DB_NAME: ${COMMUNICATION_DB_NAME:-communication_db}
+      COMMUNICATION_DB_USER: ${COMMUNICATION_DB_USER:-transcetamol}
+      COMMUNICATION_DB_PASSWORD: ${COMMUNICATION_DB_PASSWORD:-changeme_in_production}
+      USER_SERVICE_URI: http://user-service:8082
+      USER_SERVICE_TOKEN: ${USER_SERVICE_TOKEN:-}
+      COMMUNICATION_JWT_ISSUER: ${COMMUNICATION_JWT_ISSUER:-http://keycloak:9090/realms/ft_transcetamol}
+      COMMUNICATION_JWK_SET_URI: ${COMMUNICATION_JWK_SET_URI:-http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/certs}
+      CHAT_ALLOWED_ORIGINS: ${CHAT_ALLOWED_ORIGINS:-http://localhost:5173}
+      AI_CHAT_ENDPOINT: ${AI_CHAT_ENDPOINT:-}
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
+    depends_on:
+      communication-db:
+        condition: service_healthy
+    networks:
+      - transcetamol
+
+  communication-db:
+    image: postgres:16-alpine
+    container_name: transcetamol-communication-db
+    environment:
+      POSTGRES_DB: ${COMMUNICATION_DB_NAME:-communication_db}
+      POSTGRES_USER: ${COMMUNICATION_DB_USER:-transcetamol}
+      POSTGRES_PASSWORD: ${COMMUNICATION_DB_PASSWORD:-changeme_in_production}
+    ports:
+      - "${COMMUNICATION_DB_PORT:-5438}:5432"
+    volumes:
+      - communication-db-data:/var/lib/postgresql/data
+    networks:
+      - transcetamol
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   # admin service — NOT IMPLEMENTED YET (scaffold only). Uncomment when built.
   # administration-service:
   #   build:
@@ -244,7 +295,8 @@ services:
     environment:
       REGISTRATION_SERVICE_CLIENT_ID: ${REGISTRATION_SERVICE_CLIENT_ID}
       REGISTRATION_SERVICE_CLIENT_SECRET: ${REGISTRATION_SERVICE_CLIENT_SECRET}
-      KEYCLOAK_SERVICE_HOST: ${KEYCLOAK_SERVICE_HOST}
+      KEYCLOAK_SERVICE_EXTERNAL_HOST: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
+      KEYCLOAK_SERVICE_INTERNAL_HOST: ${KEYCLOAK_SERVICE_INTERNAL_HOST}
       KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
       REGISTRATION_SERVICE_PORT: ${REGISTRATION_SERVICE_PORT}
 
@@ -311,7 +363,7 @@ services:
       KC_DB_USERNAME: ${KC_DB_USERNAME}
       KC_DB_PASSWORD: ${KC_DB_PASSWORD}
       KC_HTTP_PORT: ${KEYCLOAK_SERVICE_PORT}
-      KC_HOSTNAME: ${KEYCLOAK_SERVICE_HOST} # i had added (127.0.0.1   keycloak) to hosts file to test keycloak
+      KC_HOSTNAME: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
       # KC_HOSTNAME_STRICT: "false"
       # KC_HTTP_ENABLED=true intil i remove the start-dev
       SMTP_HOST: ${SMTP_HOST}
@@ -348,6 +400,7 @@ volumes:
   file-db-data:
   user-db-data:
   doctor-verification-db-data:
+  communication-db-data:
 
 networks:
   transcetamol:

@@ -11,7 +11,7 @@ spring:
             - id: file-service
               uri: ${FILE_SERVICE_URI}
               predicates:
-                - Path=/api/files/**
+                - Path=/files/**
 
             - id: registration-service
               uri: ${REGISTRATION_SERVICE_URI}
@@ -21,12 +21,7 @@ spring:
             - id: user-service
               uri: ${USER_SERVICE_URI}
               predicates:
-                - Path=/api/user/**
-
-            - id: doctor-verification-service
-              uri: ${DOCTOR_VERIFICATION_SERVICE_URI}
-              predicates:
-                - Path=/api/doctor-verification/**
+                - Path=/users/**
 
 
 

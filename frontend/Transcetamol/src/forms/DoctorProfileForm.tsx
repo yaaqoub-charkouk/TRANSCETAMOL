@@ -94,7 +94,8 @@ export default function DoctorProfileForm({
     };
 
     try {
-      await secureFetch("/user/users/doctors/me/complete-profile", {
+      // TODO: should it be doctors or just users
+      await secureFetch("/user/doctors/me/complete-profile", {
         method: "PUT",
         body: JSON.stringify(finalPayLoad),
       });

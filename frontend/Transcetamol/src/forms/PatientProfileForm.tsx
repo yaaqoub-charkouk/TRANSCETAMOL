@@ -85,7 +85,7 @@ export default function PatientProfileForm({
 
     try {
       // TODO: should it be patients or just users
-      await secureFetch("/user/users/patients/me/complete-profile", {
+      await secureFetch("/user/patients/me/complete-profile", {
         method: "PUT",
         body: JSON.stringify(finalPayLoad),
       });

@@ -41,7 +41,7 @@ export default function DoctorSection() {
         imageUrl: "",
         rating: 5.0,
         reviewsCount: 312,
-        consultationMode: "IN_PERSON",
+        consultationMode: "INPERSON",
       },
       {
         id: "d4",

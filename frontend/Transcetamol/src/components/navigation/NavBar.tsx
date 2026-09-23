@@ -20,8 +20,8 @@ interface ProfileContent {
   url: string;
 }
 const profileContent: ProfileContent[] = [
-  { id: "Profile", label: "Profile", url: "" },
-  { id: "Settings", label: "Settings", url: "" },
+  { id: "Profile", label: "Profile", url: "/profile" },
+  { id: "Settings", label: "Settings", url: "/settings" },
 ];
 
 function ProfileMenuLinks({
@@ -76,7 +76,13 @@ export default function NavBar({
   const [profileOpen, setProfileOpen] = useState<boolean>(false);
   const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
   const navigate = useNavigate();
-  const { user: authUser, isMockAuth, logout, role: authRole, setMockRole } = useAuth();
+  const {
+    user: authUser,
+    isMockAuth,
+    logout,
+    role: authRole,
+    setMockRole,
+  } = useAuth();
   const { data: dbUser } = useCurrentUser({ enabled: !isMockAuth });
 
   const switchMockRole = (nextRole: "PATIENT" | "DOCTOR") => {
@@ -128,14 +134,14 @@ export default function NavBar({
               <button
                 type="button"
                 onClick={() => switchMockRole(ROLES.PATIENT)}
-                className={`rounded-md px-2 py-1 ${authRole === ROLES.PATIENT ? "bg-white text-primary shadow-sm" : "text-gray-500"}`}
+                className={`rounded-md px-2 py-1 ${authRole === ROLES.PATIENT ? "text-primary bg-white shadow-sm" : "text-gray-500"}`}
               >
                 Patient
               </button>
               <button
                 type="button"
                 onClick={() => switchMockRole(ROLES.DOCTOR)}
-                className={`rounded-md px-2 py-1 ${authRole === ROLES.DOCTOR ? "bg-white text-primary shadow-sm" : "text-gray-500"}`}
+                className={`rounded-md px-2 py-1 ${authRole === ROLES.DOCTOR ? "text-primary bg-white shadow-sm" : "text-gray-500"}`}
               >
                 Doctor
               </button>
@@ -145,8 +151,8 @@ export default function NavBar({
           <div className="relative hidden lg:flex lg:flex-col lg:items-center lg:gap-4">
             <Avatar
               src={pictureSrc}
-              firstName={user?.firstname || ""}
-              lastName={user?.lastname || ""}
+              firstName={user?.firstName || ""}
+              lastName={user?.lastName || ""}
               className="h-10 w-10 cursor-pointer text-sm"
               onClick={() => setProfileOpen(!profileOpen)}
             />
@@ -160,13 +166,13 @@ export default function NavBar({
                   <div className="flex items-center gap-4 border-b border-gray-100 pb-4">
                     <Avatar
                       src={pictureSrc}
-                      firstName={user?.firstname || ""}
-                      lastName={user?.lastname || ""}
+                      firstName={user?.firstName || ""}
+                      lastName={user?.lastName || ""}
                       className="h-20 w-20 text-sm"
                     />
                     <div className="flex flex-col">
                       <h4 className="text-ink font-heading text-lg font-bold">
-                        {user?.firstname} {user?.lastname}
+                        {user?.firstName} {user?.lastName}
                       </h4>
                       <span className="text-xs text-gray-500 capitalize">
                         {role}
@@ -228,10 +234,18 @@ export default function NavBar({
               <div className="mb-4 flex flex-col items-center justify-around gap-4">
                 {isMockAuth && (
                   <div className="flex w-full gap-2">
-                    <Button variant="secondary" className="flex-1" onClick={() => switchMockRole(ROLES.PATIENT)}>
+                    <Button
+                      variant="secondary"
+                      className="flex-1"
+                      onClick={() => switchMockRole(ROLES.PATIENT)}
+                    >
                       Patient view
                     </Button>
-                    <Button variant="secondary" className="flex-1" onClick={() => switchMockRole(ROLES.DOCTOR)}>
+                    <Button
+                      variant="secondary"
+                      className="flex-1"
+                      onClick={() => switchMockRole(ROLES.DOCTOR)}
+                    >
                       Doctor view
                     </Button>
                   </div>
@@ -239,8 +253,8 @@ export default function NavBar({
                 <div className="flex w-full items-center gap-3">
                   <Avatar
                     src={pictureSrc}
-                    firstName={user?.firstname || ""}
-                    lastName={user?.lastname || ""}
+                    firstName={user?.firstName || ""}
+                    lastName={user?.lastName || ""}
                     className="h-10 w-10 cursor-pointer text-sm"
                     onClick={() => setMobileProfileOpen(!mobileProfileOpen)}
                   />
@@ -249,7 +263,7 @@ export default function NavBar({
                     onClick={() => setMobileProfileOpen(!mobileProfileOpen)}
                   >
                     <span className="text-ink text-sm font-bold">
-                      {user?.firstname} {user?.lastname}
+                      {user?.firstName} {user?.lastName}
                     </span>
                     <span className="text-xs text-gray-500 capitalize">
                       {role}

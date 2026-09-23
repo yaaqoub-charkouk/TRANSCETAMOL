@@ -20,9 +20,8 @@ const countryOptions = Object.entries(countries)
   .sort((a, b) => a.name.localeCompare(b.name));
 
 const UserProfileSchema = z.object({
-  // phone_number: z.string().min(10, "Phone number must be at least 10 characters long"), // TODO: if we wont use it on the register form
   gender: z.enum([Gender.MALE, Gender.FEMALE], "Gender is required"),
-  date_of_birth: z
+  dateOfBirth: z
     .string()
     .refine((val) => !isNaN(Date.parse(val)), "Invalid date of birth")
     .refine((val) => {
@@ -39,23 +38,23 @@ const UserProfileSchema = z.object({
       }
       return true;
     }, "You must be at least 18 years old"),
-  phone_number: z.string().refine((val) => {
+  phoneNumber: z.string().refine((val) => {
     const digits = val.replace(/\D/g, "");
     return digits.length >= 7 && digits.length <= 15;
   }, "Phone number must be between 7 and 15 digits"),
-  address_line: z
+  addressLine: z
     .string()
     .min(5, "Address line must be at least 5 characters long"),
   city: z.string().min(2, "City must be at least 2 characters long"),
-  postal_code: z.string().min(3, "Postal code is required"),
+  postalCode: z.string().min(3, "Postal code is required"),
   country: z.string().min(2, "Country is required"),
-  preferred_language: z.enum([
+  preferredLanguage: z.enum([
     PreferredLanguage.EN,
     PreferredLanguage.FR,
     PreferredLanguage.AR,
   ]),
   timezone: z.string(),
-  profile_picture_id: z.instanceof(File).nullable().optional(),
+  profilePicture: z.instanceof(File).nullable().optional(),
 });
 
 export type UserProfileInput = z.infer<typeof UserProfileSchema>;
@@ -80,7 +79,7 @@ export default function BasicProfileForm({
     defaultValues: {
       ...basicData,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      preferred_language: PreferredLanguage.EN,
+      preferredLanguage: PreferredLanguage.EN,
     },
   });
   // const onSubmit = async (data: UserProfileInput) => {
@@ -126,7 +125,7 @@ export default function BasicProfileForm({
         </label>
         <AvatarUpload
           className="border-border h-24 w-24 cursor-pointer border hover:bg-gray-50"
-          onChange={(file) => setValue("profile_picture_id", file)}
+          onChange={(file) => setValue("profilePicture", file)}
         />
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -141,7 +140,7 @@ export default function BasicProfileForm({
         </Select>
         <Select
           label="Preferred Language"
-          {...register("preferred_language")}
+          {...register("preferredLanguage")}
           defaultValue={PreferredLanguage.EN}
         >
           <option value={PreferredLanguage.EN}>English</option>
@@ -152,19 +151,19 @@ export default function BasicProfileForm({
       <Input
         label="Phone Number*"
         type="tel"
-        {...register("phone_number")}
-        error={errors.phone_number?.message}
+        {...register("phoneNumber")}
+        error={errors.phoneNumber?.message}
       />
       <Controller
         control={control}
-        name="date_of_birth"
+        name="dateOfBirth"
         render={({ field }) => (
           <DatePicker
             label="Date of Birth*"
             value={field.value}
             onChange={field.onChange}
             onBlur={field.onBlur}
-            error={errors.date_of_birth?.message}
+            error={errors.dateOfBirth?.message}
             toDate={new Date()}
           />
         )}
@@ -172,8 +171,8 @@ export default function BasicProfileForm({
       <Input
         label="Address*"
         type="text"
-        {...register("address_line")}
-        error={errors.address_line?.message}
+        {...register("addressLine")}
+        error={errors.addressLine?.message}
       />
       <div className="grid grid-cols-3 gap-3">
         <Input
@@ -185,8 +184,8 @@ export default function BasicProfileForm({
         <Input
           label="Postal Code*"
           type="text"
-          {...register("postal_code")}
-          error={errors.postal_code?.message}
+          {...register("postalCode")}
+          error={errors.postalCode?.message}
         />
         <Select
           label="Country*"

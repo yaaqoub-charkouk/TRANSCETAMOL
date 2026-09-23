@@ -8,12 +8,16 @@ export async function secureFetch(endpoint: string, options: RequestInit = {}) {
     keycloak.logout();
     throw new Error("Authentication failed", { cause: err });
   }
-  const headers = {
+  const headers: HeadersInit = {
     ...options.headers,
-    "Content-Type": "application/json",
     Authorization: `Bearer ${keycloak.token}`,
     "X-User-Id": keycloak.tokenParsed?.sub || "",
   };
+
+  if (!(options.body instanceof FormData)) {
+    (headers as Record<string, string>)["Content-Type"] = "application/json";
+  }
+
   const response = await fetch(
     `${import.meta.env.VITE_API_GATEWAY_URL}/api${endpoint}`,
     {

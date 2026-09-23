@@ -25,34 +25,34 @@ export type RegistrationStatus =
 export interface User {
   id: string | undefined;
   username: string;
-  first_name: string;
-  last_name: string;
+  firstname: string;
+  lastname: string;
   email: string;
-  phone_number?: string;
+  phoneNumber?: string;
   gender?: Gender;
-  date_of_birth?: Date;
-  address_line?: string;
+  dateOfBirth?: Date;
+  addressLine?: string;
   city?: string;
-  postal_code?: string;
+  postalCode?: string;
   country?: string;
-  preferred_language?: PreferredLanguage;
+  preferredLanguage?: PreferredLanguage;
   timezone?: string;
-  profile_picture_id?: string;
-  created_at?: EpochTimeStamp;
-  updated_at?: EpochTimeStamp;
-  registration_status?: RegistrationStatus;
-  email_verified?: boolean;
-  phone_verified?: boolean;
-  profile_completed?: boolean;
+  profilePictureId?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  registrationStatus?: RegistrationStatus;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
+  profileCompleted?: boolean;
 }
 export interface Specialty {
   id: string;
   name: string;
   description: string;
-  display_order: number;
-  is_active: boolean;
-  icon_url?: string;
-  doctors_count?: number;
+  displayOrder: number;
+  isActive: boolean;
+  iconUrl?: string;
+  doctorsCount?: number;
 }
 
 export const ConsultationMode = {
@@ -66,36 +66,50 @@ export type ConsultationMode =
 
 export interface DoctorSummary {
   id: string;
-  first_name: string;
-  last_name: string;
-  specialty_name: string;
-  consultation_mode: ConsultationMode;
-  image_url: string;
+  firstName: string;
+  lastName: string;
+  specialtyName: string;
+  consultationMode: ConsultationMode;
+  imageUrl: string;
   rating: number;
-  reviews_count: number;
+  reviewsCount: number;
 }
 export interface Doctor extends User {
-  specialty_id: string;
-  license_number: string;
-  years_experience: number;
+  specialtyId: string;
+  licenseNumber: string;
+  yearsExperience: number;
   biography: string;
-  office_address: string;
-  consultation_mode: ConsultationMode;
+  officeAddress: string;
+  consultationMode: ConsultationMode;
 }
 
 export const BloodType = {
-  A_POSITIVE: "A+",
-  A_NEGATIVE: "A-",
-  B_POSITIVE: "B+",
-  B_NEGATIVE: "B-",
-  AB_POSITIVE: "AB+",
-  AB_NEGATIVE: "AB-",
-  O_POSITIVE: "O+",
-  O_NEGATIVE: "O-",
+  APOSITIVE: "APOSITIVE",
+  ANEGATIVE: "ANEGATIVE",
+  BPOSITIVE: "BPOSITIVE",
+  BNEGATIVE: "BNEGATIVE",
+  ABPOSITIVE: "ABPOSITIVE",
+  ABNEGATIVE: "ABNEGATIVE",
+  OPOSITIVE: "OPOSITIVE",
+  ONEGATIVE: "ONEGATIVE",
   UNKNOWN: "UNKNOWN",
 } as const;
 
 export type BloodType = (typeof BloodType)[keyof typeof BloodType];
+
+export const BloodTypeLabels: Record<BloodType, string> = {
+  [BloodType.APOSITIVE]: "A+",
+  [BloodType.ANEGATIVE]: "A-",
+  [BloodType.BPOSITIVE]: "B+",
+  [BloodType.BNEGATIVE]: "B-",
+  [BloodType.ABPOSITIVE]: "AB+",
+  [BloodType.ABNEGATIVE]: "AB-",
+  [BloodType.OPOSITIVE]: "O+",
+  [BloodType.ONEGATIVE]: "O-",
+  [BloodType.UNKNOWN]: "Unknown",
+};
+
+
 
 export const ResponsibleRelationship = {
   FATHER: "FATHER",
@@ -109,11 +123,10 @@ export const ResponsibleRelationship = {
 export type ResponsibleRelationship =
   (typeof ResponsibleRelationship)[keyof typeof ResponsibleRelationship];
 export interface Patient extends User {
-  // id: string;
-  blood_type: BloodType;
-  emergency_contact_name: string;
-  emergency_contact_phone: string;
-  emergency_contact_relationship: ResponsibleRelationship;
+  bloodType: BloodType;
+  emergencyContactName: string;
+  emergencyContactPhone: string;
+  emergencyContactRelationship: ResponsibleRelationship;
 }
 
 export const ROLES = {

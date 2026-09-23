@@ -11,10 +11,10 @@ const mockRoleKey = "transcetamol.mock-role";
 const mockUser: User = {
   id: "mock-user-id",
   username: "demo.patient",
-  first_name: "Demo",
-  last_name: "User",
+  firstname: "Demo",
+  lastname: "User",
   email: "demo@transcetamol.test",
-  profile_completed: true,
+  profileCompleted: true,
 };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -45,8 +45,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser({
             id: keycloak.tokenParsed.sub,
             email: keycloak.tokenParsed.email,
-            first_name: keycloak.tokenParsed.given_name,
-            last_name: keycloak.tokenParsed.family_name,
+            firstname: keycloak.tokenParsed.given_name,
+            lastname: keycloak.tokenParsed.family_name,
             username: keycloak.tokenParsed.preferred_username,
           });
         }

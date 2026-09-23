@@ -101,7 +101,7 @@ export default function NavBar({
       placeHolder = "Search for users, doctors, etc...";
       break;
   }
-  const { data: pictureSrc } = useProfilePicture(user?.profile_picture_id);
+  const { data: pictureSrc } = useProfilePicture(user?.profilePictureId);
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white py-4">
@@ -145,8 +145,8 @@ export default function NavBar({
           <div className="relative hidden lg:flex lg:flex-col lg:items-center lg:gap-4">
             <Avatar
               src={pictureSrc}
-              firstName={user?.first_name || ""}
-              lastName={user?.last_name || ""}
+              firstName={user?.firstname || ""}
+              lastName={user?.lastname || ""}
               className="h-10 w-10 cursor-pointer text-sm"
               onClick={() => setProfileOpen(!profileOpen)}
             />
@@ -160,13 +160,13 @@ export default function NavBar({
                   <div className="flex items-center gap-4 border-b border-gray-100 pb-4">
                     <Avatar
                       src={pictureSrc}
-                      firstName={user?.first_name || ""}
-                      lastName={user?.last_name || ""}
+                      firstName={user?.firstname || ""}
+                      lastName={user?.lastname || ""}
                       className="h-20 w-20 text-sm"
                     />
                     <div className="flex flex-col">
                       <h4 className="text-ink font-heading text-lg font-bold">
-                        {user?.first_name} {user?.last_name}
+                        {user?.firstname} {user?.lastname}
                       </h4>
                       <span className="text-xs text-gray-500 capitalize">
                         {role}
@@ -239,8 +239,8 @@ export default function NavBar({
                 <div className="flex w-full items-center gap-3">
                   <Avatar
                     src={pictureSrc}
-                    firstName={user?.first_name || ""}
-                    lastName={user?.last_name || ""}
+                    firstName={user?.firstname || ""}
+                    lastName={user?.lastname || ""}
                     className="h-10 w-10 cursor-pointer text-sm"
                     onClick={() => setMobileProfileOpen(!mobileProfileOpen)}
                   />
@@ -249,7 +249,7 @@ export default function NavBar({
                     onClick={() => setMobileProfileOpen(!mobileProfileOpen)}
                   >
                     <span className="text-ink text-sm font-bold">
-                      {user?.first_name} {user?.last_name}
+                      {user?.firstname} {user?.lastname}
                     </span>
                     <span className="text-xs text-gray-500 capitalize">
                       {role}

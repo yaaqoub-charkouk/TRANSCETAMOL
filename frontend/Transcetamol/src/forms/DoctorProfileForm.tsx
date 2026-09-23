@@ -10,6 +10,7 @@ import Input from "../components/ui/Input";
 import clsx from "clsx";
 import { secureFetch } from "../services/api";
 import { useSpecialties } from "../hooks/useSpecialties";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface DoctorProfileFormProps {
   id: string;
@@ -20,13 +21,13 @@ interface DoctorProfileFormProps {
 }
 
 const DoctorProfileSchema = z.object({
-  specialty_id: z.string().uuid("Please select a valid specialty"),
-  office_address: z.string().min(5, "Address must be at least 5 characters"),
-  license_number: z.string().min(1, "License number is required"),
-  years_experience: z
+  specialtyId: z.string().uuid("Please select a valid specialty"),
+  officeAddress: z.string().min(5, "Address must be at least 5 characters"),
+  licenseNumber: z.string().min(1, "License number is required"),
+  yearsExperience: z
     .number({ error: "Years of experience must be a number" })
     .nonnegative("Years of experience must be 0 or more"),
-  consultation_mode: z.enum(Object.values(ConsultationMode)),
+  consultationMode: z.enum(Object.values(ConsultationMode)),
   biography: z.string().min(200, "Biography must be at least 200 characters"),
 });
 
@@ -55,6 +56,7 @@ export default function DoctorProfileForm({
   setIsSubmitting,
 }: DoctorProfileFormProps) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const {
     register,
@@ -88,8 +90,27 @@ export default function DoctorProfileForm({
     setIsSubmitting(true);
     setError(null);
 
+    const { profilePicture, ...restBasicData } = basicData;
+
+    let profilePictureId: string | null = null;
+    try {
+      if (profilePicture) {
+        const formData = new FormData();
+        formData.append("file", profilePicture);
+
+        const uploadResponse = await secureFetch("/files/upload", {
+          method: "POST",
+          body: formData,
+        });
+        profilePictureId = uploadResponse.id;
+      }
+    } catch (error) {
+      console.log("Error uploading profile picture: ", error);
+    }
+
     const finalPayLoad = {
-      ...basicData,
+      ...restBasicData,
+      profilePictureId: profilePictureId,
       ...data,
     };
 
@@ -99,6 +120,7 @@ export default function DoctorProfileForm({
         method: "PUT",
         body: JSON.stringify(finalPayLoad),
       });
+      await queryClient.invalidateQueries({ queryKey: ["currentUser"] });
       navigate("/doctor/dashboard");
     } catch (error: unknown) {
       if (error instanceof Error) {
@@ -125,8 +147,8 @@ export default function DoctorProfileForm({
       <Select
         label="Specialty*"
         disabled={isLoading || !!specialtiesError}
-        {...register("specialty_id")}
-        error={errors.specialty_id?.message}
+        {...register("specialtyId")}
+        error={errors.specialtyId?.message}
       >
         {isLoading ? (
           <option value="" disabled>
@@ -149,27 +171,27 @@ export default function DoctorProfileForm({
         <Input
           label="Office Address*"
           type="text"
-          {...register("office_address")}
-          error={errors.office_address?.message}
+          {...register("officeAddress")}
+          error={errors.officeAddress?.message}
         />
         <Input
           label="License Number*"
           type="text"
-          {...register("license_number")}
-          error={errors.license_number?.message}
+          {...register("licenseNumber")}
+          error={errors.licenseNumber?.message}
         />
         <Input
           label="Years of Experience*"
           type="number"
           min={0}
-          {...register("years_experience", { valueAsNumber: true })}
-          error={errors.years_experience?.message}
+          {...register("yearsExperience", { valueAsNumber: true })}
+          error={errors.yearsExperience?.message}
         />
       </div>
       <Select
         label="Consultation Mode*"
-        {...register("consultation_mode")}
-        error={errors.consultation_mode?.message}
+        {...register("consultationMode")}
+        error={errors.consultationMode?.message}
       >
         <option value="" disabled>
           Select consultation mode

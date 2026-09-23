@@ -7,67 +7,71 @@ import cardiologyIcon from "../../assets/svg/Cardiology.svg";
 import dermatologyIcon from "../../assets/svg/Dermatology.svg";
 import neurologyIcon from "../../assets/svg/Neurology.svg";
 import aiIcon from "../../assets/svg/ai.svg";
+interface SpecialtyDisplay extends Specialty {
+  iconUrl: string;
+  doctorsCount: number;
+}
 
 // TODO: Fetch specialties from backend when API is ready.
 export default function SpecialtiesSection() {
-  const [specialties, setSpecialties] = useState<Specialty[]>([]);
+  const [specialties, setSpecialties] = useState<SpecialtyDisplay[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const mockSpecialties: Specialty[] = [
+    const mockSpecialties: SpecialtyDisplay[] = [
       {
         id: "1",
         name: "Cardiology",
         description: "Heart and blood vessel specialists.",
-        display_order: 1,
-        is_active: true,
-        icon_url: cardiologyIcon,
-        doctors_count: 10,
+        displayOrder: 1,
+        isActive: true,
+        iconUrl: cardiologyIcon,
+        doctorsCount: 10,
       },
       {
         id: "2",
         name: "Dermatology",
         description: "Skin, hair, and nail specialists.",
-        display_order: 2,
-        is_active: true,
-        icon_url: dermatologyIcon,
-        doctors_count: 8,
+        displayOrder: 2,
+        isActive: true,
+        iconUrl: dermatologyIcon,
+        doctorsCount: 8,
       },
       {
         id: "3",
         name: "Neurology",
         description: "Brain and nervous system specialists.",
-        display_order: 3,
-        is_active: true,
-        icon_url: neurologyIcon,
-        doctors_count: 5,
+        displayOrder: 3,
+        isActive: true,
+        iconUrl: neurologyIcon,
+        doctorsCount: 5,
       },
       {
         id: "4",
         name: "Pediatrics",
         description: "Child health specialists.",
-        display_order: 4,
-        is_active: true,
-        icon_url: aiIcon,
-        doctors_count: 12,
+        displayOrder: 4,
+        isActive: true,
+        iconUrl: aiIcon,
+        doctorsCount: 12,
       },
       {
         id: "5",
         name: "Cardiology",
         description: "Heart and blood vessel specialists.",
-        display_order: 1,
-        is_active: true,
-        icon_url: cardiologyIcon,
-        doctors_count: 10,
+        displayOrder: 1,
+        isActive: true,
+        iconUrl: cardiologyIcon,
+        doctorsCount: 10,
       },
       {
         id: "6",
         name: "Dermatology",
         description: "Skin, hair, and nail specialists.",
-        display_order: 2,
-        is_active: true,
-        icon_url: dermatologyIcon,
-        doctors_count: 8,
+        displayOrder: 2,
+        isActive: true,
+        iconUrl: dermatologyIcon,
+        doctorsCount: 8,
       },
     ];
     setTimeout(() => {
@@ -107,8 +111,8 @@ export default function SpecialtiesSection() {
               //   for mobile version
               className={index >= 2 ? "hidden lg:block" : ""}
               title={specialty.name}
-              description={specialty.doctors_count?.toString() || ""}
-              icon={specialty.icon_url || ""}
+              description={specialty.doctorsCount.toString()}
+              icon={specialty.iconUrl}
               href={`/specialties/${specialty.id}`}
             />
           ))

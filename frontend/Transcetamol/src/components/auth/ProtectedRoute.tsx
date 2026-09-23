@@ -46,7 +46,7 @@ export default function ProtectedRoute({
       return <Loader />;
     }
 
-    if (isError || (user && !user.profile_completed)) {
+    if (isError || (user && !user.profileCompleted)) {
       return <Navigate to="/complete-profile" replace />;
     }
   }

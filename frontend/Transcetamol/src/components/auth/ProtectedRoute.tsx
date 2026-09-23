@@ -22,13 +22,13 @@ export default function ProtectedRoute({
   allowedRoles,
   requireProfileCompleted = true,
 }: ProtectedRouteProps) {
-  const { isAuthenticated, login, role } = useAuth();
+  const { isAuthenticated, isMockAuth, login, role } = useAuth();
   const {
     data: user,
     isLoading,
     isError,
   } = useCurrentUser({
-    enabled: isAuthenticated && requireProfileCompleted,
+    enabled: isAuthenticated && requireProfileCompleted && !isMockAuth,
   });
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export default function ProtectedRoute({
       return <Loader />;
     }
 
-    if (isError || (user && !user.profile_completed)) {
+    if (isError || (user && !user.profileCompleted)) {
       return <Navigate to="/complete-profile" replace />;
     }
   }

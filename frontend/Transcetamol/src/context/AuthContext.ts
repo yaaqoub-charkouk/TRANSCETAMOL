@@ -4,6 +4,7 @@ import type { Role, User } from "../types";
 
 interface AuthContextType {
   isAuthenticated: boolean;
+  isMockAuth: boolean;
   token: string | undefined;
   user: User | null;
   role: Role | null;
@@ -11,6 +12,7 @@ interface AuthContextType {
   login: (options?: Parameters<typeof keycloak.login>[0]) => void;
   register: (options?: Parameters<typeof keycloak.register>[0]) => void;
   logout: (options?: Parameters<typeof keycloak.logout>[0]) => void;
+  setMockRole?: (role: Role) => void;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);

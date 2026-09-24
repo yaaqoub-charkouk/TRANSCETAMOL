@@ -4,14 +4,23 @@ import DashboardCard from "../../components/cards/DashboardCard";
 import AiChatWidget from "../../components/features/AiChatWidget";
 import PrescriptionCard from "../../components/cards/PrescriptionCard";
 import { getDaysRemaining } from "../../utils/getDaysRemaining";
+import { useCurrentUser } from "../../hooks/useUser";
+import { useAuth } from "../../context/AuthContext";
 
 export default function PatientDashboard() {
+  const { isAuthenticated, user: authUser, isMockAuth } = useAuth();
+  const { data: user } = useCurrentUser({
+    enabled: isAuthenticated && !isMockAuth,
+  });
+  console.log("User fields: ", user);
+  console.log("auth User fields: ", authUser);
+
   return (
     <section className="space-y-6">
       <article className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-3">
           <h2 className="text-ink font-heading text-3xl font-bold">
-            Good morning, Adnane
+            Good morning, {authUser?.firstName}
           </h2>
           <span className="text-sm text-gray-400">
             {new Date()

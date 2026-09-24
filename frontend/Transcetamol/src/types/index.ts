@@ -25,8 +25,8 @@ export type RegistrationStatus =
 export interface User {
   id: string | undefined;
   username: string;
-  firstname: string;
-  lastname: string;
+  firstName: string;
+  lastName: string;
   email: string;
   phoneNumber?: string;
   gender?: Gender;
@@ -57,7 +57,7 @@ export interface Specialty {
 
 export const ConsultationMode = {
   ONLINE: "ONLINE",
-  IN_PERSON: "IN_PERSON",
+  IN_PERSON: "INPERSON",
   BOTH: "BOTH",
 } as const;
 
@@ -108,8 +108,6 @@ export const BloodTypeLabels: Record<BloodType, string> = {
   [BloodType.ONEGATIVE]: "O-",
   [BloodType.UNKNOWN]: "Unknown",
 };
-
-
 
 export const ResponsibleRelationship = {
   FATHER: "FATHER",

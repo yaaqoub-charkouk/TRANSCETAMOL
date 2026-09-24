@@ -39,13 +39,25 @@ export type DoctorProfileInput = z.infer<typeof DoctorProfileSchema>;
 //   </option>
 // ));
 
-const ConsultationModeOptions = Object.values(ConsultationMode).map(
-  (consultationMode) => (
-    <option key={consultationMode} value={consultationMode}>
-      {consultationMode[0] +
-        consultationMode.slice(1).toLowerCase().replaceAll("_", " ")}
+// const ConsultationModeOptions = Object.values(ConsultationMode).map(
+//   (consultationMode) => (
+//     <option key={consultationMode} value={consultationMode}>
+//       {consultationMode[0] +
+//         consultationMode.slice(1).toLowerCase().replaceAll("_", " ")}
+//     </option>
+//   ),
+const ConsultationModeOptions = (
+  <>
+    <option key={ConsultationMode.BOTH} value={ConsultationMode.BOTH}>
+      Both
     </option>
-  ),
+    <option key={ConsultationMode.IN_PERSON} value={ConsultationMode.IN_PERSON}>
+      In Person
+    </option>
+    <option key={ConsultationMode.ONLINE} value={ConsultationMode.ONLINE}>
+      Online
+    </option>
+  </>
 );
 
 export default function DoctorProfileForm({

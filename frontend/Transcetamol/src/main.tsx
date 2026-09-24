@@ -144,11 +144,11 @@ const router = createBrowserRouter([
           },
         ],
       },
+      {
+        path: "*",
+        element: <NotFound />,
+      },
     ],
-  },
-  {
-    path: "*",
-    errorElement: <NotFound />,
   },
 ]);
 

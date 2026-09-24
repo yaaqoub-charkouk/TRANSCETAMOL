@@ -11,8 +11,8 @@ const mockRoleKey = "transcetamol.mock-role";
 const mockUser: User = {
   id: "mock-user-id",
   username: "demo.patient",
-  firstname: "Demo",
-  lastname: "User",
+  firstName: "Demo",
+  lastName: "User",
   email: "demo@transcetamol.test",
   profileCompleted: true,
 };
@@ -20,7 +20,9 @@ const mockUser: User = {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(mockAuthEnabled);
   const [isInitialized, setIsInitialized] = useState(mockAuthEnabled);
-  const [user, setUser] = useState<User | null>(mockAuthEnabled ? mockUser : null);
+  const [user, setUser] = useState<User | null>(
+    mockAuthEnabled ? mockUser : null,
+  );
   const [mockRole, setMockRole] = useState<Role>(() => {
     if (!mockAuthEnabled) return ROLES.PATIENT;
     return localStorage.getItem(mockRoleKey) === "DOCTOR"
@@ -45,8 +47,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser({
             id: keycloak.tokenParsed.sub,
             email: keycloak.tokenParsed.email,
-            firstname: keycloak.tokenParsed.given_name,
-            lastname: keycloak.tokenParsed.family_name,
+            firstName: keycloak.tokenParsed.given_name,
+            lastName: keycloak.tokenParsed.family_name,
             username: keycloak.tokenParsed.preferred_username,
           });
         }
@@ -70,10 +72,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
   const userRoles = keycloak.realmAccess?.roles || [];
   const validRoles = Object.values(ROLES) as Role[];
-  const role =
-    (mockAuthEnabled
+  const role = (
+    mockAuthEnabled
       ? mockRole
-      : userRoles.find((r) => validRoles.includes(r as Role))) as Role | null;
+      : userRoles.find((r) => validRoles.includes(r as Role))
+  ) as Role | null;
   const selectMockRole = (nextRole: Role) => {
     setMockRole(nextRole);
     localStorage.setItem(mockRoleKey, nextRole);
@@ -91,7 +94,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           mockAuthEnabled ? setIsAuthenticated(true) : keycloak.login(options),
         register: (options) => keycloak.register(options),
         logout: (options) =>
-          mockAuthEnabled ? setIsAuthenticated(false) : keycloak.logout(options),
+          mockAuthEnabled
+            ? setIsAuthenticated(false)
+            : keycloak.logout(options),
         ...(mockAuthEnabled ? { setMockRole: selectMockRole } : {}),
       }}
     >

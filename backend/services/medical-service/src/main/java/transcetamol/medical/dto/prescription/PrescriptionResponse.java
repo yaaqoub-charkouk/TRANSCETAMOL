@@ -27,6 +27,8 @@ public class PrescriptionResponse {
 
     private LocalDate validUntil;
 
+    // TODO: add daysLeft .
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;

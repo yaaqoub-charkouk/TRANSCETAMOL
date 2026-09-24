@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: bff-service
+
+
+  server:
+    port: 8090

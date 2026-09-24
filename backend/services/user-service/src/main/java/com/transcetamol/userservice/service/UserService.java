@@ -75,8 +75,8 @@ public class UserService {
 
         User user = new User();
         user.setId(request.getUserId());
-        user.setFirstname(trimToNull(request.getFirstName()));
-        user.setLastname(trimToNull(request.getLastName()));
+        user.setFirstName(trimToNull(request.getFirstName()));
+        user.setLastName(trimToNull(request.getLastName()));
         user.setEmail(request.getEmail());
         user.setRegistrationStatus(RegistrationStatus.PENDING);
         user.setEmailVerified(false);
@@ -344,11 +344,11 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
 
-        if (request.getFirstname() != null) {
-            user.setFirstname(request.getFirstname());
+        if (request.getFirstName() != null) {
+            user.setFirstName(request.getFirstName());
         }
-        if (request.getLastname() != null) {
-            user.setLastname(request.getLastname());
+        if (request.getLastName() != null) {
+            user.setLastName(request.getLastName());
         }
         if (request.getPhoneNumber() != null) {
             user.setPhoneNumber(request.getPhoneNumber());
@@ -390,7 +390,7 @@ public class UserService {
         }
         String q = query.trim();
         List<User> users = userRepository
-                .findByFirstnameContainingIgnoreCaseOrLastnameContainingIgnoreCaseOrCityContainingIgnoreCase(
+                .findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrCityContainingIgnoreCase(
                         q, q, q);
         return users.stream()
                 .map(this::mapToUserResponse)
@@ -588,8 +588,8 @@ public class UserService {
         return assignments.stream()
                 .map(dp -> {
                     User patient = patientMap.get(dp.getPatientId());
-                    String firstname = patient != null ? patient.getFirstname() : null;
-                    String lastname = patient != null ? patient.getLastname() : null;
+                    String firstname = patient != null ? patient.getFirstName() : null;
+                    String lastname = patient != null ? patient.getLastName() : null;
                     return new DoctorPatientResponse(
                             dp.getDoctorId(), dp.getPatientId(),
                             firstname, lastname,
@@ -609,8 +609,8 @@ public class UserService {
         return assignments.stream()
                 .map(dp -> {
                     User doctor = doctorMap.get(dp.getDoctorId());
-                    String firstname = doctor != null ? doctor.getFirstname() : null;
-                    String lastname = doctor != null ? doctor.getLastname() : null;
+                    String firstname = doctor != null ? doctor.getFirstName() : null;
+                    String lastname = doctor != null ? doctor.getLastName() : null;
                     return new DoctorPatientResponse(
                             dp.getDoctorId(), dp.getPatientId(),
                             firstname, lastname,
@@ -662,8 +662,8 @@ public class UserService {
         return assignments.stream()
                 .map(rp -> {
                     User patient = patientMap.get(rp.getPatientId());
-                    String firstname = patient != null ? patient.getFirstname() : null;
-                    String lastname = patient != null ? patient.getLastname() : null;
+                    String firstname = patient != null ? patient.getFirstName() : null;
+                    String lastname = patient != null ? patient.getLastName() : null;
                     return new ResponsiblePatientResponse(
                             rp.getResponsibleId(), rp.getPatientId(),
                             firstname, lastname,
@@ -683,8 +683,8 @@ public class UserService {
         return assignments.stream()
                 .map(rp -> {
                     User responsible = responsibleMap.get(rp.getResponsibleId());
-                    String firstname = responsible != null ? responsible.getFirstname() : null;
-                    String lastname = responsible != null ? responsible.getLastname() : null;
+                    String firstname = responsible != null ? responsible.getFirstName() : null;
+                    String lastname = responsible != null ? responsible.getLastName() : null;
                     return new ResponsiblePatientResponse(
                             rp.getResponsibleId(), rp.getPatientId(),
                             firstname, lastname,
@@ -739,8 +739,8 @@ public class UserService {
         return assignments.stream()
                 .map(ds -> {
                     User secretary = secretaryMap.get(ds.getSecretaryId());
-                    String firstname = secretary != null ? secretary.getFirstname() : null;
-                    String lastname = secretary != null ? secretary.getLastname() : null;
+                    String firstname = secretary != null ? secretary.getFirstName() : null;
+                    String lastname = secretary != null ? secretary.getLastName() : null;
                     return new DoctorSecretaryResponse(
                             ds.getDoctorId(), ds.getSecretaryId(),
                             firstname, lastname,
@@ -760,8 +760,8 @@ public class UserService {
         return assignments.stream()
                 .map(ds -> {
                     User doctor = doctorMap.get(ds.getDoctorId());
-                    String firstname = doctor != null ? doctor.getFirstname() : null;
-                    String lastname = doctor != null ? doctor.getLastname() : null;
+                    String firstname = doctor != null ? doctor.getFirstName() : null;
+                    String lastname = doctor != null ? doctor.getLastName() : null;
                     return new DoctorSecretaryResponse(
                             ds.getDoctorId(), ds.getSecretaryId(),
                             firstname, lastname,
@@ -835,8 +835,8 @@ public class UserService {
     private UserResponse mapToUserResponse(User user) {
         return new UserResponse(
                 user.getId(),
-                user.getFirstname(),
-                user.getLastname(),
+                user.getFirstName(),
+                user.getLastName(),
                 user.getEmail(),
                 user.getPhoneNumber(),
                 user.getGender(),
@@ -860,8 +860,8 @@ public class UserService {
     private UserSummaryResponse mapToUserSummaryResponse(User user) {
         return new UserSummaryResponse(
                 user.getId(),
-                user.getFirstname(),
-                user.getLastname(),
+                user.getFirstName(),
+                user.getLastName(),
                 user.getEmail(),
                 user.getProfilePictureId()
         );
@@ -899,8 +899,8 @@ public class UserService {
         return new DoctorPublicResponse(
                 doctorProfile.getId(),
                 doctorProfile.getUserId(),
-                user != null ? user.getFirstname() : null,
-                user != null ? user.getLastname() : null,
+                user != null ? user.getFirstName() : null,
+                user != null ? user.getLastName() : null,
                 specialtyName,
                 doctorProfile.getYearsExperience(),
                 doctorProfile.getBiography(),

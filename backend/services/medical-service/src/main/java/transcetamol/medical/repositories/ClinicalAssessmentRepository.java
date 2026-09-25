@@ -14,4 +14,5 @@ public interface ClinicalAssessmentRepository
 
     Optional<ClinicalAssessment> findByConsultation_Id(UUID consultationId);
 
+    boolean existsByConsultation_Id(UUID consultationId);
 }

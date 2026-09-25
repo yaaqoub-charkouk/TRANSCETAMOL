@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Getter
-public class MedicalFolder {
+public class MedicalFolder { // represent the patient in medical service
 
     // patient medical informations (independent)
     @Id

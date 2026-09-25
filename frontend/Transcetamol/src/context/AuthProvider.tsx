@@ -5,13 +5,33 @@ import Loader from "../components/ui/Loader";
 import { type Role, ROLES, type User } from "../types";
 
 let keycloakInitialized = false;
+const mockAuthEnabled =
+  import.meta.env.DEV && import.meta.env.VITE_MOCK_AUTH !== "false";
+const mockRoleKey = "transcetamol.mock-role";
+const mockUser: User = {
+  id: "mock-user-id",
+  username: "demo.patient",
+  firstName: "Demo",
+  lastName: "User",
+  email: "demo@transcetamol.test",
+  profileCompleted: true,
+};
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isInitialized, setIsInitialized] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(mockAuthEnabled);
+  const [isInitialized, setIsInitialized] = useState(mockAuthEnabled);
+  const [user, setUser] = useState<User | null>(
+    mockAuthEnabled ? mockUser : null,
+  );
+  const [mockRole, setMockRole] = useState<Role>(() => {
+    if (!mockAuthEnabled) return ROLES.PATIENT;
+    return localStorage.getItem(mockRoleKey) === "DOCTOR"
+      ? ROLES.DOCTOR
+      : ROLES.PATIENT;
+  });
 
   useEffect(() => {
+    if (mockAuthEnabled) return;
     if (keycloakInitialized) return;
     keycloakInitialized = true;
 
@@ -27,8 +47,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser({
             id: keycloak.tokenParsed.sub,
             email: keycloak.tokenParsed.email,
-            first_name: keycloak.tokenParsed.given_name,
-            last_name: keycloak.tokenParsed.family_name,
+            firstName: keycloak.tokenParsed.given_name,
+            lastName: keycloak.tokenParsed.family_name,
             username: keycloak.tokenParsed.preferred_username,
           });
         }
@@ -52,19 +72,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
   const userRoles = keycloak.realmAccess?.roles || [];
   const validRoles = Object.values(ROLES) as Role[];
-  const role =
-    (userRoles.find((r) => validRoles.includes(r as Role)) as Role) || null;
+  const role = (
+    mockAuthEnabled
+      ? mockRole
+      : userRoles.find((r) => validRoles.includes(r as Role))
+  ) as Role | null;
+  const selectMockRole = (nextRole: Role) => {
+    setMockRole(nextRole);
+    localStorage.setItem(mockRoleKey, nextRole);
+  };
   return (
     <AuthContext.Provider
       value={{
         isAuthenticated,
-        token: keycloak.token,
+        isMockAuth: mockAuthEnabled,
+        token: mockAuthEnabled ? "mock-token" : keycloak.token,
         role,
         isLoading: !isInitialized,
         user: user,
-        login: (options) => keycloak.login(options),
+        login: (options) =>
+          mockAuthEnabled ? setIsAuthenticated(true) : keycloak.login(options),
         register: (options) => keycloak.register(options),
-        logout: (options) => keycloak.logout(options),
+        logout: (options) =>
+          mockAuthEnabled
+            ? setIsAuthenticated(false)
+            : keycloak.logout(options),
+        ...(mockAuthEnabled ? { setMockRole: selectMockRole } : {}),
       }}
     >
       {children}

@@ -12,11 +12,14 @@ import ProtectedRoute from "./components/auth/ProtectedRoute.tsx";
 import RegisterPage from "./pages/RegisterPage.tsx";
 import ProfileCompletionLayout from "./layouts/ProfileCompletionLayout.tsx";
 import { KcPage } from "./kc.gen";
+import ErrorPage from "./pages/ErrorPage.tsx";
+import NotFound from "./pages/NotFound.tsx";
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
+    errorElement: <ErrorPage />,
     children: [
       {
         index: true,
@@ -140,6 +143,10 @@ const router = createBrowserRouter([
             element: <></>,
           },
         ],
+      },
+      {
+        path: "*",
+        element: <NotFound />,
       },
     ],
   },

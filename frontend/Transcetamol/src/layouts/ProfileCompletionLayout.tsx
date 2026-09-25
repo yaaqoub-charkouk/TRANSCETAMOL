@@ -20,14 +20,15 @@ export default function ProfileCompletionLayout() {
   const [currentStep, setCurrenStep] = useState(1);
   const [basicFormData, setBasicFormData] = useState<UserProfileInput>({
     gender: Gender.MALE,
-    date_of_birth: "",
-    address_line: "",
+    dateOfBirth: "",
+    addressLine: "",
+    phoneNumber: "",
     city: "",
-    postal_code: "",
+    postalCode: "",
     country: "",
-    preferred_language: PreferredLanguage.EN,
+    preferredLanguage: PreferredLanguage.EN,
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    profile_picture_id: undefined,
+    profilePicture: undefined,
   });
   const [patientFormData, setPatientFormData] = useState<
     Partial<PatientProfileInput>

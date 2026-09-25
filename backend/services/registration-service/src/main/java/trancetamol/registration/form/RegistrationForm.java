@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
+
 import trancetamol.registration.enums.Role;
 
 
@@ -41,6 +42,10 @@ public class RegistrationForm {
     @Pattern(regexp="^[a-zA-Z_]+$", message = "letters, underscores only")
     @Size(max = 100, message = "Last name must not exceed 100 characters")
     private String lastName;
+
+//    @Pattern(regexp="^[+()0-9.\\s\\-]+$", message = "Invalid phone number, (+()0-9.- space) only")
+//    @NotBlank
+//    private String phone;
 
     @NotNull(message="role is required")
     private Role role;

@@ -5,9 +5,10 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import Select from "../components/ui/Select";
 import z from "zod";
-import { BloodType, ResponsibleRelationship } from "../types";
+import { BloodType, BloodTypeLabels, ResponsibleRelationship } from "../types";
 import Input from "../components/ui/Input";
 import { secureFetch } from "../services/api";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface PatientProfileFormProps {
   id: string;
@@ -18,15 +19,13 @@ interface PatientProfileFormProps {
 }
 
 const PatientProfileSchema = z.object({
-  blood_type: z.enum(Object.values(BloodType), "Blood type is required"),
-  emergency_contact_name: z
-    .string()
-    .min(1, "Emergency contact name is required"),
-  emergency_contact_phone: z.string().refine((val) => {
+  bloodType: z.enum(Object.values(BloodType), "Blood type is required"),
+  emergencyContactName: z.string().min(1, "Emergency contact name is required"),
+  emergencyContactPhone: z.string().refine((val) => {
     const digits = val.replace(/\D/g, "");
     return digits.length >= 7 && digits.length <= 15;
   }, "Phone number must be between 7 and 15 digits"),
-  emergency_contact_relationship: z.enum(
+  emergencyContactRelationship: z.enum(
     Object.values(ResponsibleRelationship),
     "Emergency contact relationship is required",
   ),
@@ -36,7 +35,7 @@ export type PatientProfileInput = z.infer<typeof PatientProfileSchema>;
 
 const BloodTypeOptions = Object.values(BloodType).map((bloodType) => (
   <option key={bloodType} value={bloodType}>
-    {bloodType}
+    {BloodTypeLabels[bloodType]}
   </option>
 ));
 
@@ -56,6 +55,7 @@ export default function PatientProfileForm({
   setIsSubmitting,
 }: PatientProfileFormProps) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const {
     register,
@@ -74,22 +74,41 @@ export default function PatientProfileForm({
     };
   }, [getValues, onSave]);
 
+  const { profilePicture, ...restBasicData } = basicData;
+
   const onSubmit = async (data: PatientProfileInput) => {
     setIsSubmitting(true);
     setError(null);
+    let profilePictureId: string | null = null;
+    try {
+      if (profilePicture) {
+        const formData = new FormData();
+        formData.append("file", profilePicture);
+
+        const uploadResponse = await secureFetch("/files/upload", {
+          method: "POST",
+          body: formData,
+        });
+        profilePictureId = uploadResponse.id;
+      }
+    } catch (error) {
+      console.log("Error uploading profile picture: ", error);
+    }
 
     const finalPayLoad = {
-      ...basicData,
+      ...restBasicData,
+      profilePictureId: profilePictureId,
       ...data,
     };
 
     try {
       // TODO: should it be patients or just users
-      await secureFetch("/patients/me/complete-profile", {
+      await secureFetch("/user/patients/me/complete-profile", {
         method: "PUT",
         body: JSON.stringify(finalPayLoad),
       });
-      navigate("/dashboard");
+      await queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+      navigate(`/patient/dashboard`);
     } catch (error: unknown) {
       if (error instanceof Error) {
         setError(error.message);
@@ -114,8 +133,8 @@ export default function PatientProfileForm({
       )}
       <Select
         label="Blood Type*"
-        {...register("blood_type")}
-        error={errors.blood_type?.message}
+        {...register("bloodType")}
+        error={errors.bloodType?.message}
       >
         <option value="" disabled>
           Select blood type
@@ -130,20 +149,20 @@ export default function PatientProfileForm({
           <Input
             label="Full Name*"
             type="text"
-            {...register("emergency_contact_name")}
-            error={errors.emergency_contact_name?.message}
+            {...register("emergencyContactName")}
+            error={errors.emergencyContactName?.message}
           />
           <Input
             label="Phone*"
             type="tel"
-            {...register("emergency_contact_phone")}
-            error={errors.emergency_contact_phone?.message}
+            {...register("emergencyContactPhone")}
+            error={errors.emergencyContactPhone?.message}
           />
         </div>
         <Select
           label="Relationship*"
-          {...register("emergency_contact_relationship")}
-          error={errors.emergency_contact_relationship?.message}
+          {...register("emergencyContactRelationship")}
+          error={errors.emergencyContactRelationship?.message}
         >
           <option value="" disabled>
             Select relationship

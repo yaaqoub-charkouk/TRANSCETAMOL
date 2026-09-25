@@ -13,46 +13,46 @@ export default function DoctorSection() {
     const mockDoctors: DoctorSummary[] = [
       {
         id: "d1",
-        first_name: "Sarah",
-        last_name: "Jenkins",
-        specialty_name: "Cardiology",
-        image_url:
+        firstName: "Sarah",
+        lastName: "Jenkins",
+        specialtyName: "Cardiology",
+        imageUrl:
           "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=600",
         rating: 4.9,
-        reviews_count: 128,
-        consultation_mode: "BOTH",
+        reviewsCount: 128,
+        consultationMode: "BOTH",
       },
       {
         id: "d2",
-        first_name: "Marcus",
-        last_name: "Chen",
-        specialty_name: "Neurology",
-        image_url:
+        firstName: "Marcus",
+        lastName: "Chen",
+        specialtyName: "Neurology",
+        imageUrl:
           "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=600",
         rating: 4.8,
-        reviews_count: 93,
-        consultation_mode: "ONLINE",
+        reviewsCount: 93,
+        consultationMode: "ONLINE",
       },
       {
         id: "d3",
-        first_name: "Elena",
-        last_name: "Rodriguez",
-        specialty_name: "Dermatology",
-        image_url: "",
+        firstName: "Elena",
+        lastName: "Rodriguez",
+        specialtyName: "Dermatology",
+        imageUrl: "",
         rating: 5.0,
-        reviews_count: 312,
-        consultation_mode: "IN_PERSON",
+        reviewsCount: 312,
+        consultationMode: "INPERSON",
       },
       {
         id: "d4",
-        first_name: "James",
-        last_name: "Wilson",
-        specialty_name: "Pediatrics",
-        image_url:
+        firstName: "James",
+        lastName: "Wilson",
+        specialtyName: "Pediatrics",
+        imageUrl:
           "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=600",
         rating: 4.7,
-        reviews_count: 84,
-        consultation_mode: "BOTH",
+        reviewsCount: 84,
+        consultationMode: "BOTH",
       },
     ];
     setTimeout(() => {
@@ -92,12 +92,12 @@ export default function DoctorSection() {
               id={doctor.id}
               // for mobile
               className={index > 1 ? "hidden lg:block" : ""}
-              firstName={doctor.first_name}
-              lastName={doctor.last_name}
-              specialtyName={doctor.specialty_name}
-              imageUrl={doctor.image_url}
+              firstName={doctor.firstName}
+              lastName={doctor.lastName}
+              specialtyName={doctor.specialtyName}
+              imageUrl={doctor.imageUrl}
               rating={doctor.rating}
-              reviewsCount={doctor.reviews_count}
+              reviewsCount={doctor.reviewsCount}
             />
           ))
         )}

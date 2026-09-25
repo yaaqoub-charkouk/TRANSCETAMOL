@@ -9,6 +9,8 @@ import { ConsultationMode } from "../types";
 import Input from "../components/ui/Input";
 import clsx from "clsx";
 import { secureFetch } from "../services/api";
+import { useSpecialties } from "../hooks/useSpecialties";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface DoctorProfileFormProps {
   id: string;
@@ -18,52 +20,44 @@ interface DoctorProfileFormProps {
   setIsSubmitting: (isSubmitting: boolean) => void;
 }
 
-// TODO: fetch the specialties
-const tempSpecialties = [
-  "Dentist",
-  "General Practitioner",
-  "Surgeon",
-  "Orthopedist",
-  "Dermatologist",
-  "Ophthalmologist",
-  "ENT",
-  "Cardiologist",
-  "Neurologist",
-  "Gynecologist",
-  "Pediatrician",
-  "Psychiatrist",
-  "Urologist",
-  "Anesthesiologist",
-  "Radiologist",
-  "Pathologist",
-];
-
 const DoctorProfileSchema = z.object({
-  specialty_id: z.enum(tempSpecialties, "Specialty is required"),
-  office_address: z.string().min(5, "Address must be at least 5 characters"),
-  license_number: z.string().min(1, "License number is required"),
-  years_experience: z
+  specialtyId: z.string().uuid("Please select a valid specialty"),
+  officeAddress: z.string().min(5, "Address must be at least 5 characters"),
+  licenseNumber: z.string().min(1, "License number is required"),
+  yearsExperience: z
     .number({ error: "Years of experience must be a number" })
-    .nonnegative("Years of experience must be 0 or more"), //TODO: discuss if 0 should be allowed
-  consultation_mode: z.enum(Object.values(ConsultationMode)),
+    .nonnegative("Years of experience must be 0 or more"),
+  consultationMode: z.enum(Object.values(ConsultationMode)),
   biography: z.string().min(200, "Biography must be at least 200 characters"),
 });
 
 export type DoctorProfileInput = z.infer<typeof DoctorProfileSchema>;
 
-const SpecialtyOptions = tempSpecialties.map((specialty) => (
-  <option key={specialty} value={specialty}>
-    {specialty}
-  </option>
-));
+// const SpecialtyOptions = tempSpecialties.map((specialty) => (
+//   <option key={specialty} value={specialty}>
+//     {specialty}
+//   </option>
+// ));
 
-const ConsultationModeOptions = Object.values(ConsultationMode).map(
-  (consultationMode) => (
-    <option key={consultationMode} value={consultationMode}>
-      {consultationMode[0] +
-        consultationMode.slice(1).toLowerCase().replaceAll("_", " ")}
+// const ConsultationModeOptions = Object.values(ConsultationMode).map(
+//   (consultationMode) => (
+//     <option key={consultationMode} value={consultationMode}>
+//       {consultationMode[0] +
+//         consultationMode.slice(1).toLowerCase().replaceAll("_", " ")}
+//     </option>
+//   ),
+const ConsultationModeOptions = (
+  <>
+    <option key={ConsultationMode.BOTH} value={ConsultationMode.BOTH}>
+      Both
     </option>
-  ),
+    <option key={ConsultationMode.IN_PERSON} value={ConsultationMode.IN_PERSON}>
+      In Person
+    </option>
+    <option key={ConsultationMode.ONLINE} value={ConsultationMode.ONLINE}>
+      Online
+    </option>
+  </>
 );
 
 export default function DoctorProfileForm({
@@ -74,6 +68,7 @@ export default function DoctorProfileForm({
   setIsSubmitting,
 }: DoctorProfileFormProps) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const {
     register,
@@ -84,30 +79,61 @@ export default function DoctorProfileForm({
     resolver: zodResolver(DoctorProfileSchema),
     defaultValues: { ...doctorData },
   });
-
-  // Save current values when the component unmounts (clicking the Back button)
+  // Save values when the component unmounts
   useEffect(() => {
     return () => {
       onSave?.(getValues());
     };
   }, [getValues, onSave]);
 
+  const {
+    data: specialties,
+    isLoading,
+    error: specialtiesError,
+  } = useSpecialties();
+
+  const SpecialtyOptions = specialties?.map((specialty) => (
+    <option key={specialty.id} value={specialty.id}>
+      {specialty.name}
+    </option>
+  ));
+
   const onSubmit = async (data: DoctorProfileInput) => {
     setIsSubmitting(true);
     setError(null);
 
+    const { profilePicture, ...restBasicData } = basicData;
+
+    let profilePictureId: string | null = null;
+    try {
+      if (profilePicture) {
+        const formData = new FormData();
+        formData.append("file", profilePicture);
+
+        const uploadResponse = await secureFetch("/files/upload", {
+          method: "POST",
+          body: formData,
+        });
+        profilePictureId = uploadResponse.id;
+      }
+    } catch (error) {
+      console.log("Error uploading profile picture: ", error);
+    }
+
     const finalPayLoad = {
-      ...basicData,
+      ...restBasicData,
+      profilePictureId: profilePictureId,
       ...data,
     };
 
     try {
       // TODO: should it be doctors or just users
-      await secureFetch("/doctors/me/complete-profile", {
+      await secureFetch("/user/doctors/me/complete-profile", {
         method: "PUT",
         body: JSON.stringify(finalPayLoad),
       });
-      navigate("/dashboard");
+      await queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+      navigate("/doctor/dashboard");
     } catch (error: unknown) {
       if (error instanceof Error) {
         setError(error.message);
@@ -132,39 +158,52 @@ export default function DoctorProfileForm({
       )}
       <Select
         label="Specialty*"
-        {...register("specialty_id")}
-        error={errors.specialty_id?.message}
+        disabled={isLoading || !!specialtiesError}
+        {...register("specialtyId")}
+        error={errors.specialtyId?.message}
       >
-        <option value="" disabled>
-          Select specialty
-        </option>
-        {SpecialtyOptions}
+        {isLoading ? (
+          <option value="" disabled>
+            Loading specialties...
+          </option>
+        ) : specialtiesError ? (
+          <option value="" disabled>
+            Error fetching specialties
+          </option>
+        ) : (
+          <>
+            <option value="" disabled>
+              Select specialty
+            </option>
+            {SpecialtyOptions}
+          </>
+        )}
       </Select>
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
         <Input
           label="Office Address*"
           type="text"
-          {...register("office_address")}
-          error={errors.office_address?.message}
+          {...register("officeAddress")}
+          error={errors.officeAddress?.message}
         />
         <Input
           label="License Number*"
           type="text"
-          {...register("license_number")}
-          error={errors.license_number?.message}
+          {...register("licenseNumber")}
+          error={errors.licenseNumber?.message}
         />
         <Input
           label="Years of Experience*"
           type="number"
           min={0}
-          {...register("years_experience", { valueAsNumber: true })}
-          error={errors.years_experience?.message}
+          {...register("yearsExperience", { valueAsNumber: true })}
+          error={errors.yearsExperience?.message}
         />
       </div>
       <Select
         label="Consultation Mode*"
-        {...register("consultation_mode")}
-        error={errors.consultation_mode?.message}
+        {...register("consultationMode")}
+        error={errors.consultationMode?.message}
       >
         <option value="" disabled>
           Select consultation mode

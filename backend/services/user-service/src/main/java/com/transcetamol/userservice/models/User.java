@@ -29,10 +29,10 @@ public class User {
     private UUID id;
 
     @Column(name = "first_name", length = 100)
-    private String firstname;
+    private String firstName;
 
     @Column(name = "last_name", length = 100)
-    private String lastname;
+    private String lastName;
 
     @Column(nullable = false, unique = true, length = 255)
     private String email;
@@ -86,12 +86,12 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    public User(String firstname, String lastname, String email, String phoneNumber,
+    public User(String firstName, String lastName, String email, String phoneNumber,
                 Gender gender, LocalDate dateOfBirth, String addressLine, String city,
                 String postalCode, String country, PreferredLanguage preferredLanguage,
                 String timezone, UUID profilePictureId) {
-        this.firstname = firstname;
-        this.lastname = lastname;
+        this.firstName = firstName;
+        this.lastName = lastName;
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.gender = gender;

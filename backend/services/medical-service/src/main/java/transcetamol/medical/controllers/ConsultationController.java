@@ -17,6 +17,15 @@ import transcetamol.medical.services.ConsultationService;
 import java.util.Locale;
 import java.util.UUID;
 
+//This is a sensible UI sequence. The backend does not enforce every step in this order. Once the consultation exists, assessment, diagnoses, complaint, and note can be saved independently.
+//The actual enforced dependencies are:
+//        - A medical folder must already exist before starting.
+//        - A patient cannot already have an open consultation.
+//        - A prescription must exist before adding items.
+//        - Items can only change while the prescription is DRAFT.
+//        - Closing requires a nonblank chief complaint and an assessment record.
+//        - Diagnosis, prescription, and doctor note are currently optional for closing.
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/medical/consultations")
@@ -259,7 +268,133 @@ public class ConsultationController {
                 .body(response);
     }
 
-    
+    @DeleteMapping("/{consultationId}/prescription/items/{itemId}")
+    public ResponseEntity<Void> deletePrescriptionItem(
+            @PathVariable UUID consultationId,
+            @PathVariable UUID itemId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        UUID doctorId = UUID.fromString(
+                jwt.getClaimAsString("userId")
+        );
+
+        Role role = Role.valueOf(
+                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
+        );
+
+        consultationService.deletePrescriptionItem(
+                consultationId,
+                itemId,
+                doctorId,
+                role
+        );
+
+        return ResponseEntity.noContent().build();
+    }
+
+
+    @PatchMapping("/{consultationId}/prescription/items/{itemId}")
+    public ResponseEntity<UpdatePrescriptionItemResponse> updatePrescriptionItem(
+            @PathVariable UUID consultationId,
+            @PathVariable UUID itemId,
+            @RequestBody UpdatePrescriptionItemRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        UUID doctorId = UUID.fromString(
+                jwt.getClaimAsString("userId")
+        );
+
+        Role role = Role.valueOf(
+                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
+        );
+
+        UpdatePrescriptionItemResponse response =
+                consultationService.updatePrescriptionItem(
+                        consultationId,
+                        itemId,
+                        request,
+                        doctorId,
+                        role
+                );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/{consultationId}/prescription/finalize")
+    public ResponseEntity<CreatePrescriptionResponse> finalizePrescription(
+            @PathVariable UUID consultationId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        UUID doctorId = UUID.fromString(
+                jwt.getClaimAsString("userId")
+        );
+
+        Role role = Role.valueOf(
+                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
+        );
+
+        CreatePrescriptionResponse response =
+                consultationService.finalizePrescription(
+                        consultationId,
+                        doctorId,
+                        role
+                );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{consultationId}/note")
+    public ResponseEntity<DoctorNoteResponse> updateDoctorNote(
+            @PathVariable UUID consultationId,
+            @RequestBody DoctorNoteRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        UUID doctorId = UUID.fromString(
+                jwt.getClaimAsString("userId")
+        );
+
+        Role role = Role.valueOf(
+                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
+        );
+
+        DoctorNoteResponse response =
+                consultationService.updateDoctorNote(
+                        consultationId,
+                        request,
+                        doctorId,
+                        role
+                );
+
+        return ResponseEntity.ok(response);
+    }
+
+
+    @PostMapping("/{consultationId}/close")
+    public ResponseEntity<Void> closeConsultation(
+            @PathVariable UUID consultationId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        UUID doctorId = UUID.fromString(
+                jwt.getClaimAsString("userId")
+        );
+
+        Role role = Role.valueOf(
+                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
+        );
+
+        consultationService.closeConsultation(
+                consultationId,
+                doctorId,
+                role
+        );
+
+        return ResponseEntity.noContent().build();
+    }
 }
 
 

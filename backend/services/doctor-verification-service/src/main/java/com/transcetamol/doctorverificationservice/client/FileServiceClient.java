@@ -28,7 +28,7 @@ public class FileServiceClient {
     public FileMetadataSnapshot getFileMetadata(UUID fileId, UUID ownerUserId) {
         try {
             return restClient.get()
-                    .uri("/files/{id}/metadata", fileId)
+                    .uri("/api/files/{id}/metadata", fileId)
                     .header("X-User-Id", ownerUserId.toString())
                     .retrieve()
                     .body(FileMetadataSnapshot.class);

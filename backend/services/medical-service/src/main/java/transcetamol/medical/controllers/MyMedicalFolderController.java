@@ -135,6 +135,9 @@ public class MyMedicalFolderController {
 
     }
 
+    // TODO: get expired prescriptions .
+//    GetMapping("/expired-prescriptions")
+
 
     @GetMapping("/overview")
     public MedicalFolderOverviewResponse    getMyMedicalFolderOverview(

@@ -18,9 +18,9 @@ import lombok.ToString;
 public class UpdateUserRequest {
 
     @Size(max = 100, message = "First name must not exceed 100 characters")
-    private String firstname;
+    private String firstName;
     @Size(max = 100, message = "Last name must not exceed 100 characters")
-    private String lastname;
+    private String lastName;
     @Size(max = 30, message = "Phone number must not exceed 30 characters")
     private String phoneNumber;
     @Size(max = 255, message = "Address must not exceed 255 characters")

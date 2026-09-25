@@ -20,8 +20,8 @@ public class DoctorPublicResponse {
 
     private UUID id;
     private UUID userId;
-    private String firstname;
-    private String lastname;
+    private String firstName;
+    private String lastName;
     private String specialtyName;
     private Integer yearsExperience;
     private String biography;

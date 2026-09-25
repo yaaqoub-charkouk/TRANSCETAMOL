@@ -384,7 +384,7 @@ public class KeycloakAdminService {
     credentials.add("client_id", keycloakAdminProperties.clientId());
     credentials.add("client_secret", keycloakAdminProperties.clientSecret());
 
-    RestClient restClient = RestClient.builder().build();
+    RestClient restClient = RestClient.builder().build();//ADTODO: make RestClient the bean.
 
     ServiceToken serviceToken = null;
     try {
@@ -417,7 +417,7 @@ public class KeycloakAdminService {
 
     //remove it from the user roles
     try {
-        restClient.method(HttpMethod.DELETE)//ADTODO: WHY HttpMethod.DELETE NOT .delete
+        restClient.method(HttpMethod.DELETE)
                 .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{userId}/role-mappings/realm", userId)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())
                 .contentType(MediaType.APPLICATION_JSON)
@@ -430,7 +430,7 @@ public class KeycloakAdminService {
 
 
     //get the new role DOCTOR
-    RealmRole newRole;//ADTODO: MAKE IT BEAN OR WHATEVER
+    RealmRole newRole;
 
     try {
         newRole = restClient
@@ -449,7 +449,7 @@ public class KeycloakAdminService {
     try {
         restClient
                 .post()
-                .uri("http://keycloak:9090/admin/realms/ft_transcetamole/users/{userId}/roles-mappings/realm", userId)
+                .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{userId}/role-mappings/realm", userId)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(List.of(newRole))

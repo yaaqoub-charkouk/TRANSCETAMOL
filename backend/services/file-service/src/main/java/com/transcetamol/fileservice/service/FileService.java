@@ -203,6 +203,11 @@ public class FileService {
     @Transactional
     public void deleteByAdmin(UUID fileId, String userRole) {
 
+        if (userRole == null || java.util.Arrays.stream(userRole.split(","))
+                .map(String::trim).noneMatch("ADMIN"::equals)) {
+            throw new com.transcetamol.fileservice.exception.FileForbiddenException("ADMIN role is required");
+        }
+
         FileMetadata metadata = fileMetadataRepository.findById(fileId)
             .orElseThrow(() -> new FileNotFoundException("File not found: " + fileId));
 

@@ -16,9 +16,12 @@ import java.util.UUID;
 public class FileServiceClient {
 
     private final RestClient restClient;
+    private final FileServiceTokenProvider tokens;
 
-    public FileServiceClient(@Qualifier("fileServiceRestClient") RestClient restClient) {
+    public FileServiceClient(@Qualifier("fileServiceRestClient") RestClient restClient,
+                             FileServiceTokenProvider tokens) {
         this.restClient = restClient;
+        this.tokens = tokens;
     }
 
     /**
@@ -28,8 +31,8 @@ public class FileServiceClient {
     public FileMetadataSnapshot getFileMetadata(UUID fileId, UUID ownerUserId) {
         try {
             return restClient.get()
-                    .uri("/api/files/{id}/metadata", fileId)
-                    .header("X-User-Id", ownerUserId.toString())
+                    .uri("/internal/files/{id}/metadata?ownerId={ownerId}", fileId, ownerUserId)
+                    .headers(headers -> headers.setBearerAuth(tokens.accessToken()))
                     .retrieve()
                     .body(FileMetadataSnapshot.class);
         } catch (HttpClientErrorException e) {

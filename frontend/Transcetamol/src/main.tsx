@@ -14,6 +14,7 @@ import ProfileCompletionLayout from "./layouts/ProfileCompletionLayout.tsx";
 import { KcPage } from "./kc.gen";
 import ErrorPage from "./pages/ErrorPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import ProfilePage from "./pages/ProfilePage.tsx";
 
 const router = createBrowserRouter([
   {
@@ -55,6 +56,10 @@ const router = createBrowserRouter([
           {
             path: "dashboard",
             element: <PatientDashboard />,
+          },
+          {
+            path: "profile",
+            element: <ProfilePage />,
           },
           {
             path: "folder",

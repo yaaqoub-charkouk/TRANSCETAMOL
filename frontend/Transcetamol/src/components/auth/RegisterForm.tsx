@@ -100,12 +100,11 @@ export default function RegisterForm() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             //Todo: remove username and make a phone field
-            username: `${data.firstName}_${data.lastName}`, // dummy value for now
+            username: data.email,
             email: data.email,
             password: data.password,
             firstName: data.firstName,
             lastName: data.lastName,
-            // phone: "0000000000", // dummy value for now
             role: activeRole.toUpperCase(),
             termsAccepted: data.terms,
           }),

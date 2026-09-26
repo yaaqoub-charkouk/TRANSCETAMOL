@@ -4,6 +4,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useUpdateUser } from "../hooks/useUser";
 import Button from "../components/ui/Button";
+import Input from "../components/ui/Input";
+import Select from "../components/ui/Select";
+import { getCountriesSorted } from "../utils/getCountriesSorted";
+
+const countryOptions = getCountriesSorted();
 
 const UserProfileSchema = z.object({
   firstName: z.string().min(3, "First name must be at least 3 characters long"),
@@ -47,6 +52,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
   const {
     register,
     handleSubmit,
+    // control,
     reset,
     formState: { isDirty, dirtyFields, errors, isSubmitting },
   } = useForm<UserProfileFormValues>({
@@ -94,7 +100,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
       },
     });
   };
-  //TODO: add the inputs fields
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-6">
       <div className="flex items-center justify-between">
@@ -102,19 +108,153 @@ export default function UserProfileForm({ profile }: { profile: User }) {
           Personal Information
         </h2>
       </div>
-
+      <div className="flex flex-col space-y-4">
+        <div className="flex w-full flex-col items-center gap-4 lg:flex-row">
+          <Input
+            label="First Name"
+            type="text"
+            {...register("firstName")}
+            error={errors.firstName?.message}
+            aria-invalid={!!errors.firstName}
+            aria-describedby={
+              errors.firstName?.message
+                ? `${errors.firstName?.message}`
+                : undefined
+            }
+          />
+          <Input
+            label="Last Name"
+            type="text"
+            {...register("lastName")}
+            error={errors.lastName?.message}
+            aria-invalid={!!errors.lastName}
+            aria-describedby={
+              errors.lastName?.message
+                ? `${errors.lastName?.message}`
+                : undefined
+            }
+          />
+        </div>
+        <Input
+          label="Phone Number*"
+          type="tel"
+          {...register("phoneNumber")}
+          error={errors.phoneNumber?.message}
+          aria-invalid={!!errors.phoneNumber}
+          aria-describedby={
+            errors.phoneNumber?.message
+              ? `${errors.phoneNumber?.message}`
+              : undefined
+          }
+        />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <Input
+            label="Address Line*"
+            type="text"
+            {...register("addressLine")}
+            error={errors.addressLine?.message}
+            aria-invalid={!!errors.addressLine}
+            aria-describedby={
+              errors.addressLine?.message
+                ? `${errors.addressLine?.message}`
+                : undefined
+            }
+          />
+          <Input
+            label="City*"
+            type="text"
+            {...register("city")}
+            error={errors.city?.message}
+            aria-invalid={!!errors.city}
+            aria-describedby={
+              errors.city?.message ? `${errors.city?.message}` : undefined
+            }
+          />
+          <Input
+            label="Postal Code*"
+            type="text"
+            {...register("postalCode")}
+            error={errors.postalCode?.message}
+            aria-invalid={!!errors.postalCode}
+            aria-describedby={
+              errors.postalCode?.message
+                ? `${errors.postalCode?.message}`
+                : undefined
+            }
+          />
+        </div>
+        <div className="flex w-full flex-col items-center gap-4 lg:flex-row">
+          <Select
+            label="Country*"
+            {...register("country")}
+            error={errors.country?.message}
+            aria-invalid={!!errors.country}
+            aria-describedby={
+              errors.country?.message ? `${errors.country?.message}` : undefined
+            }
+          >
+            <option value="">Select Country</option>
+            {countryOptions.map((country) => (
+              <option key={country.code} value={country.name}>
+                {country.emoji} {country.name}
+              </option>
+            ))}
+          </Select>
+          <Select
+            label="Preferred Language*"
+            {...register("preferredLanguage")}
+            error={errors.preferredLanguage?.message}
+            aria-invalid={!!errors.preferredLanguage}
+            aria-describedby={
+              errors.preferredLanguage?.message
+                ? `${errors.preferredLanguage?.message}`
+                : undefined
+            }
+          >
+            <option value="">Select Preferred Language</option>
+            <option value={PreferredLanguage.EN}>English</option>
+            <option value={PreferredLanguage.FR}>French</option>
+            <option value={PreferredLanguage.AR}>Arabic</option>
+          </Select>
+        </div>
+        {/* <Controller
+            control={control}
+            name="dateOfBirth"
+            render={({ field }) => {
+              <DatePicker
+                label="Date of Birth*"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={errors.dateOfBirth?.message}
+                toDate={new Date()}
+                aria-invalid={!!errors.dateOfBirth}
+                aria-describedby={
+                  errors.dateOfBirth?.message
+                    ? `${errors.dateOfBirth?.message}`
+                    : undefined
+                }
+              />;
+            }}
+          /> */}
+      </div>
       <div className="flex items-center gap-3">
         {isDirty && (
           <Button type="button" variant="secondary" onClick={() => reset()}>
             Cancel
           </Button>
         )}
+        {updateError && (
+          <p className="text-sm font-semibold text-red-600">
+            {updateError.message}
+          </p>
+        )}
         <Button
           variant="primary"
           type="submit"
-          disabled={!isDirty || isPending}
+          disabled={!isDirty || isPending || isSubmitting}
         >
-          {isPending ? "Saving..." : "Save Changes"}
+          {isSubmitting ? "Saving..." : "Save Changes"}
         </Button>
       </div>
     </form>

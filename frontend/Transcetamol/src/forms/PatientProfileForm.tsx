@@ -135,6 +135,10 @@ export default function PatientProfileForm({
         label="Blood Type*"
         {...register("bloodType")}
         error={errors.bloodType?.message}
+        aria-invalid={!!errors.bloodType}
+        aria-describedby={
+          errors.bloodType?.message ? `${errors.bloodType?.message}` : undefined
+        }
       >
         <option value="" disabled>
           Select blood type
@@ -151,18 +155,30 @@ export default function PatientProfileForm({
             type="text"
             {...register("emergencyContactName")}
             error={errors.emergencyContactName?.message}
+            aria-invalid={!!errors.emergencyContactName}
+            aria-describedby={
+              errors.emergencyContactName?.message ? `${errors.emergencyContactName?.message}` : undefined
+            }
           />
           <Input
             label="Phone*"
             type="tel"
             {...register("emergencyContactPhone")}
             error={errors.emergencyContactPhone?.message}
+            aria-invalid={!!errors.emergencyContactPhone}
+            aria-describedby={
+              errors.emergencyContactPhone?.message ? `${errors.emergencyContactPhone?.message}` : undefined
+            }
           />
         </div>
         <Select
           label="Relationship*"
           {...register("emergencyContactRelationship")}
           error={errors.emergencyContactRelationship?.message}
+          aria-invalid={!!errors.emergencyContactRelationship}
+          aria-describedby={
+            errors.emergencyContactRelationship?.message ? `${errors.emergencyContactRelationship?.message}` : undefined
+          }
         >
           <option value="" disabled>
             Select relationship

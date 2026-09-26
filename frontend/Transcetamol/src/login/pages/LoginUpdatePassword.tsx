@@ -116,6 +116,14 @@ export default function LoginUpdatePassword(props: LoginUpdatePasswordProps) {
               errors["password-new"]?.message ||
               messagesPerField.getFirstError("password-new", "password-confirm")
             }
+            aria-invalid={!!errors["password-new"] || !!messagesPerField.getFirstError("password-new", "password-confirm")}
+            aria-describedby={
+              errors["password-new"]?.message
+                ? `${errors["password-new"]?.message}`
+                : messagesPerField.getFirstError("password-new", "password-confirm")
+                  ? `${messagesPerField.getFirstError("password-new", "password-confirm")}`
+                  : undefined
+            }
           />
 
           <Input
@@ -126,6 +134,14 @@ export default function LoginUpdatePassword(props: LoginUpdatePasswordProps) {
             error={
               errors["password-confirm"]?.message ||
               messagesPerField.getFirstError("password-new", "password-confirm")
+            }
+            aria-invalid={!!errors["password-confirm"] || !!messagesPerField.getFirstError("password-new", "password-confirm")}
+            aria-describedby={
+              errors["password-confirm"]?.message
+                ? `${errors["password-confirm"]?.message}`
+                : messagesPerField.getFirstError("password-new", "password-confirm")
+                  ? `${messagesPerField.getFirstError("password-new", "password-confirm")}`
+                  : undefined
             }
           />
 

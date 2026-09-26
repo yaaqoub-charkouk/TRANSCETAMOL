@@ -2,22 +2,13 @@ import z from "zod";
 import { Gender, PreferredLanguage } from "../types";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { countries } from "countries-list";
 import Input from "../components/ui/Input";
 import Select from "../components/ui/Select";
 import DatePicker from "../components/ui/form/DatePicker";
-import { getFlagEmoji } from "../utils/getFlagEmoji";
 import AvatarUpload from "../components/ui/form/AvatarUpload";
+import { getCountriesSorted } from "../utils/getCountriesSorted";
 
-// Making flags emoji from the ISO code
-
-const countryOptions = Object.entries(countries)
-  .map(([code, country]) => ({
-    code,
-    name: country.name,
-    emoji: getFlagEmoji(code),
-  }))
-  .sort((a, b) => a.name.localeCompare(b.name));
+const countryOptions = getCountriesSorted();
 
 const UserProfileSchema = z.object({
   gender: z.enum([Gender.MALE, Gender.FEMALE], "Gender is required"),
@@ -133,6 +124,10 @@ export default function BasicProfileForm({
           label="Gender*"
           {...register("gender")}
           error={errors.gender?.message}
+          aria-invalid={!!errors.gender}
+          aria-describedby={
+            errors.gender?.message ? `${errors.gender?.message}` : undefined
+          }
         >
           <option value="">Select your gender</option>
           <option value={Gender.MALE}>Male</option>
@@ -142,6 +137,11 @@ export default function BasicProfileForm({
           label="Preferred Language"
           {...register("preferredLanguage")}
           defaultValue={PreferredLanguage.EN}
+          error={errors.preferredLanguage?.message}
+          aria-invalid={!!errors.preferredLanguage}
+          aria-describedby={
+            errors.preferredLanguage?.message ? `${errors.preferredLanguage?.message}` : undefined
+          }
         >
           <option value={PreferredLanguage.EN}>English</option>
           <option value={PreferredLanguage.FR}>French</option>
@@ -153,6 +153,10 @@ export default function BasicProfileForm({
         type="tel"
         {...register("phoneNumber")}
         error={errors.phoneNumber?.message}
+        aria-invalid={!!errors.phoneNumber}
+        aria-describedby={
+          errors.phoneNumber?.message ? `${errors.phoneNumber?.message}` : undefined
+        }
       />
       <Controller
         control={control}
@@ -173,6 +177,10 @@ export default function BasicProfileForm({
         type="text"
         {...register("addressLine")}
         error={errors.addressLine?.message}
+        aria-invalid={!!errors.addressLine}
+        aria-describedby={
+          errors.addressLine?.message ? `${errors.addressLine?.message}` : undefined
+        }
       />
       <div className="grid grid-cols-3 gap-3">
         <Input
@@ -180,17 +188,29 @@ export default function BasicProfileForm({
           type="text"
           {...register("city")}
           error={errors.city?.message}
+          aria-invalid={!!errors.city}
+          aria-describedby={
+            errors.city?.message ? `${errors.city?.message}` : undefined
+          }
         />
         <Input
           label="Postal Code*"
           type="text"
           {...register("postalCode")}
           error={errors.postalCode?.message}
+          aria-invalid={!!errors.postalCode}
+          aria-describedby={
+            errors.postalCode?.message ? `${errors.postalCode?.message}` : undefined
+          }
         />
         <Select
           label="Country*"
           {...register("country")}
           error={errors.country?.message}
+          aria-invalid={!!errors.country}
+          aria-describedby={
+            errors.country?.message ? `${errors.country?.message}` : undefined
+          }
         >
           <option value="">Select country</option>
           {countryOptions.map((c) => (

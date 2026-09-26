@@ -40,30 +40,6 @@
 
       "redirectUris": ["http://localhost:5173/*"],
       "webOrigins": ["http://localhost:5173"]
-    },
-    {
-      "clientId": "${FILE_SERVICE_CLIENT_ID}",
-      "enabled": true,
-
-      "secret": "${FILE_SERVICE_CLIENT_SECRET}",
-      "publicClient": false,
-      "serviceAccountsEnabled": true
-    },
-    {
-      "clientId": "${USER_SERVICE_CLIENT_ID}",
-      "enabled": true,
-
-      "secret": "${USER_SERVICE_CLIENT_SECRET}",
-      "publicClient": false,
-      "serviceAccountsEnabled": true
-    },
-    {
-      "clientId": "${APPOINTMENT_SERVICE_CLIENT_ID}",
-      "enabled": true,
-
-      "secret": "${APPOINTMENT_SERVICE_CLIENT_SECRET}",
-      "serviceAccountsEnabled": true,
-      "publicClient": false
     }
   ],
   "users": [
@@ -87,7 +63,8 @@
       { "name": "DOCTOR" },
       { "name": "PATIENT" },
       { "name": "SECRETARY" },
-      { "name": "RESPONSIBLE" }
+      { "name": "RESPONSIBLE" },
+      { "name": "DOCTOR_APPLICANT" }
     ]
   }
 }

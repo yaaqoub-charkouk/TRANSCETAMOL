@@ -28,7 +28,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Object> handleInvalidJson(HttpMessageNotReadableException e){
-        return ResponseEntity.badRequest().body(Map.of("success", false, "message", "invalid request"));
+        return ResponseEntity
+        .badRequest()
+        .body(Map.of("success", false, "message", "invalid request"));
     }
     
 }

@@ -117,7 +117,7 @@ export default function DoctorProfileForm({
         profilePictureId = uploadResponse.id;
       }
     } catch (error) {
-      console.log("Error uploading profile picture: ", error);
+      console.error("Error uploading profile picture: ", error);
     }
 
     const finalPayLoad = {

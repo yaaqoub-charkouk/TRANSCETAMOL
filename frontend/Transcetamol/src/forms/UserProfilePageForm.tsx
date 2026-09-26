@@ -1,48 +1,28 @@
 import z from "zod";
-import { Gender, PreferredLanguage, type User } from "../types";
+import { PreferredLanguage, type User } from "../types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useUpdateUser } from "../hooks/useUser";
+import Button from "../components/ui/Button";
 
-const UserProfilePageSchema = z.object({
+const UserProfileSchema = z.object({
   firstName: z.string().min(3, "First name must be at least 3 characters long"),
   lastName: z.string().min(3, "Last name must be at least 3 characters long"),
-  email: z.string().email("Invalid email address"),
-  "password-new": z
-    .string()
-    .min(8, "Password is too short")
-    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-    .regex(/\d/, "Password must contain at least one number")
-    .regex(
-      /[^A-Za-z0-9]/,
-      "Password must contain at least one special character",
-    ),
-  "password-confirm": z
-    .string()
-    .min(8, "Confirm Password must be at least 8 characters long"),
   phoneNumber: z
     .string()
-    .min(7, "Phone number must be at least 7 characters long"),
-  // gender: z.enum([Gender.MALE, Gender.FEMALE], "Gender is required"),
-  // dateOfBirth: z
-  //   .string()
-  //   .refine((val) => !isNaN(Date.parse(val)), "Invalid date of birth")
-  //   .refine((val) => {
-  //     const birthDate = new Date(val);
-  //     const today = new Date();
-  //     const age = today.getFullYear() - birthDate.getFullYear();
-  //     if (age < 18) return false;
-  //     if (age === 18) {
-  //       const monthDiff = today.getMonth() - birthDate.getMonth();
-  //       const dayDiff = today.getDate() - birthDate.getDate();
-  //       if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
-  //         return false;
-  //       }
-  //     }
-  //     return true;
-  //   }, "You must be at least 18 years old"),
-  addressLine: z.string().min(5, "Address must be at least 5 characters long"),
-  city: z.string().min(2, "City must be at least 2 characters long"),
+    .min(7, "Phone number must be at least 7 characters long")
+    .optional()
+    .or(z.literal("")),
+  addressLine: z
+    .string()
+    .min(5, "Address must be at least 5 characters long")
+    .optional()
+    .or(z.literal("")),
+  city: z
+    .string()
+    .min(2, "City must be at least 2 characters long")
+    .optional()
+    .or(z.literal("")),
   postalCode: z
     .string()
     .min(3, "Postal code must be at least 3 characters long")
@@ -59,34 +39,84 @@ const UserProfilePageSchema = z.object({
     PreferredLanguage.AR,
   ]),
   timezone: z.string(),
-  profilePicture: z.instanceof(File).nullable(),
-  profilePictureId: z.string(),
 });
 
-export type UserProfilePage = z.infer<typeof UserProfilePageSchema>;
+export type UserProfileFormValues = z.infer<typeof UserProfileSchema>;
 
 export default function UserProfileForm({ profile }: { profile: User }) {
-  const { register, handleSubmit, setValue } = useForm<UserProfilePage>({
-    resolver: zodResolver(UserProfilePageSchema),
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { isDirty, dirtyFields, errors, isSubmitting },
+  } = useForm<UserProfileFormValues>({
+    resolver: zodResolver(UserProfileSchema),
     defaultValues: {
-      ...profile,
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      phoneNumber: profile.phoneNumber ?? "",
+      addressLine: profile.addressLine ?? "",
+      city: profile.city ?? "",
+      postalCode: profile.postalCode ?? "",
+      country: profile.country ?? "",
+      preferredLanguage: profile.preferredLanguage ?? PreferredLanguage.EN,
       timezone:
-        profile?.timezone !== Intl.DateTimeFormat().resolvedOptions().timeZone
-          ? profile?.timezone
-          : Intl.DateTimeFormat().resolvedOptions().timeZone,
+        profile.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
     },
   });
 
-  const onSubmit = (data: UserProfilePage) => {
-    console.log("DATA FROM USER PROFILE", data);
+  const { mutate: updateUser, isPending, error: updateError } = useUpdateUser();
+
+  const onSubmit = (data: UserProfileFormValues) => {
+    const payload: Partial<UserProfileFormValues> = {};
+
+    for (const key of Object.keys(
+      dirtyFields,
+    ) as (keyof UserProfileFormValues)[]) {
+      payload[key] = data[key] as never;
+    }
+    updateUser(payload, {
+      onSuccess: (updatedUser) => {
+        reset({
+          firstName: updatedUser.firstName,
+          lastName: updatedUser.lastName,
+          phoneNumber: updatedUser.phoneNumber ?? "",
+          addressLine: updatedUser.addressLine ?? "",
+          city: updatedUser.city ?? "",
+          postalCode: updatedUser.postalCode ?? "",
+          country: updatedUser.country ?? "",
+          preferredLanguage:
+            updatedUser.preferredLanguage ?? PreferredLanguage.EN,
+          timezone:
+            updatedUser.timezone ??
+            Intl.DateTimeFormat().resolvedOptions().timeZone,
+        });
+      },
+    });
   };
+  //TODO: add the inputs fields
   return (
-    <>
+    <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-heading text-primary/80 text-3xl font-bold">
-          User Profile
-        </h1>
+        <h2 className="font-heading text-primary/80 text-2xl font-bold">
+          Personal Information
+        </h2>
       </div>
-    </>
+
+      <div className="flex items-center gap-3">
+        {isDirty && (
+          <Button type="button" variant="secondary" onClick={() => reset()}>
+            Cancel
+          </Button>
+        )}
+        <Button
+          variant="primary"
+          type="submit"
+          disabled={!isDirty || isPending}
+        >
+          {isPending ? "Saving..." : "Save Changes"}
+        </Button>
+      </div>
+    </form>
   );
 }

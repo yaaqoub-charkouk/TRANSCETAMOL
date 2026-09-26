@@ -2,17 +2,19 @@ import type React from "react";
 import { useAuth } from "../context/AuthContext";
 import { useCurrentUser } from "../hooks/useUser";
 import UserProfileForm from "../forms/UserProfilePageForm";
+import AccountSettingsForm from "../forms/AccountSettingsForm";
+import ProfilePictureUpload from "../forms/ProfilePictureUpload";
 import Loader from "../components/ui/Loader";
 import { RefreshCcw, UserRound } from "lucide-react";
 import Button from "../components/ui/Button";
 import { useNavigate } from "react-router";
 
 export default function ProfilePage() {
-  const { role, isAuthenticated, isMockAuth } = useAuth();
+  const { role, user, isAuthenticated, isMockAuth } = useAuth();
   const navigate = useNavigate();
 
   const {
-    data: profile,
+    data: fetchedProfile,
     isLoading,
     isError,
     refetch,
@@ -20,9 +22,11 @@ export default function ProfilePage() {
     enabled: isAuthenticated && !isMockAuth,
   });
 
-  if (isLoading) return <Loader />;
+  const profile = isMockAuth ? user : fetchedProfile;
 
-  if (!profile) {
+  if (isLoading && !isMockAuth) return <Loader />;
+
+  if (isError) {
     return (
       <div className="flex h-140 flex-col items-center justify-center gap-12">
         <div className="rounded-full border-2 border-red-500 p-3">
@@ -47,30 +51,37 @@ export default function ProfilePage() {
       </div>
     );
   }
-  // eslint-disable-next-line no-unassigned-vars
-  let content: React.ReactNode;
+
+  if (!profile) return <Loader />;
+
+  // Role-specific sections (to be implemented)
+  let roleContent: React.ReactNode = null;
   switch (role) {
     case "PATIENT":
-    // content = <ProfilePatientForm />;
-    // break;
+      // roleContent = <PatientProfileForm profile={profile} />;
+      break;
     // case "DOCTOR":
-    //   content = <ProfileDoctorForm />;
+    //   roleContent = <DoctorProfileForm profile={profile} />;
     //   break;
     // case "SECRETARY":
-    //   content = <ProfileSecretaryForm />;
-    //   break;
-    // case "ADMIN":
-    //   content = <ProfileADMinForm />;
+    //   roleContent = <SecretaryProfileForm profile={profile} />;
     //   break;
   }
-  // const { data: user } = useCurrentUser({
-  //   enabled: isAuthenticated && !isMockAuth,
-  // });
-  // console.log("User use current ", user);
+
   return (
-    <div className="flex flex-col gap-3 lg:items-center">
+    <div className="flex flex-col gap-8 lg:items-center">
+      <h1 className="font-heading text-primary/80 text-3xl font-bold">
+        My Profile
+      </h1>
+
+      {/* Profile Picture */}
+      <ProfilePictureUpload profile={profile} />
+
       <UserProfileForm profile={profile} />
-      <div>{content}</div>
+
+      <AccountSettingsForm profile={profile} />
+
+      {roleContent && <div>{roleContent}</div>}
     </div>
   );
 }

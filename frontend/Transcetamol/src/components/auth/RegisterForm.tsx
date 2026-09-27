@@ -12,7 +12,7 @@ import {
 import z from "zod";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import Input from "../ui/Input";
 import Button from "../ui/Button";
@@ -62,9 +62,6 @@ export default function RegisterForm() {
   const [serverError, setServerError] = useState<string | null>(null);
 
   const [userId, setUserId] = useState<string | null>(null);
-  const [isResending, setIsResending] = useState(false);
-  const [resendMessage, setResendMessage] = useState<string | null>(null);
-  const [cooldown, setCooldown] = useState(0);
 
   const { login } = useAuth();
 
@@ -83,12 +80,6 @@ export default function RegisterForm() {
     defaultValue: "",
   });
 
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = setInterval(() => setCooldown((prev) => prev - 1), 1000);
-    return () => clearInterval(timer);
-  }, [cooldown]);
-
   const onSubmit = async (data: RegistrationInput) => {
     setIsSubmitting(true);
     setServerError(null);
@@ -100,7 +91,7 @@ export default function RegisterForm() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             //Todo: remove username and make a phone field
-            username: data.email,
+            username: data.email.replaceAll("@", "_").replaceAll(".", "_"),
             email: data.email,
             password: data.password,
             firstName: data.firstName,
@@ -145,25 +136,6 @@ export default function RegisterForm() {
     }
   };
 
-  const handleResend = async () => {
-    if (!userId || cooldown > 0) return;
-    setIsResending(true);
-    setResendMessage(null);
-    try {
-      await fetch(
-        `${import.meta.env.VITE_API_GATEWAY_URL}/api/registration/send-email-verification/${userId}`,
-      );
-      setResendMessage("Verification email has been resent!");
-      setCooldown(60);
-    } catch {
-      setResendMessage(
-        "Failed to resend verification email. Please try again later.",
-      );
-    } finally {
-      setIsResending(false);
-    }
-  };
-
   const roles: { id: UserRole; label: string; icon: LucideIcon }[] = [
     { id: "patient", label: "Patient", icon: User },
     { id: "doctor", label: "Doctor", icon: Stethoscope },
@@ -173,10 +145,7 @@ export default function RegisterForm() {
     return (
       <VerifyEmailSuccess
         email={getValues("email")}
-        onResend={handleResend}
-        isResending={isResending}
-        cooldown={cooldown}
-        resendMessage={resendMessage}
+        userId={userId!}
         onLogin={() => login({ loginHint: getValues("email") })}
       />
     );
@@ -216,7 +185,9 @@ export default function RegisterForm() {
             error={errors.firstName?.message}
             aria-invalid={!!errors.firstName}
             aria-describedby={
-              errors.firstName?.message ? `${errors.firstName?.message}` : undefined
+              errors.firstName?.message
+                ? `${errors.firstName?.message}`
+                : undefined
             }
           />
           <Input
@@ -226,7 +197,9 @@ export default function RegisterForm() {
             error={errors.lastName?.message}
             aria-invalid={!!errors.lastName}
             aria-describedby={
-              errors.lastName?.message ? `${errors.lastName?.message}` : undefined
+              errors.lastName?.message
+                ? `${errors.lastName?.message}`
+                : undefined
             }
           />
         </div>
@@ -257,7 +230,9 @@ export default function RegisterForm() {
           error={errors["password-confirm"]?.message}
           aria-invalid={!!errors["password-confirm"]}
           aria-describedby={
-            errors["password-confirm"]?.message ? `${errors["password-confirm"]?.message}` : undefined
+            errors["password-confirm"]?.message
+              ? `${errors["password-confirm"]?.message}`
+              : undefined
           }
         />
         <ul className="flex flex-col gap-1.5 rounded-xl bg-slate-50 px-4 py-3 text-left">

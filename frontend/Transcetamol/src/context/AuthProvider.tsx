@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setIsAuthenticated(authenticated);
         if (authenticated && keycloak.tokenParsed) {
           setUser({
-            id: keycloak.tokenParsed.sub,
+            id: keycloak.tokenParsed.sub!,
             email: keycloak.tokenParsed.email,
             firstName: keycloak.tokenParsed.given_name,
             lastName: keycloak.tokenParsed.family_name,

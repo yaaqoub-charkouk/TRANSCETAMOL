@@ -24,25 +24,27 @@ export default function ProfilePictureUpload({ profile }: { profile: User }) {
       return;
     }
 
-    const formData = new FormData();
-    formData.append("file", file);
     try {
-      const uploadResponse = await secureFetch("/file/upload", {
-        method: "POST",
-        body: formData,
-      });
-      if (uploadResponse) {
-        await secureFetch("/user/users/me", {
-          method: "PUT",
-          body: JSON.stringify({
-            profilePictureId: uploadResponse.id,
-          }),
+      if (file) {
+        const formData = new FormData();
+        formData.append("file", file);
+        const uploadResponse = await secureFetch("/file/upload", {
+          method: "POST",
+          body: formData,
         });
+        if (uploadResponse) {
+          await secureFetch("/user/users/me/profile-picture", {
+            method: "PUT",
+            body: JSON.stringify({
+              profilePictureId: uploadResponse.id,
+            }),
+          });
+        }
+        queryClient.invalidateQueries({
+          queryKey: ["profilePicture", profile.profilePictureId],
+        });
+        queryClient.invalidateQueries({ queryKey: ["currentUser"] });
       }
-      queryClient.invalidateQueries({
-        queryKey: ["profilePicture", profile.profilePictureId],
-      });
-      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
     } catch (error) {
       console.error("Error uploading profile picture: ", error);
     }

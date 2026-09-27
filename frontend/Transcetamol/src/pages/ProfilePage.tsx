@@ -53,7 +53,6 @@ export default function ProfilePage() {
   }
 
   if (!profile) return <Loader />;
-
   // Role-specific sections (to be implemented)
   let roleContent: React.ReactNode = null;
   switch (role) {
@@ -74,7 +73,6 @@ export default function ProfilePage() {
         My Profile
       </h1>
 
-      {/* Profile Picture */}
       <ProfilePictureUpload profile={profile} />
 
       <UserProfileForm profile={profile} />

@@ -8,15 +8,15 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          Transcetamol is an educational healthcare management project created
-          by students in the 42 network. This policy explains the information
-          involved when you register, explore the demo, or use its available
-          features.
+          Transcetamol is a healthcare management platform that connects
+          patients with healthcare professionals. This policy explains what
+          information is collected when you register, use the platform, or
+          interact with its features.
         </p>
         <p>
-          A student project can still store information you submit. Please use
-          fictional medical and professional details and avoid uploading real
-          health records or identity documents.
+          We are committed to handling your information responsibly. Please
+          review this policy to understand how your data is collected, used,
+          and protected.
         </p>
       </>
     ),
@@ -38,7 +38,7 @@ const sections: LegalSection[] = [
         <li>
           <strong>Health and care information:</strong> medical history,
           allergies, prescriptions, documents, and appointment details submitted
-          through available care features.
+          through care features.
         </li>
         <li>
           <strong>Professional information:</strong> qualifications, specialty,
@@ -46,8 +46,8 @@ const sections: LegalSection[] = [
           verification.
         </li>
         <li>
-          <strong>Messages and requests:</strong> test content you submit
-          through communication features, where available.
+          <strong>Messages and requests:</strong> content you submit
+          through communication features on the platform.
         </li>
       </ul>
     ),
@@ -67,13 +67,13 @@ const sections: LegalSection[] = [
             role-specific features.
           </li>
           <li>
-            Maintain your profile and display the demo information you submit.
+            Maintain your profile and display the information you provide.
           </li>
           <li>
-            Demonstrate appointments, medical records, and communication between
-            patient and professional roles.
+            Facilitate appointments, medical records, and communication between
+            patients and healthcare professionals.
           </li>
-          <li>Demonstrate account and professional verification workflows.</li>
+          <li>Support account and professional verification workflows.</li>
           <li>Investigate service errors, security issues, and misuse.</li>
         </ul>
         <p>
@@ -90,18 +90,15 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          Information entered into demo workflows may be visible to other
-          accounts according to their roles and permissions. Professional
-          profile details may appear in doctor listings. The student team may
-          also access project data while developing, troubleshooting, or
-          evaluating the application.
+          Information you enter may be visible to other accounts according to
+          their roles and permissions. Professional profile details may appear
+          in doctor listings. Authorized team members may access platform data
+          for operational, support, and security purposes.
         </p>
         <p>
           Sign-in and registration use Keycloak, and verification messages pass
-          through the email service configured for the demo. Submitted records
-          and files are handled by the project’s backend and storage services.
-          Ask the team running your demo about its hosting setup if you need
-          details before registering.
+          through the configured email service. Submitted records and files are
+          handled by the platform's backend and storage services.
         </p>
         <p>
           The website also loads fonts from Google Fonts. Your browser contacts
@@ -112,7 +109,7 @@ const sections: LegalSection[] = [
             target="_blank"
             rel="noopener noreferrer"
           >
-            Google’s Privacy Policy
+            Google's Privacy Policy
             <span className="sr-only"> (opens in a new tab)</span>
           </a>{" "}
           for details about that service.
@@ -126,15 +123,16 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          Use fictional prompts and examples in AI demonstrations. Do not enter
-          real health records, passwords, identity documents, or another
-          person’s private information.
+          Exercise caution when using AI-powered features. Do not enter
+          sensitive health records, passwords, identity documents, or another
+          person's private information into AI prompts unless you understand
+          how the data will be processed.
         </p>
         <p>
-          An example AI conversation does not establish that a live AI service
-          is connected. If the demo you are using connects to an external AI
-          provider, ask the project team how prompts are handled before
-          submitting personal information.
+          AI-generated responses are for informational purposes only and should
+          not be treated as medical advice. If the platform connects to an
+          external AI provider, refer to the provider's privacy documentation
+          for details on how inputs are handled.
         </p>
       </>
     ),
@@ -156,10 +154,10 @@ const sections: LegalSection[] = [
           records held by the service.
         </p>
         <p>
-          In development mode, the demo remembers your selected patient or
-          doctor role in local browser storage. This preference stays in that
-          browser until it is changed or cleared. This policy does not request
-          permission for advertising or optional tracking.
+          The platform may store your role preferences in local browser
+          storage. This preference stays in that browser until it is changed or
+          cleared. This policy does not request permission for advertising or
+          optional tracking.
         </p>
       </>
     ),
@@ -176,11 +174,10 @@ const sections: LegalSection[] = [
           shared or unsecured devices.
         </p>
         <p>
-          Demo accounts, records, and uploaded files can remain in project
-          storage until the team removes them or resets the environment. There
-          is no automatic deletion period stated for this project. Ask the team
-          running your demo about removal; do not use it as your only copy of
-          important information.
+          Your account data, records, and uploaded files are retained for as
+          long as necessary to provide the service. You may request deletion of
+          your data at any time. Do not rely on the platform as your sole
+          repository for important information.
         </p>
       </>
     ),
@@ -192,19 +189,19 @@ const sections: LegalSection[] = [
       <>
         <p>
           You can choose not to submit optional details and can stop using the
-          demo at any time. Depending on applicable law, you may also have
+          platform at any time. Depending on applicable law, you may also have
           rights to access, correct, or request deletion of your personal
           information, or object to certain uses.
         </p>
         <p>
-          For questions or a request about your data, contact the student team
-          through the 42 evaluation or project channel where you received demo
-          access. Identify the account concerned without sending your password
+          For questions or a request about your data, contact the Transcetamol
+          support team through the contact information provided on the
+          platform. Identify the account concerned without sending your password
           or additional health information.
         </p>
         <p>
           Signing out or clearing browser storage does not itself remove
-          information already submitted to the project.
+          information already submitted to the platform.
         </p>
       </>
     ),
@@ -215,12 +212,12 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          This page may change as the student project evolves. The date at the
-          top indicates the latest revision. Check it again if you return to a
-          different version of the demo.
+          This policy may be updated as the platform evolves. The date at the
+          top indicates the latest revision. We encourage you to review this
+          page periodically for any changes.
         </p>
         <p>
-          For the rules governing use of the project, read our{" "}
+          For the rules governing use of the platform, read our{" "}
           <Link to="/terms-of-service">Terms of Service</Link>.
         </p>
       </>
@@ -232,8 +229,8 @@ export default function PrivacyPolicy() {
   return (
     <LegalPageLayout
       kind="privacy"
-      description="Understand what information the demo handles, why it is used, and how to ask the project team about your data."
-      summary="Even in a demo, account details and submitted content can be stored. This page explains the project’s data flows, browser storage, and your choices so you can explore it with confidence."
+      description="Understand what information the platform collects, how it is used, and how to manage your data."
+      summary="Your account details and submitted content are stored to provide the service. This page explains the platform's data practices, browser storage, and your rights so you can use it with confidence."
       sections={sections}
     />
   );

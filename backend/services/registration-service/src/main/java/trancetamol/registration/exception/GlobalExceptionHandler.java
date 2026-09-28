@@ -2,17 +2,20 @@ package trancetamol.registration.exception;
 
 import java.util.Map;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.RestClientResponseException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Object> handleValidation(MethodArgumentNotValidException e){
+    public ResponseEntity<Object> handleFieldsValidation(MethodArgumentNotValidException e){
 
 
            return ResponseEntity
@@ -31,6 +34,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity
         .badRequest()
         .body(Map.of("success", false, "message", "invalid request"));
+    }
+
+    @ExceptionHandler(RestClientResponseException.class)
+    public ResponseEntity<Object> handleRestClientResponse(RestClientResponseException e){
+        HttpStatusCode statusCode = e.getStatusCode();
+
+
+        if (statusCode.value() == 400 || statusCode.value() == 409){
+            return ResponseEntity.status(statusCode.value())
+                    .body(Map.of("success", false,
+                            "message", e.getResponseBodyAsString()
+                    ));
+        }
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success", false,
+                "message", "Registration service failed"));
     }
     
 }

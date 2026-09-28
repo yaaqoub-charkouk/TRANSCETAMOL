@@ -37,9 +37,9 @@ public class RegistrationController {
         return registrationService.sendVerificationLink(userId);
     }
 
-    //ADTODO : REMOVE IT IF no longer NEEDED
+
     @GetMapping("/email-verification/status/{userId}")
-    public ResponseEntity<Object> checkEmailstate(@PathVariable String userId) {
+    public ResponseEntity<Object> checkEmailStatus(@PathVariable String userId) {
 
         return registrationService.checkEmailVerificationState(userId);
     }
@@ -49,9 +49,9 @@ public class RegistrationController {
        return registrationService.enable2fa();
    }
 
-   @DeleteMapping("/delete-user")//ADTODO: here
+   @DeleteMapping("/delete-user")
    public ResponseEntity<Object> deleteUser(@AuthenticationPrincipal Jwt jwt){
-    return new ResponseEntity<>(null);
+    return registrationService.deleteUser(jwt.getSubject());
    }
 
    @PutMapping("/doctore-role/update/{userId}")

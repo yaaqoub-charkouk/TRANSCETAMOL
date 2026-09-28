@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -420,6 +421,14 @@ public class UserService {
         DoctorProfile doctorProfile = doctorProfileRepository.findById(profileId)
                 .orElseThrow(() -> new UserNotFoundException("Doctor profile not found with id: " + profileId));
         return mapToDoctorProfileResponse(doctorProfile);
+    }
+
+    @Transactional(readOnly = true)
+    public List<DoctorSummaryResponse> getDoctorSummaries(Set<UUID> doctorIds) {
+        if (doctorIds.isEmpty()) {
+            return List.of();
+        }
+        return doctorProfileRepository.findSummariesByUserIds(doctorIds);
     }
 
     public DoctorPublicResponse getDoctorPublicProfile(UUID doctorId) {

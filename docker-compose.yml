@@ -318,17 +318,14 @@ services:
         SERVICE_PATH: backend/services/appointment-service
         SERVICE_PORT: ${APPOINTMENT_SERVICE_PORT}
     container_name: appointment-service
-    environment:
-      KEYCLOAK_SERVICE_EXTERNAL_HOST: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
-      KEYCLOAK_SERVICE_INTERNAL_HOST: ${KEYCLOAK_SERVICE_INTERNAL_HOST}
-      KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
     restart: always
     ports:
       - "${APPOINTMENT_SERVICE_PORT}:9091"
     networks:
       - transcetamol
     environment:
-      KEYCLOAK_SERVICE_HOST: ${KEYCLOAK_SERVICE_HOST}
+      KEYCLOAK_SERVICE_EXTERNAL_HOST: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
+      KEYCLOAK_SERVICE_INTERNAL_HOST: ${KEYCLOAK_SERVICE_INTERNAL_HOST}
       KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
     depends_on:
       - keycloak
@@ -353,7 +350,7 @@ services:
     command:
       - start-dev # REMOVE DEV AND OTHER FLAGS
       - --import-realm
-      - --spi-theme-static-max-age=-1
+      - --spi-theme-static-max-age=-1 #ADTODO: REMOVE THESE
       - --spi-theme-cache-themes=false
       - --spi-theme-cache-templates=false
     volumes:

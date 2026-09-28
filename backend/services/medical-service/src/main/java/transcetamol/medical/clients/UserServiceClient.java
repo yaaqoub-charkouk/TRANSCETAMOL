@@ -17,12 +17,12 @@ import java.util.UUID;
 @HttpExchange
 public interface UserServiceClient {
 
-    @PostExchange("/api/users/internal/doctors/summaries")
-    List<DoctorSummaryResponse> getDoctorSummaries(
+    @PostExchange("/internal/doctors/summaries")
+    List<DoctorSummaryResponse> getDoctorSummaries( // todo: check if tahalla has implemented it or not .
             @RequestBody DoctorSummaryBatchRequest request
     );
 
-    @GetExchange("/api/users/doctors/{userId}")
+    @GetExchange("/api/user/doctors/{id}/public")
     DoctorPublicResponse getDoctorPublic(
             @PathVariable UUID userId
     );
@@ -36,7 +36,7 @@ public interface UserServiceClient {
 
 
     // create a doctor-patient relationship
-    @PostExchange("/doctors/{doctorId}/patients/{patientId}")
+    @PostExchange("/api/user/doctors/{doctorId}/patients/{patientId}")
     void assignPatientToDoctor(
             @PathVariable UUID doctorId,
             @PathVariable UUID patientId

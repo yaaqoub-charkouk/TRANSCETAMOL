@@ -35,6 +35,18 @@ public class RegistrationService {
         return keycloakAdminService.enable2fa();
     }
 
+     public ResponseEntity<Object> updateDoctorRole(String userId){
+         return keycloakAdminService.updateDoctorRole(userId);
+     }
 
+    
+    
+    
+    //ADTODO: DELETE UPDATE UPDATE_ROLE
+    
 }
+// Consumer<>; ---->Accept()
+// Predicate<>;----> test()
+// Function<>; ----> apply()
+// Supplier<>; ---> get()  
 

@@ -1,0 +1,45 @@
+package transcetamol.medical.controllers.internal;
+
+
+import com.nimbusds.jwt.JWT;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import transcetamol.medical.dto.internal.CreatePatientMedicalFolderResponse;
+import transcetamol.medical.services.internal.InternalMedicalFolderService;
+
+import java.util.UUID;
+
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/internal/medical-folders")
+public class InternalMedicalFolderController {
+
+    private final InternalMedicalFolderService internalMedicalFolderService;
+
+
+    @PostMapping("/{patientId}")
+    public ResponseEntity<CreatePatientMedicalFolderResponse> createPatientMedicalFolder(
+            @PathVariable UUID patientId
+    ) {
+
+        CreatePatientMedicalFolderResponse response =
+                internalMedicalFolderService.createPatientMedicalFolder(patientId);
+
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+    }
+
+
+    // put to complete the medical folder after the profile completion
+
+}

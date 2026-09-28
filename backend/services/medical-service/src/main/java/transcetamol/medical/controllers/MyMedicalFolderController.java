@@ -43,7 +43,7 @@ public class MyMedicalFolderController {
     private final MedicalFolderService medicalFolderService;
 
 
-
+    
 
     // only authenticated patien can call this !!
     @GetMapping

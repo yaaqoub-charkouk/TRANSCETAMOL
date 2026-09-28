@@ -331,7 +331,6 @@ services:
     networks:
       - transcetamol
     environment:
-      KEYCLOAK_SERVICE_HOST: ${KEYCLOAK_SERVICE_HOST}
       KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
     depends_on:
       - keycloak

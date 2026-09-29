@@ -12,7 +12,7 @@ public class KeycloakMapper {
         return KeycloakFormDto.builder()
         .firstName(registrationForm.getFirstName())
         .lastName(registrationForm.getLastName())
-        .username(registrationForm.getUsername()) //ADTODO: IS IT REQUIRED??
+        .username(registrationForm.getUsername())
         .email(registrationForm.getEmail())
         .enabled(true)
         .emailVerified(false)

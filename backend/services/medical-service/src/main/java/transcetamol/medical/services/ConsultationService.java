@@ -525,9 +525,7 @@ public class ConsultationService {
                         .orElseThrow(PrescriptionNotFoundException::new);
 
         if (prescription.getStatus() != PrescriptionStatus.DRAFT) {
-            throw new IllegalStateException(
-                    "Only draft prescriptions can be modified"
-            );
+            throw new PrescriptionNotEditableException();
         }
 
         LocalDateTime now = LocalDateTime.now();
@@ -595,9 +593,7 @@ public class ConsultationService {
                         .orElseThrow(PrescriptionNotFoundException::new);
 
         if (prescription.getStatus() != PrescriptionStatus.DRAFT) {
-            throw new IllegalStateException(
-                    "Only draft prescriptions can be modified"
-            );
+            throw new PrescriptionNotEditableException();
         }
 
         PrescriptionItem item =
@@ -636,9 +632,7 @@ public class ConsultationService {
                         .orElseThrow(PrescriptionNotFoundException::new);
 
         if (prescription.getStatus() != PrescriptionStatus.DRAFT) {
-            throw new IllegalStateException(
-                    "Only draft prescriptions can be modified"
-            );
+            throw new PrescriptionNotEditableException();
         }
 
         PrescriptionItem item =
@@ -727,9 +721,13 @@ public class ConsultationService {
                         .orElseThrow(PrescriptionNotFoundException::new);
 
         if (prescription.getStatus() != PrescriptionStatus.DRAFT) {
-            throw new IllegalStateException(
-                    "Only draft prescriptions can be finalized"
-            );
+            throw new PrescriptionNotFinalizableException();
+        }
+
+        if (!prescriptionItemRepository.existsByPrescription_Id(
+                prescription.getId()
+        )) {
+            throw new PrescriptionEmptyException();
         }
 
         prescription.setStatus(PrescriptionStatus.FINAL);
@@ -737,8 +735,6 @@ public class ConsultationService {
 
         Prescription savedPrescription =
                 prescriptionRepository.save(prescription);
-
-        // TODO: validate that the prescription contains at least one item.
 
         return new CreatePrescriptionResponse(
                 savedPrescription.getId(),
@@ -816,7 +812,7 @@ public class ConsultationService {
 
         if (consultation.getChiefComplaint() == null ||
                 consultation.getChiefComplaint().isBlank()) {
-            throw new IllegalStateException(
+            throw new ConsultationIncompleteException(
                     "Chief complaint is required before closing consultation"
             );
         }
@@ -826,9 +822,19 @@ public class ConsultationService {
                         .existsByConsultation_Id(consultationId);
 
         if (!assessmentExists) {
-            throw new IllegalStateException(
+            throw new ConsultationIncompleteException(
                     "Clinical assessment is required before closing consultation"
             );
+        }
+
+        boolean hasDraftPrescription =
+                prescriptionRepository.existsByConsultation_IdAndStatus(
+                        consultationId,
+                        PrescriptionStatus.DRAFT
+                );
+
+        if (hasDraftPrescription) {
+            throw new ConsultationHasDraftPrescriptionException();
         }
 
         LocalDateTime now = LocalDateTime.now();

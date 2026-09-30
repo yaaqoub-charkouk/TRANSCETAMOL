@@ -98,11 +98,7 @@ services:
       SPRING_DATASOURCE_USERNAME: ${FILE_DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${FILE_DB_PASSWORD}
       APP_FILE_STORAGE_PATH: /storage
-      FILE_JWT_ISSUER: ${FILE_JWT_ISSUER:-http://${KEYCLOAK_SERVICE_EXTERNAL_HOST:-localhost}:${KEYCLOAK_SERVICE_PORT:-9090}/realms/ft_transcetamol}
-      FILE_JWK_SET_URI: ${FILE_JWK_SET_URI:-http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/certs}
-      FILE_JWT_AUDIENCE: ${FILE_JWT_AUDIENCE:-file-service}
-      FILE_ALLOWED_ORIGINS: ${FILE_ALLOWED_ORIGINS:-http://localhost:5173}
-      VERIFICATION_FILE_CLIENT_ID: ${VERIFICATION_FILE_CLIENT_ID:-doctor-verification-service}
+      JWT_SECRET: ${JWT_SECRET}
     volumes:
       - ./storage:/storage
     depends_on:
@@ -188,9 +184,6 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${DOCTOR_VERIFICATION_DB_PASSWORD}
       USER_SERVICE_URI: http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}
       FILE_SERVICE_URI: http://${FILE_SERVICE_HOST}:${FILE_SERVICE_PORT}
-      VERIFICATION_FILE_TOKEN_URI: ${VERIFICATION_FILE_TOKEN_URI:-http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/token}
-      VERIFICATION_FILE_CLIENT_ID: ${VERIFICATION_FILE_CLIENT_ID:-doctor-verification-service}
-      VERIFICATION_FILE_CLIENT_SECRET: ${VERIFICATION_FILE_CLIENT_SECRET:-}
       JWT_SECRET: ${JWT_SECRET}
     depends_on:
       doctor-verification-db:
@@ -325,16 +318,14 @@ services:
         SERVICE_PATH: backend/services/appointment-service
         SERVICE_PORT: ${APPOINTMENT_SERVICE_PORT}
     container_name: appointment-service
-    environment:
-      KEYCLOAK_SERVICE_EXTERNAL_HOST: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
-      KEYCLOAK_SERVICE_INTERNAL_HOST: ${KEYCLOAK_SERVICE_INTERNAL_HOST}
-      KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
     restart: always
     ports:
       - "${APPOINTMENT_SERVICE_PORT}:9091"
     networks:
       - transcetamol
     environment:
+      KEYCLOAK_SERVICE_EXTERNAL_HOST: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
+      KEYCLOAK_SERVICE_INTERNAL_HOST: ${KEYCLOAK_SERVICE_INTERNAL_HOST}
       KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
     depends_on:
       - keycloak
@@ -359,7 +350,7 @@ services:
     command:
       - start-dev # REMOVE DEV AND OTHER FLAGS
       - --import-realm
-      - --spi-theme-static-max-age=-1
+      - --spi-theme-static-max-age=-1 #ADTODO: REMOVE THESE
       - --spi-theme-cache-themes=false
       - --spi-theme-cache-templates=false
     volumes:

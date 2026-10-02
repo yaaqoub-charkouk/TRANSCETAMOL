@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.*;
-import org.springframework.jmx.export.metadata.ManagedOperation;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -18,38 +17,9 @@ import org.springframework.web.client.RestClientResponseException;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import trancetamol.registration.config.KeycloakAdminProperties;
-import trancetamol.registration.dto.KeycloakFormDto;
+import trancetamol.registration.dto.*;
 import trancetamol.registration.form.RegistrationForm;
 import trancetamol.registration.mapper.UserServiceMapper;
-
-import javax.print.attribute.standard.Media;
-
-
-record keycloakUserResponse(
-    String id,
-    boolean emailVerified
-) {
-}
-
-record ServiceToken(
-
-    @JsonProperty("access_token")
-    String accessToken
-
-) {}
-record Password_record(
-
-    String type,
-    String value,
-    boolean temporary
-
-) {}
-
-record RealmRole(String id, String name){
-    
-}
-
-record RequiredAction(List<String> requiredActions){}
 
 
 @Service 
@@ -57,24 +27,22 @@ public class KeycloakAdminService {
 
     private final KeycloakAdminProperties keycloakAdminProperties;
     private final UserServiceMapper userServiceMapper;
+    private final MultiValueMap<String, String> clientCredentials;
+    private final RestClient restClient;
 
     public KeycloakAdminService(KeycloakAdminProperties keycloakAdminProperties, UserServiceMapper userServiceMapper){
         this.keycloakAdminProperties = keycloakAdminProperties;
         this.userServiceMapper = userServiceMapper;
+        clientCredentials = new LinkedMultiValueMap<>();
+
+        clientCredentials.add("grant_type", "client_credentials");
+        clientCredentials.add("client_id", keycloakAdminProperties.clientId());
+        clientCredentials.add("client_secret", keycloakAdminProperties.clientSecret());
+
+        restClient = RestClient.builder().build();
     }
     
     public ResponseEntity<Object> createUser(KeycloakFormDto keycloakFormDto, RegistrationForm registrationForm){
-
-        // first creating a body for authenticating the client(not the user)
-        MultiValueMap<String, String> client_credentials = new LinkedMultiValueMap<>();
-
-        client_credentials.add("grant_type", "client_credentials");
-        client_credentials.add("client_id", keycloakAdminProperties.clientId());
-        client_credentials.add("client_secret", keycloakAdminProperties.clientSecret());
-        //---------
-
-        // second is building a client to ask for a token in order to authenticate the client 
-        RestClient restClient =  RestClient.builder().build();
 
         //getting a token for authenticating the service
         ServiceToken token;
@@ -83,12 +51,14 @@ public class KeycloakAdminService {
             .post()
             .uri("http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/token")
             .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-            .body(client_credentials)
+            .body(clientCredentials)
             .retrieve()
             .body(ServiceToken.class);
 
         }catch(RestClientResponseException e){
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success", false, "message", "Registration service failed"));
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                    "success", false,
+                    "message", "Registration service failed"));
         }
         //Creating the user
         ResponseEntity<Void>   userCreationRes = restClient.post()
@@ -104,7 +74,7 @@ public class KeycloakAdminService {
         String userId = location.substring(location.lastIndexOf("/") + 1);
 
         // setting the password
-        Password_record passRecord = new Password_record("password", registrationForm.getPassword(), false);
+        PasswordRecord passRecord = new PasswordRecord("password", registrationForm.getPassword(), false);
         try{
                 restClient.put()
                 .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/" + userId + "/reset-password")
@@ -171,25 +141,15 @@ public class KeycloakAdminService {
     }
 
     public ResponseEntity<Object> sendVerificationLink(String userId){
-         // first creating a body for authenticating the client(not the user)
-        MultiValueMap<String, String> client_credentials = new LinkedMultiValueMap<>();
-
-        client_credentials.add("grant_type", "client_credentials");
-        client_credentials.add("client_id", keycloakAdminProperties.clientId());
-        client_credentials.add("client_secret", keycloakAdminProperties.clientSecret());
-        //---------
-
-        // second is building a client to ask for a token in order to authenticate the client 
-        RestClient restClient =  RestClient.builder().build();
 
         //getting a token for authenticating the service
-        ServiceToken token = null;
+        ServiceToken token;
         try{
             token = restClient
             .post()
             .uri("http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/token")
             .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-            .body(client_credentials)
+            .body(clientCredentials)
             .retrieve()
             .body(ServiceToken.class);
             
@@ -225,10 +185,7 @@ public class KeycloakAdminService {
 
     public ResponseEntity<Object> checkEmailVerificationState(String userId){
 
-        MultiValueMap<String, String> clientCredentials = new LinkedMultiValueMap<>();
-        clientCredentials.add("grant_type", "client_credentials");
-        clientCredentials.add("client_id", keycloakAdminProperties.clientId());
-        clientCredentials.add("client_secret", keycloakAdminProperties.clientSecret());
+//        MultiValueMap<String, String> clientCredentials = initCredentials();
 
 
 
@@ -319,25 +276,26 @@ public class KeycloakAdminService {
 
    public ResponseEntity<Object> deleteUser(String userId) {
 
-       MultiValueMap<String, String> credentials = new LinkedMultiValueMap<>();
 
-       credentials.add("grant_type", "client_credentials");
-       credentials.add("client_id", keycloakAdminProperties.clientId());
-       credentials.add("client_secret", keycloakAdminProperties.clientSecret());
-
-       RestClient restClient = RestClient.builder().build();
-
-
-       ServiceToken serviceToken = restClient
-               .post()
-               .uri(uriBuilder -> uriBuilder
-                       .scheme("http")
-                       .path("keycloak:9090/admin/realms/ft_transcetamol/protocol/openid_connect/token")
-                       .build())
-               .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-               .body(credentials)
-               .retrieve()
-               .body(ServiceToken.class);
+       ServiceToken serviceToken;
+       try {
+            serviceToken = restClient
+                   .post()
+                   .uri(uriBuilder -> uriBuilder
+                           .scheme("http")
+                           .path("keycloak:9090/admin/realms/ft_transcetamol/protocol/openid_connect/token")
+                           .build())
+                   .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                   .body(clientCredentials)
+                   .retrieve()
+                   .body(ServiceToken.class);
+       }
+              catch (RestClientResponseException e){
+           return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                   "success", false,
+                   "message", "failed to delete user",
+                   "userId", userId));
+       }
 
        try {
            restClient
@@ -360,8 +318,87 @@ public class KeycloakAdminService {
                "userid", userId));
    }
 
+   public ResponseEntity<Object> updateUserInfo(String userId, UpdateInfoDto updateInfoDto){
+        MultiValueMap<String, String> credentials = new LinkedMultiValueMap<>();
 
-    //ADTODO: THE RIGHT STATUS CODE SHOULD BE RETURNED 200, 201...
+        credentials.add("grant_type", "client_credentials");
+        credentials.add("client_id", keycloakAdminProperties.clientId());
+        credentials.add("client_secret", keycloakAdminProperties.clientSecret());
+
+        RestClient restClient = RestClient.builder().build();
+       ServiceToken serviceToken;
+
+        try{
+            serviceToken = restClient.post()
+                    .uri("http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/token")
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .body(credentials)
+                    .retrieve()
+                    .body(ServiceToken.class);
+        }catch (RestClientResponseException e){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                    "success", false,
+                    "message", "failed to update user information",
+                    "userId", userId));
+        }
+
+        KeycloakFormDto user = restClient
+                .get()
+                .uri("http://keycloak:9090/admin/realms/{realm}/users/{user-id}", userId)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())
+                .retrieve()
+                .body(KeycloakFormDto.class);
+
+
+
+        if (updateInfoDto.firstName() != null){
+            user.setFirstName(updateInfoDto.firstName());
+        }
+
+        if (updateInfoDto.lastName() != null){
+            user.setLastName(updateInfoDto.lastName());
+        }
+
+        if (updateInfoDto.email() != null){
+            user.setEmail(updateInfoDto.email());
+            user.setEmailVerified(false);
+        }
+
+       restClient
+               .put()
+               .uri("http://keycloak:9090/admin/realms/{realm}/users/{user-id}", userId)
+               .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())
+               .contentType(MediaType.APPLICATION_JSON)
+               .body(user)
+               .retrieve()
+               .toBodilessEntity();
+        if (updateInfoDto.email() != null){
+            try {
+                restClient.put()
+                        .uri(
+                                uriBuilder -> uriBuilder
+                                        .scheme("http")
+                                        .host("keycloak")
+                                        .port(9090)
+                                        .path("/admin/realms/ft_transcetamol/users/{user-id}/send-verify-email")
+                                        .queryParam("client_id", keycloakAdminProperties.clientId())
+                                        .queryParam("redirect_uri", "http://localhost:5173/")
+                                        .build(userId)
+                        )
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())
+                        .retrieve()
+                        .toBodilessEntity();
+            } catch (RestClientResponseException e) {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success",false, "message", e.getMessage()));
+            }
+        }
+
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of(
+                "success", true,
+                "message", "user info has been updated successfully",
+                "userId", userId));
+   }
+
    public ResponseEntity<Object> updateDoctorRole(String userId){
 
     MultiValueMap<String, String> credentials = new LinkedMultiValueMap<>();
@@ -420,5 +457,8 @@ public class KeycloakAdminService {
             "userId", userId));
    }
 }
+
+//ADTODO: THE RIGHT STATUS CODE SHOULD BE RETURNED 200, 201...
+//ADTODO: WHAT IS A (EVERY CONCEPT)
 
 

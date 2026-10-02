@@ -40,7 +40,14 @@
 
       "redirectUris": ["http://localhost:5173/*"],
       "webOrigins": ["http://localhost:5173"]
+    },
+    {
+      "clientId": "doctor_verification_service",
+      "enabled": true,
+      "secret": "doctor_verification_service_secret",
+      "publicClient": false
     }
+
   ],
   "users": [
     {

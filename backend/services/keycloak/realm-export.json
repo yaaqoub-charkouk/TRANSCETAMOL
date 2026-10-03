@@ -25,10 +25,11 @@
     {
       "clientId": "${REGISTRATION_SERVICE_CLIENT_ID}",
       "enabled": true,
-
       "secret": "${REGISTRATION_SERVICE_CLIENT_SECRET}",
-      "serviceAccountsEnabled": true,
       "publicClient": false,
+
+
+      "serviceAccountsEnabled": true,
 
       "redirectUris": ["http://localhost:5173/*"]
 
@@ -42,16 +43,25 @@
       "webOrigins": ["http://localhost:5173"]
     },
     {
-      "clientId": "doctor_verification_service",
+      "clientId": "${DOCTOR_VERIFICATION_SERVICE_CLIENT_ID}",
       "enabled": true,
-      "secret": "doctor_verification_service_secret",
+      "secret": "${DOCTOR_VERIFICATION_SERVICE_CLIENT_SECRET}",
+      "publicClient": false,
+
+      "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "${USER_SERVICE_CLIENT_ID}",
+      "enabled": true,
+      "secret": "${USER_SERVICE_CLIENT_SECRET}",
       "publicClient": false
+
     }
 
   ],
   "users": [
     {
-      "username": "service_account_registration_service",
+      "username": "${REGISTRATION_SERVICE_ACCOUNT_ID}",
       "enabled": true,
       "serviceAccountClientId": "${REGISTRATION_SERVICE_CLIENT_ID}",
       "clientRoles": {
@@ -60,6 +70,17 @@
           "view-realm",
           "view-users",
           "query-users"
+        ]
+      }
+    },
+    {
+      "username": "${DOCTOR_VERIFICATION_SERVICE_ACCOUNT_ID}",
+      "enabled": true,
+      "serviceAccountClientId": "${DOCTOR_VERIFICATION_SERVICE_CLIENT_ID}",
+
+      "clientRoles": {
+        "${USER_SERVICE_CLIENT_ID}": [
+          "FILE_METADATA_READ"
         ]
       }
     }
@@ -72,6 +93,14 @@
       { "name": "SECRETARY" },
       { "name": "RESPONSIBLE" },
       { "name": "DOCTOR_APPLICANT" }
-    ]
+    ],
+    "client": {
+      "${USER_SERVICE_CLIENT_ID}": [
+        {
+          "name": "FILE_METADATA_READ",
+          "description": "Allows reading file metadata"
+        }
+      ]
+    }
   }
 }

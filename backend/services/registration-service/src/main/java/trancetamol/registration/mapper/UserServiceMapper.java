@@ -17,9 +17,7 @@ public class UserServiceMapper {
             .email(registrationForm.getEmail())
             .firstName(registrationForm.getFirstName())
             .lastName(registrationForm.getLastName())
-            // .phone(registrationForm.getPhone())
             .role(registrationForm.getRole())
-            // .termsAccepted(registrationForm.isTermsAccepted())
         .build();
 
     }

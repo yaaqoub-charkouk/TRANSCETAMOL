@@ -4,18 +4,22 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import trancetamol.registration.form.RegistrationForm;
+import trancetamol.registration.form.UpdateInfoForm;
 import trancetamol.registration.mapper.KeycloakMapper;
+import trancetamol.registration.mapper.UpdateInfoMapper;
 
 @Service
 public class RegistrationService {
     
     private final KeycloakAdminService  keycloakAdminService;
     private final KeycloakMapper        keycloakMapper;
+    private final UpdateInfoMapper      updateInfoMapper;
 
 
-    public RegistrationService(KeycloakAdminService keycloakAdminService, KeycloakMapper keycloakMapper){
+    public RegistrationService(KeycloakAdminService keycloakAdminService, KeycloakMapper keycloakMapper, UpdateInfoMapper updateInfoMapper){
         this.keycloakAdminService = keycloakAdminService;
         this.keycloakMapper = keycloakMapper;
+        this.updateInfoMapper = updateInfoMapper;
     }
     public ResponseEntity<Object> createUser(RegistrationForm registrationForm){
 
@@ -35,6 +39,22 @@ public class RegistrationService {
         return keycloakAdminService.enable2fa();
     }
 
+    public ResponseEntity<Object> updateDoctorRole(String userId){
+         return keycloakAdminService.updateDoctorRole(userId);
+    }
 
+    public ResponseEntity<Object> deleteUser(String userId){
+        return keycloakAdminService.deleteUser(userId);
+    }
+
+    public ResponseEntity<Object> updateUserInfo(String userId, UpdateInfoForm updateInfoForm){
+        return keycloakAdminService.updateUserInfo(userId, updateInfoMapper.toDto(updateInfoForm));
+    }
+
+    
 }
+// Consumer<>; ---->Accept()
+// Predicate<>;----> test()
+// Function<>; ----> apply()
+// Supplier<>; ---> get()  
 

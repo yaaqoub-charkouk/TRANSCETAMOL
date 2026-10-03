@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { secureFetch } from "../services/api";
-import type { User } from "../types";
+import type { Patient, User } from "../types";
 import type { UserProfileFormValues } from "../forms/UserProfilePageForm";
 import type { UpdatePasswordInput } from "../utils/passwordUpdateSchema";
+import type { PatientProfileInput } from "../forms/utils/PatientProfileSchema";
 
 export function useCurrentUser(options?: { enabled?: boolean }) {
   return useQuery({
@@ -24,6 +25,22 @@ export function useUpdateUser() {
       }) as Promise<User>,
     onSuccess: (updatedUser) => {
       queryClient.setQueryData(["currentUser"], updatedUser);
+    },
+  });
+}
+
+export function useUpdatePatient(id: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: PatientProfileInput) =>
+      secureFetch("/user/patients/" + id, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      }) as Promise<Patient>,
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(["patient"], updatedUser);
     },
   });
 }

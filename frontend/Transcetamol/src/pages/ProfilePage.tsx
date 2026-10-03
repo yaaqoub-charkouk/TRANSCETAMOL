@@ -8,6 +8,9 @@ import Loader from "../components/ui/Loader";
 import { RefreshCcw, UserRound } from "lucide-react";
 import Button from "../components/ui/Button";
 import { useNavigate } from "react-router";
+import PatientProfileSettingsForm from "../forms/accountSettingsForms/PatientProfileSettingsForm ";
+import { secureFetch } from "../services/api";
+import type { Patient } from "../types";
 
 export default function ProfilePage() {
   const { role, user, isAuthenticated, isMockAuth } = useAuth();
@@ -23,6 +26,12 @@ export default function ProfilePage() {
   });
 
   const profile = isMockAuth ? user : fetchedProfile;
+  const roleProfile: Promise<Patient | null> = secureFetch(
+    `/user/${role?.toLowerCase()}s/${profile?.id}`,
+  ).catch((error) => {
+    console.error("Error fetching role profile:", error);
+    return null;
+  });
 
   if (isLoading && !isMockAuth) return <Loader />;
 
@@ -57,7 +66,7 @@ export default function ProfilePage() {
   let roleContent: React.ReactNode = null;
   switch (role) {
     case "PATIENT":
-      // roleContent = <PatientProfileForm profile={profile} />;
+      roleContent = <PatientProfileSettingsForm profile={roleProfile} />;
       break;
     // case "DOCTOR":
     //   roleContent = <DoctorProfileForm profile={profile} />;
@@ -79,7 +88,7 @@ export default function ProfilePage() {
 
       <AccountSettingsForm profile={profile} />
 
-      {roleContent && <div>{roleContent}</div>}
+      {roleContent && <>{roleContent}</>}
     </div>
   );
 }

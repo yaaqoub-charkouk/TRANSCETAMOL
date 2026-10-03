@@ -80,7 +80,7 @@
 
       "clientRoles": {
         "${USER_SERVICE_CLIENT_ID}": [
-          "FILE-METADATA-READ"
+          "FILE_METADATA_READ"
         ]
       }
     }
@@ -97,7 +97,7 @@
     "client": {
       "${USER_SERVICE_CLIENT_ID}": [
         {
-          "name": "FILE-METADATA-READ",
+          "name": "FILE_METADATA_READ",
           "description": "Allows reading file metadata"
         }
       ]

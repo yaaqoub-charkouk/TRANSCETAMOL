@@ -14,8 +14,6 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import trancetamol.registration.config.KeycloakAdminProperties;
 import trancetamol.registration.dto.*;
 import trancetamol.registration.form.RegistrationForm;
@@ -68,13 +66,13 @@ public class KeycloakAdminService {
             .body(keycloakFormDto)
             .retrieve()
             .toBodilessEntity();
-        
+
 
         String location = userCreationRes.getHeaders().getLocation().toString();
         String userId = location.substring(location.lastIndexOf("/") + 1);
 
         // setting the password
-        PasswordRecord passRecord = new PasswordRecord("password", registrationForm.getPassword(), false);
+        SetPasswordDto passRecord = new SetPasswordDto("password", registrationForm.getPassword(), false);
         try{
                 restClient.put()
                 .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/" + userId + "/reset-password")
@@ -106,7 +104,7 @@ public class KeycloakAdminService {
             .uri("http://keycloak:9090/admin/realms/ft_transcetamol/roles/" + registrationForm.getRole())
             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
             .retrieve()
-            .body(RealmRole.class);            
+            .body(RealmRole.class);
         }
         catch(RestClientResponseException e){
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success", false,
@@ -185,12 +183,7 @@ public class KeycloakAdminService {
 
     public ResponseEntity<Object> checkEmailVerificationState(String userId){
 
-//        MultiValueMap<String, String> clientCredentials = initCredentials();
-
-
-
-        RestClient restClient = RestClient.builder().build();
-        ServiceToken token = null;
+        ServiceToken token;
 
         try {
             token = restClient
@@ -319,20 +312,14 @@ public class KeycloakAdminService {
    }
 
    public ResponseEntity<Object> updateUserInfo(String userId, UpdateInfoDto updateInfoDto){
-        MultiValueMap<String, String> credentials = new LinkedMultiValueMap<>();
 
-        credentials.add("grant_type", "client_credentials");
-        credentials.add("client_id", keycloakAdminProperties.clientId());
-        credentials.add("client_secret", keycloakAdminProperties.clientSecret());
-
-        RestClient restClient = RestClient.builder().build();
        ServiceToken serviceToken;
 
         try{
             serviceToken = restClient.post()
                     .uri("http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/token")
                     .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                    .body(credentials)
+                    .body(clientCredentials)
                     .retrieve()
                     .body(ServiceToken.class);
         }catch (RestClientResponseException e){
@@ -455,6 +442,24 @@ public class KeycloakAdminService {
     return ResponseEntity.status(HttpStatus.OK).body(Map.of("success", true,
             "message", "the DOCTOR_APPLICANT role has been updated to DOCTOR successfully",
             "userId", userId));
+   }
+
+   public ResponseEntity<Object> updatePassword(String userId, UpdatePasswordDto updatePasswordDto){
+
+        if (updatePasswordDto.currentPassword().equals(updatePasswordDto.newPassword())){
+            throw new RestClientResponseException("Current password and new password are equal", 400,
+                    "null", null, null, null);
+        }
+       if (!updatePasswordDto.confirmation().equals(updatePasswordDto.newPassword())){
+           throw new RestClientResponseException("New password and confirmation are not equal", 400,
+                   "null", null, null, null);
+//
+       }
+
+
+
+
+    return ResponseEntity.status(HttpStatus.OK).body(Map.of("message", "password has been changed successfully"));
    }
 }
 

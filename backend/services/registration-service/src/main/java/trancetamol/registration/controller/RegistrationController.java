@@ -5,18 +5,13 @@ package trancetamol.registration.controller;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import trancetamol.registration.form.UpdatePasswordForm;
 import trancetamol.registration.form.RegistrationForm;
+import trancetamol.registration.form.UpdateInfoForm;
 import trancetamol.registration.service.RegistrationService;
 
 @AllArgsConstructor
@@ -57,5 +52,16 @@ public class RegistrationController {
    @PutMapping("/doctore-role/update/{userId}")
    public ResponseEntity<Object> updateDoctorRole(@PathVariable String userId){
     return registrationService.updateDoctorRole(userId);
+   }
+
+   @PatchMapping("user-info/update/{userId}")
+   public ResponseEntity<Object> updateUserInfo(@PathVariable String userId, @RequestBody UpdateInfoForm updateInfoForm) {
+        return registrationService.updateUserInfo(userId, updateInfoForm);
+
+   }
+
+   @PostMapping("password/update/{userId}")
+    public ResponseEntity<Object> updatePassword(@PathVariable String userId, @RequestBody UpdatePasswordForm updatePasswordForm){
+        return registrationService.updatePassword(userId, updatePasswordForm);
    }
 } 

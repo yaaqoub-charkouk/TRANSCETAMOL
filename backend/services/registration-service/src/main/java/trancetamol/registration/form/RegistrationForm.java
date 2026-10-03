@@ -43,10 +43,6 @@ public class RegistrationForm {
     @Size(max = 100, message = "Last name must not exceed 100 characters")
     private String lastName;
 
-//    @Pattern(regexp="^[+()0-9.\\s\\-]+$", message = "Invalid phone number, (+()0-9.- space) only")
-//    @NotBlank
-//    private String phone;
-
     @NotNull(message="role is required")
     private Role role;
 

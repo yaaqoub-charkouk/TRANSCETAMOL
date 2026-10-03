@@ -2,6 +2,7 @@ package trancetamol.registration.exception;
 
 import java.util.Map;
 
+import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -25,7 +26,7 @@ public class GlobalExceptionHandler {
            .getFieldErrors()
            .stream()
            .findFirst()
-           .map(error -> error.getDefaultMessage()).orElse("invalid request")));
+           .map(DefaultMessageSourceResolvable::getDefaultMessage).orElse("invalid request")));
 
     }
 
@@ -43,12 +44,14 @@ public class GlobalExceptionHandler {
 
         if (statusCode.value() == 400 || statusCode.value() == 409){
             return ResponseEntity.status(statusCode.value())
-                    .body(Map.of("success", false,
+                    .body(Map.of(
+                            "success", false,
                             "message", e.getResponseBodyAsString()
                     ));
         }
 
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success", false,
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                "success", false,
                 "message", "Registration service failed"));
     }
     

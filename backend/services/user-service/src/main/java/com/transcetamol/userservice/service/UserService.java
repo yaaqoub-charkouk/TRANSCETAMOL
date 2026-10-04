@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -783,6 +784,9 @@ public class UserService {
 
     public List<SpecialtyResponse> getAllSpecialties() {
         return specialtyRepository.findByIsActiveTrue().stream()
+                .sorted(Comparator.comparing(Specialty::getDisplayOrder,
+                                Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(Specialty::getName))
                 .map(this::mapToSpecialtyResponse)
                 .collect(Collectors.toList());
     }

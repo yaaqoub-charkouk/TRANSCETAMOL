@@ -37,7 +37,7 @@ public class SecurityConfig {
         var decoder = NimbusJwtDecoder.withJwkSetUri(properties.getJwkSetUri()).build();
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer(properties.getIssuer()),
-                new FileTokenValidator(properties.getAudience())));
+                new FileTokenValidator()));
         return decoder;
     }
 
@@ -69,8 +69,7 @@ public class SecurityConfig {
                         boolean permitted = principal instanceof JwtAuthenticationToken jwt
                                 && principal.isAuthenticated()
                                 && properties.getVerificationClientId().equals(jwt.getToken().getClaimAsString("azp"))
-                                && principal.getAuthorities().stream()
-                                    .anyMatch(a -> a.getAuthority().equals("ROLE_FILE_METADATA_READ"));
+                                && hasMetadataPermission(jwt, properties.getMetadataRoleClientId());
                         return new AuthorizationDecision(permitted);
                     })
                     .requestMatchers(HttpMethod.DELETE, "/api/files/{id}/admin").hasRole("ADMIN")
@@ -81,6 +80,14 @@ public class SecurityConfig {
                     .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
                 .build();
+    }
+
+    private boolean hasMetadataPermission(JwtAuthenticationToken authentication, String roleClientId) {
+        Object resources = authentication.getToken().getClaims().get("resource_access");
+        return resources instanceof Map<?, ?> clients
+                && clients.get(roleClientId) instanceof Map<?, ?> client
+                && client.get("roles") instanceof Collection<?> roles
+                && roles.contains("FILE_METADATA_READ");
     }
 
     @Bean

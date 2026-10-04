@@ -100,7 +100,8 @@ services:
       APP_FILE_STORAGE_PATH: /storage
       FILE_JWT_ISSUER: ${FILE_JWT_ISSUER:-http://localhost:9090/realms/ft_transcetamol}
       FILE_JWK_SET_URI: http://keycloak:${KEYCLOAK_SERVICE_PORT:-9090}/realms/ft_transcetamol/protocol/openid-connect/certs
-      JWT_SECRET: ${JWT_SECRET}
+      VERIFICATION_FILE_CLIENT_ID: ${DOCTOR_VERIFICATION_SERVICE_CLIENT_ID}
+      FILE_METADATA_ROLE_CLIENT_ID: ${USER_SERVICE_CLIENT_ID}
     volumes:
       - ./storage:/storage
     depends_on:
@@ -143,7 +144,6 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://${USER_DB_HOST}:5432/${USER_DB_NAME}
       SPRING_DATASOURCE_USERNAME: ${USER_DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${USER_DB_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
     depends_on:
       user-db:
         condition: service_healthy
@@ -187,9 +187,8 @@ services:
       USER_SERVICE_URI: http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}
       FILE_SERVICE_URI: http://${FILE_SERVICE_HOST}:${FILE_SERVICE_PORT}
       VERIFICATION_FILE_TOKEN_URI: http://keycloak:${KEYCLOAK_SERVICE_PORT:-9090}/realms/ft_transcetamol/protocol/openid-connect/token
-      VERIFICATION_FILE_CLIENT_ID: doctor-verification-service
-      VERIFICATION_FILE_CLIENT_SECRET: ${VERIFICATION_FILE_CLIENT_SECRET:-}
-      JWT_SECRET: ${JWT_SECRET}
+      VERIFICATION_FILE_CLIENT_ID: ${DOCTOR_VERIFICATION_SERVICE_CLIENT_ID}
+      VERIFICATION_FILE_CLIENT_SECRET: ${DOCTOR_VERIFICATION_SERVICE_CLIENT_SECRET}
     depends_on:
       doctor-verification-db:
         condition: service_healthy
@@ -280,7 +279,6 @@ services:
   #     SPRING_DATASOURCE_URL: jdbc:postgresql://${ADMINISTRATION_DB_HOST}:5432/${ADMINISTRATION_DB_NAME}
   #     SPRING_DATASOURCE_USERNAME: ${ADMINISTRATION_DB_USER}
   #     SPRING_DATASOURCE_PASSWORD: ${ADMINISTRATION_DB_PASSWORD}
-  #     JWT_SECRET: ${JWT_SECRET}
   #   depends_on:
   #     administration-db:
   #       condition: service_healthy

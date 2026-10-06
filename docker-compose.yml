@@ -144,6 +144,12 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://${USER_DB_HOST}:5432/${USER_DB_NAME}
       SPRING_DATASOURCE_USERNAME: ${USER_DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${USER_DB_PASSWORD}
+      USER_JWT_ISSUER: ${USER_JWT_ISSUER:-http://localhost:9090/realms/ft_transcetamol}
+      USER_JWK_SET_URI: http://keycloak:${KEYCLOAK_SERVICE_PORT:-9090}/realms/ft_transcetamol/protocol/openid-connect/certs
+      USER_ALLOWED_ORIGINS: ${USER_ALLOWED_ORIGINS:-http://localhost:5173}
+      TRACCAR_SMS_URL: ${TRACCAR_SMS_URL:-}
+      TRACCAR_SMS_AUTHORIZATION: ${TRACCAR_SMS_AUTHORIZATION:-}
+      PHONE_OTP_HASH_SECRET: ${PHONE_OTP_HASH_SECRET:-}
     depends_on:
       user-db:
         condition: service_healthy

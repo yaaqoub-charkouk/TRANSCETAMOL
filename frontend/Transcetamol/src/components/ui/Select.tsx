@@ -3,11 +3,15 @@ import { type SelectHTMLAttributes, forwardRef, useId } from "react";
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
   error?: string;
+  isProfileSettingForm?: boolean;
   children: React.ReactNode;
 }
 
 const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ label, error, className = "", children, ...props }, ref) => {
+  (
+    { label, error, className = "", isProfileSettingForm, children, ...props },
+    ref,
+  ) => {
     const fallbackId = useId();
     const id = props.id || fallbackId;
 
@@ -17,9 +21,9 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
           {label && (
             <label
               htmlFor={id}
-              className={`pointer-events-none absolute -top-2.5 left-3 bg-white px-1 text-xs font-medium transition-colors ${
+              className={`pointer-events-none absolute -top-2.5 left-3 px-1 text-xs font-medium transition-colors ${
                 error ? "text-red-500" : "text-ink/60"
-              }`}
+              } ${isProfileSettingForm ? "bg-white" : "bg-canvas"}`}
             >
               {label}
             </label>
@@ -29,11 +33,11 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
             ref={ref}
             aria-invalid={!!error}
             aria-describedby={error ? `${id}-error` : undefined}
-            className={`bg-canvas text-ink w-full appearance-none rounded-xl border px-4 py-3 text-sm transition-colors outline-none ${
+            className={`text-ink w-full appearance-none rounded-xl border px-4 py-3 text-sm transition-colors outline-none ${
               error
                 ? "border-red-500 focus:border-red-500"
                 : "border-border hover:border-primary focus:border-primary"
-            } ${className}`}
+            } ${isProfileSettingForm ? "bg-white" : "bg-canvas"} ${className}`}
             {...props}
           >
             {children}

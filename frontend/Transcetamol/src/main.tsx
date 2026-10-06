@@ -130,6 +130,10 @@ const router = createBrowserRouter([
             element: <></>,
           },
           {
+            path: "profile",
+            element: <ProfilePage />,
+          },
+          {
             path: "patients",
             element: <></>,
           },

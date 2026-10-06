@@ -9,10 +9,9 @@ import Button from "../components/ui/Button";
 import PatientProfileForm from "../forms/PatientProfileForm";
 import { Gender, PreferredLanguage } from "../types";
 import NavBar from "../components/navigation/NavBar";
-import DoctorProfileForm, {
-  type DoctorProfileInput,
-} from "../forms/DoctorProfileForm";
 import type { PatientProfileInput } from "../forms/utils/PatientProfileSchema";
+import type { DoctorProfileInput } from "../forms/utils/DoctorProfileSchema";
+import DoctorProfileForm from "../forms/DoctorProfileForm";
 
 export default function ProfileCompletionLayout() {
   const { role, isLoading } = useAuth();

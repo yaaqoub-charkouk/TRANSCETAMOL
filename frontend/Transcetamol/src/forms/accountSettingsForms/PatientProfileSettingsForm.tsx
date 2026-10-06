@@ -40,7 +40,7 @@ export default function PatientProfileSettingsForm({
     mutate: updatePatient,
     isPending: isUpdatingPatient,
     error: updatePatientError,
-  } = useUpdatePatient(patient!.id!);
+  } = useUpdatePatient(patient?.id ?? "");
 
   const onSubmit = (data: PatientProfileInput) => {
     const payload: Partial<PatientProfileInput> = {};
@@ -77,7 +77,7 @@ export default function PatientProfileSettingsForm({
       </h2>
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="mb-6 flex w-full flex-wrap items-center gap-4"
+        className="mb-6 flex w-full flex-col flex-wrap items-center gap-4"
       >
         <Select
           label="Blood Type*"
@@ -89,16 +89,17 @@ export default function PatientProfileSettingsForm({
               ? `${errors.bloodType?.message}`
               : undefined
           }
+          isProfileSettingForm={true}
         >
           <option value="" disabled>
             Select blood type
           </option>
           {BloodTypeOptions}
         </Select>
-        <div className="border-primary/40 relative flex flex-col justify-between gap-8 rounded-2xl border p-6">
-          <h2 className="font-heading text-primary/80 text-2xl font-bold">
+        <div className="flex flex-col justify-between gap-6 p-4">
+          <h5 className="font-heading text-primary/80 text-lg font-bold">
             Emergency Contact Information
-          </h2>
+          </h5>
           <div className="grid grid-cols-2 gap-2">
             <Input
               label="Full Name*"
@@ -111,6 +112,7 @@ export default function PatientProfileSettingsForm({
                   ? `${errors.emergencyContactName?.message}`
                   : undefined
               }
+              isProfileSettingForm={true}
             />
             <Input
               label="Phone*"
@@ -123,6 +125,7 @@ export default function PatientProfileSettingsForm({
                   ? `${errors.emergencyContactPhone?.message}`
                   : undefined
               }
+              isProfileSettingForm={true}
             />
           </div>
           <Select
@@ -135,6 +138,7 @@ export default function PatientProfileSettingsForm({
                 ? `${errors.emergencyContactRelationship?.message}`
                 : undefined
             }
+            isProfileSettingForm={true}
           >
             <option value="" disabled>
               Select relationship

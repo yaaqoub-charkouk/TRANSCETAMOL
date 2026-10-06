@@ -121,6 +121,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
                 ? `${errors.firstName?.message}`
                 : undefined
             }
+            isProfileSettingForm={true}
           />
           <Input
             label="Last Name"
@@ -133,6 +134,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
                 ? `${errors.lastName?.message}`
                 : undefined
             }
+            isProfileSettingForm={true}
           />
         </div>
         <Input
@@ -146,6 +148,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
               ? `${errors.phoneNumber?.message}`
               : undefined
           }
+          isProfileSettingForm={true}
         />
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Input
@@ -159,6 +162,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
                 ? `${errors.addressLine?.message}`
                 : undefined
             }
+            isProfileSettingForm={true}
           />
           <Input
             label="City*"
@@ -169,6 +173,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
             aria-describedby={
               errors.city?.message ? `${errors.city?.message}` : undefined
             }
+            isProfileSettingForm={true}
           />
           <Input
             label="Postal Code*"
@@ -181,6 +186,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
                 ? `${errors.postalCode?.message}`
                 : undefined
             }
+            isProfileSettingForm={true}
           />
         </div>
         <div className="flex w-full flex-col items-center gap-4 lg:flex-row">
@@ -192,6 +198,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
             aria-describedby={
               errors.country?.message ? `${errors.country?.message}` : undefined
             }
+            isProfileSettingForm={true}
           >
             <option value="">Select Country</option>
             {countryOptions.map((country) => (
@@ -210,6 +217,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
                 ? `${errors.preferredLanguage?.message}`
                 : undefined
             }
+            isProfileSettingForm={true}
           >
             <option value="">Select Preferred Language</option>
             <option value={PreferredLanguage.EN}>English</option>

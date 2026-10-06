@@ -136,6 +136,7 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
             aria-invalid={!!errors.email}
             aria-describedby={errors.email?.message}
             error={errors.email?.message || updateEmailError?.message}
+            isProfileSettingForm={true}
           />
         </div>
         {pendingEmail !== null ? (
@@ -156,6 +157,7 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
                 aria-invalid={!!errors.password}
                 aria-describedby={errors.password?.message}
                 error={errors.password?.message}
+                isProfileSettingForm={true}
               />
             </div>
             <div className="flex gap-2">
@@ -212,6 +214,7 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
                   error={
                     errorsPass.password?.message || updatePasswordError?.message
                   }
+                  isProfileSettingForm={true}
                 />
               </div>
               <div className="w-full md:max-w-xs">
@@ -226,6 +229,7 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
                     errorsPass["password-new"]?.message ||
                     updatePasswordError?.message
                   }
+                  isProfileSettingForm={true}
                 />
               </div>
               <div className="w-full md:max-w-xs">
@@ -240,6 +244,7 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
                     errorsPass["password-confirm"]?.message ||
                     updatePasswordError?.message
                   }
+                  isProfileSettingForm={true}
                 />
               </div>
               <div className="flex gap-2">

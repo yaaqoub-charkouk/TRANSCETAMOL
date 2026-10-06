@@ -4,13 +4,16 @@ import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import Select from "../components/ui/Select";
-import z from "zod";
-import { ConsultationMode } from "../types";
 import Input from "../components/ui/Input";
 import clsx from "clsx";
 import { secureFetch } from "../services/api";
 import { useSpecialties } from "../hooks/useSpecialties";
 import { useQueryClient } from "@tanstack/react-query";
+import {
+  ConsultationModeOptions,
+  DoctorProfileSchema,
+  type DoctorProfileInput,
+} from "./utils/DoctorProfileSchema";
 
 interface DoctorProfileFormProps {
   id: string;
@@ -20,18 +23,18 @@ interface DoctorProfileFormProps {
   setIsSubmitting: (isSubmitting: boolean) => void;
 }
 
-const DoctorProfileSchema = z.object({
-  specialtyId: z.string().uuid("Please select a valid specialty"),
-  officeAddress: z.string().min(5, "Address must be at least 5 characters"),
-  licenseNumber: z.string().min(1, "License number is required"),
-  yearsExperience: z
-    .number({ error: "Years of experience must be a number" })
-    .nonnegative("Years of experience must be 0 or more"),
-  consultationMode: z.enum(Object.values(ConsultationMode)),
-  biography: z.string().min(200, "Biography must be at least 200 characters"),
-});
+// const DoctorProfileSchema = z.object({
+//   specialtyId: z.string().uuid("Please select a valid specialty"),
+//   officeAddress: z.string().min(5, "Address must be at least 5 characters"),
+//   licenseNumber: z.string().min(1, "License number is required"),
+//   yearsExperience: z
+//     .number({ error: "Years of experience must be a number" })
+//     .nonnegative("Years of experience must be 0 or more"),
+//   consultationMode: z.enum(Object.values(ConsultationMode)),
+//   biography: z.string().min(200, "Biography must be at least 200 characters"),
+// });
 
-export type DoctorProfileInput = z.infer<typeof DoctorProfileSchema>;
+// export type DoctorProfileInput = z.infer<typeof DoctorProfileSchema>;
 
 // const SpecialtyOptions = tempSpecialties.map((specialty) => (
 //   <option key={specialty} value={specialty}>
@@ -46,19 +49,6 @@ export type DoctorProfileInput = z.infer<typeof DoctorProfileSchema>;
 //         consultationMode.slice(1).toLowerCase().replaceAll("_", " ")}
 //     </option>
 //   ),
-const ConsultationModeOptions = (
-  <>
-    <option key={ConsultationMode.BOTH} value={ConsultationMode.BOTH}>
-      Both
-    </option>
-    <option key={ConsultationMode.IN_PERSON} value={ConsultationMode.IN_PERSON}>
-      In Person
-    </option>
-    <option key={ConsultationMode.ONLINE} value={ConsultationMode.ONLINE}>
-      Online
-    </option>
-  </>
-);
 
 export default function DoctorProfileForm({
   id,
@@ -163,7 +153,9 @@ export default function DoctorProfileForm({
         error={errors.specialtyId?.message}
         aria-invalid={!!errors.specialtyId}
         aria-describedby={
-          errors.specialtyId?.message ? `${errors.specialtyId?.message}` : undefined
+          errors.specialtyId?.message
+            ? `${errors.specialtyId?.message}`
+            : undefined
         }
       >
         {isLoading ? (
@@ -191,7 +183,9 @@ export default function DoctorProfileForm({
           error={errors.officeAddress?.message}
           aria-invalid={!!errors.officeAddress}
           aria-describedby={
-            errors.officeAddress?.message ? `${errors.officeAddress?.message}` : undefined
+            errors.officeAddress?.message
+              ? `${errors.officeAddress?.message}`
+              : undefined
           }
         />
         <Input
@@ -201,7 +195,9 @@ export default function DoctorProfileForm({
           error={errors.licenseNumber?.message}
           aria-invalid={!!errors.licenseNumber}
           aria-describedby={
-            errors.licenseNumber?.message ? `${errors.licenseNumber?.message}` : undefined
+            errors.licenseNumber?.message
+              ? `${errors.licenseNumber?.message}`
+              : undefined
           }
         />
         <Input
@@ -212,7 +208,9 @@ export default function DoctorProfileForm({
           error={errors.yearsExperience?.message}
           aria-invalid={!!errors.yearsExperience}
           aria-describedby={
-            errors.yearsExperience?.message ? `${errors.yearsExperience?.message}` : undefined
+            errors.yearsExperience?.message
+              ? `${errors.yearsExperience?.message}`
+              : undefined
           }
         />
       </div>
@@ -222,7 +220,9 @@ export default function DoctorProfileForm({
         error={errors.consultationMode?.message}
         aria-invalid={!!errors.consultationMode}
         aria-describedby={
-          errors.consultationMode?.message ? `${errors.consultationMode?.message}` : undefined
+          errors.consultationMode?.message
+            ? `${errors.consultationMode?.message}`
+            : undefined
         }
       >
         <option value="" disabled>
@@ -245,7 +245,9 @@ export default function DoctorProfileForm({
           )}
           aria-invalid={!!errors.biography}
           aria-describedby={
-            errors.biography?.message ? `${errors.biography?.message}` : undefined
+            errors.biography?.message
+              ? `${errors.biography?.message}`
+              : undefined
           }
         />
         {errors.biography?.message && (

@@ -1,7 +1,8 @@
 import NavBar from "../components/navigation/NavBar";
 import PublicNavbar from "../components/navigation/PublicNavbar";
 import Button from "../components/ui/Button";
-import { useAuth } from "../context/AuthContext";
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 import { doctorSidebarSections } from "../features/doctor/doctorNav";
 import { patientSidebarSections } from "../features/patient/PatientNav";
 import { ROLES } from "../types";
@@ -10,7 +11,9 @@ import { Link, useRouteError } from "react-router";
 import { AlertTriangle } from "lucide-react";
 
 export default function ErrorPage() {
-  const { isAuthenticated, role } = useAuth();
+  const auth = useContext(AuthContext);
+  const isAuthenticated = auth?.isAuthenticated ?? false;
+  const role = auth?.role ?? null;
   const error = useRouteError() as unknown as { message: string };
 
   const section: NavSection[] | undefined =

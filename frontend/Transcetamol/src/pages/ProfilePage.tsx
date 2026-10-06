@@ -8,9 +8,10 @@ import Loader from "../components/ui/Loader";
 import { RefreshCcw, UserRound } from "lucide-react";
 import Button from "../components/ui/Button";
 import { useNavigate } from "react-router";
-import PatientProfileSettingsForm from "../forms/accountSettingsForms/PatientProfileSettingsForm ";
+import PatientProfileSettingsForm from "../forms/accountSettingsForms/PatientProfileSettingsForm";
 import { secureFetch } from "../services/api";
-import type { Patient } from "../types";
+import type { Doctor, Patient } from "../types";
+import DoctorProfileSettingsForm from "../forms/accountSettingsForms/DoctorProfileSettingsForm";
 
 export default function ProfilePage() {
   const { role, user, isAuthenticated, isMockAuth } = useAuth();
@@ -26,12 +27,25 @@ export default function ProfilePage() {
   });
 
   const profile = isMockAuth ? user : fetchedProfile;
-  const roleProfile: Promise<Patient | null> = secureFetch(
-    `/user/${role?.toLowerCase()}s/${profile?.id}`,
-  ).catch((error) => {
-    console.error("Error fetching role profile:", error);
-    return null;
-  });
+  const mockPatient: Patient | null =
+    isMockAuth && user
+      ? {
+          ...user,
+          bloodType: "UNKNOWN" as Patient["bloodType"],
+          emergencyContactName: "",
+          emergencyContactPhone: "",
+          emergencyContactRelationship:
+            "OTHER" as Patient["emergencyContactRelationship"],
+        }
+      : null;
+  const roleProfile: Promise<Patient | Doctor | null> = isMockAuth
+    ? Promise.resolve(mockPatient)
+    : secureFetch(`/user/${role?.toLowerCase()}s/${profile?.id}`).catch(
+        (error) => {
+          console.error("Error fetching role profile:", error);
+          return null;
+        },
+      );
 
   if (isLoading && !isMockAuth) return <Loader />;
 
@@ -62,17 +76,25 @@ export default function ProfilePage() {
   }
 
   if (!profile) return <Loader />;
-  // Role-specific sections (to be implemented)
+
   let roleContent: React.ReactNode = null;
   switch (role) {
     case "PATIENT":
-      roleContent = <PatientProfileSettingsForm profile={roleProfile} />;
+      roleContent = (
+        <PatientProfileSettingsForm
+          profile={roleProfile as Promise<Patient | null>}
+        />
+      );
       break;
-    // case "DOCTOR":
-    //   roleContent = <DoctorProfileForm profile={profile} />;
-    //   break;
+    case "DOCTOR":
+      roleContent = (
+        <DoctorProfileSettingsForm
+          profile={roleProfile as Promise<Doctor | null>}
+        />
+      );
+      break;
     // case "SECRETARY":
-    //   roleContent = <SecretaryProfileForm profile={profile} />;
+    //   roleContent = <SecretaryProfileForm profile={roleProfile as Promise<Secretary | null>} />;
     //   break;
   }
 

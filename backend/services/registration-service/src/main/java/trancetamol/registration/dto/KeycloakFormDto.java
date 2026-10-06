@@ -8,8 +8,9 @@ import lombok.Setter;
 
 @Builder
 @Setter
+@Getter
 public class KeycloakFormDto{
-    String username;
+      String username;
       String email;
       String firstName;
       String lastName;

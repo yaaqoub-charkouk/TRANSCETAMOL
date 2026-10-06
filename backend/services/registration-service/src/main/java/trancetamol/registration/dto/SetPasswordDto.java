@@ -1,6 +1,6 @@
 package trancetamol.registration.dto;
 
-public record PasswordRecord(
+public record SetPasswordDto(
 
         String type,
         String value,

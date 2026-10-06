@@ -388,19 +388,11 @@ public class KeycloakAdminService {
 
    public ResponseEntity<Object> updateDoctorRole(String userId){
 
-    MultiValueMap<String, String> credentials = new LinkedMultiValueMap<>();
-
-    credentials.add("grant_type", "client_credentials");
-    credentials.add("client_id", keycloakAdminProperties.clientId());
-    credentials.add("client_secret", keycloakAdminProperties.clientSecret());
-
-    RestClient restClient = RestClient.builder().build();//ADTODO: make RestClient the bean.
-
     ServiceToken serviceToken = restClient
         .post()
         .uri("http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/token")
         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-        .body(credentials)
+        .body(clientCredentials)
         .retrieve()
         .body(ServiceToken.class);
 
@@ -455,9 +447,6 @@ public class KeycloakAdminService {
                    "null", null, null, null);
 //
        }
-
-
-
 
     return ResponseEntity.status(HttpStatus.OK).body(Map.of("message", "password has been changed successfully"));
    }

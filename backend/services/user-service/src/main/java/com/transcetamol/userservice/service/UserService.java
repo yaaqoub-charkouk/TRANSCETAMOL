@@ -19,8 +19,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -422,6 +424,14 @@ public class UserService {
         return mapToDoctorProfileResponse(doctorProfile);
     }
 
+    @Transactional(readOnly = true)
+    public List<DoctorSummaryResponse> getDoctorSummaries(Set<UUID> doctorIds) {
+        if (doctorIds.isEmpty()) {
+            return List.of();
+        }
+        return doctorProfileRepository.findSummariesByUserIds(doctorIds);
+    }
+
     public DoctorPublicResponse getDoctorPublicProfile(UUID doctorId) {
         DoctorProfile doctorProfile = doctorProfileRepository.findByUserId(doctorId)
                 .orElseThrow(() -> new UserNotFoundException("Doctor profile not found for user id: " + doctorId));
@@ -774,6 +784,9 @@ public class UserService {
 
     public List<SpecialtyResponse> getAllSpecialties() {
         return specialtyRepository.findByIsActiveTrue().stream()
+                .sorted(Comparator.comparing(Specialty::getDisplayOrder,
+                                Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(Specialty::getName))
                 .map(this::mapToSpecialtyResponse)
                 .collect(Collectors.toList());
     }

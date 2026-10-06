@@ -19,6 +19,8 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEvent, UUID> 
     @Query("""
             SELECT e FROM OutboxEvent e
             WHERE e.status IN :statuses
+              AND (e.status = com.transcetamol.doctorverificationservice.models.enums.OutboxEventStatus.PENDING
+                   OR e.nextRetryAt IS NOT NULL)
               AND (e.nextRetryAt IS NULL OR e.nextRetryAt <= :now)
             ORDER BY e.createdAt ASC
             """)

@@ -5,6 +5,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -13,6 +17,18 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler({MissingRequestHeaderException.class, MissingServletRequestParameterException.class,
+            MethodArgumentTypeMismatchException.class, MissingServletRequestPartException.class})
+    public ResponseEntity<Map<String, Object>> handleInvalidRequest(Exception ex) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "Invalid request",
+                "Check required headers, parameters, identifiers and multipart file fields.");
+    }
+
+    @ExceptionHandler(FileForbiddenException.class)
+    public ResponseEntity<Map<String, Object>> handleForbidden(FileForbiddenException ex) {
+        return buildErrorResponse(HttpStatus.FORBIDDEN, "Access denied", ex.getMessage());
+    }
 
     @ExceptionHandler(FileNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleFileNotFoundException(FileNotFoundException ex) {

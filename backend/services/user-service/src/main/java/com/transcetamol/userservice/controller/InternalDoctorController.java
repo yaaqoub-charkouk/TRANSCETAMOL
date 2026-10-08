@@ -2,9 +2,11 @@ package com.transcetamol.userservice.controller;
 
 import com.transcetamol.userservice.dto.*;
 import com.transcetamol.userservice.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
+import java.util.List;
 
 @RestController
 @RequestMapping("/internal/doctors")
@@ -14,6 +16,12 @@ public class InternalDoctorController {
 
     public InternalDoctorController(UserService userService) {
         this.userService = userService;
+    }
+
+    @PostMapping("/summaries")
+    public ResponseEntity<List<DoctorSummaryResponse>> getDoctorSummaries(
+            @Valid @RequestBody DoctorSummaryBatchRequest request) {
+        return ResponseEntity.ok(userService.getDoctorSummaries(request.getDoctorIds()));
     }
 
     @GetMapping("/{id}")

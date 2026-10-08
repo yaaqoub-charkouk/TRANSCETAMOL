@@ -35,3 +35,7 @@ node_modules/
 
 # Tests
 **/src/test/
+test/
+tests/
+__tests__/
+test-frontend/

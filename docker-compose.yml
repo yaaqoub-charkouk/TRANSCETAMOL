@@ -107,7 +107,10 @@ services:
       SPRING_DATASOURCE_USERNAME: ${FILE_DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${FILE_DB_PASSWORD}
       APP_FILE_STORAGE_PATH: /storage
-      JWT_SECRET: ${JWT_SECRET}
+      FILE_JWT_ISSUER: ${FILE_JWT_ISSUER:-http://localhost:9090/realms/ft_transcetamol}
+      FILE_JWK_SET_URI: http://keycloak:${KEYCLOAK_SERVICE_PORT:-9090}/realms/ft_transcetamol/protocol/openid-connect/certs
+      VERIFICATION_FILE_CLIENT_ID: ${DOCTOR_VERIFICATION_SERVICE_CLIENT_ID}
+      FILE_METADATA_ROLE_CLIENT_ID: ${USER_SERVICE_CLIENT_ID}
     volumes:
       - ./storage:/storage
     depends_on:
@@ -150,7 +153,6 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://${USER_DB_HOST}:5432/${USER_DB_NAME}
       SPRING_DATASOURCE_USERNAME: ${USER_DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${USER_DB_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
     depends_on:
       user-db:
         condition: service_healthy
@@ -193,7 +195,9 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${DOCTOR_VERIFICATION_DB_PASSWORD}
       USER_SERVICE_URI: http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}
       FILE_SERVICE_URI: http://${FILE_SERVICE_HOST}:${FILE_SERVICE_PORT}
-      JWT_SECRET: ${JWT_SECRET}
+      VERIFICATION_FILE_TOKEN_URI: http://keycloak:${KEYCLOAK_SERVICE_PORT:-9090}/realms/ft_transcetamol/protocol/openid-connect/token
+      VERIFICATION_FILE_CLIENT_ID: ${DOCTOR_VERIFICATION_SERVICE_CLIENT_ID}
+      VERIFICATION_FILE_CLIENT_SECRET: ${DOCTOR_VERIFICATION_SERVICE_CLIENT_SECRET}
     depends_on:
       doctor-verification-db:
         condition: service_healthy
@@ -284,7 +288,6 @@ services:
   #     SPRING_DATASOURCE_URL: jdbc:postgresql://${ADMINISTRATION_DB_HOST}:5432/${ADMINISTRATION_DB_NAME}
   #     SPRING_DATASOURCE_USERNAME: ${ADMINISTRATION_DB_USER}
   #     SPRING_DATASOURCE_PASSWORD: ${ADMINISTRATION_DB_PASSWORD}
-  #     JWT_SECRET: ${JWT_SECRET}
   #   depends_on:
   #     administration-db:
   #       condition: service_healthy
@@ -336,15 +339,30 @@ services:
       KEYCLOAK_SERVICE_EXTERNAL_HOST: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
       KEYCLOAK_SERVICE_INTERNAL_HOST: ${KEYCLOAK_SERVICE_INTERNAL_HOST}
       KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
+
     depends_on:
       - keycloak
+
+  appointment-db:
+    image: postgres:16-alpine
+    container_name: appointment-db
+    environment:
+      POSTGRES_DB: ${APPOINTMENT_POSTGRES_DB}
+      POSTGRES_USER: ${APP_DB_USERNAME}
+      POSTGRES_PASSWORD: ${APP_DB_USERNAME_PASSWORD}
+    volumes:
+      - appointment_data:/var/lib/postgresql/data
+    networks:
+      - transcetamol
+
+
 
   # keycloak database
   keycloak_db:
     image: postgres:16
     container_name: keycloak_db
     environment:
-      POSTGRES_DB: ${KEYCLOAK_POSTGRES_DB}
+      POSTGRES_DB: ${KC_POSTGRES_DB}
       POSTGRES_USER: ${KC_DB_USERNAME}
       POSTGRES_PASSWORD: ${KC_DB_PASSWORD}
     volumes:
@@ -368,36 +386,40 @@ services:
     environment:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
-      KC_DB: ${KC_DB}
+      KC_HTTP_PORT: ${KEYCLOAK_SERVICE_PORT}
+      KC_HOSTNAME: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
+      KC_DB: ${KC_DB_TYPE}
       KC_DB_URL: ${KC_DB_URL}
       KC_DB_USERNAME: ${KC_DB_USERNAME}
       KC_DB_PASSWORD: ${KC_DB_PASSWORD}
-      KC_HTTP_PORT: ${KEYCLOAK_SERVICE_PORT}
-      KC_HOSTNAME: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
       # KC_HOSTNAME_STRICT: "false"
-      # KC_HTTP_ENABLED=true intil i remove the start-dev
+      # KC_HTTP_ENABLED=true until I remove the start-dev
       SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT}
-      FROM_DESPLAY_NAME: ${FROM_DESPLAY_NAME}
+      FROM_DESPLAY_NAME: ${FROM_DISPLAY_NAME}
       SMTP_FROM: ${SMTP_FROM}
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD: "${SMTP_PASSWORD}"
       SMTP_AUTH: "${SMTP_AUTH}"
       SMTP_STARTTLS: "${SMTP_STARTTLS}"
       SSL: ${SSL}
+
+      KC_SPI_REQUIRED_ACTION__UPDATE_PASSWORD__MAX_AUTH_AGE: "0"
       #REALM'S CLIENTS
       REGISTRATION_SERVICE_CLIENT_ID: ${REGISTRATION_SERVICE_CLIENT_ID}
       REGISTRATION_SERVICE_CLIENT_SECRET: ${REGISTRATION_SERVICE_CLIENT_SECRET}
-      # APPOINTMENT_SERVICE_CLIENT_ID: ${APPOINTMENT_SERVICE_CLIENT_ID}
-      # APPOINTMENT_SERVICE_CLIENT_SECRET: ${APPOINTMENT_SERVICE_CLIENT_SECRET} ADTODO: CHECK THESE
-      # FILE_SERVICE_CLIENT_ID: ${FILE_SERVICE_CLIENT_ID}
-      # FILE_SERVICE_CLIENT_SECRET: ${FILE_SERVICE_CLIENT_SECRET}
+      USER_SERVICE_CLIENT_ID: ${USER_SERVICE_CLIENT_ID}
+      USER_SERVICE_CLIENT_SECRET: ${USER_SERVICE_CLIENT_SECRET}
+      DOCTOR_VERIFICATION_SERVICE_CLIENT_ID: ${DOCTOR_VERIFICATION_SERVICE_CLIENT_ID}
+      DOCTOR_VERIFICATION_SERVICE_CLIENT_SECRET: ${DOCTOR_VERIFICATION_SERVICE_CLIENT_SECRET}
+      REGISTRATION_SERVICE_ACCOUNT_ID: ${REGISTRATION_SERVICE_ACCOUNT_ID}
+      DOCTOR_VERIFICATION_SERVICE_ACCOUNT_ID: ${DOCTOR_VERIFICATION_SERVICE_ACCOUNT_ID}
 
     depends_on:
       - keycloak_db
 
     ports:
-      - "${KEYCLOAK_SERVICE_PORT}:9090"
+      - "${KEYCLOAK_SERVICE_PORT}:9090"#ADTODO: DO NOT EXP PORTS
     networks:
       - transcetamol
 
@@ -406,6 +428,7 @@ services:
 volumes:
   postgres_data:
   keycloak_data:
+  appointment_data:
   medical-db-data:
   file-db-data:
   user-db-data:

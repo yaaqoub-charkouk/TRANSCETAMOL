@@ -60,6 +60,13 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${MEDICAL_DB_PASSWORD}
       USER_SERVICE_HOST: ${USER_SERVICE_HOST}
       USER_SERVICE_PORT: ${USER_SERVICE_PORT}
+      # security config :
+      KEYCLOAK_SERVICE_EXTERNAL_HOST: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
+      KEYCLOAK_SERVICE_INTERNAL_HOST: ${KEYCLOAK_SERVICE_INTERNAL_HOST}
+      KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
+
+    networks:
+      - transcetamol
 
     ports:
       - "${MEDICAL_SERVICE_PORT}:${MEDICAL_SERVICE_PORT}"
@@ -81,6 +88,8 @@ services:
       - medical-db-data:/var/lib/postgresql/data
     ports:
       - "${MEDICAL_DB_PORT}:5432"
+    networks:
+      - transcetamol
 
   # File service config (upload and download files we need)
   file-service:

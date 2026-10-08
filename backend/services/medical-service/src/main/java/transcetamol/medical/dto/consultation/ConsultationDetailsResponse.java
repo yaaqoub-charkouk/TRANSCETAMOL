@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import transcetamol.medical.dto.diagnosis.DiagnosisResponse;
 import transcetamol.medical.dto.external.user_service.DoctorSummaryResponse;
+import transcetamol.medical.dto.external.user_service.UserSummaryResponse;
 import transcetamol.medical.dto.prescription.PrescriptionDetailsResponse;
 import transcetamol.medical.enums.ConsultationMode;
 import transcetamol.medical.enums.ConsultationStatus;
@@ -18,7 +19,11 @@ public class ConsultationDetailsResponse {
 
     private UUID id;
 
+//    private UUID patientId; // in patient.id
+
     private DoctorSummaryResponse doctor;
+
+    private UserSummaryResponse patient;
 
     private ConsultationStatus status;
 

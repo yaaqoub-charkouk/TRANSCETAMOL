@@ -7,6 +7,12 @@ import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
 import Select from "../components/ui/Select";
 import { getCountriesSorted } from "../utils/getCountriesSorted";
+import { useEffect, useState } from "react";
+import { checkIsPhoneVerified } from "../utils/phoneUtils";
+import { CheckCheckIcon } from "lucide-react";
+import ResendOTP from "../components/ui/form/ResendOTP";
+import { toast } from "react-toastify";
+import OTPVerificationCard from "../components/ui/form/OTPVerificationCard";
 
 const countryOptions = getCountriesSorted();
 
@@ -49,6 +55,15 @@ const UserProfileSchema = z.object({
 export type UserProfileFormValues = z.infer<typeof UserProfileSchema>;
 
 export default function UserProfileForm({ profile }: { profile: User }) {
+  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
+  const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
+
+  useEffect(() => {
+    checkIsPhoneVerified().then((isPhoneVerified) => {
+      setIsPhoneVerified(isPhoneVerified);
+    });
+  }, []);
+
   const {
     register,
     handleSubmit,
@@ -74,6 +89,10 @@ export default function UserProfileForm({ profile }: { profile: User }) {
   const { mutate: updateUser, isPending, error: updateError } = useUpdateUser();
 
   const onSubmit = (data: UserProfileFormValues) => {
+    if (!isPhoneVerified) {
+      toast.error("Please verify your phone number");
+      return;
+    }
     const payload: Partial<UserProfileFormValues> = {};
 
     for (const key of Object.keys(
@@ -137,19 +156,42 @@ export default function UserProfileForm({ profile }: { profile: User }) {
             isProfileSettingForm={true}
           />
         </div>
-        <Input
-          label="Phone Number*"
-          type="tel"
-          {...register("phoneNumber")}
-          error={errors.phoneNumber?.message}
-          aria-invalid={!!errors.phoneNumber}
-          aria-describedby={
-            errors.phoneNumber?.message
-              ? `${errors.phoneNumber?.message}`
-              : undefined
-          }
-          isProfileSettingForm={true}
-        />
+        <div className="flex w-full flex-col items-center gap-4 lg:flex-row">
+          <Input
+            label="Phone Number*"
+            type="tel"
+            {...register("phoneNumber")}
+            error={errors.phoneNumber?.message}
+            aria-invalid={!!errors.phoneNumber}
+            aria-describedby={
+              errors.phoneNumber?.message
+                ? `${errors.phoneNumber?.message}`
+                : undefined
+            }
+            isProfileSettingForm={true}
+          />
+          {isPhoneVerified ? (
+            <div className="flex items-center gap-2 rounded-lg p-2">
+              <CheckCheckIcon className="text-primary/80 text-xl" />
+              <p className="text-ink/80 text-sm">Phone Number Verified</p>
+            </div>
+          ) : (
+            <ResendOTP
+              phoneNumber={profile.phoneNumber ?? ""}
+              props={{
+                onClick: () => {
+                  setIsVerifyingPhone(true);
+                  toast.success("Code sent successfully");
+                },
+              }}
+            />
+          )}
+        </div>
+        <div className="flex items-center gap-4">
+          {isVerifyingPhone && !isPhoneVerified && (
+            <OTPVerificationCard isProfileSettingForm={true} onVerified={() => setIsPhoneVerified(true)} />
+          )}
+        </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Input
             label="Address Line*"

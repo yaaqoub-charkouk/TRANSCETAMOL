@@ -13,6 +13,7 @@ import transcetamol.medical.dto.consultation.*;
 import transcetamol.medical.dto.diagnosis.DiagnosisResponse;
 import transcetamol.medical.dto.external.user_service.DoctorPublicResponse;
 import transcetamol.medical.dto.external.user_service.DoctorSummaryResponse;
+import transcetamol.medical.dto.external.user_service.UserSummaryResponse;
 import transcetamol.medical.dto.prescription.PrescriptionDetailsResponse;
 import transcetamol.medical.dto.prescription.PrescriptionItemResponse;
 import transcetamol.medical.enums.ConsultationStatus;
@@ -68,11 +69,17 @@ public class ConsultationService {
 
         DoctorSummaryResponse doctor = // 1 - the doctor summary
                 new DoctorSummaryResponse(
-                        doctorPublicResponse.getId(),
-                        doctorPublicResponse.getFirstname(),
-                        doctorPublicResponse.getLastname(),
+                        doctorPublicResponse.getUserId(),
+                        doctorPublicResponse.getFirstName(),
+                        doctorPublicResponse.getLastName(),
                         doctorPublicResponse.getSpecialtyName(),
                         doctorPublicResponse.getProfilePictureId()
+                );
+
+        // 2 - get patient info
+        UserSummaryResponse patient =
+                userServiceClient.getUserSummary(
+                        consultation.getMedicalFolder().getPatientId()
                 );
 
         // 2 - get clinical assessment
@@ -97,6 +104,8 @@ public class ConsultationService {
                         .map(diagnosis ->
                                 new DiagnosisResponse(
                                         diagnosis.getId(),
+                                        diagnosis.getCode(),
+                                        diagnosis.isPrimary(),
                                         diagnosis.getLabel(),
                                         diagnosis.getDescription(),
                                         diagnosis.getStatus(),
@@ -165,6 +174,7 @@ public class ConsultationService {
         return new ConsultationDetailsResponse(
                 consultation.getId(),
                 doctor,
+                patient,
                 consultation.getStatus(),
                 consultation.getMode(),
                 consultation.getChiefComplaint(),
@@ -335,6 +345,13 @@ public class ConsultationService {
                 role
         );
 
+        // check : only one primary diagnosis
+        if (Boolean.TRUE.equals(request.getPrimary())
+                && diagnosisRepository
+                .existsByConsultation_IdAndPrimaryTrue(consultationId)) {
+            throw new PrimaryDiagnosisAlreadyExistsException();
+        }
+
         LocalDateTime now = LocalDateTime.now();
 
         Diagnosis diagnosis = new Diagnosis();
@@ -417,6 +434,20 @@ public class ConsultationService {
                 diagnosisRepository
                         .findByIdAndConsultation_Id(diagnosisId, consultationId)
                         .orElseThrow(DiagnosisNotFoundException::new);
+
+        // check : only one primary diagnosis per consultation .
+        if (Boolean.TRUE.equals(request.getPrimary())
+                && diagnosisRepository
+                .existsByConsultation_IdAndPrimaryTrueAndIdNot(
+                        consultationId, diagnosisId
+                )) {
+            throw new PrimaryDiagnosisAlreadyExistsException();
+        }
+        // todo : add database migration
+//        CREATE UNIQUE INDEX uq_diagnosis_primary_per_consultation
+//        ON diagnosis (consultation_id)
+//                WHERE is_primary = true;
+
 
         if (request.getCode() != null)
             diagnosis.setCode(request.getCode());

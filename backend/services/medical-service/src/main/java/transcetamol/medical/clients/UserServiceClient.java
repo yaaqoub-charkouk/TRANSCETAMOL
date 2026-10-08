@@ -9,6 +9,7 @@ import org.springframework.web.service.annotation.PostExchange;
 import transcetamol.medical.dto.external.user_service.DoctorPublicResponse;
 import transcetamol.medical.dto.external.user_service.DoctorSummaryBatchRequest;
 import transcetamol.medical.dto.external.user_service.DoctorSummaryResponse;
+import transcetamol.medical.dto.external.user_service.UserSummaryResponse;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,14 +18,14 @@ import java.util.UUID;
 @HttpExchange
 public interface UserServiceClient {
 
-    @PostExchange("/internal/doctors/summaries")
+    @PostExchange("/internal/doctors/summaries") // todo: problem , check what is the correct endpoint implemented by tahalla 
     List<DoctorSummaryResponse> getDoctorSummaries( // todo: check if tahalla has implemented it or not .
             @RequestBody DoctorSummaryBatchRequest request
     );
 
     @GetExchange("/api/user/doctors/{id}/public")
     DoctorPublicResponse getDoctorPublic(
-            @PathVariable UUID userId
+            @PathVariable("id") UUID userId
     );
 
     // for consultation authorization
@@ -40,6 +41,12 @@ public interface UserServiceClient {
     void assignPatientToDoctor(
             @PathVariable UUID doctorId,
             @PathVariable UUID patientId
+    );
+
+
+    @GetExchange("/internal/users/{id}/summary") // just added
+    UserSummaryResponse getUserSummary(
+            @PathVariable("id") UUID userId
     );
 
 }

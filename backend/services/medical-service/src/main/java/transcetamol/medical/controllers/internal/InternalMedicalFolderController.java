@@ -24,7 +24,8 @@ public class InternalMedicalFolderController {
 
     private final InternalMedicalFolderService internalMedicalFolderService;
 
-
+    // TESTED : it works
+    // todo: data after profile completion
     @PostMapping("/{patientId}")
     public ResponseEntity<CreatePatientMedicalFolderResponse> createPatientMedicalFolder(
             @PathVariable UUID patientId

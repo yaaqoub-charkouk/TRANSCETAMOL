@@ -1,5 +1,7 @@
 package transcetamol.medical.dto.consultation;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -14,6 +16,10 @@ import java.math.BigDecimal;
 public class UpdatePrescriptionItemRequest {
 
     private PrescriptionItemType type;
+    @Pattern(
+            regexp = "(?s).*\\S.*",
+            message = "Label must not be blank"
+    )
     private String label;
     private String details;
     private String dosage;

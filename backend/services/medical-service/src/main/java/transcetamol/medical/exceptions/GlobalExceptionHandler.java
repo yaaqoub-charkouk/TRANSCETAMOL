@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -269,13 +270,37 @@ public class GlobalExceptionHandler {
     }
 
 
+    @ExceptionHandler(PrimaryDiagnosisAlreadyExistsException.class)
+    public ResponseEntity<ErrorBody> handlePrimaryDiagnosisAlreadyExists(
+            PrimaryDiagnosisAlreadyExistsException exception
+    ) {
+        ErrorBody error = new ErrorBody(
+                "PRIMARY_DIAGNOSIS_ALREADY_EXISTS",
+                exception.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
 
 
 
 
 
 
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorBody> handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException exception
+    ) {
+        ErrorBody error = new ErrorBody(
+                "METHOD_NOT_ALLOWED",
+                "The HTTP method is not supported for this endpoint"
+        );
 
+        return ResponseEntity
+                .status(HttpStatus.METHOD_NOT_ALLOWED)
+                .headers(exception.getHeaders())
+                .body(error);
+    }
 
 
     @ExceptionHandler(DataIntegrityViolationException.class)

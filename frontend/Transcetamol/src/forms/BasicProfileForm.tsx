@@ -1,12 +1,16 @@
 import z from "zod";
 import { Gender, PreferredLanguage } from "../types";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Input from "../components/ui/Input";
 import Select from "../components/ui/Select";
 import DatePicker from "../components/ui/form/DatePicker";
 import AvatarUpload from "../components/ui/form/AvatarUpload";
 import { getCountriesSorted } from "../utils/getCountriesSorted";
+import { useState } from "react";
+import { CheckCheckIcon } from "lucide-react";
+import ResendOTP from "../components/ui/form/ResendOTP";
+import OTPVerificationCard from "../components/ui/form/OTPVerificationCard";
 
 const countryOptions = getCountriesSorted();
 
@@ -59,6 +63,9 @@ export default function BasicProfileForm({
   onNext: (data: UserProfileInput) => void;
   basicData?: UserProfileInput;
 }) {
+  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
+  const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
+
   const {
     register,
     handleSubmit,
@@ -73,6 +80,8 @@ export default function BasicProfileForm({
       preferredLanguage: PreferredLanguage.EN,
     },
   });
+
+  const phoneNumber = useWatch({ control, name: "phoneNumber" });
   // const onSubmit = async (data: UserProfileInput) => {
   //   setIsSubmitting(true);
   //   setError(null);
@@ -148,16 +157,40 @@ export default function BasicProfileForm({
           <option value={PreferredLanguage.AR}>Arabic</option>
         </Select>
       </div>
-      <Input
-        label="Phone Number*"
-        type="tel"
-        {...register("phoneNumber")}
-        error={errors.phoneNumber?.message}
-        aria-invalid={!!errors.phoneNumber}
-        aria-describedby={
-          errors.phoneNumber?.message ? `${errors.phoneNumber?.message}` : undefined
-        }
-      />
+      <div className="flex w-full flex-col gap-3">
+        <div className="flex w-full items-start gap-4">
+          <Input
+            label="Phone Number*"
+            type="tel"
+            {...register("phoneNumber")}
+            error={errors.phoneNumber?.message}
+            aria-invalid={!!errors.phoneNumber}
+            aria-describedby={
+              errors.phoneNumber?.message ? `${errors.phoneNumber?.message}` : undefined
+            }
+          />
+          {isPhoneVerified ? (
+            <div className="flex shrink-0 items-center gap-2 rounded-lg p-2 pt-3">
+              <CheckCheckIcon className="text-primary/80 text-xl" />
+              <p className="text-ink/80 text-sm">Verified</p>
+            </div>
+          ) : (
+            <div className="shrink-0 pt-2">
+              <ResendOTP
+                phoneNumber={phoneNumber ?? ""}
+                props={{
+                  onClick: () => setIsVerifyingPhone(true),
+                }}
+              />
+            </div>
+          )}
+        </div>
+        {isVerifyingPhone && !isPhoneVerified && (
+          <OTPVerificationCard
+            onVerified={() => setIsPhoneVerified(true)}
+          />
+        )}
+      </div>
       <Controller
         control={control}
         name="dateOfBirth"

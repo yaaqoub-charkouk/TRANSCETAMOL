@@ -10,6 +10,13 @@ spring:
       hibernate:
         format_sql: true
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://${KEYCLOAK_SERVICE_EXTERNAL_HOST}:${KEYCLOAK_SERVICE_PORT}/realms/ft_transcetamol
+          jwk-set-uri: http://${KEYCLOAK_SERVICE_INTERNAL_HOST}:${KEYCLOAK_SERVICE_PORT}/realms/ft_transcetamol/protocol/openid-connect/certs
+
 server:
   port: ${SERVER_PORT:8086}
 

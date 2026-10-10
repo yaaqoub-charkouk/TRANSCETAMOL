@@ -9,6 +9,7 @@ import org.springframework.web.service.annotation.PostExchange;
 import transcetamol.medical.dto.external.user_service.DoctorPublicResponse;
 import transcetamol.medical.dto.external.user_service.DoctorSummaryBatchRequest;
 import transcetamol.medical.dto.external.user_service.DoctorSummaryResponse;
+import transcetamol.medical.dto.external.user_service.UserSummaryResponse;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,14 +18,14 @@ import java.util.UUID;
 @HttpExchange
 public interface UserServiceClient {
 
-    @PostExchange("/api/users/internal/doctors/summaries")
-    List<DoctorSummaryResponse> getDoctorSummaries(
+    @PostExchange("/internal/doctors/summaries") // todo: problem , check what is the correct endpoint implemented by tahalla 
+    List<DoctorSummaryResponse> getDoctorSummaries( // todo: check if tahalla has implemented it or not .
             @RequestBody DoctorSummaryBatchRequest request
     );
 
-    @GetExchange("/api/users/doctors/{userId}")
+    @GetExchange("/api/user/doctors/{id}/public")
     DoctorPublicResponse getDoctorPublic(
-            @PathVariable UUID userId
+            @PathVariable("id") UUID userId
     );
 
     // for consultation authorization
@@ -36,10 +37,16 @@ public interface UserServiceClient {
 
 
     // create a doctor-patient relationship
-    @PostExchange("/doctors/{doctorId}/patients/{patientId}")
+    @PostExchange("/api/user/doctors/{doctorId}/patients/{patientId}")
     void assignPatientToDoctor(
             @PathVariable UUID doctorId,
             @PathVariable UUID patientId
+    );
+
+
+    @GetExchange("/internal/users/{id}/summary") // just added
+    UserSummaryResponse getUserSummary(
+            @PathVariable("id") UUID userId
     );
 
 }

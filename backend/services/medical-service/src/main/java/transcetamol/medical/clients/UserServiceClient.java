@@ -18,8 +18,8 @@ import java.util.UUID;
 @HttpExchange
 public interface UserServiceClient {
 
-    @PostExchange("/internal/doctors/summaries") // todo: problem , check what is the correct endpoint implemented by tahalla 
-    List<DoctorSummaryResponse> getDoctorSummaries( // todo: check if tahalla has implemented it or not .
+    @PostExchange("/internal/doctors/summaries")
+    List<DoctorSummaryResponse> getDoctorSummaries(
             @RequestBody DoctorSummaryBatchRequest request
     );
 

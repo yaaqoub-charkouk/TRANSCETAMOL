@@ -25,4 +25,9 @@ public interface TreatmentRepository extends JpaRepository<Treatment, UUID> {
             TreatmentStatus status
     );
 
+    long countByMedicalFolderPatientIdAndStatus(
+            UUID patientId,
+            TreatmentStatus status
+    );
+
 }

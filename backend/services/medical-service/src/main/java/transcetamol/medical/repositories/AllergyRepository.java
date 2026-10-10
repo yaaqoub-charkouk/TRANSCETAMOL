@@ -27,4 +27,9 @@ public interface AllergyRepository extends JpaRepository<Allergy, UUID> {
             AllergyClinicalStatus clinicalStatus
     );
 
+    long countByMedicalFolderPatientIdAndClinicalStatus(
+            UUID patientId,
+            AllergyClinicalStatus clinicalStatus
+    );
+
 }

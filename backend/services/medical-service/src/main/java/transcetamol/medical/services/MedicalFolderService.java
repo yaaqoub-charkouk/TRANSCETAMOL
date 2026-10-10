@@ -62,6 +62,8 @@ public class MedicalFolderService {
 
 
         return new PatientMedicalFolderResponse(
+                medicalFolder.getId(),
+                medicalFolder.getPatientId(),
                 medicalFolder.getBloodType(),
                 medicalFolder.getRhFactor(),
                 medicalFolder.getStatus(),
@@ -105,6 +107,7 @@ public class MedicalFolderService {
                         consultation.getId(),
                         doctorsById.get(consultation.getDoctorId()),
                         consultation.getStatus(),
+                        consultation.getMode(),
                         consultation.getChiefComplaint(),
                         consultation.getStartedAt(),
                         consultation.getClosedAt()
@@ -132,6 +135,9 @@ public class MedicalFolderService {
                         treatment.getDescription(),
                         treatment.getStatus(),
                         treatment.getCurrentInstructions(),
+                        treatment.getDiagnosis() != null
+                                ? treatment.getDiagnosis().getId()
+                                : null,
                         treatment.getDiagnosis() != null
                                 ? treatment.getDiagnosis().getLabel()
                                 : null,
@@ -254,6 +260,7 @@ public class MedicalFolderService {
         return prescriptions.map(prescription ->
                 new PrescriptionResponse(
                         prescription.getId(),
+                        prescription.getConsultation().getId(),
                         doctorsById.get(prescription.getDoctorId()),
                         prescription.getStatus(),
                         prescription.getGeneralInstructions(),
@@ -365,6 +372,7 @@ public class MedicalFolderService {
                             consultation.getId(),
                             doctor,
                             consultation.getStatus(),
+                            consultation.getMode(),
                             consultation.getChiefComplaint(),
                             consultation.getStartedAt(),
                             consultation.getClosedAt()
@@ -374,6 +382,14 @@ public class MedicalFolderService {
 
 
         return new MedicalFolderOverviewResponse(
+                treatmentRepository.countByMedicalFolderPatientIdAndStatus(
+                        patientId,
+                        TreatmentStatus.ACTIVE
+                ),
+                allergyRepository.countByMedicalFolderPatientIdAndClinicalStatus(
+                        patientId,
+                        AllergyClinicalStatus.ACTIVE
+                ),
                 activeTreatments,
                 activeAllergies,
                 nextVaccination,

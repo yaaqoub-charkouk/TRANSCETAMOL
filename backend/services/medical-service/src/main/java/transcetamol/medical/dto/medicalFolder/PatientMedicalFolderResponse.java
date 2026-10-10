@@ -8,13 +8,16 @@ import transcetamol.medical.enums.MedicalFolderStatus;
 import transcetamol.medical.enums.RhFactor;
 
 import java.time.LocalDateTime;
-
-
+import java.util.UUID;
 
 
 @Getter
 @AllArgsConstructor
 public class PatientMedicalFolderResponse {
+
+    private UUID id;
+
+    private UUID patientId;
 
     private BloodType bloodType;
 

@@ -20,7 +20,7 @@ public class DoctorController {
 
     @PutMapping("/me/complete-profile")
     public ResponseEntity<Void> completeProfile(
-            @RequestHeader("X-User-Id") UUID userId,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
             @RequestBody @Valid CompleteDoctorProfileRequest request) {
         userService.completeDoctorProfile(userId, request);
         return ResponseEntity.ok().build();

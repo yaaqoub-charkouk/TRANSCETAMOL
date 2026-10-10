@@ -19,7 +19,7 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserResponse> getMyProfile(@RequestHeader("X-User-Id") UUID userId) {
+    public ResponseEntity<UserResponse> getMyProfile(@org.springframework.security.core.annotation.AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId) {
         return ResponseEntity.ok(userService.getUserById(userId));
     }
 
@@ -30,14 +30,14 @@ public class UserController {
 
     @PutMapping("/me")
     public ResponseEntity<UserResponse> updateMyProfile(
-            @RequestHeader("X-User-Id") UUID userId,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
             @RequestBody @Valid UpdateUserRequest request) {
         return ResponseEntity.ok(userService.updateUserProfile(userId, request));
     }
 
     @PutMapping("/me/profile-picture")
     public ResponseEntity<Void> updateProfilePicture(
-            @RequestHeader("X-User-Id") UUID userId,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
             @RequestParam UUID profilePictureId) {
         userService.updateProfilePictureId(userId, profilePictureId);
         return ResponseEntity.ok().build();

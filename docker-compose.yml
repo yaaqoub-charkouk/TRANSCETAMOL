@@ -149,6 +149,7 @@ services:
       USER_ALLOWED_ORIGINS: ${USER_ALLOWED_ORIGINS:-http://localhost:5173}
       TRACCAR_SMS_URL: ${TRACCAR_SMS_URL:-}
       TRACCAR_SMS_AUTHORIZATION: ${TRACCAR_SMS_AUTHORIZATION:-}
+      TRACCAR_SMS_SIM_SLOT: ${TRACCAR_SMS_SIM_SLOT:--1}
       PHONE_OTP_HASH_SECRET: ${PHONE_OTP_HASH_SECRET:-}
     depends_on:
       user-db:
@@ -220,55 +221,55 @@ services:
       timeout: 5s
       retries: 5
 
-  # Chat owns its database; user relationships and AI remain external REST dependencies.
-  communication-service:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-      args:
-        SERVICE_PATH: backend/services/communication-service
-        SERVICE_PORT: "8084"
-    container_name: transcetamol-communication-service
-    ports:
-      - "${COMMUNICATION_SERVICE_PORT:-8084}:8084"
-    environment:
-      COMMUNICATION_SERVICE_PORT: 8084
-      COMMUNICATION_DB_HOST: communication-db
-      COMMUNICATION_DB_PORT: 5432
-      COMMUNICATION_DB_NAME: ${COMMUNICATION_DB_NAME:-communication_db}
-      COMMUNICATION_DB_USER: ${COMMUNICATION_DB_USER:-transcetamol}
-      COMMUNICATION_DB_PASSWORD: ${COMMUNICATION_DB_PASSWORD:-changeme_in_production}
-      USER_SERVICE_URI: http://user-service:8082
-      USER_SERVICE_TOKEN: ${USER_SERVICE_TOKEN:-}
-      COMMUNICATION_JWT_ISSUER: ${COMMUNICATION_JWT_ISSUER:-http://keycloak:9090/realms/ft_transcetamol}
-      COMMUNICATION_JWK_SET_URI: ${COMMUNICATION_JWK_SET_URI:-http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/certs}
-      CHAT_ALLOWED_ORIGINS: ${CHAT_ALLOWED_ORIGINS:-http://localhost:5173}
-      AI_CHAT_ENDPOINT: ${AI_CHAT_ENDPOINT:-}
-      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
-    depends_on:
-      communication-db:
-        condition: service_healthy
-    networks:
-      - transcetamol
-
-  communication-db:
-    image: postgres:16-alpine
-    container_name: transcetamol-communication-db
-    environment:
-      POSTGRES_DB: ${COMMUNICATION_DB_NAME:-communication_db}
-      POSTGRES_USER: ${COMMUNICATION_DB_USER:-transcetamol}
-      POSTGRES_PASSWORD: ${COMMUNICATION_DB_PASSWORD:-changeme_in_production}
-    ports:
-      - "${COMMUNICATION_DB_PORT:-5438}:5432"
-    volumes:
-      - communication-db-data:/var/lib/postgresql/data
-    networks:
-      - transcetamol
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+#  # Chat owns its database; user relationships and AI remain external REST dependencies.
+#  communication-service:
+#    build:
+#      context: .
+#      dockerfile: docker/Dockerfile
+#      args:
+#        SERVICE_PATH: backend/services/communication-service
+#        SERVICE_PORT: "8084"
+#    container_name: transcetamol-communication-service
+#    ports:
+#      - "${COMMUNICATION_SERVICE_PORT:-8084}:8084"
+#    environment:
+#      COMMUNICATION_SERVICE_PORT: 8084
+#      COMMUNICATION_DB_HOST: communication-db
+#      COMMUNICATION_DB_PORT: 5432
+#      COMMUNICATION_DB_NAME: ${COMMUNICATION_DB_NAME:-communication_db}
+#      COMMUNICATION_DB_USER: ${COMMUNICATION_DB_USER:-transcetamol}
+#      COMMUNICATION_DB_PASSWORD: ${COMMUNICATION_DB_PASSWORD:-changeme_in_production}
+#      USER_SERVICE_URI: http://user-service:8082
+#      USER_SERVICE_TOKEN: ${USER_SERVICE_TOKEN:-}
+#      COMMUNICATION_JWT_ISSUER: ${COMMUNICATION_JWT_ISSUER:-http://keycloak:9090/realms/ft_transcetamol}
+#      COMMUNICATION_JWK_SET_URI: ${COMMUNICATION_JWK_SET_URI:-http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/certs}
+#      CHAT_ALLOWED_ORIGINS: ${CHAT_ALLOWED_ORIGINS:-http://localhost:5173}
+#      AI_CHAT_ENDPOINT: ${AI_CHAT_ENDPOINT:-}
+#      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
+#    depends_on:
+#      communication-db:
+#        condition: service_healthy
+#    networks:
+#      - transcetamol
+#
+#  communication-db:
+#    image: postgres:16-alpine
+#    container_name: transcetamol-communication-db
+#    environment:
+#      POSTGRES_DB: ${COMMUNICATION_DB_NAME:-communication_db}
+#      POSTGRES_USER: ${COMMUNICATION_DB_USER:-transcetamol}
+#      POSTGRES_PASSWORD: ${COMMUNICATION_DB_PASSWORD:-changeme_in_production}
+#    ports:
+#      - "${COMMUNICATION_DB_PORT:-5438}:5432"
+#    volumes:
+#      - communication-db-data:/var/lib/postgresql/data
+#    networks:
+#      - transcetamol
+#    healthcheck:
+#      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+#      interval: 5s
+#      timeout: 5s
+#      retries: 10
 
   # admin service — NOT IMPLEMENTED YET (scaffold only). Uncomment when built.
   # administration-service:

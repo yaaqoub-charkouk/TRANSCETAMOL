@@ -21,7 +21,7 @@ public class ResponsibleController {
 
     @PutMapping("/me/complete-profile")
     public ResponseEntity<Void> completeProfile(
-            @RequestHeader("X-User-Id") UUID userId,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
             @RequestBody @Valid CompleteResponsibleProfileRequest request) {
         userService.completeResponsibleProfile(userId, request);
         return ResponseEntity.ok().build();

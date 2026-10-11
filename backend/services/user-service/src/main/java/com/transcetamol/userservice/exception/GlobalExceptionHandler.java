@@ -20,6 +20,13 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(PhoneVerificationException.class)
+    public ResponseEntity<Map<String, Object>> handlePhoneVerification(PhoneVerificationException ex) {
+        return ResponseEntity.status(ex.getStatus()).body(Map.of("status", ex.getStatus().value(),
+                "code", ex.getCode(), "message", ex.getMessage()));
+    }
+
+
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleUserNotFoundException(UserNotFoundException ex) {
         return buildErrorResponse(HttpStatus.NOT_FOUND, "User not found", ex.getMessage());

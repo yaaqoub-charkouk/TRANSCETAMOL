@@ -19,3 +19,13 @@ spring:
       hibernate:
         format_sql: true
         dialect: org.hibernate.dialect.PostgreSQLDialect
+
+user-security:
+  issuer: ${USER_JWT_ISSUER:http://localhost:9090/realms/ft_transcetamol}
+  jwk-set-uri: ${USER_JWK_SET_URI:http://localhost:9090/realms/ft_transcetamol/protocol/openid-connect/certs}
+  allowed-origins: ${USER_ALLOWED_ORIGINS:http://localhost:5173}
+phone-verification:
+  traccar-url: ${TRACCAR_SMS_URL:}
+  authorization: ${TRACCAR_SMS_AUTHORIZATION:}
+  hash-secret: ${PHONE_OTP_HASH_SECRET:}
+  sim-slot: ${TRACCAR_SMS_SIM_SLOT:-1}

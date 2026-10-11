@@ -1,0 +1,116 @@
+import type React from "react";
+import { useAuth } from "../context/AuthContext";
+import { useCurrentUser } from "../hooks/useUser";
+import UserProfileForm from "../forms/UserProfilePageForm";
+import AccountSettingsForm from "../forms/AccountSettingsForm";
+import ProfilePictureUpload from "../forms/ProfilePictureUpload";
+import Loader from "../components/ui/Loader";
+import { RefreshCcw, UserRound } from "lucide-react";
+import Button from "../components/ui/Button";
+import { useNavigate } from "react-router";
+import PatientProfileSettingsForm from "../forms/accountSettingsForms/PatientProfileSettingsForm";
+import { secureFetch } from "../services/api";
+import type { Doctor, Patient } from "../types";
+import DoctorProfileSettingsForm from "../forms/accountSettingsForms/DoctorProfileSettingsForm";
+
+export default function ProfilePage() {
+  const { role, user, isAuthenticated, isMockAuth } = useAuth();
+  const navigate = useNavigate();
+
+  const {
+    data: fetchedProfile,
+    isLoading,
+    isError,
+    refetch,
+  } = useCurrentUser({
+    enabled: isAuthenticated && !isMockAuth,
+  });
+
+  const profile = isMockAuth ? user : fetchedProfile;
+  const mockPatient: Patient | null =
+    isMockAuth && user
+      ? {
+          ...user,
+          bloodType: "UNKNOWN" as Patient["bloodType"],
+          emergencyContactName: "",
+          emergencyContactPhone: "",
+          emergencyContactRelationship:
+            "OTHER" as Patient["emergencyContactRelationship"],
+        }
+      : null;
+  const roleProfile: Promise<Patient | Doctor | null> = isMockAuth
+    ? Promise.resolve(mockPatient)
+    : secureFetch(`/user/${role?.toLowerCase()}s/${profile?.id}`).catch(
+        (error) => {
+          console.error("Error fetching role profile:", error);
+          return null;
+        },
+      );
+
+  if (isLoading && !isMockAuth) return <Loader />;
+
+  if (isError) {
+    return (
+      <div className="flex h-140 flex-col items-center justify-center gap-12">
+        <div className="rounded-full border-2 border-red-500 p-3">
+          <UserRound className="h-40 w-40 stroke-1 text-red-500" />
+        </div>
+        <h1 className="font-heading text-2xl font-semibold text-red-500">
+          No Profile Found
+        </h1>
+        <div className="flex items-center justify-center gap-3">
+          <Button variant="primary" size="lg" onClick={() => refetch()}>
+            <RefreshCcw className="mr-2 h-4 w-4" />
+            Retry
+          </Button>
+          <Button
+            variant="secondary"
+            size="lg"
+            onClick={() => navigate(`/${role?.toLowerCase()}/dashboard`)}
+          >
+            Go to Dashboard
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!profile) return <Loader />;
+
+  let roleContent: React.ReactNode = null;
+  switch (role) {
+    case "PATIENT":
+      roleContent = (
+        <PatientProfileSettingsForm
+          profile={roleProfile as Promise<Patient | null>}
+        />
+      );
+      break;
+    case "DOCTOR":
+      roleContent = (
+        <DoctorProfileSettingsForm
+          profile={roleProfile as Promise<Doctor | null>}
+        />
+      );
+      break;
+    // case "SECRETARY":
+    //   roleContent = <SecretaryProfileForm profile={roleProfile as Promise<Secretary | null>} />;
+    //   break;
+  }
+
+  return (
+    <div className="flex flex-col gap-8 lg:items-center">
+      <h1 className="font-heading text-primary/80 text-3xl font-bold">
+        My Profile
+      </h1>
+
+      <ProfilePictureUpload profile={profile} />
+
+      <UserProfileForm profile={profile} />
+
+      <AccountSettingsForm profile={profile} />
+
+      {roleContent && <>{roleContent}</>}
+    </div>
+  );
+}

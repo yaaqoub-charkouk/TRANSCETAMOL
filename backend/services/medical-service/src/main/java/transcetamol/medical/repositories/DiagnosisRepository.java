@@ -17,4 +17,12 @@ public interface DiagnosisRepository
             UUID consultationId
     );
 
+
+    boolean existsByConsultation_IdAndPrimaryTrue(UUID consultationId);
+
+    boolean existsByConsultation_IdAndPrimaryTrueAndIdNot(
+            UUID consultationId,
+            UUID diagnosisId
+    );
+
 }

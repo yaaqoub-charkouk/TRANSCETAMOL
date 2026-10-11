@@ -33,3 +33,10 @@ export async function secureFetch(endpoint: string, options: RequestInit = {}) {
   const body = await response.text();
   return body ? JSON.parse(body) : undefined;
 }
+
+export async function getEmailStatus(email: string) {
+  const response = await fetch(
+    `${import.meta.env.VITE_API_GATEWAY_URL}/api/registration/email-status/${email}`,
+  );
+  return response.json();
+}

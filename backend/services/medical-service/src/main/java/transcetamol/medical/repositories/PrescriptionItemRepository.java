@@ -16,4 +16,6 @@ public interface PrescriptionItemRepository
             UUID itemId,
             UUID prescriptionId
     );
+
+    boolean existsByPrescription_Id(UUID prescriptionId);
 }

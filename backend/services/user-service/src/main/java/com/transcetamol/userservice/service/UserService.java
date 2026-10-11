@@ -135,7 +135,7 @@ public class UserService {
 
     @Transactional
     public void setEmailVerified(UUID userId, boolean verified) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
         user.setEmailVerified(verified);
         updateRegistrationStatus(user);
@@ -144,7 +144,8 @@ public class UserService {
 
     @Transactional
     public void setPhoneVerified(UUID userId, boolean verified) {
-        User user = userRepository.findById(userId)
+        if (verified) throw new UserValidationException("Use the SMS verification check endpoint to verify a phone.");
+        User user = userRepository.findForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
         user.setPhoneVerified(verified);
         updateRegistrationStatus(user);
@@ -166,7 +167,7 @@ public class UserService {
 
     @Transactional
     public void completePatientProfile(UUID userId, CompletePatientProfileRequest request) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
         PatientProfile patientProfile = patientProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new UserNotFoundException("Patient profile not found for user id: " + userId));
@@ -202,7 +203,7 @@ public class UserService {
             throw new UserValidationException("Consultation mode is required for doctor profiles");
         }
 
-        User user = userRepository.findById(userId)
+        User user = userRepository.findForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
         DoctorProfile doctorProfile = doctorProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new UserNotFoundException("Doctor profile not found for user id: " + userId));
@@ -240,7 +241,7 @@ public class UserService {
 
     @Transactional
     public void completeSecretaryProfile(UUID userId, CompleteSecretaryProfileRequest request) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
         secretaryProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new UserNotFoundException("Secretary profile not found for user id: " + userId));
@@ -255,7 +256,7 @@ public class UserService {
 
     @Transactional
     public void completeResponsibleProfile(UUID userId, CompleteResponsibleProfileRequest request) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
         responsibleProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new UserNotFoundException("Responsible profile not found for user id: " + userId));
@@ -270,7 +271,7 @@ public class UserService {
 
     @Transactional
     public void completeAdminProfile(UUID userId, CompleteAdminProfileRequest request) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
         adminProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new UserNotFoundException("Admin profile not found for user id: " + userId));
@@ -286,8 +287,10 @@ public class UserService {
     private void fillUserProfileData(User user, String phoneNumber, Gender gender, LocalDate dateOfBirth,
                                      String addressLine, String city, String postalCode, String country,
                                      PreferredLanguage preferredLanguage, String timezone, UUID profilePictureId) {
-        if (phoneNumber != null) {
-            user.setPhoneNumber(phoneNumber);
+        String phone = phoneNumber == null ? user.getPhoneNumber() : PhoneNumbers.normalize(phoneNumber);
+        if (!user.isPhoneVerified() || phone == null || !phone.equals(user.getPhoneNumber())) {
+            throw new com.transcetamol.userservice.exception.PhoneVerificationException(
+                    org.springframework.http.HttpStatus.CONFLICT, "PHONE_NOT_VERIFIED", "Verify this phone number before completing your profile.");
         }
         if (gender != null) {
             user.setGender(gender);
@@ -343,7 +346,7 @@ public class UserService {
 
     @Transactional
     public UserResponse updateUserProfile(UUID userId, UpdateUserRequest request) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
 
         if (request.getFirstName() != null) {
@@ -353,7 +356,12 @@ public class UserService {
             user.setLastName(request.getLastName());
         }
         if (request.getPhoneNumber() != null) {
-            user.setPhoneNumber(request.getPhoneNumber());
+            String phone = PhoneNumbers.normalize(request.getPhoneNumber());
+            if (!phone.equals(user.getPhoneNumber())) {
+                user.setPhoneNumber(phone);
+                user.setPhoneVerified(false);
+                updateRegistrationStatus(user);
+            }
         }
         if (request.getAddressLine() != null) {
             user.setAddressLine(request.getAddressLine());
@@ -380,7 +388,7 @@ public class UserService {
 
     @Transactional
     public void updateProfilePictureId(UUID userId, UUID profilePictureId) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findForUpdate(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
         user.setProfilePictureId(profilePictureId);
         userRepository.save(user);
@@ -567,8 +575,9 @@ public class UserService {
 
         DoctorPatient existing = doctorPatientRepository.findByDoctorIdAndPatientId(doctorId, patientId).orElse(null);
         if (existing != null) {
-            throw new DuplicateResourceException(
-                    "Patient " + patientId + " is already assigned to doctor " + doctorId);
+//            throw new DuplicateResourceException(
+//                    "Patient " + patientId + " is already assigned to doctor " + doctorId);
+            return;
         }
 
         DoctorPatient doctorPatient = new DoctorPatient(doctorId, patientId, primaryDoctor,

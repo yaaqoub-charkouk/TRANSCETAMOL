@@ -1,23 +1,19 @@
 import z from "zod";
 import { Gender, PreferredLanguage } from "../types";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { countries } from "countries-list";
 import Input from "../components/ui/Input";
 import Select from "../components/ui/Select";
 import DatePicker from "../components/ui/form/DatePicker";
-import { getFlagEmoji } from "../utils/getFlagEmoji";
 import AvatarUpload from "../components/ui/form/AvatarUpload";
+import { getCountriesSorted } from "../utils/getCountriesSorted";
+import { useState } from "react";
+import { CheckCheckIcon } from "lucide-react";
+import ResendOTP from "../components/ui/form/ResendOTP";
+import OTPVerificationCard from "../components/ui/form/OTPVerificationCard";
+import { toast } from "react-toastify";
 
-// Making flags emoji from the ISO code
-
-const countryOptions = Object.entries(countries)
-  .map(([code, country]) => ({
-    code,
-    name: country.name,
-    emoji: getFlagEmoji(code),
-  }))
-  .sort((a, b) => a.name.localeCompare(b.name));
+const countryOptions = getCountriesSorted();
 
 const UserProfileSchema = z.object({
   gender: z.enum([Gender.MALE, Gender.FEMALE], "Gender is required"),
@@ -68,11 +64,15 @@ export default function BasicProfileForm({
   onNext: (data: UserProfileInput) => void;
   basicData?: UserProfileInput;
 }) {
+  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
+  const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
+
   const {
     register,
     handleSubmit,
     control,
     setValue,
+    trigger,
     formState: { errors },
   } = useForm<UserProfileInput>({
     resolver: zodResolver(UserProfileSchema),
@@ -82,6 +82,8 @@ export default function BasicProfileForm({
       preferredLanguage: PreferredLanguage.EN,
     },
   });
+
+  const phoneNumber = useWatch({ control, name: "phoneNumber" });
   // const onSubmit = async (data: UserProfileInput) => {
   //   setIsSubmitting(true);
   //   setError(null);
@@ -111,7 +113,13 @@ export default function BasicProfileForm({
   return (
     <form
       id={id}
-      onSubmit={handleSubmit(onNext)}
+      onSubmit={handleSubmit((data) => {
+        if (!isPhoneVerified) {
+          toast.error("Please verify your phone number before continuing");
+          return;
+        }
+        onNext(data);
+      })}
       className="mb-6 flex flex-col gap-6"
     >
       {/* {error && (
@@ -133,6 +141,10 @@ export default function BasicProfileForm({
           label="Gender*"
           {...register("gender")}
           error={errors.gender?.message}
+          aria-invalid={!!errors.gender}
+          aria-describedby={
+            errors.gender?.message ? `${errors.gender?.message}` : undefined
+          }
         >
           <option value="">Select your gender</option>
           <option value={Gender.MALE}>Male</option>
@@ -142,18 +154,57 @@ export default function BasicProfileForm({
           label="Preferred Language"
           {...register("preferredLanguage")}
           defaultValue={PreferredLanguage.EN}
+          error={errors.preferredLanguage?.message}
+          aria-invalid={!!errors.preferredLanguage}
+          aria-describedby={
+            errors.preferredLanguage?.message
+              ? `${errors.preferredLanguage?.message}`
+              : undefined
+          }
         >
           <option value={PreferredLanguage.EN}>English</option>
           <option value={PreferredLanguage.FR}>French</option>
           <option value={PreferredLanguage.AR}>Arabic</option>
         </Select>
       </div>
-      <Input
-        label="Phone Number*"
-        type="tel"
-        {...register("phoneNumber")}
-        error={errors.phoneNumber?.message}
-      />
+      <div className="flex w-full flex-col gap-3">
+        <div className="flex w-full items-start gap-4">
+          <Input
+            label="Phone Number*"
+            type="tel"
+            {...register("phoneNumber")}
+            error={errors.phoneNumber?.message}
+            aria-invalid={!!errors.phoneNumber}
+            aria-describedby={
+              errors.phoneNumber?.message
+                ? `${errors.phoneNumber?.message}`
+                : undefined
+            }
+          />
+          {isPhoneVerified ? (
+            <div className="flex shrink-0 items-center gap-2 rounded-lg p-2 pt-3">
+              <CheckCheckIcon className="text-primary/80 text-xl" />
+              <p className="text-ink/80 text-sm">Verified</p>
+            </div>
+          ) : (
+            <div className="shrink-0 pt-2">
+              <ResendOTP
+                phoneNumber={phoneNumber ?? ""}
+                props={{
+                  onClick: async () => {
+                    const valid = await trigger("phoneNumber");
+                    if (!valid) return;
+                    setIsVerifyingPhone(true);
+                  },
+                }}
+              />
+            </div>
+          )}
+        </div>
+        {isVerifyingPhone && !isPhoneVerified && (
+          <OTPVerificationCard onVerified={() => setIsPhoneVerified(true)} />
+        )}
+      </div>
       <Controller
         control={control}
         name="dateOfBirth"
@@ -173,6 +224,12 @@ export default function BasicProfileForm({
         type="text"
         {...register("addressLine")}
         error={errors.addressLine?.message}
+        aria-invalid={!!errors.addressLine}
+        aria-describedby={
+          errors.addressLine?.message
+            ? `${errors.addressLine?.message}`
+            : undefined
+        }
       />
       <div className="grid grid-cols-3 gap-3">
         <Input
@@ -180,17 +237,31 @@ export default function BasicProfileForm({
           type="text"
           {...register("city")}
           error={errors.city?.message}
+          aria-invalid={!!errors.city}
+          aria-describedby={
+            errors.city?.message ? `${errors.city?.message}` : undefined
+          }
         />
         <Input
           label="Postal Code*"
           type="text"
           {...register("postalCode")}
           error={errors.postalCode?.message}
+          aria-invalid={!!errors.postalCode}
+          aria-describedby={
+            errors.postalCode?.message
+              ? `${errors.postalCode?.message}`
+              : undefined
+          }
         />
         <Select
           label="Country*"
           {...register("country")}
           error={errors.country?.message}
+          aria-invalid={!!errors.country}
+          aria-describedby={
+            errors.country?.message ? `${errors.country?.message}` : undefined
+          }
         >
           <option value="">Select country</option>
           {countryOptions.map((c) => (

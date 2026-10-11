@@ -1,0 +1,15 @@
+"/api/user/users/me/phone-verification/
+
+
+POST
+/send
+
+POST
+/check
+Body:
+{
+    "code": "123456"
+}
+
+GET
+{"phoneNumber": "1234567890", "verified" : true/false}

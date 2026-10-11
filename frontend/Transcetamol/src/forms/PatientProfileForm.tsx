@@ -4,8 +4,12 @@ import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import Select from "../components/ui/Select";
-import z from "zod";
-import { BloodType, BloodTypeLabels, ResponsibleRelationship } from "../types";
+import {
+  PatientProfileSchema,
+  type PatientProfileInput,
+  BloodTypeOptions,
+  ResponsibleRelationshipOptions,
+} from "./utils/PatientProfileSchema";
 import Input from "../components/ui/Input";
 import { secureFetch } from "../services/api";
 import { useQueryClient } from "@tanstack/react-query";
@@ -17,35 +21,6 @@ interface PatientProfileFormProps {
   onSave?: (data: Partial<PatientProfileInput>) => void;
   setIsSubmitting: (isSubmitting: boolean) => void;
 }
-
-const PatientProfileSchema = z.object({
-  bloodType: z.enum(Object.values(BloodType), "Blood type is required"),
-  emergencyContactName: z.string().min(1, "Emergency contact name is required"),
-  emergencyContactPhone: z.string().refine((val) => {
-    const digits = val.replace(/\D/g, "");
-    return digits.length >= 7 && digits.length <= 15;
-  }, "Phone number must be between 7 and 15 digits"),
-  emergencyContactRelationship: z.enum(
-    Object.values(ResponsibleRelationship),
-    "Emergency contact relationship is required",
-  ),
-});
-
-export type PatientProfileInput = z.infer<typeof PatientProfileSchema>;
-
-const BloodTypeOptions = Object.values(BloodType).map((bloodType) => (
-  <option key={bloodType} value={bloodType}>
-    {BloodTypeLabels[bloodType]}
-  </option>
-));
-
-const ResponsibleRelationshipOptions = Object.values(
-  ResponsibleRelationship,
-).map((relationship) => (
-  <option key={relationship} value={relationship}>
-    {relationship}
-  </option>
-));
 
 export default function PatientProfileForm({
   id,
@@ -135,6 +110,10 @@ export default function PatientProfileForm({
         label="Blood Type*"
         {...register("bloodType")}
         error={errors.bloodType?.message}
+        aria-invalid={!!errors.bloodType}
+        aria-describedby={
+          errors.bloodType?.message ? `${errors.bloodType?.message}` : undefined
+        }
       >
         <option value="" disabled>
           Select blood type
@@ -151,18 +130,36 @@ export default function PatientProfileForm({
             type="text"
             {...register("emergencyContactName")}
             error={errors.emergencyContactName?.message}
+            aria-invalid={!!errors.emergencyContactName}
+            aria-describedby={
+              errors.emergencyContactName?.message
+                ? `${errors.emergencyContactName?.message}`
+                : undefined
+            }
           />
           <Input
             label="Phone*"
             type="tel"
             {...register("emergencyContactPhone")}
             error={errors.emergencyContactPhone?.message}
+            aria-invalid={!!errors.emergencyContactPhone}
+            aria-describedby={
+              errors.emergencyContactPhone?.message
+                ? `${errors.emergencyContactPhone?.message}`
+                : undefined
+            }
           />
         </div>
         <Select
           label="Relationship*"
           {...register("emergencyContactRelationship")}
           error={errors.emergencyContactRelationship?.message}
+          aria-invalid={!!errors.emergencyContactRelationship}
+          aria-describedby={
+            errors.emergencyContactRelationship?.message
+              ? `${errors.emergencyContactRelationship?.message}`
+              : undefined
+          }
         >
           <option value="" disabled>
             Select relationship

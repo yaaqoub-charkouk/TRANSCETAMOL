@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -12,10 +13,10 @@ import transcetamol.medical.dto.consultation.*;
 import transcetamol.medical.dto.diagnosis.DiagnosisResponse;
 import transcetamol.medical.enums.external.auth_service.Role;
 import transcetamol.medical.models.Diagnosis;
+import transcetamol.medical.security.JwtRoleExtractor;
 import transcetamol.medical.services.ConsultationService;
 
-import java.util.Locale;
-import java.util.UUID;
+import java.util.*;
 
 //This is a sensible UI sequence. The backend does not enforce every step in this order. Once the consultation exists, assessment, diagnoses, complaint, and note can be saved independently.
 //The actual enforced dependencies are:
@@ -31,22 +32,31 @@ import java.util.UUID;
 @RequestMapping("/api/medical/consultations")
 public class ConsultationController {
 
-    private final ConsultationService consultationService;
-
+    private final ConsultationService   consultationService;
+    private final JwtRoleExtractor      jwtRoleExtractor;
 
     // GET /{consultationId}
     @GetMapping("/{consultationId}")
-    public ConsultationDetailsResponse getConsultation(
+    public ConsultationDetailsResponse getConsultation( // tested : it works
             @PathVariable UUID consultationId,
             @AuthenticationPrincipal Jwt jwt
     ) {
         UUID userId = UUID.fromString(
-                jwt.getClaimAsString("userId")
+                jwt.getSubject()
         );
 
         // get the user role :
-        String roleClaim = jwt.getClaimAsString("role");
-        Role role = Role.valueOf(roleClaim);
+
+
+        Role role = jwtRoleExtractor.extractRole(jwt);
+        // role is inside : "realm_access": {
+        //    "roles": [
+        //      "default-roles-ft_transcetamol",
+        //      "offline_access",
+        //      "uma_authorization",
+        //      "DOCTOR"
+        //    ]
+        //  },
 
         return consultationService.getConsultationDetails(
                 consultationId,
@@ -56,17 +66,17 @@ public class ConsultationController {
     }
 
     @PostMapping
-    public ResponseEntity<StartConsultationResponse> startConsultation(
+    public ResponseEntity<StartConsultationResponse> startConsultation( // tested : it works
             @Valid @RequestBody StartConsultationRequest request,
             @AuthenticationPrincipal Jwt jwt
     ) {
 
         UUID userId = UUID.fromString(
-                jwt.getClaimAsString("userId")
+                jwt.getSubject()
         );
 
-        String roleClaim = jwt.getClaimAsString("role");
-        Role role = Role.valueOf(roleClaim);
+
+        Role role = jwtRoleExtractor.extractRole(jwt);
 
 
         StartConsultationResponse response =
@@ -81,18 +91,18 @@ public class ConsultationController {
     }
 
     @PatchMapping("/{consultationId}/chief-complaint")
-    public ResponseEntity<UpdateChiefComplaintResponse> updateChiefComplaint(
+    public ResponseEntity<UpdateChiefComplaintResponse> updateChiefComplaint(  // tested : it works
             @PathVariable UUID consultationId,
             @Valid @RequestBody UpdateChiefComplaintRequest request,
             @AuthenticationPrincipal Jwt jwt
     ) {
 
         UUID doctorId = UUID.fromString(
-                jwt.getClaimAsString("userId")
+                jwt.getSubject()
         );
 
-        String roleClaim = jwt.getClaimAsString("role");
-        Role role = Role.valueOf(roleClaim);
+        
+        Role role = jwtRoleExtractor.extractRole(jwt);
 
 
         UpdateChiefComplaintResponse response =
@@ -106,19 +116,17 @@ public class ConsultationController {
     }
 
     @PutMapping("/{consultationId}/assessment") // MR FRONTEND : you have to send the whole assessment each time even if the request is PUT !!!
-    public  ResponseEntity<ClinicalAssessmentResponse> updateClinicalAssessment(
+    public  ResponseEntity<ClinicalAssessmentResponse> updateClinicalAssessment(  // tested : it works
             @PathVariable   UUID    consultationId,
             @RequestBody    ClinicalAssessmentRequest   request,
             @AuthenticationPrincipal Jwt jwt
     ) {
 
         UUID doctorId = UUID.fromString(
-                jwt.getClaimAsString("userId")
+                jwt.getSubject()
         );
 
-        Role role = Role.valueOf(
-                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
-        );
+        Role role = jwtRoleExtractor.extractRole(jwt);
 
         ClinicalAssessmentResponse  response =
                 consultationService.updateClinicalAssessment(
@@ -133,19 +141,17 @@ public class ConsultationController {
 
 
     @PostMapping("/{consultationId}/diagnoses")
-    public ResponseEntity<CreateDiagnosisResponse> createDiagnosis(
+    public ResponseEntity<CreateDiagnosisResponse> createDiagnosis( // tested : it works
             @PathVariable   UUID    consultationId,
             @Valid @RequestBody    CreateDiagnosisRequest  request,
             @AuthenticationPrincipal Jwt jwt
     ) {
 
         UUID doctorId = UUID.fromString(
-                jwt.getClaimAsString("userId")
+                jwt.getSubject()
         );
 
-        Role role = Role.valueOf(
-                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
-        );
+        Role role = jwtRoleExtractor.extractRole(jwt);
 
         CreateDiagnosisResponse   createDiagnosisResponse =
                 consultationService.createDiagnosis(
@@ -161,19 +167,17 @@ public class ConsultationController {
     }
 
     @DeleteMapping("/{consultationId}/diagnoses/{diagnosisId}")
-    public ResponseEntity<Void> deleteDiagnosis(
+    public ResponseEntity<Void> deleteDiagnosis( // tested : it works
             @PathVariable UUID consultationId,
             @PathVariable UUID diagnosisId,
             @AuthenticationPrincipal Jwt jwt
     ) {
 
         UUID doctorId = UUID.fromString(
-                jwt.getClaimAsString("userId")
+                jwt.getSubject()
         );
 
-        Role role = Role.valueOf(
-                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
-        );
+        Role role = jwtRoleExtractor.extractRole(jwt);
 
         consultationService.deleteDiagnosis(
                 consultationId,
@@ -186,7 +190,7 @@ public class ConsultationController {
     }
 
     @PatchMapping("/{consultationId}/diagnoses/{diagnosisId}")
-    public ResponseEntity<CreateDiagnosisResponse> updateDiagnosis(
+    public ResponseEntity<CreateDiagnosisResponse> updateDiagnosis( // tested : it works
             @PathVariable UUID consultationId,
             @PathVariable UUID diagnosisId,
             @RequestBody UpdateDiagnosisRequest request,
@@ -194,11 +198,9 @@ public class ConsultationController {
     ) {
 
         UUID doctorId =
-                UUID.fromString(jwt.getClaimAsString("userId"));
+                UUID.fromString(jwt.getSubject());
 
-        Role role = Role.valueOf(
-                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
-        );
+        Role role = jwtRoleExtractor.extractRole(jwt);
 
         return ResponseEntity.ok(
                 consultationService.updateDiagnosis(
@@ -213,19 +215,17 @@ public class ConsultationController {
 
 
     @PostMapping("/{consultationId}/prescription")
-    public ResponseEntity<CreatePrescriptionResponse> createPrescription(
+    public ResponseEntity<CreatePrescriptionResponse> createPrescription( // tested : it works
             @PathVariable UUID consultationId,
             @RequestBody CreatePrescriptionRequest request,
             @AuthenticationPrincipal Jwt jwt
     ) {
 
         UUID doctorId = UUID.fromString(
-                jwt.getClaimAsString("userId")
+                jwt.getSubject()
         );
 
-        Role role = Role.valueOf(
-                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
-        );
+        Role role = jwtRoleExtractor.extractRole(jwt);
 
         CreatePrescriptionResponse response =
                 consultationService.createPrescription(
@@ -241,19 +241,17 @@ public class ConsultationController {
     }
 
     @PostMapping("/{consultationId}/prescription/items")
-    public ResponseEntity<CreatePrescriptionItemResponse> createPrescriptionItem(
+    public ResponseEntity<CreatePrescriptionItemResponse> createPrescriptionItem( // tested : it works
             @PathVariable UUID consultationId,
             @Valid @RequestBody CreatePrescriptionItemRequest request,
             @AuthenticationPrincipal Jwt jwt
     ) {
 
         UUID doctorId = UUID.fromString(
-                jwt.getClaimAsString("userId")
+                jwt.getSubject()
         );
 
-        Role role = Role.valueOf(
-                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
-        );
+        Role role = jwtRoleExtractor.extractRole(jwt);
 
         CreatePrescriptionItemResponse response =
                 consultationService.createPrescriptionItem(
@@ -269,19 +267,17 @@ public class ConsultationController {
     }
 
     @DeleteMapping("/{consultationId}/prescription/items/{itemId}")
-    public ResponseEntity<Void> deletePrescriptionItem(
+    public ResponseEntity<Void> deletePrescriptionItem( // tested : it works
             @PathVariable UUID consultationId,
             @PathVariable UUID itemId,
             @AuthenticationPrincipal Jwt jwt
     ) {
 
         UUID doctorId = UUID.fromString(
-                jwt.getClaimAsString("userId")
+                jwt.getSubject()
         );
 
-        Role role = Role.valueOf(
-                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
-        );
+        Role role = jwtRoleExtractor.extractRole(jwt);
 
         consultationService.deletePrescriptionItem(
                 consultationId,
@@ -295,20 +291,18 @@ public class ConsultationController {
 
 
     @PatchMapping("/{consultationId}/prescription/items/{itemId}")
-    public ResponseEntity<UpdatePrescriptionItemResponse> updatePrescriptionItem(
+    public ResponseEntity<UpdatePrescriptionItemResponse> updatePrescriptionItem( // tested : it works
             @PathVariable UUID consultationId,
             @PathVariable UUID itemId,
-            @RequestBody UpdatePrescriptionItemRequest request,
+            @Valid @RequestBody UpdatePrescriptionItemRequest request,
             @AuthenticationPrincipal Jwt jwt
     ) {
 
         UUID doctorId = UUID.fromString(
-                jwt.getClaimAsString("userId")
+                jwt.getSubject()
         );
 
-        Role role = Role.valueOf(
-                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
-        );
+        Role role = jwtRoleExtractor.extractRole(jwt);
 
         UpdatePrescriptionItemResponse response =
                 consultationService.updatePrescriptionItem(
@@ -323,18 +317,16 @@ public class ConsultationController {
     }
 
     @PostMapping("/{consultationId}/prescription/finalize")
-    public ResponseEntity<CreatePrescriptionResponse> finalizePrescription(
+    public ResponseEntity<CreatePrescriptionResponse> finalizePrescription( // tested : it works
             @PathVariable UUID consultationId,
             @AuthenticationPrincipal Jwt jwt
     ) {
 
         UUID doctorId = UUID.fromString(
-                jwt.getClaimAsString("userId")
+                jwt.getSubject()
         );
 
-        Role role = Role.valueOf(
-                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
-        );
+        Role role = jwtRoleExtractor.extractRole(jwt);
 
         CreatePrescriptionResponse response =
                 consultationService.finalizePrescription(
@@ -347,19 +339,17 @@ public class ConsultationController {
     }
 
     @PutMapping("/{consultationId}/note")
-    public ResponseEntity<DoctorNoteResponse> updateDoctorNote(
+    public ResponseEntity<DoctorNoteResponse> updateDoctorNote( // tested : it works
             @PathVariable UUID consultationId,
             @RequestBody DoctorNoteRequest request,
             @AuthenticationPrincipal Jwt jwt
     ) {
 
         UUID doctorId = UUID.fromString(
-                jwt.getClaimAsString("userId")
+                jwt.getSubject()
         );
 
-        Role role = Role.valueOf(
-                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
-        );
+        Role role = jwtRoleExtractor.extractRole(jwt);
 
         DoctorNoteResponse response =
                 consultationService.updateDoctorNote(
@@ -374,18 +364,16 @@ public class ConsultationController {
 
 
     @PostMapping("/{consultationId}/close")
-    public ResponseEntity<Void> closeConsultation(
+    public ResponseEntity<Void> closeConsultation( // tested : it works
             @PathVariable UUID consultationId,
             @AuthenticationPrincipal Jwt jwt
     ) {
 
         UUID doctorId = UUID.fromString(
-                jwt.getClaimAsString("userId")
+                jwt.getSubject()
         );
 
-        Role role = Role.valueOf(
-                jwt.getClaimAsString("role").toUpperCase(Locale.ROOT)
-        );
+        Role role = jwtRoleExtractor.extractRole(jwt);
 
         consultationService.closeConsultation(
                 consultationId,

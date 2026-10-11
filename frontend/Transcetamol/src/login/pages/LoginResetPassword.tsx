@@ -86,6 +86,10 @@ export default function LoginResetPassword(props: LoginResetPasswordProps) {
             autoFocus
             {...register("username")}
             error={errors.username?.message}
+            aria-invalid={!!errors.username}
+            aria-describedby={
+              errors.username?.message ? `${errors.username?.message}` : undefined
+            }
           />
           <Button
             type="submit"

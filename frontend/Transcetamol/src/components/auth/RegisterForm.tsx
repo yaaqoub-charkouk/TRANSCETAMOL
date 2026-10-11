@@ -12,7 +12,7 @@ import {
 import z from "zod";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import Input from "../ui/Input";
 import Button from "../ui/Button";
@@ -62,9 +62,6 @@ export default function RegisterForm() {
   const [serverError, setServerError] = useState<string | null>(null);
 
   const [userId, setUserId] = useState<string | null>(null);
-  const [isResending, setIsResending] = useState(false);
-  const [resendMessage, setResendMessage] = useState<string | null>(null);
-  const [cooldown, setCooldown] = useState(0);
 
   const { login } = useAuth();
 
@@ -83,12 +80,6 @@ export default function RegisterForm() {
     defaultValue: "",
   });
 
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = setInterval(() => setCooldown((prev) => prev - 1), 1000);
-    return () => clearInterval(timer);
-  }, [cooldown]);
-
   const onSubmit = async (data: RegistrationInput) => {
     setIsSubmitting(true);
     setServerError(null);
@@ -100,12 +91,11 @@ export default function RegisterForm() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             //Todo: remove username and make a phone field
-            username: `${data.firstName}_${data.lastName}`, // dummy value for now
+            username: data.email.replaceAll("@", "_").replaceAll(".", "_"),
             email: data.email,
             password: data.password,
             firstName: data.firstName,
             lastName: data.lastName,
-            // phone: "0000000000", // dummy value for now
             role: activeRole.toUpperCase(),
             termsAccepted: data.terms,
           }),
@@ -146,25 +136,6 @@ export default function RegisterForm() {
     }
   };
 
-  const handleResend = async () => {
-    if (!userId || cooldown > 0) return;
-    setIsResending(true);
-    setResendMessage(null);
-    try {
-      await fetch(
-        `${import.meta.env.VITE_API_GATEWAY_URL}/api/registration/send-email-verification/${userId}`,
-      );
-      setResendMessage("Verification email has been resent!");
-      setCooldown(60);
-    } catch {
-      setResendMessage(
-        "Failed to resend verification email. Please try again later.",
-      );
-    } finally {
-      setIsResending(false);
-    }
-  };
-
   const roles: { id: UserRole; label: string; icon: LucideIcon }[] = [
     { id: "patient", label: "Patient", icon: User },
     { id: "doctor", label: "Doctor", icon: Stethoscope },
@@ -174,10 +145,7 @@ export default function RegisterForm() {
     return (
       <VerifyEmailSuccess
         email={getValues("email")}
-        onResend={handleResend}
-        isResending={isResending}
-        cooldown={cooldown}
-        resendMessage={resendMessage}
+        userId={userId!}
         onLogin={() => login({ loginHint: getValues("email") })}
       />
     );
@@ -215,12 +183,24 @@ export default function RegisterForm() {
             type="text"
             {...register("firstName")}
             error={errors.firstName?.message}
+            aria-invalid={!!errors.firstName}
+            aria-describedby={
+              errors.firstName?.message
+                ? `${errors.firstName?.message}`
+                : undefined
+            }
           />
           <Input
             label="Last name"
             type="text"
             {...register("lastName")}
             error={errors.lastName?.message}
+            aria-invalid={!!errors.lastName}
+            aria-describedby={
+              errors.lastName?.message
+                ? `${errors.lastName?.message}`
+                : undefined
+            }
           />
         </div>
         <Input
@@ -228,18 +208,32 @@ export default function RegisterForm() {
           type="email"
           {...register("email")}
           error={errors.email?.message}
+          aria-invalid={!!errors.email}
+          aria-describedby={
+            errors.email?.message ? `${errors.email?.message}` : undefined
+          }
         />
         <Input
           label="Password"
           type="password"
           {...register("password")}
           error={errors.password?.message}
+          aria-invalid={!!errors.password}
+          aria-describedby={
+            errors.password?.message ? `${errors.password?.message}` : undefined
+          }
         />
         <Input
           label="Confirm password"
           type="password"
           {...register("password-confirm")}
           error={errors["password-confirm"]?.message}
+          aria-invalid={!!errors["password-confirm"]}
+          aria-describedby={
+            errors["password-confirm"]?.message
+              ? `${errors["password-confirm"]?.message}`
+              : undefined
+          }
         />
         <ul className="flex flex-col gap-1.5 rounded-xl bg-slate-50 px-4 py-3 text-left">
           {PASSWORD_RULES.map((rule) => {
@@ -263,23 +257,41 @@ export default function RegisterForm() {
         </ul>
         <div className="text-ink/60 mt-2 text-sm">
           <input
+            id="terms"
             type="checkbox"
             className="accent-primary mr-1"
+            aria-invalid={Boolean(errors.terms)}
+            aria-describedby={errors.terms ? "terms-error" : undefined}
             {...register("terms")}
           />
-          <span>
+          <label htmlFor="terms">
             I agree to Transcetamol&apos;s{" "}
-            <a href="/terms-of-service" className="text-primary underline">
-              Terms and Services
+            <a
+              href="/terms-of-service"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline"
+            >
+              Terms of Service
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>{" "}
             and{" "}
-            <a href="/privacy-policy" className="text-primary underline">
+            <a
+              href="/privacy-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline"
+            >
               Privacy Policy
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
-          </span>
+          </label>
         </div>
         {errors.terms?.message && (
-          <span className="mt-1.5 block text-xs font-medium text-red-500">
+          <span
+            id="terms-error"
+            className="mt-1.5 block text-xs font-medium text-red-500"
+          >
             {errors.terms?.message}
           </span>
         )}

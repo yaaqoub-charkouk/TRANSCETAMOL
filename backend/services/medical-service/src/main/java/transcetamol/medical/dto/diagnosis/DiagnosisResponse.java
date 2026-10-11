@@ -14,6 +14,10 @@ public class DiagnosisResponse {
 
     private UUID id;
 
+    private String code;
+
+    private boolean primary;
+
     private String label;
 
     private String description;

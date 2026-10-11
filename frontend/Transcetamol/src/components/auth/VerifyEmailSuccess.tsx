@@ -1,21 +1,16 @@
 import { Mail } from "lucide-react";
 import Button from "../ui/Button";
+import ResendEmail from "../ui/form/ResendEmail";
 
 interface VerifyEmailSuccessProps {
   email: string;
-  onResend: () => void;
-  isResending: boolean;
-  cooldown: number;
-  resendMessage: string | null;
+  userId: string;
   onLogin: () => void;
 }
 
 export default function VerifyEmailSuccess({
   email,
-  onResend,
-  isResending,
-  cooldown,
-  resendMessage,
+  userId,
   onLogin,
 }: VerifyEmailSuccessProps) {
   return (
@@ -28,36 +23,17 @@ export default function VerifyEmailSuccess({
         Verify your email
       </h2>
 
-      {resendMessage && (
-        <p className="text-primary mb-4 text-sm font-medium">{resendMessage}</p>
-      )}
-
       <p className="text-ink/70 mb-6 text-sm leading-relaxed">
         An email with instructions to verify your email address has been sent to{" "}
         {email}.
       </p>
 
-      <p className="text-ink/60 mb-6 text-sm leading-relaxed">
-        Haven't received a verification code in your email?{" "}
-        <button
-          type="button"
-          onClick={onResend}
-          disabled={isResending || cooldown > 0}
-          className="text-primary font-bold hover:underline disabled:opacity-50"
-        >
-          {isResending
-            ? "Resending..."
-            : cooldown > 0
-              ? `Resend in ${cooldown}s`
-              : "Click here"}
-        </button>{" "}
-        to re-send the email.
-      </p>
+      <ResendEmail userId={userId} />
 
       <Button
         variant="primary"
         type="button"
-        className="mt-2 w-full py-3.5"
+        className="mt-6 w-full py-3.5"
         onClick={onLogin}
       >
         Go to Login

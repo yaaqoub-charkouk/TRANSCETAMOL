@@ -112,21 +112,23 @@ export default function Footer() {
           </div>
         </div>
       </div>
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-8 lg:px-8">
-        <div className="text-ink/70 flex items-center justify-start gap-8 text-sm">
-          {["Privacy Policy", "Terms of Service", "Cookie Policy"].map(
-            (item) => (
-              <Link
-                key={item}
-                to={`/${item.replaceAll(" ", "-").toLowerCase()}`}
-                className="hover:text-primary transition-colors"
-              >
-                {item}
-              </Link>
-            ),
-          )}
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 py-8 lg:flex-row lg:px-8">
+        <div className="text-ink/70 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm">
+          {[
+            { label: "Privacy Policy", to: "/privacy-policy" },
+            { label: "Terms of Service", to: "/terms-of-service" },
+            { label: "Cookie Policy", to: "/privacy-policy#cookies" },
+          ].map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="hover:text-primary transition-colors"
+            >
+              {item.label}
+            </Link>
+          ))}
         </div>
-        <p className="text-ink/70 text-sm text-center sm:text-right">
+        <p className="text-ink/70 text-center text-sm sm:text-right">
           © {new Date().getFullYear()} Transcetamol. All rights reserved.
         </p>
       </div>

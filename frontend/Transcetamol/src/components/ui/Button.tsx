@@ -12,7 +12,7 @@ export default function Button({
   ...props
 }: ButtonProps) {
   const baseStyles =
-    "inline-flex items-center justify-center font-semibold rounded-full transition-colors cursor-pointer";
+    "inline-flex items-center justify-center font-semibold rounded-full transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
   const variantStyles = {
     primary: "bg-primary text-white hover:brightness-95",
     secondary: "bg-secondary text-primary hover:brightness-95",

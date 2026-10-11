@@ -45,13 +45,13 @@ public class MyMedicalFolderController {
 
     
 
-    // only authenticated patien can call this !!
+    // only authenticated patient can call this !!
     @GetMapping
     public PatientMedicalFolderResponse getMyMedicalFolder(
             @AuthenticationPrincipal Jwt jwt) {
 
         UUID patientId = UUID.fromString(
-                jwt.getClaimAsString("userId")
+                jwt.getSubject()
         );
 
         return medicalFolderService.getPatientMedicalFolder(patientId);
@@ -63,7 +63,7 @@ public class MyMedicalFolderController {
             @AuthenticationPrincipal Jwt jwt,
             Pageable pageable) {
 
-        UUID userId = UUID.fromString(jwt.getClaimAsString("userId"));
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         return medicalFolderService.getPatientConsultations(userId, pageable);
     }
@@ -74,7 +74,7 @@ public class MyMedicalFolderController {
             Pageable pageable
     ) {
 
-        UUID    userId = UUID.fromString(jwt.getClaimAsString("userId"));
+        UUID    userId = UUID.fromString(jwt.getSubject());
 
         return medicalFolderService.getPatientTreatments(userId, pageable);
     }
@@ -86,7 +86,7 @@ public class MyMedicalFolderController {
             Pageable pageable
     ) {
 
-        UUID    userId = UUID.fromString(jwt.getClaimAsString("userId"));
+        UUID    userId = UUID.fromString(jwt.getSubject());
 
         return medicalFolderService.getPatientAllergies(userId, pageable);
     }
@@ -99,7 +99,7 @@ public class MyMedicalFolderController {
             Pageable pageable
     ) {
 
-        UUID userId = UUID.fromString(jwt.getClaimAsString("userId"));
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         return medicalFolderService.getPatientVaccinations(userId, pageable);
     }
@@ -112,7 +112,7 @@ public class MyMedicalFolderController {
             Pageable    pageable
     ) {
 
-        UUID userId = UUID.fromString(jwt.getClaimAsString("userId"));
+        UUID userId = UUID.fromString(jwt.getSubject());
 
         return medicalFolderService.getPatientMedicalReports(userId, pageable);
 
@@ -126,7 +126,7 @@ public class MyMedicalFolderController {
             Pageable    pageable
     ) {
 
-        UUID    userId = UUID.fromString(jwt.getClaimAsString("userId"));
+        UUID    userId = UUID.fromString(jwt.getSubject());
 
         return medicalFolderService.getPatientPrescriptions(
                 userId,
@@ -145,7 +145,7 @@ public class MyMedicalFolderController {
     ) {
 
         UUID patientId =
-                UUID.fromString(jwt.getClaimAsString("userId"));
+                UUID.fromString(jwt.getSubject());
 
         return medicalFolderService
                 .getPatientMedicalFolderOverview(patientId);

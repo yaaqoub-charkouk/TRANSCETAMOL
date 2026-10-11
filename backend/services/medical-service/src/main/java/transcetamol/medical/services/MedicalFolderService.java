@@ -354,8 +354,8 @@ public class MedicalFolderService {
             DoctorSummaryResponse doctor =
                     new DoctorSummaryResponse(
                             doctorPublicResponse.getUserId(),
-                            doctorPublicResponse.getFirstname(),
-                            doctorPublicResponse.getLastname(),
+                            doctorPublicResponse.getFirstName(),
+                            doctorPublicResponse.getLastName(),
                             doctorPublicResponse.getSpecialtyName(),
                             doctorPublicResponse.getProfilePictureId()
                     );

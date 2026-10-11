@@ -190,12 +190,11 @@ export default function BasicProfileForm({
             <div className="shrink-0 pt-2">
               <ResendOTP
                 phoneNumber={phoneNumber ?? ""}
-                props={{
-                  onClick: async () => {
-                    const valid = await trigger("phoneNumber");
-                    if (!valid) return;
-                    setIsVerifyingPhone(true);
-                  },
+                onVerifyStart={async () => {
+                  const valid = await trigger("phoneNumber");
+                  if (!valid) return false;
+                  setIsVerifyingPhone(true);
+                  return true;
                 }}
               />
             </div>

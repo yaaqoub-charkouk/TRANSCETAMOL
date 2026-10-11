@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
 import { secureFetch } from "../../../services/api";
-import Button, { type ButtonProps } from "../Button";
+import Button from "../Button";
 import { toast } from "react-toastify";
 
 interface ResendOTPProps {
-  props?: ButtonProps;
   phoneNumber: string;
   cooldownSeconds?: number;
+  onVerifyStart: () => Promise<boolean>;
 }
 
 export default function ResendOTP({
   phoneNumber,
   cooldownSeconds = 60,
-  props,
+  onVerifyStart,
 }: ResendOTPProps) {
   const [isResending, setIsResending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
@@ -44,10 +44,13 @@ export default function ResendOTP({
     <Button
       type="button"
       variant="primary"
-      onClick={handleResend}
       disabled={isResending || cooldown > 0}
       size="sm"
-      {...props}
+      onClick={async () => {
+        const shouldProceed = await onVerifyStart();
+        if (!shouldProceed) return;
+        await handleResend();
+      }}
     >
       {isResending
         ? "Sending..."

@@ -10,6 +10,7 @@ public class UpdatePasswordMapper {
     public UpdatePasswordDto toDto(UpdatePasswordForm updatePasswordForm){
         return UpdatePasswordDto
                 .builder()
+                .userName(updatePasswordForm.getUserName())
                 .currentPassword(updatePasswordForm.getCurrentPassword())
                 .newPassword(updatePasswordForm.getNewPassword())
                 .confirmation(updatePasswordForm.getConfirmation())

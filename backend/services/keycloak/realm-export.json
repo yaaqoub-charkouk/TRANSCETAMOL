@@ -30,7 +30,7 @@
 
 
       "serviceAccountsEnabled": true,
-
+      "directAccessGrantsEnabled": true,
       "redirectUris": ["http://localhost:5173/*"]
 
     },

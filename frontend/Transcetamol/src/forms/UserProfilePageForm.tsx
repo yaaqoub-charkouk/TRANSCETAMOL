@@ -1,7 +1,7 @@
 import z from "zod";
 import { PreferredLanguage, type User } from "../types";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useUpdateUser } from "../hooks/useUser";
 import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
@@ -67,8 +67,9 @@ export default function UserProfileForm({ profile }: { profile: User }) {
   const {
     register,
     handleSubmit,
-    // control,
+    control,
     reset,
+    trigger,
     formState: { isDirty, dirtyFields, errors, isSubmitting },
   } = useForm<UserProfileFormValues>({
     resolver: zodResolver(UserProfileSchema),
@@ -87,6 +88,8 @@ export default function UserProfileForm({ profile }: { profile: User }) {
   });
 
   const { mutate: updateUser, isPending, error: updateError } = useUpdateUser();
+
+  const phoneNumber = useWatch({ control, name: "phoneNumber" });
 
   const onSubmit = (data: UserProfileFormValues) => {
     if (!isPhoneVerified) {
@@ -177,9 +180,11 @@ export default function UserProfileForm({ profile }: { profile: User }) {
             </div>
           ) : (
             <ResendOTP
-              phoneNumber={profile.phoneNumber ?? ""}
+              phoneNumber={phoneNumber ?? ""}
               props={{
-                onClick: () => {
+                onClick: async () => {
+                  const valid = await trigger("phoneNumber");
+                  if (!valid) return;
                   setIsVerifyingPhone(true);
                   toast.success("Code sent successfully");
                 },
@@ -189,7 +194,10 @@ export default function UserProfileForm({ profile }: { profile: User }) {
         </div>
         <div className="flex items-center gap-4">
           {isVerifyingPhone && !isPhoneVerified && (
-            <OTPVerificationCard isProfileSettingForm={true} onVerified={() => setIsPhoneVerified(true)} />
+            <OTPVerificationCard
+              isProfileSettingForm={true}
+              onVerified={() => setIsPhoneVerified(true)}
+            />
           )}
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">

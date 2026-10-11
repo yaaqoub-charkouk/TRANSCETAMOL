@@ -11,6 +11,7 @@ import { useState } from "react";
 import { CheckCheckIcon } from "lucide-react";
 import ResendOTP from "../components/ui/form/ResendOTP";
 import OTPVerificationCard from "../components/ui/form/OTPVerificationCard";
+import { toast } from "react-toastify";
 
 const countryOptions = getCountriesSorted();
 
@@ -71,6 +72,7 @@ export default function BasicProfileForm({
     handleSubmit,
     control,
     setValue,
+    trigger,
     formState: { errors },
   } = useForm<UserProfileInput>({
     resolver: zodResolver(UserProfileSchema),
@@ -111,7 +113,13 @@ export default function BasicProfileForm({
   return (
     <form
       id={id}
-      onSubmit={handleSubmit(onNext)}
+      onSubmit={handleSubmit((data) => {
+        if (!isPhoneVerified) {
+          toast.error("Please verify your phone number before continuing");
+          return;
+        }
+        onNext(data);
+      })}
       className="mb-6 flex flex-col gap-6"
     >
       {/* {error && (
@@ -149,7 +157,9 @@ export default function BasicProfileForm({
           error={errors.preferredLanguage?.message}
           aria-invalid={!!errors.preferredLanguage}
           aria-describedby={
-            errors.preferredLanguage?.message ? `${errors.preferredLanguage?.message}` : undefined
+            errors.preferredLanguage?.message
+              ? `${errors.preferredLanguage?.message}`
+              : undefined
           }
         >
           <option value={PreferredLanguage.EN}>English</option>
@@ -166,7 +176,9 @@ export default function BasicProfileForm({
             error={errors.phoneNumber?.message}
             aria-invalid={!!errors.phoneNumber}
             aria-describedby={
-              errors.phoneNumber?.message ? `${errors.phoneNumber?.message}` : undefined
+              errors.phoneNumber?.message
+                ? `${errors.phoneNumber?.message}`
+                : undefined
             }
           />
           {isPhoneVerified ? (
@@ -179,16 +191,18 @@ export default function BasicProfileForm({
               <ResendOTP
                 phoneNumber={phoneNumber ?? ""}
                 props={{
-                  onClick: () => setIsVerifyingPhone(true),
+                  onClick: async () => {
+                    const valid = await trigger("phoneNumber");
+                    if (!valid) return;
+                    setIsVerifyingPhone(true);
+                  },
                 }}
               />
             </div>
           )}
         </div>
         {isVerifyingPhone && !isPhoneVerified && (
-          <OTPVerificationCard
-            onVerified={() => setIsPhoneVerified(true)}
-          />
+          <OTPVerificationCard onVerified={() => setIsPhoneVerified(true)} />
         )}
       </div>
       <Controller
@@ -212,7 +226,9 @@ export default function BasicProfileForm({
         error={errors.addressLine?.message}
         aria-invalid={!!errors.addressLine}
         aria-describedby={
-          errors.addressLine?.message ? `${errors.addressLine?.message}` : undefined
+          errors.addressLine?.message
+            ? `${errors.addressLine?.message}`
+            : undefined
         }
       />
       <div className="grid grid-cols-3 gap-3">
@@ -233,7 +249,9 @@ export default function BasicProfileForm({
           error={errors.postalCode?.message}
           aria-invalid={!!errors.postalCode}
           aria-describedby={
-            errors.postalCode?.message ? `${errors.postalCode?.message}` : undefined
+            errors.postalCode?.message
+              ? `${errors.postalCode?.message}`
+              : undefined
           }
         />
         <Select

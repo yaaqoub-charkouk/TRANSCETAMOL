@@ -19,16 +19,14 @@ interface ProfileContent {
   label: string;
   url: string;
 }
-const profileContent: ProfileContent[] = [
-  { id: "Profile", label: "Profile", url: "/profile" },
-  { id: "Settings", label: "Settings", url: "/settings" },
-];
 
 function ProfileMenuLinks({
+  profileContent,
   onNavigate,
   onLogout,
   linkHoverClass = "hover:bg-gray-50",
 }: {
+  profileContent: ProfileContent[];
   onNavigate: () => void;
   onLogout: () => void;
   linkHoverClass?: string;
@@ -85,6 +83,14 @@ export default function NavBar({
   } = useAuth();
   const { data: dbUser } = useCurrentUser({ enabled: !isMockAuth });
 
+  const profileContent: ProfileContent[] = [
+    {
+      id: "Profile",
+      label: "Profile",
+      url: `/${authRole?.toLowerCase()}/profile`,
+    },
+    { id: "Settings", label: "Settings", url: "/settings" },
+  ];
   const switchMockRole = (nextRole: "PATIENT" | "DOCTOR") => {
     setMockRole?.(nextRole);
     navigate(`/${nextRole.toLowerCase()}/dashboard`);
@@ -180,6 +186,7 @@ export default function NavBar({
                     </div>
                   </div>
                   <ProfileMenuLinks
+                    profileContent={profileContent}
                     onNavigate={() => setProfileOpen(false)}
                     onLogout={logout}
                   />
@@ -276,6 +283,7 @@ export default function NavBar({
                 {mobileProfileOpen ? (
                   <div className="flex w-full flex-col gap-1 rounded-xl border border-gray-100 bg-gray-50 p-3">
                     <ProfileMenuLinks
+                      profileContent={profileContent}
                       onNavigate={setFalse}
                       onLogout={logout}
                       linkHoverClass="hover:bg-white"

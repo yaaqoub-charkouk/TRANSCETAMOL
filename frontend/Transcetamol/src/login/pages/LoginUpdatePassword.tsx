@@ -4,7 +4,11 @@ import type { I18n } from "../i18n";
 import { CircleCheck, CircleX, LockKeyholeIcon } from "lucide-react";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
-import { z } from "zod";
+import {
+  UpdatePasswordSchema,
+  PASSWORD_RULES,
+  type UpdatePasswordInput,
+} from "../../utils/passwordUpdateSchema";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -14,44 +18,6 @@ export type LoginUpdatePasswordProps = PageProps<
   Extract<KcContext, { pageId: "login-update-password.ftl" }>,
   I18n
 >;
-
-const UpdatePasswordSchema = z.object({
-  "password-new": z
-    .string()
-    .min(8, "Password is too short")
-    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-    .regex(/\d/, "Password must contain at least one number")
-    .regex(
-      /[^A-Za-z0-9]/,
-      "Password must contain at least one special character",
-    ),
-  "password-confirm": z.string().min(1, "Confirm Password is too short"),
-});
-// TODO: maybe just let the backend handle it
-// .refine(
-//   (data) =>
-//     data.password &&
-//     data["password-confirm"].length > 0 &&
-//     data.password === data["password-confirm"],
-//   {
-//     message: "Passwords do not match",
-//     path: ["password-confirm"],
-//   },
-// );
-
-type UpdatePasswordInput = z.infer<typeof UpdatePasswordSchema>;
-
-const PASSWORD_RULES = [
-  { label: "At least 8 characters", test: (v: string) => v.length >= 8 },
-  { label: "One uppercase letter", test: (v: string) => /[A-Z]/.test(v) },
-  { label: "One lowercase letter", test: (v: string) => /[a-z]/.test(v) },
-  { label: "One number", test: (v: string) => /\d/.test(v) },
-  {
-    label: "One special character",
-    test: (v: string) => /[^A-Za-z0-9]/.test(v),
-  },
-] as const;
 
 export default function LoginUpdatePassword(props: LoginUpdatePasswordProps) {
   const { kcContext, i18n, classes, doUseDefaultCss } = props;
@@ -116,6 +82,23 @@ export default function LoginUpdatePassword(props: LoginUpdatePasswordProps) {
               errors["password-new"]?.message ||
               messagesPerField.getFirstError("password-new", "password-confirm")
             }
+            aria-invalid={
+              !!errors["password-new"] ||
+              !!messagesPerField.getFirstError(
+                "password-new",
+                "password-confirm",
+              )
+            }
+            aria-describedby={
+              errors["password-new"]?.message
+                ? `${errors["password-new"]?.message}`
+                : messagesPerField.getFirstError(
+                      "password-new",
+                      "password-confirm",
+                    )
+                  ? `${messagesPerField.getFirstError("password-new", "password-confirm")}`
+                  : undefined
+            }
           />
 
           <Input
@@ -126,6 +109,23 @@ export default function LoginUpdatePassword(props: LoginUpdatePasswordProps) {
             error={
               errors["password-confirm"]?.message ||
               messagesPerField.getFirstError("password-new", "password-confirm")
+            }
+            aria-invalid={
+              !!errors["password-confirm"] ||
+              !!messagesPerField.getFirstError(
+                "password-new",
+                "password-confirm",
+              )
+            }
+            aria-describedby={
+              errors["password-confirm"]?.message
+                ? `${errors["password-confirm"]?.message}`
+                : messagesPerField.getFirstError(
+                      "password-new",
+                      "password-confirm",
+                    )
+                  ? `${messagesPerField.getFirstError("password-new", "password-confirm")}`
+                  : undefined
             }
           />
 

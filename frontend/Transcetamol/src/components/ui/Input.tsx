@@ -5,6 +5,7 @@ import { PhoneInput } from "./form/PhoneInput";
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
+  isProfileSettingForm?: boolean;
 }
 
 const baseBorder = (err?: string) =>
@@ -12,11 +13,11 @@ const baseBorder = (err?: string) =>
     ? "border-red-500 focus:border-red-500"
     : "border-border hover:border-primary focus:border-primary";
 
-const labelCls = (err?: string) =>
-  `bg-canvas pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 px-1 text-sm transition-all
+const labelCls = (err?: string, isProfileSettingForm?: boolean) =>
+  `pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 px-1 text-sm transition-all
    peer-not-placeholder-shown:-top-2.5 peer-not-placeholder-shown:translate-y-0 peer-not-placeholder-shown:bg-white peer-not-placeholder-shown:text-xs
    peer-focus:-top-2.5 peer-focus:translate-y-0 peer-focus:bg-white peer-focus:text-xs peer-focus:font-medium
-   ${err ? "text-red-500 peer-focus:text-red-500" : "text-ink/60 peer-focus:text-primary"}`;
+   ${err ? "text-red-500 peer-focus:text-red-500" : "text-ink/60 peer-focus:text-primary"} ${isProfileSettingForm ? "bg-white" : "bg-canvas"}`;
 
 const ErrorMsg = ({ id, msg }: { id: string; msg: string }) => (
   <span id={id} className="mt-1.5 block text-xs font-medium text-red-500">
@@ -25,7 +26,10 @@ const ErrorMsg = ({ id, msg }: { id: string; msg: string }) => (
 );
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, className = "", type, ...props }, ref) => {
+  (
+    { label, error, className = "", isProfileSettingForm, type, ...props },
+    ref,
+  ) => {
     const [showPassword, setShowPassword] = useState(false);
     const fallbackId = useId();
     const id = props.id || fallbackId;
@@ -39,7 +43,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           label={label}
           error={error}
-          className={className}
+          className={`${className} ${isProfileSettingForm ? "bg-white" : "bg-canvas"}`}
           id={id}
           {...props}
         />
@@ -61,10 +65,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
                 ? (e) => (e.currentTarget as HTMLInputElement).showPicker?.()
                 : props.onClick
             }
-            className={`peer bg-canvas text-ink w-full rounded-xl border px-4 py-3 text-sm transition-colors outline-none ${isPassword ? "pr-10" : ""} ${baseBorder(error)} ${className}`}
+            className={`peer text-ink w-full rounded-xl border px-4 py-3 text-sm transition-colors outline-none ${isPassword ? "pr-10" : ""} ${baseBorder(error)} ${isProfileSettingForm ? "bg-white" : "bg-canvas"} ${className}`}
             {...props}
           />
-          <label htmlFor={id} className={labelCls(error)}>
+          <label htmlFor={id} className={labelCls(error, isProfileSettingForm)}>
             {label}
           </label>
           {isPassword && (

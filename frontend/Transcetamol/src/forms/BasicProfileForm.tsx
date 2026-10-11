@@ -201,7 +201,10 @@ export default function BasicProfileForm({
           )}
         </div>
         {isVerifyingPhone && !isPhoneVerified && (
-          <OTPVerificationCard onVerified={() => setIsPhoneVerified(true)} />
+          <OTPVerificationCard
+            phoneNumber={phoneNumber ?? ""}
+            onVerified={() => setIsPhoneVerified(true)}
+          />
         )}
       </div>
       <Controller

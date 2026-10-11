@@ -194,6 +194,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
           {isVerifyingPhone && !isPhoneVerified && (
             <OTPVerificationCard
               isProfileSettingForm={true}
+              phoneNumber={phoneNumber ?? ""}
               onVerified={() => setIsPhoneVerified(true)}
             />
           )}

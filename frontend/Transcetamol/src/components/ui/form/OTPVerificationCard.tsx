@@ -7,9 +7,11 @@ import Button from "../Button";
 export default function OTPVerificationCard({
   isProfileSettingForm = false,
   onVerified,
+  phoneNumber,
 }: {
   isProfileSettingForm?: boolean;
   onVerified?: () => void;
+  phoneNumber: string;
 }) {
   const length = 6;
   const [otp, setOtp] = useState<string[]>(Array(length).fill(""));
@@ -52,7 +54,7 @@ export default function OTPVerificationCard({
     }
   };
   const handleSubmit = async (otp: string) => {
-    const response = await checkOTP({ code: otp });
+    const response = await checkOTP({ code: otp, phoneNumber });
     if (!response) {
       toast.error("Invalid OTP");
       return false;

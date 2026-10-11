@@ -54,5 +54,12 @@ public class GlobalExceptionHandler {
                 "success", false,
                 "message", "Registration service failed"));
     }
+
+    @ExceptionHandler(NullPointerException.class)
+    public ResponseEntity<Object> handleNullPointerException(NullPointerException e){
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
+                "success", false,
+                "message", "Registration service failed"));
+    }
     
 }

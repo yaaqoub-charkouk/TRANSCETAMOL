@@ -4,6 +4,7 @@ import com.transcetamol.fileservice.dto.FileMetadataResponse;
 import com.transcetamol.fileservice.dto.FileUploadResponse;
 import com.transcetamol.fileservice.models.FileCategory;
 import com.transcetamol.fileservice.service.FileService;
+import com.transcetamol.fileservice.service.FileReadAccessService;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -21,7 +22,10 @@ public class FileController {
 
     private final FileService fileService;
 
-    public FileController(FileService fileService) {
+    private final FileReadAccessService readAccess;
+
+    public FileController(FileService fileService, FileReadAccessService readAccess) {
+        this.readAccess = readAccess;
         this.fileService = fileService;
     }
 
@@ -39,7 +43,7 @@ public class FileController {
     public ResponseEntity<Resource> download(
             @PathVariable UUID id,
             JwtAuthenticationToken authentication) {
-        Resource resource = fileService.download(id, userId(authentication));
+        Resource resource = fileService.download(id, readAccess.authorizedOwner(id, authentication));
         return ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_OCTET_STREAM)
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment")
@@ -50,7 +54,7 @@ public class FileController {
     public ResponseEntity<FileMetadataResponse> getMetadata(
             @PathVariable UUID id,
             JwtAuthenticationToken authentication) {
-        FileMetadataResponse response = fileService.getMetadata(id, userId(authentication));
+        FileMetadataResponse response = fileService.getMetadata(id, readAccess.authorizedOwner(id, authentication));
         return ResponseEntity.ok(response);
     }
 

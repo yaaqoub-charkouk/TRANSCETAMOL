@@ -25,6 +25,11 @@ public class GlobalExceptionHandler {
                 "Check required headers, parameters, identifiers and multipart file fields.");
     }
 
+    @ExceptionHandler(RelationshipUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> handleRelationshipUnavailable(RelationshipUnavailableException ex) {
+        return buildErrorResponse(HttpStatus.SERVICE_UNAVAILABLE, "Relationship service unavailable", ex.getMessage());
+    }
+
     @ExceptionHandler(FileForbiddenException.class)
     public ResponseEntity<Map<String, Object>> handleForbidden(FileForbiddenException ex) {
         return buildErrorResponse(HttpStatus.FORBIDDEN, "Access denied", ex.getMessage());

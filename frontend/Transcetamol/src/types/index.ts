@@ -23,7 +23,7 @@ export const RegistrationStatus = {
 export type RegistrationStatus =
   (typeof RegistrationStatus)[keyof typeof RegistrationStatus];
 export interface User {
-  id: string | undefined;
+  id: string;
   username: string;
   firstName: string;
   lastName: string;

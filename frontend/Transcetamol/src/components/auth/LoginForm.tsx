@@ -52,6 +52,14 @@ export default function LoginForm({ kcContext }: LoginFormProps) {
             errors.username?.message ||
             messagesPerField.getFirstError("username", "password")
           }
+          aria-invalid={!!errors.username || !!messagesPerField.getFirstError("username", "password")}
+          aria-describedby={
+            errors.username?.message
+              ? `${errors.username?.message}`
+              : messagesPerField.getFirstError("username", "password")
+                ? `${messagesPerField.getFirstError("username", "password")}`
+                : undefined
+          }
         />
         <Input
           label="Password"
@@ -60,6 +68,14 @@ export default function LoginForm({ kcContext }: LoginFormProps) {
           error={
             errors.password?.message ||
             messagesPerField.getFirstError("username", "password")
+          }
+          aria-invalid={!!errors.password || !!messagesPerField.getFirstError("username", "password")}
+          aria-describedby={
+            errors.password?.message
+              ? `${errors.password?.message}`
+              : messagesPerField.getFirstError("username", "password")
+                ? `${messagesPerField.getFirstError("username", "password")}`
+                : undefined
           }
         />
         <div className="mt-1 flex items-center justify-between">

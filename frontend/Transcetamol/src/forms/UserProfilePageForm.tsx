@@ -1,0 +1,319 @@
+import z from "zod";
+import { PreferredLanguage, type User } from "../types";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useWatch } from "react-hook-form";
+import { useUpdateUser } from "../hooks/useUser";
+import Button from "../components/ui/Button";
+import Input from "../components/ui/Input";
+import Select from "../components/ui/Select";
+import { getCountriesSorted } from "../utils/getCountriesSorted";
+import { useEffect, useState } from "react";
+import { checkIsPhoneVerified } from "../utils/phoneUtils";
+import { CheckCheckIcon } from "lucide-react";
+import ResendOTP from "../components/ui/form/ResendOTP";
+import { toast } from "react-toastify";
+import OTPVerificationCard from "../components/ui/form/OTPVerificationCard";
+
+const countryOptions = getCountriesSorted();
+
+const UserProfileSchema = z.object({
+  firstName: z.string().min(3, "First name must be at least 3 characters long"),
+  lastName: z.string().min(3, "Last name must be at least 3 characters long"),
+  phoneNumber: z
+    .string()
+    .min(7, "Phone number must be at least 7 characters long")
+    .optional()
+    .or(z.literal("")),
+  addressLine: z
+    .string()
+    .min(5, "Address must be at least 5 characters long")
+    .optional()
+    .or(z.literal("")),
+  city: z
+    .string()
+    .min(2, "City must be at least 2 characters long")
+    .optional()
+    .or(z.literal("")),
+  postalCode: z
+    .string()
+    .min(3, "Postal code must be at least 3 characters long")
+    .optional()
+    .or(z.literal("")),
+  country: z
+    .string()
+    .min(2, "Country must be at least 2 characters long")
+    .optional()
+    .or(z.literal("")),
+  preferredLanguage: z.enum([
+    PreferredLanguage.EN,
+    PreferredLanguage.FR,
+    PreferredLanguage.AR,
+  ]),
+  timezone: z.string(),
+});
+
+export type UserProfileFormValues = z.infer<typeof UserProfileSchema>;
+
+export default function UserProfileForm({ profile }: { profile: User }) {
+  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
+  const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
+
+  useEffect(() => {
+    checkIsPhoneVerified().then((isPhoneVerified) => {
+      setIsPhoneVerified(isPhoneVerified);
+    });
+  }, []);
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    reset,
+    trigger,
+    formState: { isDirty, dirtyFields, errors, isSubmitting },
+  } = useForm<UserProfileFormValues>({
+    resolver: zodResolver(UserProfileSchema),
+    defaultValues: {
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      phoneNumber: profile.phoneNumber ?? "",
+      addressLine: profile.addressLine ?? "",
+      city: profile.city ?? "",
+      postalCode: profile.postalCode ?? "",
+      country: profile.country ?? "",
+      preferredLanguage: profile.preferredLanguage ?? PreferredLanguage.EN,
+      timezone:
+        profile.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+    },
+  });
+
+  const { mutate: updateUser, isPending, error: updateError } = useUpdateUser();
+
+  const phoneNumber = useWatch({ control, name: "phoneNumber" });
+
+  const onSubmit = (data: UserProfileFormValues) => {
+    if (!isPhoneVerified) {
+      toast.error("Please verify your phone number");
+      return;
+    }
+    const payload: Partial<UserProfileFormValues> = {};
+
+    for (const key of Object.keys(
+      dirtyFields,
+    ) as (keyof UserProfileFormValues)[]) {
+      payload[key] = data[key] as never;
+    }
+    updateUser(payload, {
+      onSuccess: (updatedUser) => {
+        reset({
+          firstName: updatedUser.firstName,
+          lastName: updatedUser.lastName,
+          phoneNumber: updatedUser.phoneNumber ?? "",
+          addressLine: updatedUser.addressLine ?? "",
+          city: updatedUser.city ?? "",
+          postalCode: updatedUser.postalCode ?? "",
+          country: updatedUser.country ?? "",
+          preferredLanguage:
+            updatedUser.preferredLanguage ?? PreferredLanguage.EN,
+          timezone:
+            updatedUser.timezone ??
+            Intl.DateTimeFormat().resolvedOptions().timeZone,
+        });
+      },
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="font-heading text-primary/80 text-2xl font-bold">
+          Personal Information
+        </h2>
+      </div>
+      <div className="flex flex-col space-y-4">
+        <div className="flex w-full flex-col items-center gap-4 lg:flex-row">
+          <Input
+            label="First Name"
+            type="text"
+            {...register("firstName")}
+            error={errors.firstName?.message}
+            aria-invalid={!!errors.firstName}
+            aria-describedby={
+              errors.firstName?.message
+                ? `${errors.firstName?.message}`
+                : undefined
+            }
+            isProfileSettingForm={true}
+          />
+          <Input
+            label="Last Name"
+            type="text"
+            {...register("lastName")}
+            error={errors.lastName?.message}
+            aria-invalid={!!errors.lastName}
+            aria-describedby={
+              errors.lastName?.message
+                ? `${errors.lastName?.message}`
+                : undefined
+            }
+            isProfileSettingForm={true}
+          />
+        </div>
+        <div className="flex w-full flex-col items-center gap-4 lg:flex-row">
+          <Input
+            label="Phone Number*"
+            type="tel"
+            {...register("phoneNumber")}
+            error={errors.phoneNumber?.message}
+            aria-invalid={!!errors.phoneNumber}
+            aria-describedby={
+              errors.phoneNumber?.message
+                ? `${errors.phoneNumber?.message}`
+                : undefined
+            }
+            isProfileSettingForm={true}
+          />
+          {isPhoneVerified ? (
+            <div className="flex items-center gap-2 rounded-lg p-2">
+              <CheckCheckIcon className="text-primary/80 text-xl" />
+              <p className="text-ink/80 text-sm">Phone Number Verified</p>
+            </div>
+          ) : (
+            <ResendOTP
+              phoneNumber={phoneNumber ?? ""}
+              onVerifyStart={async () => {
+                const valid = await trigger("phoneNumber");
+                if (!valid) return false;
+                setIsVerifyingPhone(true);
+                return true;
+              }}
+            />
+          )}
+        </div>
+        <div className="flex items-center gap-4">
+          {isVerifyingPhone && !isPhoneVerified && (
+            <OTPVerificationCard
+              isProfileSettingForm={true}
+              phoneNumber={phoneNumber ?? ""}
+              onVerified={() => setIsPhoneVerified(true)}
+            />
+          )}
+        </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <Input
+            label="Address Line*"
+            type="text"
+            {...register("addressLine")}
+            error={errors.addressLine?.message}
+            aria-invalid={!!errors.addressLine}
+            aria-describedby={
+              errors.addressLine?.message
+                ? `${errors.addressLine?.message}`
+                : undefined
+            }
+            isProfileSettingForm={true}
+          />
+          <Input
+            label="City*"
+            type="text"
+            {...register("city")}
+            error={errors.city?.message}
+            aria-invalid={!!errors.city}
+            aria-describedby={
+              errors.city?.message ? `${errors.city?.message}` : undefined
+            }
+            isProfileSettingForm={true}
+          />
+          <Input
+            label="Postal Code*"
+            type="text"
+            {...register("postalCode")}
+            error={errors.postalCode?.message}
+            aria-invalid={!!errors.postalCode}
+            aria-describedby={
+              errors.postalCode?.message
+                ? `${errors.postalCode?.message}`
+                : undefined
+            }
+            isProfileSettingForm={true}
+          />
+        </div>
+        <div className="flex w-full flex-col items-center gap-4 lg:flex-row">
+          <Select
+            label="Country*"
+            {...register("country")}
+            error={errors.country?.message}
+            aria-invalid={!!errors.country}
+            aria-describedby={
+              errors.country?.message ? `${errors.country?.message}` : undefined
+            }
+            isProfileSettingForm={true}
+          >
+            <option value="">Select Country</option>
+            {countryOptions.map((country) => (
+              <option key={country.code} value={country.name}>
+                {country.emoji} {country.name}
+              </option>
+            ))}
+          </Select>
+          <Select
+            label="Preferred Language*"
+            {...register("preferredLanguage")}
+            error={errors.preferredLanguage?.message}
+            aria-invalid={!!errors.preferredLanguage}
+            aria-describedby={
+              errors.preferredLanguage?.message
+                ? `${errors.preferredLanguage?.message}`
+                : undefined
+            }
+            isProfileSettingForm={true}
+          >
+            <option value="">Select Preferred Language</option>
+            <option value={PreferredLanguage.EN}>English</option>
+            <option value={PreferredLanguage.FR}>French</option>
+            <option value={PreferredLanguage.AR}>Arabic</option>
+          </Select>
+        </div>
+        {/* <Controller
+            control={control}
+            name="dateOfBirth"
+            render={({ field }) => {
+              <DatePicker
+                label="Date of Birth*"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={errors.dateOfBirth?.message}
+                toDate={new Date()}
+                aria-invalid={!!errors.dateOfBirth}
+                aria-describedby={
+                  errors.dateOfBirth?.message
+                    ? `${errors.dateOfBirth?.message}`
+                    : undefined
+                }
+              />;
+            }}
+          /> */}
+      </div>
+      <div className="flex items-center gap-3">
+        {isDirty && (
+          <Button type="button" variant="secondary" onClick={() => reset()}>
+            Cancel
+          </Button>
+        )}
+        {updateError && (
+          <p className="text-sm font-semibold text-red-600">
+            {updateError.message}
+          </p>
+        )}
+        <Button
+          variant="primary"
+          type="submit"
+          disabled={!isDirty || isPending || isSubmitting}
+        >
+          {isSubmitting ? "Saving..." : "Save Changes"}
+        </Button>
+      </div>
+    </form>
+  );
+}

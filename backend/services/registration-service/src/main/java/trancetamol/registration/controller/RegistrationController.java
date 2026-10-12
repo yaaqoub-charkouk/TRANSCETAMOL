@@ -60,7 +60,7 @@ public class RegistrationController {
 
    }
 
-   @PostMapping("password/update/{userId}")
+   @PutMapping("password/update/{userId}")
     public ResponseEntity<Object> updatePassword(@PathVariable String userId, @RequestBody UpdatePasswordForm updatePasswordForm){
         return registrationService.updatePassword(userId, updatePasswordForm);
    }

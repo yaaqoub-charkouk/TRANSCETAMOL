@@ -24,10 +24,10 @@ import trancetamol.registration.mapper.UserServiceMapper;
 @Service 
 public class KeycloakAdminService {
 
-    private final KeycloakAdminProperties keycloakAdminProperties;
-    private final UserServiceMapper userServiceMapper;
+    private final KeycloakAdminProperties       keycloakAdminProperties;
+    private final UserServiceMapper             userServiceMapper;
     private final MultiValueMap<String, String> clientCredentials;
-    private final RestClient restClient;
+    private final RestClient                    restClient;
 
     public                        KeycloakAdminService(KeycloakAdminProperties keycloakAdminProperties, UserServiceMapper userServiceMapper){
         this.keycloakAdminProperties = keycloakAdminProperties;
@@ -264,6 +264,8 @@ public class KeycloakAdminService {
                 .body(KeycloakFormDto.class);
 
 
+        if (user == null)
+            throw new RestClientResponseException("Registration service failed", 500, "Internal server error", null, null, null);
 
         if (updateInfoDto.firstName() != null){
             user.setFirstName(updateInfoDto.firstName());
@@ -274,6 +276,22 @@ public class KeycloakAdminService {
         }
 
         if (updateInfoDto.email() != null){
+            MultiValueMap<String, String> body = new LinkedMultiValueMap<>(clientCredentials);
+            body.set("grant_type", "password");
+            body.add("username", updateInfoDto.userName());
+            body.add("password", updateInfoDto.password());
+
+            restClient.post()
+                    .uri(
+                            uriBuilder -> uriBuilder.scheme("http")
+                                    .host("keycloak")
+                                    .port(9090)
+                                    .path("/realms/ft_transcetamol/protocol/openid-connect/token").build()
+                    )
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .body(body)
+                    .retrieve()
+                    .toBodilessEntity();
             user.setEmail(updateInfoDto.email());
             user.setEmailVerified(false);
         }
@@ -360,7 +378,7 @@ public class KeycloakAdminService {
                     "null", null, null, null);
         }
         if (!updatePasswordDto.confirmation().equals(updatePasswordDto.newPassword())){
-           throw new RestClientResponseException("New password and confirmation are not equal", 400,
+           throw new RestClientResponseException("New password and confirmPassword are not equal", 400,
                    "null", null, null, null);
        }
 
@@ -368,9 +386,6 @@ public class KeycloakAdminService {
         body.set("grant_type", "password");
         body.add("username", updatePasswordDto.userName());
         body.add("password", updatePasswordDto.currentPassword());
-
-       System.out.println(updatePasswordDto.userName());
-       System.out.println(updatePasswordDto.currentPassword());
 
        restClient.post()
                .uri(
@@ -406,6 +421,6 @@ public class KeycloakAdminService {
 }
 
 //ADTODO: THE RIGHT STATUS CODE SHOULD BE RETURNED 200, 201...
-//ADTODO: WHAT IS A (EVERY CONCEPT)
+//ADTODO: WHAT IS AN (EVERY CONCEPT)
 
 

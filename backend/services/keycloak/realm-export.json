@@ -8,7 +8,7 @@
 
   "resetPasswordAllowed": true,
 
-  "verifyEmail": true,
+  "verifyEmail": false,
 
   "smtpServer": {
     "host": "${SMTP_HOST}",

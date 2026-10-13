@@ -12,5 +12,5 @@ public class UpdatePasswordForm {
         String userName;
         String currentPassword;
         String newPassword;
-        String confirmation;
+        String confirmPassword;
 }

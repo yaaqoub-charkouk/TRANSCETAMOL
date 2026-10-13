@@ -105,6 +105,7 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
       email: data.email,
       password: data.password,
       userId: userId!,
+      userName: userName!,
     };
     updateEmail(payload, {
       onSuccess: () => {

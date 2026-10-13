@@ -87,11 +87,12 @@ export function useUpdateEmail() {
   // const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: { email: string; password: string, userId: string }) =>
+    mutationFn: (data: { email: string; password: string, userId: string, userName: string }) =>
       secureFetch(`/user-info/update/${data.userId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          userName: data.userName,
           email: data.email,
           password: data.password,
         }),

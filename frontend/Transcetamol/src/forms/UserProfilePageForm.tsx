@@ -181,13 +181,11 @@ export default function UserProfileForm({ profile }: { profile: User }) {
           ) : (
             <ResendOTP
               phoneNumber={phoneNumber ?? ""}
-              props={{
-                onClick: async () => {
-                  const valid = await trigger("phoneNumber");
-                  if (!valid) return;
-                  setIsVerifyingPhone(true);
-                  toast.success("Code sent successfully");
-                },
+              onVerifyStart={async () => {
+                const valid = await trigger("phoneNumber");
+                if (!valid) return false;
+                setIsVerifyingPhone(true);
+                return true;
               }}
             />
           )}
@@ -196,6 +194,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
           {isVerifyingPhone && !isPhoneVerified && (
             <OTPVerificationCard
               isProfileSettingForm={true}
+              phoneNumber={phoneNumber ?? ""}
               onVerified={() => setIsPhoneVerified(true)}
             />
           )}

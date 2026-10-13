@@ -12,6 +12,7 @@ import { useState } from "react";
 import { CircleCheck, CircleX, Edit3 } from "lucide-react";
 import Input from "../components/ui/Input";
 import ResendEmail from "../components/ui/form/ResendEmail";
+import { useAuth } from "../context/AuthContext";
 
 const emailChangeSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -30,7 +31,7 @@ const emailChangeSchema = z.object({
 type emailChangeInput = z.infer<typeof emailChangeSchema>;
 
 const AccountPasswordSchema = UpdatePasswordSchema.extend({
-  password: z
+  currentPassword: z
     .string()
     .min(8, "Password must be at least 8 characters long")
     .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
@@ -48,6 +49,10 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
   const [isEditingEmail, setIsEditingEmail] = useState(false);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [isEditingPassword, setIsEditingPassword] = useState(false);
+
+  const { user } = useAuth();
+  const userId = user?.id;
+  const userName = user?.username;
 
   const {
     register,
@@ -73,7 +78,7 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
     defaultValues: {
       "password-new": "",
       "password-confirm": "",
-      password: "",
+      currentPassword: "",
     },
   });
 
@@ -96,9 +101,10 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
     }) || "";
 
   const onSubmitEmail = (data: emailChangeInput) => {
-    const payload: emailChangeInput = {
+    const payload = {
       email: data.email,
       password: data.password,
+      userId: userId!,
     };
     updateEmail(payload, {
       onSuccess: () => {
@@ -110,9 +116,21 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
   };
 
   const onSubmitPassword = (data: AccountPasswordInput) => {
-    updatePassword(data, {
+    const payload = {
+      "password-new": data["password-new"],
+      "password-confirm": data["password-confirm"],
+      currentPassword: data.currentPassword,
+      userId: userId!,
+      userName: userName!,
+    };
+    updatePassword(payload, {
       onSuccess: () => {
         setIsEditingPassword(false);
+        resetPassword({
+          "password-new": "",
+          "password-confirm": "",
+          currentPassword: "",
+        });
       },
     });
   };
@@ -207,12 +225,13 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
                 <Input
                   label="Password"
                   type="password"
-                  {...registerPass("password")}
-                  autoComplete="password"
-                  aria-invalid={!!errorsPass.password}
-                  aria-describedby={errorsPass.password?.message}
+                  {...registerPass("currentPassword")}
+                  autoComplete="currentPassword"
+                  aria-invalid={!!errorsPass.currentPassword}
+                  aria-describedby={errorsPass.currentPassword?.message}
                   error={
-                    errorsPass.password?.message || updatePasswordError?.message
+                    errorsPass.currentPassword?.message ||
+                    updatePasswordError?.message
                   }
                   isProfileSettingForm={true}
                 />

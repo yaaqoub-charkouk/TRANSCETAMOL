@@ -32,8 +32,8 @@ export default function ProfilePage() {
       ? {
           ...user,
           bloodType: "UNKNOWN" as Patient["bloodType"],
-          emergencyContactName: "",
-          emergencyContactPhone: "",
+          emergencyContactName: "ABAS",
+          emergencyContactPhone: "0555555555",
           emergencyContactRelationship:
             "OTHER" as Patient["emergencyContactRelationship"],
         }

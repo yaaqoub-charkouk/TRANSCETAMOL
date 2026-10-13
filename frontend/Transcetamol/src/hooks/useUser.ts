@@ -66,11 +66,16 @@ export function useUpdatePassword() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: UpdatePasswordInput) =>
-      secureFetch("/registration/update-password", {
+    mutationFn: (data: UpdatePasswordInput & { userId: string; userName: string , currentPassword: string}) =>
+      secureFetch(`/registration/password/update/${data.userId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          userName: data.userName,
+          currentPassword: data.currentPassword,
+          newPassword: data["password-new"],
+          confirmPassword: data["password-confirm"],
+        }),
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["currentUser"] });
@@ -82,11 +87,14 @@ export function useUpdateEmail() {
   // const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: { email: string; password: string }) =>
-      secureFetch("/registration/update-email", {
-        method: "PUT",
+    mutationFn: (data: { email: string; password: string, userId: string }) =>
+      secureFetch(`/user-info/update/${data.userId}`, {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          email: data.email,
+          password: data.password,
+        }),
       }),
     // onSuccess: () => {
     //   queryClient.invalidateQueries({ queryKey: ["currentUser"] });

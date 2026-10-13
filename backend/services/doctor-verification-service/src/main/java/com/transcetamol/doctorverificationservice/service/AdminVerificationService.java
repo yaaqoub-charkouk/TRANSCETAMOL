@@ -356,7 +356,7 @@ public class AdminVerificationService {
     @Transactional
     public void revoke(UUID doctorUserId, UUID adminUserId, RevokeDoctorRequest request) {
         if (!"REVOKE".equalsIgnoreCase(request.getConfirmation())) {
-            throw new VerificationValidationException("confirmation must equal REVOKE");
+            throw new VerificationValidationException("confirmPassword must equal REVOKE");
         }
         DoctorVerification dv = requireDoctor(doctorUserId);
         if (dv.getStatus() != DoctorVerificationStatus.VERIFIED

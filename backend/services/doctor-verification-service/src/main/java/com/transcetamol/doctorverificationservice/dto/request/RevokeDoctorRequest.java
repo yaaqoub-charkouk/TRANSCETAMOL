@@ -15,6 +15,6 @@ public class RevokeDoctorRequest {
     private String reason;
 
     @NotBlank
-    @Pattern(regexp = "^REVOKE$", message = "confirmation must exactly equal 'REVOKE'")
+    @Pattern(regexp = "^REVOKE$", message = "confirmPassword must exactly equal 'REVOKE'")
     private String confirmation;
 }

@@ -13,7 +13,7 @@ public class UpdatePasswordMapper {
                 .userName(updatePasswordForm.getUserName())
                 .currentPassword(updatePasswordForm.getCurrentPassword())
                 .newPassword(updatePasswordForm.getNewPassword())
-                .confirmation(updatePasswordForm.getConfirmation())
+                .confirmation(updatePasswordForm.getConfirmPassword())
                 .build();
     }
 }

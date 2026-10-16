@@ -32,4 +32,23 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
             @Param("cutoff") Instant cutoff,
             @Param("readAt") Instant readAt
     );
+    @Modifying
+    @Query("""
+        update Message m
+        set m.readAt = :readAt
+        where m.conversationId = :conversationId
+          and m.readAt is null
+          and (m.senderId is null or m.senderId <> :reader)
+          and (
+              m.createdAt < :cutoff
+              or (m.createdAt = :cutoff and m.id <= :lastId)
+          )
+        """)
+    int markIncomingReadThrough(
+            @Param("conversationId") UUID conversationId,
+            @Param("reader") UUID reader,
+            @Param("cutoff") Instant cutoff,
+            @Param("lastId") UUID lastId,
+            @Param("readAt") Instant readAt
+    );
 }

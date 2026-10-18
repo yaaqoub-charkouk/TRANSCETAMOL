@@ -55,6 +55,7 @@ export default function OTPVerificationCard({
   };
   const handleSubmit = async (otp: string) => {
     const response = await checkOTP({ code: otp, phoneNumber });
+    console.log("OTP VERification card:", response);
     if (!response) {
       toast.error("Invalid OTP");
       return false;
@@ -85,6 +86,7 @@ export default function OTPVerificationCard({
       ))}
       <Button
         variant="primary"
+        type="button"
         onClick={() => handleSubmit(otp.join(""))}
         disabled={otp.join("").length !== length}
       >

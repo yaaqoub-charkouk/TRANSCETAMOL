@@ -59,12 +59,15 @@ export default function BasicProfileForm({
   id,
   onNext,
   basicData,
+  isPhoneVerified,
+  onPhoneVerified,
 }: {
   id: string;
   onNext: (data: UserProfileInput) => void;
   basicData?: UserProfileInput;
+  isPhoneVerified: boolean;
+  onPhoneVerified: () => void;
 }) {
-  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
   const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
 
   const {
@@ -203,7 +206,10 @@ export default function BasicProfileForm({
         {isVerifyingPhone && !isPhoneVerified && (
           <OTPVerificationCard
             phoneNumber={phoneNumber ?? ""}
-            onVerified={() => setIsPhoneVerified(true)}
+            onVerified={() => {
+              onPhoneVerified();
+              setIsVerifyingPhone(false);
+            }}
           />
         )}
       </div>

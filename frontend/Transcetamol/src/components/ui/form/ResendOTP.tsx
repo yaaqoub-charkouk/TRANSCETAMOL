@@ -27,14 +27,24 @@ export default function ResendOTP({
     if (!phoneNumber || cooldown > 0) return;
     setIsResending(true);
     try {
-      await secureFetch("/user/users/me/phone-verification/send", {
-        method: "POST",
-        body: JSON.stringify({ phoneNumber: phoneNumber }),
-      });
-      toast.success("Code sent successfully");
-      setCooldown(cooldownSeconds);
+      const response = await secureFetch(
+        "/user/users/me/phone-verification/send",
+        {
+          method: "POST",
+          body: JSON.stringify({ phoneNumber: phoneNumber }),
+        },
+      );
+
+      if (response.status == "ALREADY_VERIFIED") {
+        toast.info("Your phone number is already verified");
+        setCooldown(cooldownSeconds * 0);
+        return;
+      }
+      toast.success(response.message || "Code sent successfully");
+      // setCooldown(cooldownSeconds);
     } catch {
-      toast.error("Failed to send code, try again later!");
+      toast.error("Failed to send code! Please try again later");
+      // setCooldown(cooldownSeconds);
     } finally {
       setIsResending(false);
     }

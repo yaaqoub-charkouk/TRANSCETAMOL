@@ -106,6 +106,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://${FILE_DB_HOST}:5432/${FILE_DB_NAME}
       SPRING_DATASOURCE_USERNAME: ${FILE_DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${FILE_DB_PASSWORD}
+      FILE_USER_SERVICE_URI: http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}
+      FILE_USER_SERVICE_TOKEN: ${FILE_USER_SERVICE_TOKEN:-}
       APP_FILE_STORAGE_PATH: /storage
       FILE_JWT_ISSUER: ${FILE_JWT_ISSUER:-http://localhost:9090/realms/ft_transcetamol}
       FILE_JWK_SET_URI: http://keycloak:${KEYCLOAK_SERVICE_PORT:-9090}/realms/ft_transcetamol/protocol/openid-connect/certs

@@ -27,6 +27,9 @@ spring:
 
 app:
   file:
+    relationship:
+      user-service-uri: ${FILE_USER_SERVICE_URI:http://localhost:8082}
+      service-token: ${FILE_USER_SERVICE_TOKEN:}
     security:
       issuer: ${FILE_JWT_ISSUER:http://localhost:9090/realms/ft_transcetamol}
       jwk-set-uri: ${FILE_JWK_SET_URI:http://localhost:9090/realms/ft_transcetamol/protocol/openid-connect/certs}

@@ -17,9 +17,6 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Collection;
 import java.util.List;
@@ -61,7 +58,7 @@ public class SecurityConfig {
                                      FileSecurityProperties properties) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
-                .cors(cors -> cors.configurationSource(fileCorsConfigurationSource(properties)))
+                .cors(cors -> cors.disabled())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                     .requestMatchers(HttpMethod.GET, "/internal/files/{id}/metadata").access((authentication, context) -> {
@@ -90,14 +87,4 @@ public class SecurityConfig {
                 && roles.contains("FILE_METADATA_READ");
     }
 
-    @Bean
-    CorsConfigurationSource fileCorsConfigurationSource(FileSecurityProperties properties) {
-        var config = new CorsConfiguration();
-        config.setAllowedOrigins(properties.getAllowedOrigins());
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-User-Id", "X-User-Role"));
-        var source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/api/files/**", config);
-        return source;
-    }
 }

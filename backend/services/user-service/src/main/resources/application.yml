@@ -6,7 +6,7 @@ spring:
     name: user-service
 
   datasource:
-    url: jdbc:postgresql://localhost:5435/user_db
+    url: ${SPRING_DATASOURCE_URL}
     username: transcetamol
     password: changeme_in_production
     driver-class-name: org.postgresql.Driver

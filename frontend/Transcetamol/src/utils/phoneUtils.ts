@@ -27,20 +27,10 @@ export async function checkOTP({
 
 export async function checkIsPhoneVerified() {
   try {
-    const res = await secureFetch("/user/users/me/phone-verification", {
+    const data = await secureFetch("/user/users/me/phone-verification", {
       method: "GET",
     });
-    const data = await res.json();
-    if (!res.ok) {
-      toast.error(
-        (await res.json()).message || "Failed to check phone number status",
-      );
-      return false;
-    }
-    if (data.verified) {
-      return true;
-    }
-    return false;
+    return data?.verified === true;
   } catch {
     return false;
   }

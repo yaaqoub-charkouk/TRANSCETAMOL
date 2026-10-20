@@ -12,6 +12,7 @@ import PatientProfileSettingsForm from "../forms/accountSettingsForms/PatientPro
 import { secureFetch } from "../services/api";
 import type { Doctor, Patient } from "../types";
 import DoctorProfileSettingsForm from "../forms/accountSettingsForms/DoctorProfileSettingsForm";
+import { useQuery } from "@tanstack/react-query";
 
 export default function ProfilePage() {
   const { role, user, isAuthenticated, isMockAuth } = useAuth();
@@ -38,14 +39,20 @@ export default function ProfilePage() {
             "OTHER" as Patient["emergencyContactRelationship"],
         }
       : null;
-  const roleProfile: Promise<Patient | Doctor | null> = isMockAuth
-    ? Promise.resolve(mockPatient)
-    : secureFetch(`/user/${role?.toLowerCase()}s/${profile?.id}`).catch(
-        (error) => {
-          console.error("Error fetching role profile:", error);
-          return null;
-        },
-      );
+
+  const {
+    data: roleProfile,
+    isLoading: isRoleProfileLoading,
+  } = useQuery({
+    queryKey: ["roleProfile", role, profile?.id],
+    queryFn: () =>
+      secureFetch(`/user/${role?.toLowerCase()}s/${profile?.id}`) as Promise<Patient | Doctor>,
+    enabled: !isMockAuth && !!profile?.id && !!role,
+  });
+
+  const resolvedRoleProfile: Patient | Doctor | null = isMockAuth
+    ? mockPatient
+    : roleProfile ?? null;
 
   if (isLoading && !isMockAuth) return <Loader />;
 
@@ -78,24 +85,28 @@ export default function ProfilePage() {
   if (!profile) return <Loader />;
 
   let roleContent: React.ReactNode = null;
-  switch (role) {
-    case "PATIENT":
-      roleContent = (
-        <PatientProfileSettingsForm
-          profile={roleProfile as Promise<Patient | null>}
-        />
-      );
-      break;
-    case "DOCTOR":
-      roleContent = (
-        <DoctorProfileSettingsForm
-          profile={roleProfile as Promise<Doctor | null>}
-        />
-      );
-      break;
-    // case "SECRETARY":
-    //   roleContent = <SecretaryProfileForm profile={roleProfile as Promise<Secretary | null>} />;
-    //   break;
+  if (isRoleProfileLoading && !isMockAuth) {
+    roleContent = <Loader />;
+  } else {
+    switch (role) {
+      case "PATIENT":
+        roleContent = (
+          <PatientProfileSettingsForm
+            profile={resolvedRoleProfile as Patient | null}
+          />
+        );
+        break;
+      case "DOCTOR":
+        roleContent = (
+          <DoctorProfileSettingsForm
+            profile={resolvedRoleProfile as Doctor | null}
+          />
+        );
+        break;
+      // case "SECRETARY":
+      //   roleContent = <SecretaryProfileForm profile={resolvedRoleProfile as Secretary | null} />;
+      //   break;
+    }
   }
 
   return (

@@ -6,7 +6,6 @@ import {
   type DoctorProfileInput,
 } from "../utils/DoctorProfileSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { use } from "react";
 import { useUpdateDoctor } from "../../hooks/useUser";
 import Button from "../../components/ui/Button";
 import Select from "../../components/ui/Select";
@@ -17,9 +16,9 @@ import clsx from "clsx";
 export default function DoctorProfileSettingsForm({
   profile,
 }: {
-  profile: Promise<Doctor | null>;
+  profile: Doctor | null;
 }) {
-  const doctor = use(profile);
+  const doctor = profile;
 
   const {
     register,

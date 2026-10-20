@@ -7,7 +7,6 @@ import {
   type PatientProfileInput,
 } from "../utils/PatientProfileSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { use } from "react";
 import { useUpdatePatient } from "../../hooks/useUser";
 import Button from "../../components/ui/Button";
 import Select from "../../components/ui/Select";
@@ -16,9 +15,9 @@ import Input from "../../components/ui/Input";
 export default function PatientProfileSettingsForm({
   profile,
 }: {
-  profile: Promise<Patient | null>;
+  profile: Patient | null;
 }) {
-  const patient = use(profile);
+  const patient = profile;
 
   const {
     register,

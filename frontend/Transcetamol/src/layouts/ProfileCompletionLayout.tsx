@@ -35,6 +35,7 @@ export default function ProfileCompletionLayout() {
     Partial<DoctorProfileInput>
   >({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
 
   const handleStepOneComplete = (formData: UserProfileInput) => {
     setBasicFormData(formData);
@@ -94,6 +95,8 @@ export default function ProfileCompletionLayout() {
                 id="profile-form-step-1"
                 basicData={basicFormData}
                 onNext={handleStepOneComplete}
+                isPhoneVerified={isPhoneVerified}
+                onPhoneVerified={() => setIsPhoneVerified(true)}
               />
             )}
             {currentStep === 2 && role === ROLES.PATIENT && (

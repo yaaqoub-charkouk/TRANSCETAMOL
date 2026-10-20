@@ -7,7 +7,7 @@ import Select from "../components/ui/Select";
 import DatePicker from "../components/ui/form/DatePicker";
 import AvatarUpload from "../components/ui/form/AvatarUpload";
 import { getCountriesSorted } from "../utils/getCountriesSorted";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CheckCheckIcon } from "lucide-react";
 import ResendOTP from "../components/ui/form/ResendOTP";
 import OTPVerificationCard from "../components/ui/form/OTPVerificationCard";
@@ -59,13 +59,19 @@ export default function BasicProfileForm({
   id,
   onNext,
   basicData,
+  isPhoneVerified,
+  onPhoneVerified,
 }: {
   id: string;
   onNext: (data: UserProfileInput) => void;
   basicData?: UserProfileInput;
+  isPhoneVerified: boolean;
+  onPhoneVerified: () => void;
 }) {
-  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
   const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState<string | undefined>(
+    undefined,
+  );
 
   const {
     register,
@@ -84,6 +90,19 @@ export default function BasicProfileForm({
   });
 
   const phoneNumber = useWatch({ control, name: "phoneNumber" });
+
+  useEffect(() => {
+    if (basicData?.profilePicture instanceof File) {
+      const reader = new FileReader();
+      reader.onloadend = () => setAvatarPreview(reader.result as string);
+      reader.readAsDataURL(basicData.profilePicture);
+    }
+  }, [basicData?.profilePicture]);
+  
+  const savedDigits = (basicData?.phoneNumber ?? "").replace(/\D/g, "");
+  const currentDigits = (phoneNumber ?? "").replace(/\D/g, "");
+  const isCurrentPhoneVerified =
+    isPhoneVerified && currentDigits === savedDigits;
   // const onSubmit = async (data: UserProfileInput) => {
   //   setIsSubmitting(true);
   //   setError(null);
@@ -114,7 +133,7 @@ export default function BasicProfileForm({
     <form
       id={id}
       onSubmit={handleSubmit((data) => {
-        if (!isPhoneVerified) {
+        if (!isCurrentPhoneVerified) {
           toast.error("Please verify your phone number before continuing");
           return;
         }
@@ -133,7 +152,10 @@ export default function BasicProfileForm({
         </label>
         <AvatarUpload
           className="border-border h-24 w-24 cursor-pointer border hover:bg-gray-50"
-          onChange={(file) => setValue("profilePicture", file)}
+          src={avatarPreview}
+          onChange={(file) => {
+            setValue("profilePicture", file);
+          }}
         />
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -169,19 +191,28 @@ export default function BasicProfileForm({
       </div>
       <div className="flex w-full flex-col gap-3">
         <div className="flex w-full items-start gap-4">
-          <Input
-            label="Phone Number*"
-            type="tel"
-            {...register("phoneNumber")}
-            error={errors.phoneNumber?.message}
-            aria-invalid={!!errors.phoneNumber}
-            aria-describedby={
-              errors.phoneNumber?.message
-                ? `${errors.phoneNumber?.message}`
-                : undefined
-            }
+          <Controller
+            control={control}
+            name="phoneNumber"
+            render={({ field }) => (
+              <Input
+                label="Phone Number*"
+                type="tel"
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={errors.phoneNumber?.message}
+                aria-invalid={!!errors.phoneNumber}
+                aria-describedby={
+                  errors.phoneNumber?.message
+                    ? `${errors.phoneNumber?.message}`
+                    : undefined
+                }
+              />
+            )}
           />
-          {isPhoneVerified ? (
+
+          {isCurrentPhoneVerified ? (
             <div className="flex shrink-0 items-center gap-2 rounded-lg p-2 pt-3">
               <CheckCheckIcon className="text-primary/80 text-xl" />
               <p className="text-ink/80 text-sm">Verified</p>
@@ -200,10 +231,13 @@ export default function BasicProfileForm({
             </div>
           )}
         </div>
-        {isVerifyingPhone && !isPhoneVerified && (
+        {isVerifyingPhone && !isCurrentPhoneVerified && (
           <OTPVerificationCard
             phoneNumber={phoneNumber ?? ""}
-            onVerified={() => setIsPhoneVerified(true)}
+            onVerified={() => {
+              onPhoneVerified();
+              setIsVerifyingPhone(false);
+            }}
           />
         )}
       </div>

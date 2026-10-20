@@ -91,8 +91,12 @@ export default function UserProfileForm({ profile }: { profile: User }) {
 
   const phoneNumber = useWatch({ control, name: "phoneNumber" });
 
+  const savedDigits = (profile.phoneNumber ?? "").replace(/\D/g, "");
+  const currentDigits = (phoneNumber ?? "").replace(/\D/g, "");
+  const isCurrentPhoneVerified = isPhoneVerified && currentDigits === savedDigits;
+
   const onSubmit = (data: UserProfileFormValues) => {
-    if (!isPhoneVerified) {
+    if (!isCurrentPhoneVerified) {
       toast.error("Please verify your phone number");
       return;
     }
@@ -173,7 +177,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
             }
             isProfileSettingForm={true}
           />
-          {isPhoneVerified ? (
+          {isCurrentPhoneVerified ? (
             <div className="flex items-center gap-2 rounded-lg p-2">
               <CheckCheckIcon className="text-primary/80 text-xl" />
               <p className="text-ink/80 text-sm">Phone Number Verified</p>
@@ -191,7 +195,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
           )}
         </div>
         <div className="flex items-center gap-4">
-          {isVerifyingPhone && !isPhoneVerified && (
+          {isVerifyingPhone && !isCurrentPhoneVerified && (
             <OTPVerificationCard
               isProfileSettingForm={true}
               phoneNumber={phoneNumber ?? ""}

@@ -1,11 +1,4 @@
-import {
-  type InputHTMLAttributes,
-  forwardRef,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { type InputHTMLAttributes, forwardRef, useId } from "react";
 import { countries } from "countries-list";
 import { getFlagEmoji } from "../../../utils/getFlagEmoji";
 
@@ -58,15 +51,10 @@ const ErrorMsg = ({ id, msg }: { id: string; msg: string }) => (
 
 export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
   ({ label, error, className = "", ...props }, ref) => {
-    const telInputRef = useRef<HTMLInputElement>(null);
     const fallbackId = useId();
     const id = props.id || fallbackId;
 
-    const initialTelParts = getInitialTelParts(
-      props.value ?? props.defaultValue,
-    );
-    const [dialCode, setDialCode] = useState(initialTelParts.dialCode);
-    const [localNumber, setLocalNumber] = useState(initialTelParts.localNumber);
+    const { dialCode, localNumber } = getInitialTelParts(props.value ?? "");
 
     useEffect(() => {
       if (localNumber || !telInputRef.current?.value) return;

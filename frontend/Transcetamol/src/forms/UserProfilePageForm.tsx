@@ -56,6 +56,9 @@ export type UserProfileFormValues = z.infer<typeof UserProfileSchema>;
 
 export default function UserProfileForm({ profile }: { profile: User }) {
   const [isPhoneVerified, setIsPhoneVerified] = useState(false);
+  const [verifiedPhoneNumber, setVerifiedPhoneNumber] = useState(
+    profile.phoneNumber ?? "",
+  );
   const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
 
   useEffect(() => {
@@ -91,9 +94,13 @@ export default function UserProfileForm({ profile }: { profile: User }) {
 
   const phoneNumber = useWatch({ control, name: "phoneNumber" });
 
-  const savedDigits = (profile.phoneNumber ?? "").replace(/\D/g, "");
+  const verifiedDigits = verifiedPhoneNumber.replace(/\D/g, "");
   const currentDigits = (phoneNumber ?? "").replace(/\D/g, "");
-  const isCurrentPhoneVerified = isPhoneVerified && currentDigits === savedDigits;
+
+  const isCurrentPhoneVerified =
+    isPhoneVerified &&
+    currentDigits.length > 0 &&
+    currentDigits === verifiedDigits;
 
   const onSubmit = (data: UserProfileFormValues) => {
     if (!isCurrentPhoneVerified) {
@@ -199,7 +206,11 @@ export default function UserProfileForm({ profile }: { profile: User }) {
             <OTPVerificationCard
               isProfileSettingForm={true}
               phoneNumber={phoneNumber ?? ""}
-              onVerified={() => setIsPhoneVerified(true)}
+              onVerified={() => {
+                setVerifiedPhoneNumber(phoneNumber ?? "");
+                setIsPhoneVerified(true);
+                setIsVerifyingPhone(false);
+              }}
             />
           )}
         </div>

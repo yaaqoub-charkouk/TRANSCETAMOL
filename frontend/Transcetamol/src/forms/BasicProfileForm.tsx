@@ -66,7 +66,7 @@ export default function BasicProfileForm({
   onNext: (data: UserProfileInput) => void;
   basicData?: UserProfileInput;
   isPhoneVerified: boolean;
-  onPhoneVerified: () => void;
+  onPhoneVerified: (phoneNumber: string) => void;
 }) {
   const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | undefined>(
@@ -98,7 +98,7 @@ export default function BasicProfileForm({
       reader.readAsDataURL(basicData.profilePicture);
     }
   }, [basicData?.profilePicture]);
-  
+
   const savedDigits = (basicData?.phoneNumber ?? "").replace(/\D/g, "");
   const currentDigits = (phoneNumber ?? "").replace(/\D/g, "");
   const isCurrentPhoneVerified =
@@ -235,7 +235,7 @@ export default function BasicProfileForm({
           <OTPVerificationCard
             phoneNumber={phoneNumber ?? ""}
             onVerified={() => {
-              onPhoneVerified();
+              onPhoneVerified(phoneNumber ?? "");
               setIsVerifyingPhone(false);
             }}
           />

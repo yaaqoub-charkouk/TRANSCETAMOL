@@ -96,7 +96,13 @@ export default function ProfileCompletionLayout() {
                 basicData={basicFormData}
                 onNext={handleStepOneComplete}
                 isPhoneVerified={isPhoneVerified}
-                onPhoneVerified={() => setIsPhoneVerified(true)}
+                onPhoneVerified={(verifiedPhoneNumber) => {
+                  setBasicFormData((prev) => ({
+                    ...prev,
+                    phoneNumber: verifiedPhoneNumber,
+                  }));
+                  setIsPhoneVerified(true);
+                }}
               />
             )}
             {currentStep === 2 && role === ROLES.PATIENT && (

@@ -67,7 +67,7 @@ export default function ProfilePage() {
         </h1>
         <div className="flex items-center justify-center gap-3">
           <Button variant="primary" size="lg" onClick={() => refetch()}>
-            <RefreshCcw className="mr-2 h-4 w-4" />
+            <RefreshCcw className="me-2 h-4 w-4" />
             Retry
           </Button>
           <Button

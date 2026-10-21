@@ -195,7 +195,7 @@ export default function LegalPageLayout({
                     </span>
                     {section.title}
                   </h2>
-                  <div className="text-ink/75 [&_a]:text-status-active-text [&_strong]:text-ink mt-4 space-y-4 text-sm leading-7 sm:text-base sm:leading-8 [&_a]:underline [&_a]:underline-offset-4 [&_li]:pl-1 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+                  <div className="text-ink/75 [&_a]:text-status-active-text [&_strong]:text-ink mt-4 space-y-4 text-sm leading-7 sm:text-base sm:leading-8 [&_a]:underline [&_a]:underline-offset-4 [&_li]:ps-1 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:ps-5">
                     {section.content}
                   </div>
                 </section>

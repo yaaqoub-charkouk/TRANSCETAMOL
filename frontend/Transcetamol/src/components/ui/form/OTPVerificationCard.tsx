@@ -44,14 +44,14 @@ export default function OTPVerificationCard({
     index: number,
     e: React.KeyboardEvent<HTMLInputElement>,
   ) => {
+    if (e.key === "Backspace" && index > 0 && otp[index]) {
+      inputRefs.current[index - 1]?.focus();
+    }
     setOtp((prevOtp) => {
       const newOtp = [...prevOtp];
       newOtp[index] = "";
       return newOtp;
     });
-    if (e.key === "Backspace" && index > 0 && otp[index]) {
-      inputRefs.current[index - 1]?.focus();
-    }
   };
   const handleSubmit = async (otp: string) => {
     const response = await checkOTP({ code: otp, phoneNumber });

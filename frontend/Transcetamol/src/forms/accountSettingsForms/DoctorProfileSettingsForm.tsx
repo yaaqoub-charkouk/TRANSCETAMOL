@@ -77,6 +77,17 @@ export default function DoctorProfileSettingsForm({
     });
   };
 
+  const handleCancel = () => {
+    reset({
+      specialtyId: doctor?.specialtyId || "",
+      officeAddress: doctor?.officeAddress || "",
+      licenseNumber: doctor?.licenseNumber || "",
+      yearsExperience: doctor?.yearsExperience || 0,
+      consultationMode: doctor?.consultationMode || "BOTH",
+      biography: doctor?.biography || "",
+    });
+  };
+
   if (!doctor)
     return (
       <div className="flex h-full w-full items-center justify-center">
@@ -208,7 +219,11 @@ export default function DoctorProfileSettingsForm({
         </div>
         <div className="flex items-center gap-3">
           {isDirty && (
-            <Button type="button" variant="secondary" onClick={() => reset()}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => handleCancel()}
+            >
               Cancel
             </Button>
           )}

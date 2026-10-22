@@ -129,7 +129,7 @@ export default function LoginUpdatePassword(props: LoginUpdatePasswordProps) {
             }
           />
 
-          <ul className="flex flex-col gap-1.5 rounded-xl bg-slate-50 px-4 py-3 text-left">
+          <ul className="flex flex-col gap-1.5 rounded-xl bg-slate-50 px-4 py-3 text-start">
             {PASSWORD_RULES.map((rule) => {
               const passed = rule.test(passwordValue);
               return (

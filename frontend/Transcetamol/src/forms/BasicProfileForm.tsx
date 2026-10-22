@@ -66,7 +66,7 @@ export default function BasicProfileForm({
   onNext: (data: UserProfileInput) => void;
   basicData?: UserProfileInput;
   isPhoneVerified: boolean;
-  onPhoneVerified: () => void;
+  onPhoneVerified: (phoneNumber: string) => void;
 }) {
   const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | undefined>(
@@ -98,7 +98,7 @@ export default function BasicProfileForm({
       reader.readAsDataURL(basicData.profilePicture);
     }
   }, [basicData?.profilePicture]);
-  
+
   const savedDigits = (basicData?.phoneNumber ?? "").replace(/\D/g, "");
   const currentDigits = (phoneNumber ?? "").replace(/\D/g, "");
   const isCurrentPhoneVerified =
@@ -194,14 +194,13 @@ export default function BasicProfileForm({
           <Controller
             control={control}
             name="phoneNumber"
-            render={({ field }) => (
+            render={({ field, fieldState }) => (
               <Input
+                {...field}
+                value={field.value ?? ""}
                 label="Phone Number*"
                 type="tel"
-                value={field.value ?? ""}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                error={errors.phoneNumber?.message}
+                error={fieldState.error?.message}
                 aria-invalid={!!errors.phoneNumber}
                 aria-describedby={
                   errors.phoneNumber?.message
@@ -221,21 +220,22 @@ export default function BasicProfileForm({
             <div className="shrink-0 pt-2">
               <ResendOTP
                 phoneNumber={phoneNumber ?? ""}
-                onVerifyStart={async () => {
-                  const valid = await trigger("phoneNumber");
-                  if (!valid) return false;
-                  setIsVerifyingPhone(true);
-                  return true;
+                onCodeSent={() => setIsVerifyingPhone(true)}
+                onAlreadyVerified={(verifiedPhone) => {
+                  onPhoneVerified(verifiedPhone);
+                  setIsVerifyingPhone(false);
                 }}
+                onVerifyStart={() => trigger("phoneNumber")}
               />
             </div>
           )}
         </div>
         {isVerifyingPhone && !isCurrentPhoneVerified && (
           <OTPVerificationCard
+            key={phoneNumber ?? ""}
             phoneNumber={phoneNumber ?? ""}
             onVerified={() => {
-              onPhoneVerified();
+              onPhoneVerified(phoneNumber ?? "");
               setIsVerifyingPhone(false);
             }}
           />

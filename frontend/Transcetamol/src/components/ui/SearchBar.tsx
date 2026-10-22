@@ -12,7 +12,7 @@ export function SearchBar({ placeholder, className }: SearchBarProps) {
       <input
         type="text"
         placeholder={placeholder}
-        className={`focus:ring-primary w-full rounded-lg border border-gray-300 py-2 pr-4 pl-10 focus:border-transparent focus:ring-2 focus:outline-none ${className}`}
+        className={`focus:ring-primary w-full rounded-lg border border-gray-300 py-2 pe-4 ps-10 focus:border-transparent focus:ring-2 focus:outline-none ${className}`}
         aria-label={placeholder}
         aria-placeholder={placeholder}
       />

@@ -1,13 +1,11 @@
 import { useEffect } from "react";
 
-
 import { Navigate } from "react-router";
 import type { Role } from "../../types";
 import { useAuth } from "../../context/AuthContext";
 import { useCurrentUser } from "../../hooks/useUser";
 import { Loader } from "lucide-react";
-
-
+import Button from "../ui/Button";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -27,6 +25,8 @@ export default function ProtectedRoute({
     data: user,
     isLoading,
     isError,
+    isFetching,
+    refetch,
   } = useCurrentUser({
     enabled: isAuthenticated && requireProfileCompleted && !isMockAuth,
   });
@@ -41,14 +41,36 @@ export default function ProtectedRoute({
     return null;
   }
 
-  if (requireProfileCompleted) {
+  if (requireProfileCompleted && !isMockAuth) {
     if (isLoading) {
-      return <Loader />;
+      return (
+        <div role="status" className="flex justify-center p-6">
+          <Loader className="animate-spin" aria-hidden="true" />
+          <span className="sr-only">Loading user profile...</span>
+        </div>
+      );
     }
 
-    if (isError || (user && !user.profileCompleted)) {
-      return <Navigate to="/complete-profile" replace />;
+    if (isError || !user) {
+      return (
+        <div className="flex flex-col items-center gap-4 p-6">
+          <p role="alert">
+            Couldn't load your profile. Please try again later.
+          </p>
+          <Button
+            type="button"
+            disabled={isFetching}
+            onClick={() => refetch()}
+            className="disabled:opacity-50"
+            aria-label="Retry loading user profile"
+          >
+            {isFetching ? "Loading..." : "Retry"}
+          </Button>
+        </div>
+      );
     }
+    if (!user.profileCompleted)
+      return <Navigate to="/complete-profile" replace />;
   }
 
   if (

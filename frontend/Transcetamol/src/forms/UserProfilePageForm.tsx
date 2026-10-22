@@ -1,7 +1,7 @@
 import z from "zod";
 import { PreferredLanguage, type User } from "../types";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useUpdateUser } from "../hooks/useUser";
 import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
@@ -56,6 +56,9 @@ export type UserProfileFormValues = z.infer<typeof UserProfileSchema>;
 
 export default function UserProfileForm({ profile }: { profile: User }) {
   const [isPhoneVerified, setIsPhoneVerified] = useState(false);
+  const [verifiedPhoneNumber, setVerifiedPhoneNumber] = useState(
+    profile.phoneNumber ?? "",
+  );
   const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
 
   useEffect(() => {
@@ -91,9 +94,13 @@ export default function UserProfileForm({ profile }: { profile: User }) {
 
   const phoneNumber = useWatch({ control, name: "phoneNumber" });
 
-  const savedDigits = (profile.phoneNumber ?? "").replace(/\D/g, "");
+  const verifiedDigits = verifiedPhoneNumber.replace(/\D/g, "");
   const currentDigits = (phoneNumber ?? "").replace(/\D/g, "");
-  const isCurrentPhoneVerified = isPhoneVerified && currentDigits === savedDigits;
+
+  const isCurrentPhoneVerified =
+    isPhoneVerified &&
+    currentDigits.length > 0 &&
+    currentDigits === verifiedDigits;
 
   const onSubmit = (data: UserProfileFormValues) => {
     if (!isCurrentPhoneVerified) {
@@ -124,6 +131,20 @@ export default function UserProfileForm({ profile }: { profile: User }) {
             Intl.DateTimeFormat().resolvedOptions().timeZone,
         });
       },
+    });
+  };
+  const handleCancel = () => {
+    reset({
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      phoneNumber: profile.phoneNumber ?? "",
+      addressLine: profile.addressLine ?? "",
+      city: profile.city ?? "",
+      postalCode: profile.postalCode ?? "",
+      country: profile.country ?? "",
+      preferredLanguage: profile.preferredLanguage ?? PreferredLanguage.EN,
+      timezone:
+        profile.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
   };
 
@@ -164,18 +185,25 @@ export default function UserProfileForm({ profile }: { profile: User }) {
           />
         </div>
         <div className="flex w-full flex-col items-center gap-4 lg:flex-row">
-          <Input
-            label="Phone Number*"
-            type="tel"
-            {...register("phoneNumber")}
-            error={errors.phoneNumber?.message}
-            aria-invalid={!!errors.phoneNumber}
-            aria-describedby={
-              errors.phoneNumber?.message
-                ? `${errors.phoneNumber?.message}`
-                : undefined
-            }
-            isProfileSettingForm={true}
+          <Controller
+            control={control}
+            name="phoneNumber"
+            render={({ field, fieldState }) => (
+              <Input
+                {...field}
+                value={field.value ?? ""}
+                label="Phone Number*"
+                type="tel"
+                error={fieldState.error?.message}
+                aria-invalid={!!errors.phoneNumber}
+                aria-describedby={
+                  errors.phoneNumber?.message
+                    ? `${errors.phoneNumber?.message}`
+                    : undefined
+                }
+                isProfileSettingForm={true}
+              />
+            )}
           />
           {isCurrentPhoneVerified ? (
             <div className="flex items-center gap-2 rounded-lg p-2">
@@ -185,21 +213,27 @@ export default function UserProfileForm({ profile }: { profile: User }) {
           ) : (
             <ResendOTP
               phoneNumber={phoneNumber ?? ""}
-              onVerifyStart={async () => {
-                const valid = await trigger("phoneNumber");
-                if (!valid) return false;
-                setIsVerifyingPhone(true);
-                return true;
+              onAlreadyVerified={(verifiedPhone) => {
+                setVerifiedPhoneNumber(verifiedPhone);
+                setIsPhoneVerified(true);
+                setIsVerifyingPhone(false);
               }}
+              onCodeSent={() => setIsVerifyingPhone(true)}
+              onVerifyStart={() => trigger("phoneNumber")}
             />
           )}
         </div>
         <div className="flex items-center gap-4">
           {isVerifyingPhone && !isCurrentPhoneVerified && (
             <OTPVerificationCard
+              key={phoneNumber ?? ""}
               isProfileSettingForm={true}
               phoneNumber={phoneNumber ?? ""}
-              onVerified={() => setIsPhoneVerified(true)}
+              onVerified={() => {
+                setVerifiedPhoneNumber(phoneNumber ?? "");
+                setIsPhoneVerified(true);
+                setIsVerifyingPhone(false);
+              }}
             />
           )}
         </div>
@@ -301,7 +335,11 @@ export default function UserProfileForm({ profile }: { profile: User }) {
       </div>
       <div className="flex items-center gap-3">
         {isDirty && (
-          <Button type="button" variant="secondary" onClick={() => reset()}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => handleCancel()}
+          >
             Cancel
           </Button>
         )}

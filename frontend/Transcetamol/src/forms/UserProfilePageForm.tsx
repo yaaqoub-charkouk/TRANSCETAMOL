@@ -133,6 +133,20 @@ export default function UserProfileForm({ profile }: { profile: User }) {
       },
     });
   };
+  const handleCancel = () => {
+    reset({
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      phoneNumber: profile.phoneNumber ?? "",
+      addressLine: profile.addressLine ?? "",
+      city: profile.city ?? "",
+      postalCode: profile.postalCode ?? "",
+      country: profile.country ?? "",
+      preferredLanguage: profile.preferredLanguage ?? PreferredLanguage.EN,
+      timezone:
+        profile.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+    });
+  };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-6">
@@ -321,7 +335,11 @@ export default function UserProfileForm({ profile }: { profile: User }) {
       </div>
       <div className="flex items-center gap-3">
         {isDirty && (
-          <Button type="button" variant="secondary" onClick={() => reset()}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => handleCancel()}
+          >
             Cancel
           </Button>
         )}

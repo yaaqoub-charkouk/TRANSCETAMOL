@@ -27,7 +27,7 @@ export default function OTPVerificationCard({
 
     const value = e.target.value;
 
-    if (!value.match(/^d?$/)) return;
+    if (!/^[0-9]?$/.test(value)) return;
 
     const newOtp = [...otp];
     newOtp[index] = value;

@@ -62,6 +62,15 @@ export default function PatientProfileSettingsForm({
       },
     });
   };
+  const handleCancel = () => {
+    reset({
+      bloodType: patient?.bloodType || "UNKNOWN",
+      emergencyContactName: patient?.emergencyContactName || "",
+      emergencyContactPhone: patient?.emergencyContactPhone || "",
+      emergencyContactRelationship:
+        patient?.emergencyContactRelationship || "FATHER",
+    });
+  };
 
   if (!patient)
     return (
@@ -155,7 +164,11 @@ export default function PatientProfileSettingsForm({
         </div>
         <div className="flex items-center gap-3">
           {isDirty && (
-            <Button type="button" variant="secondary" onClick={() => reset()}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => handleCancel()}
+            >
               Cancel
             </Button>
           )}

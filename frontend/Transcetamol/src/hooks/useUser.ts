@@ -103,7 +103,7 @@ export function useUpdateEmail() {
       userId: string;
       userName: string;
     }) =>
-      secureFetch(`/user-info/update/${data.userId}`, {
+      secureFetch(`/registration/user-info/update/${data.userId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

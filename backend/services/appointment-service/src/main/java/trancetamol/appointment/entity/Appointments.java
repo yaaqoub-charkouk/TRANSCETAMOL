@@ -1,26 +1,71 @@
 package trancetamol.appointment.entity;
 
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 import trancetamol.appointment.enums.AppointmentStatus;
 import trancetamol.appointment.enums.CancellationReason;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
+import java.util.UUID;
 
+@NoArgsConstructor
+@Getter
 @Entity
 public class Appointments {
 
     @Id
-    private String id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
-    private String  slotId;
-    private String  doctorId;
-    private String  patientId;
+    @Column(nullable = false)
+    private UUID  slotId;
+
+    @Column(nullable = false)
+    private UUID  doctorId;
+
+    @Column(nullable = false)
+    private UUID  patientId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private AppointmentStatus status;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
     private CancellationReason reason;
 
-    private LocalDateTime createdAt;
-    private LocalDateTime   updateAt;
-    private int version;
+    @Column(nullable = false, updatable = false)
+    @CreationTimestamp
+    private Instant         createdAt;
+
+
+    @Column(nullable = false)
+    @UpdateTimestamp
+    private Instant         updateAt;
+
+    @Version
+    private int             version;
+
+    public Appointments(UUID  slotId, UUID doctorId,
+                        UUID  patientId,
+                        AppointmentStatus status, CancellationReason reason
+                        ){
+        this.slotId =slotId;
+        this.doctorId = doctorId;
+        this.patientId = patientId;
+        this.status = status;
+        this.reason = reason;
+    }
+
+    public void updateAppointments(AppointmentStatus status,
+                                   CancellationReason reason
+                        ){
+        this.status = status;
+        this.reason = reason;
+    }
+
 }

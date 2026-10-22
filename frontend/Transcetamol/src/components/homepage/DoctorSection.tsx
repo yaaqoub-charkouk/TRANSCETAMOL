@@ -76,7 +76,7 @@ export default function DoctorSection() {
             className="text-primary mb-4 flex items-center justify-end gap-1 text-sm font-semibold hover:underline"
           >
             See all doctors
-            <ArrowRight className="ml-1 inline h-4 w-4" />
+            <ArrowRight className="ms-1 inline h-4 w-4" />
           </Link>
         </div>
       </article>

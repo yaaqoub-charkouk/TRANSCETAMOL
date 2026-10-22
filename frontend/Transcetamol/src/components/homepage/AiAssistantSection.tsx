@@ -26,7 +26,7 @@ export default function AiAssistantSection() {
   return (
     <section className="w-full bg-white py-16 lg:py-24">
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-16 px-6 lg:flex-row lg:px-8">
-        <div className="flex-1 lg:pr-8">
+        <div className="flex-1 lg:pe-8">
           <h5 className="font-heading text-primary mb-4 text-sm font-bold tracking-widest">
             AI ASSISTANT
           </h5>

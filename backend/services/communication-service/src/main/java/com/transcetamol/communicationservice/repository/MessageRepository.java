@@ -1,0 +1,54 @@
+package com.transcetamol.communicationservice.repository;
+
+import com.transcetamol.communicationservice.models.Message;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface MessageRepository extends JpaRepository<Message, UUID> {
+    Page<Message> findByConversationId(UUID conversationId, Pageable pageable);
+
+    Optional<Message> findByIdAndConversationId(UUID id, UUID conversationId);
+
+    @Modifying
+    @Query("""
+    update Message m
+    set m.readAt = :readAt
+    where m.conversationId = :conversationId
+      and m.readAt is null
+      and (m.senderId is null or m.senderId <> :reader)
+      and m.createdAt <= :cutoff
+    """)
+    int markIncomingRead(
+            @Param("conversationId") UUID conversationId,
+            @Param("reader") UUID reader,
+            @Param("cutoff") Instant cutoff,
+            @Param("readAt") Instant readAt
+    );
+    @Modifying
+    @Query("""
+        update Message m
+        set m.readAt = :readAt
+        where m.conversationId = :conversationId
+          and m.readAt is null
+          and (m.senderId is null or m.senderId <> :reader)
+          and (
+              m.createdAt < :cutoff
+              or (m.createdAt = :cutoff and m.id <= :lastId)
+          )
+        """)
+    int markIncomingReadThrough(
+            @Param("conversationId") UUID conversationId,
+            @Param("reader") UUID reader,
+            @Param("cutoff") Instant cutoff,
+            @Param("lastId") UUID lastId,
+            @Param("readAt") Instant readAt
+    );
+}

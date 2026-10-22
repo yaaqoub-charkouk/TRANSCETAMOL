@@ -41,7 +41,7 @@ export default function PrescriptionCard({
         </div>
       )}
       <div className="flex items-center gap-6">
-        <div className="text-right">
+        <div className="text-end">
           <p className="text-sm font-semibold">{doctor}</p>
           <span className="text-sm text-gray-400">
             {date.toLocaleDateString()}

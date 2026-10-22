@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { UserProfileInput } from "./BasicProfileForm";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import Select from "../components/ui/Select";
@@ -33,6 +33,7 @@ export default function PatientProfileForm({
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const {
+    control,
     register,
     handleSubmit,
     getValues,
@@ -137,17 +138,24 @@ export default function PatientProfileForm({
                 : undefined
             }
           />
-          <Input
-            label="Phone*"
-            type="tel"
-            {...register("emergencyContactPhone")}
-            error={errors.emergencyContactPhone?.message}
-            aria-invalid={!!errors.emergencyContactPhone}
-            aria-describedby={
-              errors.emergencyContactPhone?.message
-                ? `${errors.emergencyContactPhone?.message}`
-                : undefined
-            }
+          <Controller
+            control={control}
+            name="emergencyContactPhone"
+            render={({ field, fieldState }) => (
+              <Input
+                {...field}
+                value={field.value ?? ""}
+                label="Phone*"
+                type="tel"
+                error={fieldState.error?.message}
+                aria-invalid={!!errors.emergencyContactPhone}
+                aria-describedby={
+                  errors.emergencyContactPhone?.message
+                    ? `${errors.emergencyContactPhone?.message}`
+                    : undefined
+                }
+              />
+            )}
           />
         </div>
         <Select

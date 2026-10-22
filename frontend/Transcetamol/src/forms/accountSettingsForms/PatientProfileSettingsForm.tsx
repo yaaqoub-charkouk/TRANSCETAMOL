@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import type { Patient } from "../../types";
 import {
   BloodTypeOptions,
@@ -20,6 +20,7 @@ export default function PatientProfileSettingsForm({
   const patient = profile;
 
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -113,18 +114,25 @@ export default function PatientProfileSettingsForm({
               }
               isProfileSettingForm={true}
             />
-            <Input
-              label="Phone*"
-              type="tel"
-              {...register("emergencyContactPhone")}
-              error={errors.emergencyContactPhone?.message}
-              aria-invalid={!!errors.emergencyContactPhone}
-              aria-describedby={
-                errors.emergencyContactPhone?.message
-                  ? `${errors.emergencyContactPhone?.message}`
-                  : undefined
-              }
-              isProfileSettingForm={true}
+            <Controller
+              control={control}
+              name="emergencyContactPhone"
+              render={({ field, fieldState }) => (
+                <Input
+                  {...field}
+                  value={field.value ?? ""}
+                  label="Phone*"
+                  type="tel"
+                  error={fieldState.error?.message}
+                  aria-invalid={!!errors.emergencyContactPhone}
+                  aria-describedby={
+                    errors.emergencyContactPhone?.message
+                      ? `${errors.emergencyContactPhone?.message}`
+                      : undefined
+                  }
+                  isProfileSettingForm={true}
+                />
+              )}
             />
           </div>
           <Select

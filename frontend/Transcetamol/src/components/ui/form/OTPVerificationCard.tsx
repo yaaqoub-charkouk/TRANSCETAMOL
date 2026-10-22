@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { checkOTP } from "../../../utils/phoneUtils";
-import { toast } from "react-toastify";
 import Input from "../Input";
 import Button from "../Button";
 
@@ -15,28 +14,30 @@ export default function OTPVerificationCard({
 }) {
   const length = 6;
   const [otp, setOtp] = useState<string[]>(Array(length).fill(""));
+  const [isChecking, setIsChecking] = useState<boolean>(false);
+
+  const checkingRef = useRef(false);
   const inputRefs = useRef<HTMLInputElement[]>([]);
 
   const handleChange = (
     index: number,
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
+    if (checkingRef.current) return;
+
     const value = e.target.value;
 
-    if (!value.match(/^[0-9]$/)) return;
+    if (!value.match(/^d?$/)) return;
 
     const newOtp = [...otp];
-    newOtp[index] = value.substring(value.length - 1);
-
+    newOtp[index] = value;
     setOtp(newOtp);
 
-    const otpComplete = newOtp.join("");
-    if (otpComplete.length === length) {
-      handleSubmit(otpComplete);
-      return;
-    }
     if (value && index < length - 1) {
       inputRefs.current[index + 1]?.focus();
+    }
+    if (newOtp.every((digit) => digit !== "")) {
+      handleSubmit(newOtp.join(""));
     }
   };
 
@@ -44,25 +45,33 @@ export default function OTPVerificationCard({
     index: number,
     e: React.KeyboardEvent<HTMLInputElement>,
   ) => {
-    if (e.key === "Backspace" && index > 0 && otp[index]) {
+    if (checkingRef.current || e.key !== "Backspace") return;
+
+    e.preventDefault();
+    if (otp[index]) {
+      setOtp((prev) =>
+        prev.map((digit, position) => (position === index ? "" : digit)),
+      );
+    } else if (index > 0) {
       inputRefs.current[index - 1]?.focus();
     }
-    setOtp((prevOtp) => {
-      const newOtp = [...prevOtp];
-      newOtp[index] = "";
-      return newOtp;
-    });
   };
+
   const handleSubmit = async (otp: string) => {
-    const response = await checkOTP({ code: otp, phoneNumber });
-    console.log("OTP VERification card:", response);
-    if (!response) {
-      toast.error("Invalid OTP");
-      return false;
+    if (checkingRef.current || !/^\d{6}$/.test(otp)) return;
+
+    checkingRef.current = true;
+    setIsChecking(true);
+    try {
+      const verified = await checkOTP({ code: otp, phoneNumber });
+
+      if (verified) {
+        onVerified?.();
+      }
+    } finally {
+      checkingRef.current = false;
+      setIsChecking(false);
     }
-    toast.success("OTP verified successfully");
-    onVerified?.();
-    return true;
   };
 
   return (
@@ -71,6 +80,9 @@ export default function OTPVerificationCard({
         <div key={index} className="w-12">
           <Input
             type="text"
+            inputMode="numeric"
+            disabled={isChecking}
+            aria-label={`Verification code digit ${index + 1}`}
             pattern="[0-9]*"
             maxLength={1}
             value={digit}
@@ -88,9 +100,9 @@ export default function OTPVerificationCard({
         variant="primary"
         type="button"
         onClick={() => handleSubmit(otp.join(""))}
-        disabled={otp.join("").length !== length}
+        disabled={isChecking || otp.some((digit) => digit === "")}
       >
-        Verify
+        {isChecking ? "Verifying..." : "Verify"}
       </Button>
     </div>
   );

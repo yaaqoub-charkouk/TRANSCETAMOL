@@ -56,23 +56,6 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
 
     const { dialCode, localNumber } = getInitialTelParts(props.value ?? "");
 
-    useEffect(() => {
-      if (localNumber || !telInputRef.current?.value) return;
-
-      const restoredParts = getInitialTelParts(telInputRef.current.value);
-      setDialCode(restoredParts.dialCode);
-      setLocalNumber(restoredParts.localNumber);
-    }, [localNumber]);
-
-    const setTelInputRef = (element: HTMLInputElement | null) => {
-      telInputRef.current = element;
-      if (typeof ref === "function") {
-        ref(element);
-      } else if (ref) {
-        ref.current = element;
-      }
-    };
-
     const emitTelChange = (code: string, num: string) =>
       props.onChange?.({
         target: {
@@ -101,8 +84,9 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
         >
           <select
             value={dialCode}
+            disabled={props.disabled || props.readOnly}
+            aria-label={label ? `${label} country code` : "Country code"}
             onChange={(e) => {
-              setDialCode(e.target.value);
               emitTelChange(e.target.value, localNumber);
             }}
             className="bg-canvas text-ink border-border w-24 shrink-0 cursor-pointer border-r px-2 py-3 text-sm outline-none"
@@ -114,20 +98,19 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
             ))}
           </select>
           <input
-            ref={setTelInputRef}
+            ref={ref}
             id={id}
-            placeholder=""
+            disabled={props.disabled}
+            readOnly={props.readOnly}
+            value={localNumber}
             inputMode="numeric"
             pattern="[0-9\s]*"
             aria-invalid={!!error}
             aria-describedby={error ? `${id}-error` : undefined}
-            value={localNumber}
             name={props.name}
             onBlur={props.onBlur}
             onChange={(e) => {
-              const fmt = fmtPhone(e.target.value);
-              setLocalNumber(fmt);
-              emitTelChange(dialCode, fmt);
+              emitTelChange(dialCode, fmtPhone(e.target.value));
             }}
             className={`bg-canvas text-ink flex-1 px-4 py-3 text-sm outline-none ${className}`}
           />

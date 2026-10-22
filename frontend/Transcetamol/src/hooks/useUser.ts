@@ -40,8 +40,10 @@ export function useUpdatePatient(id: string) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       }) as Promise<Patient>,
-    onSuccess: (updatedUser) => {
-      queryClient.setQueryData(["patient"], updatedUser);
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["roleProfile", "PATIENT"],
+      });
     },
   });
 }
@@ -56,8 +58,10 @@ export function useUpdateDoctor(id: string) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       }) as Promise<Doctor>,
-    onSuccess: (updatedUser) => {
-      queryClient.setQueryData(["doctor"], updatedUser);
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["roleProfile", "DOCTOR"],
+      });
     },
   });
 }
@@ -66,7 +70,13 @@ export function useUpdatePassword() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: UpdatePasswordInput & { userId: string; userName: string , currentPassword: string}) =>
+    mutationFn: (
+      data: UpdatePasswordInput & {
+        userId: string;
+        userName: string;
+        currentPassword: string;
+      },
+    ) =>
       secureFetch(`/registration/password/update/${data.userId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -87,7 +97,12 @@ export function useUpdateEmail() {
   // const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: { email: string; password: string, userId: string, userName: string }) =>
+    mutationFn: (data: {
+      email: string;
+      password: string;
+      userId: string;
+      userName: string;
+    }) =>
       secureFetch(`/user-info/update/${data.userId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },

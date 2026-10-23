@@ -235,7 +235,7 @@ export default function RegisterForm() {
               : undefined
           }
         />
-        <ul className="flex flex-col gap-1.5 rounded-xl bg-slate-50 px-4 py-3 text-left">
+        <ul className="flex flex-col gap-1.5 rounded-xl bg-slate-50 px-4 py-3 text-start">
           {PASSWORD_RULES.map((rule) => {
             const passed = rule.test(passwordValue);
             return (
@@ -259,7 +259,7 @@ export default function RegisterForm() {
           <input
             id="terms"
             type="checkbox"
-            className="accent-primary mr-1"
+            className="accent-primary me-1"
             aria-invalid={Boolean(errors.terms)}
             aria-describedby={errors.terms ? "terms-error" : undefined}
             {...register("terms")}

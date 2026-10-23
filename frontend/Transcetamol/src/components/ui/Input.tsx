@@ -65,7 +65,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
                 ? (e) => (e.currentTarget as HTMLInputElement).showPicker?.()
                 : props.onClick
             }
-            className={`peer text-ink w-full rounded-xl border px-4 py-3 text-sm transition-colors outline-none ${isPassword ? "pr-10" : ""} ${baseBorder(error)} ${isProfileSettingForm ? "bg-white" : "bg-canvas"} ${className}`}
+            className={`peer text-ink w-full rounded-xl border px-4 py-3 text-sm transition-colors outline-none ${isPassword ? "pe-10" : ""} ${baseBorder(error)} ${isProfileSettingForm ? "bg-white" : "bg-canvas"} ${className}`}
             {...props}
           />
           <label htmlFor={id} className={labelCls(error, isProfileSettingForm)}>

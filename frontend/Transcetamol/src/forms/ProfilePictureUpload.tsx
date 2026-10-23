@@ -28,7 +28,7 @@ export default function ProfilePictureUpload({ profile }: { profile: User }) {
       if (file) {
         const formData = new FormData();
         formData.append("file", file);
-        const uploadResponse = await secureFetch("/file/upload", {
+        const uploadResponse = await secureFetch("/files/upload", {
           method: "POST",
           body: formData,
         });

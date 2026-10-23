@@ -85,7 +85,7 @@ export default function AiChatWidget({
           className="bg-primary hover:bg-primary/90 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white shadow-sm transition-colors"
           disabled={readOnly}
         >
-          <Send className="ml-0.5 h-5 w-5" />
+          <Send className="ms-0.5 h-5 w-5" />
         </button>
       </div>
     </div>

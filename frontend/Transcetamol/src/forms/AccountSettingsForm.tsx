@@ -210,7 +210,7 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
             disabled={isEditingEmail}
             onClick={() => setIsEditingEmail(true)}
           >
-            <Edit3 className="mr-2 h-4 w-4" />
+            <Edit3 className="me-2 h-4 w-4" />
             Edit email
           </Button>
         )}
@@ -290,7 +290,7 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
                 </Button>
               </div>
             </div>
-            <ul className="flex w-fit flex-col gap-1.5 rounded-xl bg-slate-50 px-4 py-3 text-left">
+            <ul className="flex w-fit flex-col gap-1.5 rounded-xl bg-slate-50 px-4 py-3 text-start">
               {PASSWORD_RULES.map((rule) => {
                 const passed = rule.test(newPassword);
                 return (
@@ -322,7 +322,7 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
               disabled={isEditingPassword}
               onClick={() => setIsEditingPassword(!isEditingPassword)}
             >
-              <Edit3 className="mr-2 h-4 w-4" />
+              <Edit3 className="me-2 h-4 w-4" />
               Edit password
             </Button>
           </>

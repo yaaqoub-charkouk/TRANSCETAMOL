@@ -58,7 +58,7 @@ public class SecurityConfig {
                                      FileSecurityProperties properties) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
-                .cors(cors -> cors.disabled())
+                .cors(cors -> cors.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                     .requestMatchers(HttpMethod.GET, "/internal/files/{id}/metadata").access((authentication, context) -> {

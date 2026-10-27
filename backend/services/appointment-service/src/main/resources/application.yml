@@ -10,8 +10,18 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: http://${KEYCLOAK_SERVICE_EXTERNAL_HOST}:${KEYCLOAK_SERVICE_PORT}/realms/ft_transcetamol
-          jwk-set-uri: http://${KEYCLOAK_SERVICE_INTERNAL_HOST}:${KEYCLOAK_SERVICE_PORT}/realms/ft_trancetamol/protocol/openid-connect/certs
+          jwk-set-uri: http://${KEYCLOAK_SERVICE_INTERNAL_HOST}:${KEYCLOAK_SERVICE_PORT}/realms/ft_transcetamol/protocol/openid-connect/certs
 
 
 
-    
+  datasource:
+    url: jdbc:postgresql://${APPOINTMENT_DB_HOST}:${APPOINTMENT_DB_PORT}/${APPOINTMENT_POSTGRES_DB}
+    username: ${APP_DB_USERNAME}
+    password: ${APP_DB_USERNAME_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+
+
+

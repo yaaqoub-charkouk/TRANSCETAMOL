@@ -1,0 +1,119 @@
+package com.transcetamol.communicationservice.service;
+
+import com.transcetamol.communicationservice.dto.ChatDtos.MessageResponse;
+import com.transcetamol.communicationservice.dto.ChatDtos.PageResponse;
+import com.transcetamol.communicationservice.dto.ChatDtos.ReadResponse;
+import com.transcetamol.communicationservice.dto.ChatDtos.SendMessageRequest;
+import com.transcetamol.communicationservice.exception.ChatException;
+import com.transcetamol.communicationservice.models.Conversation;
+import com.transcetamol.communicationservice.models.ConversationParticipant;
+import com.transcetamol.communicationservice.models.ConversationType;
+import com.transcetamol.communicationservice.models.Message;
+import com.transcetamol.communicationservice.models.ParticipantRole;
+import com.transcetamol.communicationservice.models.SenderType;
+import com.transcetamol.communicationservice.repository.ConversationRepository;
+import com.transcetamol.communicationservice.repository.MessageRepository;
+import com.transcetamol.communicationservice.security.ChatActor;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class MessageService {
+    private final ConversationRepository conversations;
+    private final MessageRepository messages;
+    private final ChatAccessService access;
+    private final ApplicationEventPublisher events;
+
+    public record SavedMessage(MessageResponse message, ConversationType type) {}
+    public record MessageCommitted(MessageResponse message, List<UUID> recipients) {}
+
+    @Transactional
+    public SavedMessage send(ChatActor actor, SendMessageRequest request) {
+        validateContent(request.content());
+        var members = access.requireMember(request.conversationId(), actor);
+
+        // Serialize writes within this conversation so message order and read markers agree.
+        var conversation = conversations.lockById(request.conversationId()).orElseThrow(ChatException::notFound);
+        if (conversation.getType() == ConversationType.DOCTOR_PATIENT) {
+            access.requireActive(members);
+        } else {
+            actor.require(ParticipantRole.PATIENT);
+        }
+
+        MessageResponse message = save(conversation, actor.userId(), SenderType.USER, request.content().trim(), members);
+        return new SavedMessage(message, conversation.getType());
+    }
+
+    @Transactional
+    public MessageResponse saveAi(ChatActor actor, UUID conversationId, String content) {
+        validateContent(content);
+        actor.require(ParticipantRole.PATIENT);
+        var members = access.requireMember(conversationId, actor);
+        var conversation = conversations.lockById(conversationId).orElseThrow(ChatException::notFound);
+        if (conversation.getType() != ConversationType.AI_CHAT) {
+            throw ChatException.forbidden();
+        }
+        return save(conversation, null, SenderType.AI, content.trim(), members);
+    }
+
+    private MessageResponse save(Conversation conversation, UUID senderId, SenderType senderType,
+            String content, List<ConversationParticipant> members) {
+        var message = new Message();
+        message.setConversationId(conversation.getId());
+        message.setSenderId(senderId);
+        message.setSenderType(senderType);
+        message.setContent(content);
+        messages.saveAndFlush(message);
+        conversation.setUpdatedAt(message.getCreatedAt());
+        var response = MessageResponse.from(message);
+        List<UUID> recipients = members.stream()
+                .map(ConversationParticipant::getUserId)
+                .toList();
+        // MessageDelivery waits for this transaction to commit before sending to WebSocket clients.
+        events.publishEvent(new MessageCommitted(response, recipients));
+        return response;
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<MessageResponse> history(ChatActor actor, UUID conversationId, int page, int size) {
+        access.requireMember(conversationId, actor);
+        Pageable pagination = ConversationService.page(page, size, Sort.by(Sort.Direction.DESC, "createdAt", "id"));
+        Page<Message> results = messages.findByConversationId(conversationId, pagination);
+        return PageResponse.from(results.map(MessageResponse::from));
+    }
+
+    @Transactional
+    public ReadResponse markRead(ChatActor actor, UUID conversationId, UUID throughMessageId) {
+        access.requireMember(conversationId, actor);
+        conversations.lockById(conversationId).orElseThrow(ChatException::notFound);
+        Instant now = Instant.now();
+        int updated;
+        if (throughMessageId == null) {
+            // No marker: mark incoming messages that existed when this operation started.
+            updated = messages.markIncomingRead(conversationId, actor.userId(), now, now);
+        } else {
+            // A marker must belong to this conversation, not just be a valid message ID.
+            var last = messages.findByIdAndConversationId(throughMessageId, conversationId)
+                    .orElseThrow(ChatException::notFound);
+            updated = messages.markIncomingReadThrough(conversationId, actor.userId(), last.getCreatedAt(), last.getId(), now);
+        }
+        return new ReadResponse(updated, now);
+    }
+
+    private void validateContent(String content) {
+        if (content == null || content.isBlank() || content.length() > 10000) {
+            throw new ChatException(HttpStatus.BAD_REQUEST, "INVALID_MESSAGE", "Message content must contain 1 to 10000 characters");
+        }
+    }
+}

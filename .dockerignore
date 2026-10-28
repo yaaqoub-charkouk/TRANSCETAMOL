@@ -1,0 +1,9 @@
+.git
+**/node_modules
+**/target
+**/dist
+**/dist_keycloak
+.env
+.env.*
+storage
+*.pdf

@@ -1,0 +1,256 @@
+name: transcetamol
+services:
+  gateway:
+    image: transcetamol/gateway:${DEPLOY_SHA:?required}
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.65
+    pids_limit: 160
+    logging: &logging
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    environment:
+      JAVA_OPTS: "-Xms48m -Xmx160m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=32m -Xss256k -XX:ActiveProcessorCount=1 -XX:+UseSerialGC"
+      APP_ALLOWED_ORIGIN: ${APP_URL}
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_CLOUD_GATEWAY: INFO
+    networks: [transcetamol, proxy]
+    labels:
+      caddy: ${APP_HOST}
+      caddy.handle: /api/*
+      caddy.handle.reverse_proxy: "{{upstreams 8080}}"
+      caddy_ingress_network: caddy_caddy_net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8080"]
+      interval: 20s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+  medical-service:
+    image: transcetamol/medical-service:${DEPLOY_SHA:?required}
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 320m
+    cpus: 0.65
+    pids_limit: 160
+    logging: *logging
+    environment:
+      JAVA_OPTS: "-Xms48m -Xmx160m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=32m -Xss256k -XX:ActiveProcessorCount=1 -XX:+UseSerialGC"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${AUTH_URL}/realms/ft_transcetamol
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8086"]
+      interval: 20s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+  file-service:
+    image: transcetamol/file-service:${DEPLOY_SHA:?required}
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 320m
+    cpus: 0.65
+    pids_limit: 160
+    logging: *logging
+    environment:
+      JAVA_OPTS: "-Xms48m -Xmx160m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=32m -Xss256k -XX:ActiveProcessorCount=1 -XX:+UseSerialGC"
+    volumes:
+      - uploads:/storage
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8081"]
+      interval: 20s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+  user-service:
+    image: transcetamol/user-service:${DEPLOY_SHA:?required}
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: 0.65
+    pids_limit: 160
+    logging: *logging
+    environment:
+      JAVA_OPTS: "-Xms48m -Xmx160m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=32m -Xss256k -XX:ActiveProcessorCount=1 -XX:+UseSerialGC"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8082"]
+      interval: 20s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+  doctor-verification-service:
+    image: transcetamol/doctor-verification-service:${DEPLOY_SHA:?required}
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 320m
+    cpus: 0.65
+    pids_limit: 160
+    logging: *logging
+    environment:
+      JAVA_OPTS: "-Xms48m -Xmx160m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=32m -Xss256k -XX:ActiveProcessorCount=1 -XX:+UseSerialGC"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8083"]
+      interval: 20s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+  communication-service:
+    image: transcetamol/communication-service:${DEPLOY_SHA:?required}
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 320m
+    cpus: 0.65
+    pids_limit: 160
+    logging: *logging
+    environment:
+      JAVA_OPTS: "-Xms48m -Xmx160m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=32m -Xss256k -XX:ActiveProcessorCount=1 -XX:+UseSerialGC"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8084"]
+      interval: 20s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+  registration-service:
+    image: transcetamol/registration-service:${DEPLOY_SHA:?required}
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.65
+    pids_limit: 160
+    logging: *logging
+    environment:
+      JAVA_OPTS: "-Xms48m -Xmx160m -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=32m -Xss256k -XX:ActiveProcessorCount=1 -XX:+UseSerialGC"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${AUTH_URL}/realms/ft_transcetamol
+      APP_FRONTEND_URL: ${APP_URL}/
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/9092"]
+      interval: 20s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+  medical-db:
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.3
+    command: ["postgres", "-c", "shared_buffers=16MB", "-c", "max_connections=30"]
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  file-db:
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.3
+    command: ["postgres", "-c", "shared_buffers=16MB", "-c", "max_connections=30"]
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  user-db:
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.3
+    command: ["postgres", "-c", "shared_buffers=16MB", "-c", "max_connections=30"]
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  doctor-verification-db:
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.3
+    command: ["postgres", "-c", "shared_buffers=16MB", "-c", "max_connections=30"]
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  communication-db:
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.3
+    command: ["postgres", "-c", "shared_buffers=16MB", "-c", "max_connections=30"]
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  keycloak_db:
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.3
+    command: ["postgres", "-c", "shared_buffers=16MB", "-c", "max_connections=30"]
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  frontend:
+    image: transcetamol/frontend:${DEPLOY_SHA:?required}
+    build: !override
+      context: .
+      dockerfile: deploy/oracle/Dockerfile.frontend
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 48m
+    cpus: 0.25
+    logging: *logging
+    networks: [transcetamol, proxy]
+    labels:
+      caddy: ${APP_HOST}
+      caddy.handle_1: ""
+      caddy.handle_1.reverse_proxy: "{{upstreams 8080}}"
+      caddy_ingress_network: caddy_caddy_net
+  keycloak:
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 640m
+    cpus: 0.65
+    logging: *logging
+    command: !override ["start", "--import-realm"]
+    environment:
+      JAVA_OPTS_APPEND: "-Xms128m -Xmx320m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC"
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME: ${AUTH_HOST}
+      KC_HOSTNAME_URL: ${AUTH_URL}
+      KC_HOSTNAME_ADMIN_URL: ${AUTH_URL}
+      KC_HOSTNAME_STRICT_HTTPS: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+    volumes: !override
+      - /home/ubuntu/transcetamol/state/realm-import.json:/opt/keycloak/data/import/realm-export.json:ro
+      - ./backend/services/keycloak/keycloak-theme-for-kc-22-to-25.jar:/opt/keycloak/providers/keycloak-theme.jar:ro
+    depends_on:
+      keycloak_db:
+        condition: service_healthy
+    networks: [transcetamol, proxy]
+    labels:
+      caddy: ${AUTH_HOST}
+      caddy.reverse_proxy: "{{upstreams 9090}}"
+      caddy_ingress_network: caddy_caddy_net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/9090"]
+      interval: 20s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+volumes:
+  uploads:
+networks:
+  proxy:
+    external: true
+    name: caddy_caddy_net

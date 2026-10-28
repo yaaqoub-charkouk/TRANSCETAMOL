@@ -1,0 +1,86 @@
+name: Deploy Oracle
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: oracle-production
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        service: [gateway, medical-service, file-service, user-service, doctor-verification-service, communication-service, registration-service, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Select Dockerfile
+        id: config
+        shell: bash
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          if [[ "$SERVICE" == frontend ]]; then
+            echo 'dockerfile=deploy/oracle/Dockerfile.frontend' >> "$GITHUB_OUTPUT"
+            echo 'path=frontend/Transcetamol' >> "$GITHUB_OUTPUT"
+          else
+            echo 'dockerfile=docker/Dockerfile' >> "$GITHUB_OUTPUT"
+            path="$SERVICE"
+            [[ "$SERVICE" != gateway ]] || path=api-gateway
+            echo "path=backend/services/$path" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ steps.config.outputs.dockerfile }}
+          platforms: linux/arm64
+          load: true
+          tags: transcetamol/${{ matrix.service }}:${{ github.sha }}
+          build-args: |
+            SERVICE_PATH=${{ steps.config.outputs.path }}
+            SERVICE_PORT=8080
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+      - name: Export image
+        env:
+          SERVICE: ${{ matrix.service }}
+          SHA: ${{ github.sha }}
+        run: docker save "transcetamol/$SERVICE:$SHA" | gzip -1 > "$SERVICE.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-${{ matrix.service }}
+          path: '*.tar.gz'
+          retention-days: 1
+          compression-level: 0
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: image-*
+          merge-multiple: true
+          path: images
+      - name: Deploy and check HTTPS endpoints
+        env:
+          DEPLOY_KEY: ${{ secrets.ORACLE_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.ORACLE_KNOWN_HOSTS }}
+          SHA: ${{ github.sha }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/oracle_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          trap 'rm -f ~/.ssh/oracle_deploy' EXIT
+          tar -cf - docker-compose.yml deploy/oracle backend/services/keycloak images |
+            ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 \
+              -i ~/.ssh/oracle_deploy ubuntu@51.170.138.28 "deploy $SHA"

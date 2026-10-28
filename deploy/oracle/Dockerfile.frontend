@@ -1,0 +1,14 @@
+FROM node:24-alpine AS build
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@10.30.0 --activate
+COPY frontend/Transcetamol/package.json frontend/Transcetamol/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile --ignore-scripts
+COPY frontend/Transcetamol/ ./
+ARG APP_URL=https://transcetamol.akharkho.duckdns.org
+ENV VITE_APP_URL=$APP_URL VITE_API_GATEWAY_URL=$APP_URL VITE_KEYCLOAK_URL=https://auth.transcetamol.akharkho.duckdns.org VITE_KEYCLOAK_REALM=ft_transcetamol VITE_KEYCLOAK_CLIENT_ID=frontend_service
+RUN pnpm build
+FROM nginx:stable-alpine
+COPY deploy/oracle/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 8080
+HEALTHCHECK --interval=20s --timeout=3s CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1

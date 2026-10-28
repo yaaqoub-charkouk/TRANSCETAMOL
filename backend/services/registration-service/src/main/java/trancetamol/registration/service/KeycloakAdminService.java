@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -23,6 +24,9 @@ import trancetamol.registration.mapper.UserServiceMapper;
 
 @Service 
 public class KeycloakAdminService {
+
+    @Value("${app.frontend-url:http://localhost:5173/}")
+    private String frontendUrl;
 
     private final KeycloakAdminProperties       keycloakAdminProperties;
     private final UserServiceMapper             userServiceMapper;
@@ -159,7 +163,7 @@ public class KeycloakAdminService {
                 .port(9090)
                 .path("/admin/realms/ft_transcetamol/users/{user-id}/send-verify-email")
                 .queryParam("client_id", keycloakAdminProperties.clientId())
-                .queryParam("redirect_uri", "http://localhost:5173/")
+                .queryParam("redirect_uri", frontendUrl)
                 .build(userId)
             )
             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.accessToken())
@@ -313,7 +317,7 @@ public class KeycloakAdminService {
                         .port(9090)
                         .path("/admin/realms/ft_transcetamol/users/{user-id}/send-verify-email")
                         .queryParam("client_id", keycloakAdminProperties.clientId())
-                        .queryParam("redirect_uri", "http://localhost:5173/")
+                        .queryParam("redirect_uri", frontendUrl)
                         .build(userId)
                     )
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())

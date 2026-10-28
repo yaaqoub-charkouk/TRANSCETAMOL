@@ -26,7 +26,10 @@ public class PhoneVerificationService {
     @Transactional(noRollbackFor = PhoneVerificationException.class)
     public Sent send(UUID userId, String rawPhone) {
         String phone = PhoneNumbers.normalize(rawPhone);
-        lockUser(userId);
+        User user = lockUser(userId);
+        if (user.isPhoneVerified() && phone.equals(user.getPhoneNumber())) {
+            return new Sent("ALREADY_VERIFIED", 0, 0);
+        }
         var now = Instant.now();
         var challenge = challenges.findById(userId).orElseGet(() -> {
             var created = new PhoneVerification(); created.setUserId(userId); return created;

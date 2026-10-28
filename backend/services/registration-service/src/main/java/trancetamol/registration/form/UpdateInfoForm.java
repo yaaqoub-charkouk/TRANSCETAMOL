@@ -10,7 +10,9 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UpdateInfoForm {
+    String userName;
     String email;
+    String password;
     String firstName;
     String lastName;
 }

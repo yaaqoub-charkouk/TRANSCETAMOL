@@ -1,33 +1,36 @@
+import { toast } from "react-toastify";
 import { secureFetch } from "../services/api";
 
-export async function checkOTP({ code }: { code: string }) {
+export async function checkOTP({
+  code,
+  phoneNumber,
+}: {
+  code: string;
+  phoneNumber: string;
+}) {
   try {
     const res = await secureFetch("/user/users/me/phone-verification/check", {
       method: "POST",
-      body: JSON.stringify({ code: code }),
+      body: JSON.stringify({ phoneNumber, code }),
     });
-    if (!res.ok) {
-      return false;
+    if (res.verified === true) {
+      toast.success("Phone number verified successfully");
+      return true;
     }
-    return true;
+    toast.error((await res.json()).message || "Invalid OTP");
+    return false;
   } catch {
+    toast.error("Invalid OTP");
     return false;
   }
 }
 
 export async function checkIsPhoneVerified() {
   try {
-    const res = await secureFetch("/user/users/me/phone-verification", {
+    const data = await secureFetch("/user/users/me/phone-verification", {
       method: "GET",
     });
-    if (!res.ok) {
-      return false;
-    }
-    const data = await res.json();
-    if (data.verified) {
-      return true;
-    }
-    return false;
+    return data?.verified === true;
   } catch {
     return false;
   }

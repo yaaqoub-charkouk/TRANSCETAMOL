@@ -11,9 +11,11 @@ public class UpdateInfoMapper {
     public UpdateInfoDto toDto(UpdateInfoForm updateInfoForm){
         return UpdateInfoDto
                 .builder()
+                .userName(updateInfoForm.getUserName())
                 .firstName(updateInfoForm.getFirstName())
                 .lastName(updateInfoForm.getLastName())
                 .email(updateInfoForm.getLastName())
+                .password(updateInfoForm.getPassword())
                 .build();
     }
 }

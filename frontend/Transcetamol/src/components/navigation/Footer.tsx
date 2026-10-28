@@ -128,7 +128,7 @@ export default function Footer() {
             </Link>
           ))}
         </div>
-        <p className="text-ink/70 text-center text-sm sm:text-right">
+        <p className="text-ink/70 text-center text-sm sm:text-end">
           © {new Date().getFullYear()} Transcetamol. All rights reserved.
         </p>
       </div>

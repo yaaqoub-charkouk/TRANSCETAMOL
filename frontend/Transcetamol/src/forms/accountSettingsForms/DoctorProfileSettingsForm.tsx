@@ -6,7 +6,6 @@ import {
   type DoctorProfileInput,
 } from "../utils/DoctorProfileSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { use } from "react";
 import { useUpdateDoctor } from "../../hooks/useUser";
 import Button from "../../components/ui/Button";
 import Select from "../../components/ui/Select";
@@ -17,9 +16,9 @@ import clsx from "clsx";
 export default function DoctorProfileSettingsForm({
   profile,
 }: {
-  profile: Promise<Doctor | null>;
+  profile: Doctor | null;
 }) {
-  const doctor = use(profile);
+  const doctor = profile;
 
   const {
     register,
@@ -75,6 +74,17 @@ export default function DoctorProfileSettingsForm({
           biography: updatedP.biography ?? "",
         });
       },
+    });
+  };
+
+  const handleCancel = () => {
+    reset({
+      specialtyId: doctor?.specialtyId || "",
+      officeAddress: doctor?.officeAddress || "",
+      licenseNumber: doctor?.licenseNumber || "",
+      yearsExperience: doctor?.yearsExperience || 0,
+      consultationMode: doctor?.consultationMode || "BOTH",
+      biography: doctor?.biography || "",
     });
   };
 
@@ -209,7 +219,11 @@ export default function DoctorProfileSettingsForm({
         </div>
         <div className="flex items-center gap-3">
           {isDirty && (
-            <Button type="button" variant="secondary" onClick={() => reset()}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => handleCancel()}
+            >
               Cancel
             </Button>
           )}

@@ -106,6 +106,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://${FILE_DB_HOST}:5432/${FILE_DB_NAME}
       SPRING_DATASOURCE_USERNAME: ${FILE_DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${FILE_DB_PASSWORD}
+      FILE_USER_SERVICE_URI: http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}
+      FILE_USER_SERVICE_TOKEN: ${FILE_USER_SERVICE_TOKEN:-}
       APP_FILE_STORAGE_PATH: /storage
       FILE_JWT_ISSUER: ${FILE_JWT_ISSUER:-http://localhost:9090/realms/ft_transcetamol}
       FILE_JWK_SET_URI: http://keycloak:${KEYCLOAK_SERVICE_PORT:-9090}/realms/ft_transcetamol/protocol/openid-connect/certs
@@ -230,55 +232,55 @@ services:
       timeout: 5s
       retries: 5
 
-#  # Chat owns its database; user relationships and AI remain external REST dependencies.
-#  communication-service:
-#    build:
-#      context: .
-#      dockerfile: docker/Dockerfile
-#      args:
-#        SERVICE_PATH: backend/services/communication-service
-#        SERVICE_PORT: "8084"
-#    container_name: transcetamol-communication-service
-#    ports:
-#      - "${COMMUNICATION_SERVICE_PORT:-8084}:8084"
-#    environment:
-#      COMMUNICATION_SERVICE_PORT: 8084
-#      COMMUNICATION_DB_HOST: communication-db
-#      COMMUNICATION_DB_PORT: 5432
-#      COMMUNICATION_DB_NAME: ${COMMUNICATION_DB_NAME:-communication_db}
-#      COMMUNICATION_DB_USER: ${COMMUNICATION_DB_USER:-transcetamol}
-#      COMMUNICATION_DB_PASSWORD: ${COMMUNICATION_DB_PASSWORD:-changeme_in_production}
-#      USER_SERVICE_URI: http://user-service:8082
-#      USER_SERVICE_TOKEN: ${USER_SERVICE_TOKEN:-}
-#      COMMUNICATION_JWT_ISSUER: ${COMMUNICATION_JWT_ISSUER:-http://keycloak:9090/realms/ft_transcetamol}
-#      COMMUNICATION_JWK_SET_URI: ${COMMUNICATION_JWK_SET_URI:-http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/certs}
-#      CHAT_ALLOWED_ORIGINS: ${CHAT_ALLOWED_ORIGINS:-http://localhost:5173}
-#      AI_CHAT_ENDPOINT: ${AI_CHAT_ENDPOINT:-}
-#      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
-#    depends_on:
-#      communication-db:
-#        condition: service_healthy
-#    networks:
-#      - transcetamol
-#
-#  communication-db:
-#    image: postgres:16-alpine
-#    container_name: transcetamol-communication-db
-#    environment:
-#      POSTGRES_DB: ${COMMUNICATION_DB_NAME:-communication_db}
-#      POSTGRES_USER: ${COMMUNICATION_DB_USER:-transcetamol}
-#      POSTGRES_PASSWORD: ${COMMUNICATION_DB_PASSWORD:-changeme_in_production}
-#    ports:
-#      - "${COMMUNICATION_DB_PORT:-5438}:5432"
-#    volumes:
-#      - communication-db-data:/var/lib/postgresql/data
-#    networks:
-#      - transcetamol
-#    healthcheck:
-#      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-#      interval: 5s
-#      timeout: 5s
-#      retries: 10
+  # Chat owns its database; user relationships and AI remain external REST dependencies.
+  communication-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_PATH: backend/services/communication-service
+        SERVICE_PORT: "8084"
+    container_name: transcetamol-communication-service
+    ports:
+      - "${COMMUNICATION_SERVICE_PORT:-8084}:8084"
+    environment:
+      COMMUNICATION_SERVICE_PORT: 8084
+      COMMUNICATION_DB_HOST: communication-db
+      COMMUNICATION_DB_PORT: 5432
+      COMMUNICATION_DB_NAME: ${COMMUNICATION_DB_NAME:-communication_db}
+      COMMUNICATION_DB_USER: ${COMMUNICATION_DB_USER:-transcetamol}
+      COMMUNICATION_DB_PASSWORD: ${COMMUNICATION_DB_PASSWORD:-changeme_in_production}
+      USER_SERVICE_URI: http://user-service:8082
+      USER_SERVICE_TOKEN: ${USER_SERVICE_TOKEN:-}
+      COMMUNICATION_JWT_ISSUER: ${COMMUNICATION_JWT_ISSUER:-http://keycloak:9090/realms/ft_transcetamol}
+      COMMUNICATION_JWK_SET_URI: ${COMMUNICATION_JWK_SET_URI:-http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/certs}
+      CHAT_ALLOWED_ORIGINS: ${CHAT_ALLOWED_ORIGINS:-http://localhost:5173}
+      AI_CHAT_ENDPOINT: ${AI_CHAT_ENDPOINT:-}
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
+    depends_on:
+      communication-db:
+        condition: service_healthy
+    networks:
+      - transcetamol
+
+  communication-db:
+    image: postgres:16-alpine
+    container_name: transcetamol-communication-db
+    environment:
+      POSTGRES_DB: ${COMMUNICATION_DB_NAME:-communication_db}
+      POSTGRES_USER: ${COMMUNICATION_DB_USER:-transcetamol}
+      POSTGRES_PASSWORD: ${COMMUNICATION_DB_PASSWORD:-changeme_in_production}
+    ports:
+      - "${COMMUNICATION_DB_PORT:-5438}:5432"
+    volumes:
+      - communication-db-data:/var/lib/postgresql/data
+    networks:
+      - transcetamol
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   # admin service — NOT IMPLEMENTED YET (scaffold only). Uncomment when built.
   # administration-service:
@@ -329,38 +331,45 @@ services:
       - keycloak
 
   #  appointment service
-  appointment-service:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-      args:
-        SERVICE_PATH: backend/services/appointment-service
-        SERVICE_PORT: ${APPOINTMENT_SERVICE_PORT}
-    container_name: appointment-service
-    restart: always
-    ports:
-      - "${APPOINTMENT_SERVICE_PORT}:9091"
-    networks:
-      - transcetamol
-    environment:
-      KEYCLOAK_SERVICE_EXTERNAL_HOST: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
-      KEYCLOAK_SERVICE_INTERNAL_HOST: ${KEYCLOAK_SERVICE_INTERNAL_HOST}
-      KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
-
-    depends_on:
-      - keycloak
-
-  appointment-db:
-    image: postgres:16-alpine
-    container_name: appointment-db
-    environment:
-      POSTGRES_DB: ${APPOINTMENT_POSTGRES_DB}
-      POSTGRES_USER: ${APP_DB_USERNAME}
-      POSTGRES_PASSWORD: ${APP_DB_USERNAME_PASSWORD}
-    volumes:
-      - appointment_data:/var/lib/postgresql/data
-    networks:
-      - transcetamol
+#  appointment-service:
+#    build:
+#      context: .
+#      dockerfile: docker/Dockerfile
+#      args:
+#        SERVICE_PATH: backend/services/appointment-service
+#        SERVICE_PORT: ${APPOINTMENT_SERVICE_PORT}
+#    container_name: appointment-service
+#    restart: always
+#    ports:
+#      - "${APPOINTMENT_SERVICE_PORT}:9091"
+#    networks:
+#      - transcetamol
+#    environment:
+#      KEYCLOAK_SERVICE_EXTERNAL_HOST: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
+#      KEYCLOAK_SERVICE_INTERNAL_HOST: ${KEYCLOAK_SERVICE_INTERNAL_HOST}
+#      KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
+#      APPOINTMENT_DB_HOST: ${APPOINTMENT_DB_HOST}
+#      APPOINTMENT_DB_PORT: ${APPOINTMENT_DB_PORT}
+#      APPOINTMENT_POSTGRES_DB: ${APPOINTMENT_POSTGRES_DB}
+#      APP_DB_USERNAME: ${APP_DB_USERNAME}
+#      APP_DB_USERNAME_PASSWORD: ${APP_DB_USERNAME_PASSWORD}
+#
+#    depends_on:
+#      - keycloak
+#
+#  appointment-db:
+#    image: postgres:16-alpine
+#    container_name: appointment-db
+#    ports:
+#      - "5432:5432"
+#    environment:
+#      POSTGRES_DB: ${APPOINTMENT_DB_HOST}
+#      POSTGRES_USER: ${APP_DB_USERNAME}
+#      POSTGRES_PASSWORD: ${APP_DB_USERNAME_PASSWORD}
+#    volumes:
+#      - appointment_data:/var/lib/postgresql/data
+#    networks:
+#      - transcetamol
 
 
 
@@ -411,7 +420,6 @@ services:
       SMTP_STARTTLS: "${SMTP_STARTTLS}"
       SSL: ${SSL}
 
-      KC_SPI_REQUIRED_ACTION__UPDATE_PASSWORD__MAX_AUTH_AGE: "0"
       #REALM'S CLIENTS
       REGISTRATION_SERVICE_CLIENT_ID: ${REGISTRATION_SERVICE_CLIENT_ID}
       REGISTRATION_SERVICE_CLIENT_SECRET: ${REGISTRATION_SERVICE_CLIENT_SECRET}

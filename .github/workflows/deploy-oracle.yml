@@ -2,11 +2,13 @@ name: Deploy Oracle
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: oracle-production
+  group: oracle-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 jobs:
   build:

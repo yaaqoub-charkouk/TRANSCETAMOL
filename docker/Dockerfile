@@ -23,6 +23,7 @@ RUN mvn package -DskipTests -B
 
 # run part
 FROM eclipse-temurin:21-jre
+ARG SERVICE_PORT
 
 # create a non-root user for security
 RUN addgroup --system spring && adduser --system --ingroup spring spring

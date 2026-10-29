@@ -12,6 +12,8 @@ import { CheckCheckIcon } from "lucide-react";
 import ResendOTP from "../components/ui/form/ResendOTP";
 import OTPVerificationCard from "../components/ui/form/OTPVerificationCard";
 import { toast } from "react-toastify";
+import { useProfilePicture } from "../hooks/useProfilePicture";
+import { useAuth } from "../context/AuthContext";
 
 const countryOptions = getCountriesSorted();
 
@@ -72,6 +74,11 @@ export default function BasicProfileForm({
   const [avatarPreview, setAvatarPreview] = useState<string | undefined>(
     undefined,
   );
+  const { user } = useAuth();
+  const { data: profilePicture } = useProfilePicture(
+    user?.profilePictureId ?? "",
+  );
+  const displayedPicture = avatarPreview ?? profilePicture;
 
   const {
     register,
@@ -152,7 +159,7 @@ export default function BasicProfileForm({
         </label>
         <AvatarUpload
           className="border-border h-24 w-24 cursor-pointer border hover:bg-gray-50"
-          src={avatarPreview}
+          src={displayedPicture}
           onChange={(file) => {
             setValue("profilePicture", file);
           }}

@@ -21,7 +21,7 @@ export default function AvatarUpload({
   onChange,
 }: AvatarUploadProps) {
   const fileRef = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<string | undefined>(src);
+  const [preview, setPreview] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -59,7 +59,7 @@ export default function AvatarUpload({
         onChange={handleChange}
       />
       <Avatar
-        src={preview}
+        src={preview ?? src}
         firstName={firstName}
         lastName={lastName}
         alt={alt}

@@ -77,7 +77,7 @@ export default function TwoFactor() {
         </p>
       )}
 
-      {errorMessage && <p className="text-error text-sm">{errorMessage}</p>}
+      {errorMessage && <p className="text-sm text-red-500">{errorMessage}</p>}
 
       {isMockAuth ? null : isLoadingStatus ? (
         <Button type="button" disabled>

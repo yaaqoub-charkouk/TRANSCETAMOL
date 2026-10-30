@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: ${AI_SERVICE_HOST}
+
+
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          model: ${AI_MODEL}
+
+
+server:
+  port: ${AI_SERVICE_PORT}
+
+
+app:
+  ai:
+    system-prompt: ${AI_SYSTEM_PROMPT}
+    classification-prompt: ${AI_CLASSIFICATION_PROMPT}
+
+
+services:
+  medical:
+    base-url: ${MEDICAL_SERVICE_BASE_URL}

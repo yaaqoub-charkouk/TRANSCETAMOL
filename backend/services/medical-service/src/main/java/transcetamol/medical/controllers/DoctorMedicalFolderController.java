@@ -67,7 +67,7 @@ public class DoctorMedicalFolderController {
     ) {
         authorizeAccess(jwt, patientId);
 
-        return medicalFolderService.getPatientAllergies(patientId, pageable);
+        return medicalFolderService.getPatientAllergies(patientId, null, pageable);
     }
 
     @GetMapping("/consultations")

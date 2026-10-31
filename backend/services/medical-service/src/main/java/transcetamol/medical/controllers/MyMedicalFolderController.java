@@ -88,7 +88,7 @@ public class MyMedicalFolderController {
 
         UUID    userId = UUID.fromString(jwt.getSubject());
 
-        return medicalFolderService.getPatientAllergies(userId, pageable);
+        return medicalFolderService.getPatientAllergies(userId, null, pageable);
     }
 
 

@@ -4,14 +4,12 @@ package transcetamol.aiservice.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import transcetamol.aiservice.dto.ChatRequest;
 import transcetamol.aiservice.dto.ChatStreamEvent;
 import transcetamol.aiservice.dto.classification.QuestionClassification;
+import transcetamol.aiservice.service.AiChatOrchestrator;
 import transcetamol.aiservice.service.AiChatService;
 import transcetamol.aiservice.service.ClassificationService;
 
@@ -25,18 +23,31 @@ public class AiChatController {
     private final AiChatService aiChatService;
     // classifier
     private final ClassificationService classificationService;
-
+    private final AiChatOrchestrator    aiChatOrchestrator;
 
 
 
     @PostMapping("/chat")
     public Map<String, String> chat(
-            @Valid @RequestBody ChatRequest request
+            @Valid @RequestBody ChatRequest request,
+            @RequestHeader("Authorization") String authorization
     ) {
-        String answer = aiChatService.chat(request.message());
+        String answer = aiChatOrchestrator.chatForPatient(
+                request.message(),
+                authorization
+        );
 
         return Map.of("answer", answer);
     }
+
+//    @PostMapping("/chat")
+//    public Map<String, String> chat(
+//            @Valid @RequestBody ChatRequest request
+//    ) {
+//        String answer = aiChatService.chat(request.message());
+//
+//        return Map.of("answer", answer);
+//    }
 
 
     @PostMapping(

@@ -9,22 +9,29 @@ import transcetamol.aiservice.dto.external.medical_service.allergy.AllergyRespon
 
 import java.util.List;
 import java.util.UUID;
-
+import org.springframework.web.bind.annotation.RequestParam;
+import transcetamol.aiservice.enums.external.medical_service.AllergyClinicalStatus;
 
 
 @HttpExchange("/api/medical/context")
 public interface MedicalServiceClient {
 
-    // patient /me
     @GetExchange("/me/allergies")
     List<AllergyResponse> getMyAllergies(
-            @RequestHeader("Authorization") String authorization
+            @RequestHeader("Authorization") String authorization,
+            @RequestParam(name = "status", required = false)
+            AllergyClinicalStatus status,
+            @RequestParam(name = "limit", required = false)
+            Integer limit
     );
 
-    // doctor-patient
     @GetExchange("/patients/{patientId}/allergies")
     List<AllergyResponse> getPatientAllergies(
             @RequestHeader("Authorization") String authorization,
-            @PathVariable("patientId") UUID patientId
+            @PathVariable("patientId") UUID patientId,
+            @RequestParam(name = "status", required = false)
+            AllergyClinicalStatus status,
+            @RequestParam(name = "limit", required = false)
+            Integer limit
     );
 }

@@ -32,4 +32,10 @@ public interface AllergyRepository extends JpaRepository<Allergy, UUID> {
             AllergyClinicalStatus clinicalStatus
     );
 
+
+    Page<Allergy> findByMedicalFolderPatientIdAndClinicalStatus(
+            UUID patientId,
+            AllergyClinicalStatus clinicalStatus,
+            Pageable pageable
+    );
 }

@@ -15,6 +15,7 @@ public class AiChatService {
     // apring ai Library
 
 
+    // constructor
     public AiChatService(
             ChatClient.Builder builder,
             @Value("${app.ai.system-prompt}") String systemPrompt
@@ -44,6 +45,20 @@ public class AiChatService {
     }
 
 
+    public String chatWithContext(String message, String contextJson) {
+        String prompt = """
+            User question:
+            %s
+
+            Retrieved medical records (JSON):
+            %s
+            """.formatted(message, contextJson);
+
+        return chatClient.prompt()
+                .user(prompt)
+                .call()
+                .content();
+    }
 
 
 }

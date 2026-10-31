@@ -151,32 +151,58 @@ public class MedicalFolderService {
     }
 
 
-    public Page<AllergyResponse>    getPatientAllergies(
-            UUID    patientId,
+    public Page<AllergyResponse> getPatientAllergies(
+            UUID patientId,
+            AllergyClinicalStatus status,
             Pageable pageable
     ) {
+        Page<Allergy> allergies = status == null
+                ? allergyRepository.findByMedicalFolderPatientId(
+                patientId, pageable
+        )
+                : allergyRepository.findByMedicalFolderPatientIdAndClinicalStatus(
+                patientId, status, pageable
+        );
 
-        Page<Allergy>   allergies =
-                allergyRepository.findByMedicalFolderPatientId(
-                        patientId,
-                        pageable
-                );
-
-        return allergies.map(allergy ->
-                new AllergyResponse(
-                        allergy.getId(),
-                        allergy.getAllergen(),
-                        allergy.getAllergyType(),
-                        allergy.getReaction(),
-                        allergy.getSeverity(),
-                        allergy.getClinicalStatus(),
-                        allergy.getVerificationStatus(),
-                        allergy.getDiscoveredAt(),
-                        allergy.getNotes()
-                ));
-
-
+        return allergies.map(allergy -> new AllergyResponse(
+                allergy.getId(),
+                allergy.getAllergen(),
+                allergy.getAllergyType(),
+                allergy.getReaction(),
+                allergy.getSeverity(),
+                allergy.getClinicalStatus(),
+                allergy.getVerificationStatus(),
+                allergy.getDiscoveredAt(),
+                allergy.getNotes()
+        ));
     }
+
+//    public Page<AllergyResponse>    getPatientAllergies(
+//            UUID    patientId,
+//            Pageable pageable
+//    ) {
+//
+//        Page<Allergy>   allergies =
+//                allergyRepository.findByMedicalFolderPatientId(
+//                        patientId,
+//                        pageable
+//                );
+//
+//        return allergies.map(allergy ->
+//                new AllergyResponse(
+//                        allergy.getId(),
+//                        allergy.getAllergen(),
+//                        allergy.getAllergyType(),
+//                        allergy.getReaction(),
+//                        allergy.getSeverity(),
+//                        allergy.getClinicalStatus(),
+//                        allergy.getVerificationStatus(),
+//                        allergy.getDiscoveredAt(),
+//                        allergy.getNotes()
+//                ));
+//
+//
+//    }
 
     public Page<VaccinationResponse>    getPatientVaccinations(
             UUID        patientId,

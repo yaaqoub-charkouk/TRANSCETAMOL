@@ -1,8 +1,8 @@
-package transcetamol.medical.dto.medicalReport;
+package transcetamol.aiservice.dto.external.medical_service.medicalReport;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import transcetamol.medical.enums.MedicalReportType;
+import transcetamol.aiservice.enums.external.medical_service.MedicalReportType;
 
 import java.time.LocalDateTime;
 import java.util.UUID;

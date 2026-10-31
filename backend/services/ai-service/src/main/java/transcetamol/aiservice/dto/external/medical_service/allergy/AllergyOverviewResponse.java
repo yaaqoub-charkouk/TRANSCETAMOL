@@ -1,9 +1,9 @@
-package transcetamol.medical.dto.allergy;
+package transcetamol.aiservice.dto.external.medical_service.allergy;
 
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import transcetamol.medical.enums.SeverityLevel;
+import transcetamol.aiservice.enums.external.medical_service.SeverityLevel;
 
 import java.util.UUID;
 

@@ -1,9 +1,9 @@
-package transcetamol.medical.dto.consultation;
+package transcetamol.aiservice.dto.external.medical_service.consultation;
 
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import transcetamol.medical.enums.PrescriptionItemType;
+import transcetamol.aiservice.enums.external.medical_service.PrescriptionItemType;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

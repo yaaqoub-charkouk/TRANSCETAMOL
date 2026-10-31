@@ -1,11 +1,11 @@
-package transcetamol.medical.dto.medicalFolder;
+package transcetamol.aiservice.dto.external.medical_service.medicalFolder;
 
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import transcetamol.medical.enums.BloodType;
-import transcetamol.medical.enums.MedicalFolderStatus;
-import transcetamol.medical.enums.RhFactor;
+import transcetamol.aiservice.enums.external.medical_service.BloodType;
+import transcetamol.aiservice.enums.external.medical_service.MedicalFolderStatus;
+import transcetamol.aiservice.enums.external.medical_service.RhFactor;
 
 import java.time.LocalDateTime;
 import java.util.UUID;

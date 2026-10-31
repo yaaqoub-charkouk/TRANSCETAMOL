@@ -1,10 +1,10 @@
-package transcetamol.medical.dto.consultation;
+package transcetamol.aiservice.dto.external.medical_service.consultation;
 
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import transcetamol.medical.enums.ConsultationMode;
-import transcetamol.medical.enums.ConsultationStatus;
+import transcetamol.aiservice.enums.external.medical_service.ConsultationMode;
+import transcetamol.aiservice.enums.external.medical_service.ConsultationStatus;
 import java.time.LocalDateTime;
 import java.util.UUID;
 

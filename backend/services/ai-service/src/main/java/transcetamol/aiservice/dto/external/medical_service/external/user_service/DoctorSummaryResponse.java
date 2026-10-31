@@ -1,4 +1,4 @@
-package transcetamol.medical.dto.external.user_service;
+package transcetamol.aiservice.dto.external.medical_service.external.user_service;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

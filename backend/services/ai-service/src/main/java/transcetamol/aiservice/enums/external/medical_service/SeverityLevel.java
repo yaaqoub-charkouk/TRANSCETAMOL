@@ -1,4 +1,4 @@
-package transcetamol.medical.enums;
+package transcetamol.aiservice.enums.external.medical_service;
 
 public enum SeverityLevel {
     MILD,

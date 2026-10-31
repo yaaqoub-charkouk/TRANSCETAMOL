@@ -1,12 +1,12 @@
-package transcetamol.medical.dto.medicalFolder;
+package transcetamol.aiservice.dto.external.medical_service.medicalFolder;
 
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import transcetamol.medical.dto.allergy.AllergyOverviewResponse;
-import transcetamol.medical.dto.consultation.ConsultationResponse;
-import transcetamol.medical.dto.treatment.TreatmentOverviewResponse;
-import transcetamol.medical.dto.vaccination.VaccinationOverviewResponse;
+import transcetamol.aiservice.dto.external.medical_service.allergy.AllergyOverviewResponse;
+import transcetamol.aiservice.dto.external.medical_service.consultation.ConsultationResponse;
+import transcetamol.aiservice.dto.external.medical_service.treatment.TreatmentOverviewResponse;
+import transcetamol.aiservice.dto.external.medical_service.vaccination.VaccinationOverviewResponse;
 
 import java.util.List;
 

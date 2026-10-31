@@ -1,9 +1,9 @@
-package transcetamol.medical.dto.vaccination;
+package transcetamol.aiservice.dto.external.medical_service.vaccination;
 
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import transcetamol.medical.enums.VaccinationStatus;
+import transcetamol.aiservice.enums.external.medical_service.VaccinationStatus;
 
 import java.time.LocalDate;
 import java.util.UUID;

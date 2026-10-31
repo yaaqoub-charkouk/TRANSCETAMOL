@@ -1,9 +1,9 @@
-package transcetamol.medical.dto.diagnosis;
+package transcetamol.aiservice.dto.external.medical_service.diagnosis;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import transcetamol.medical.enums.DiagnosisStatus;
-import transcetamol.medical.enums.SeverityLevel;
+import transcetamol.aiservice.enums.external.medical_service.DiagnosisStatus;
+import transcetamol.aiservice.enums.external.medical_service.SeverityLevel;
 
 import java.time.LocalDateTime;
 import java.util.UUID;

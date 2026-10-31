@@ -1,9 +1,9 @@
-package transcetamol.medical.dto.consultation;
+package transcetamol.aiservice.dto.external.medical_service.consultation;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
-import transcetamol.medical.enums.ConsultationMode;
+import transcetamol.aiservice.enums.external.medical_service.ConsultationMode;
 
 import java.util.UUID;
 

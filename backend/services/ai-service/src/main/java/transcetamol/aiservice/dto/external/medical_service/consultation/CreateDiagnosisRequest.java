@@ -1,4 +1,4 @@
-package transcetamol.medical.dto.consultation;
+package transcetamol.aiservice.dto.external.medical_service.consultation;
 
 
 import jakarta.validation.constraints.NotBlank;
@@ -6,8 +6,8 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import transcetamol.medical.enums.DiagnosisStatus;
-import transcetamol.medical.enums.SeverityLevel;
+import transcetamol.aiservice.enums.external.medical_service.DiagnosisStatus;
+import transcetamol.aiservice.enums.external.medical_service.SeverityLevel;
 
 
 @Getter

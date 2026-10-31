@@ -1,12 +1,12 @@
-package transcetamol.medical.dto.allergy;
+package transcetamol.aiservice.dto.external.medical_service.allergy;
 
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import transcetamol.medical.enums.AllergyClinicalStatus;
-import transcetamol.medical.enums.AllergyType;
-import transcetamol.medical.enums.AllergyVerificationStatus;
-import transcetamol.medical.enums.SeverityLevel;
+import transcetamol.aiservice.enums.external.medical_service.AllergyClinicalStatus;
+import transcetamol.aiservice.enums.external.medical_service.AllergyType;
+import transcetamol.aiservice.enums.external.medical_service.AllergyVerificationStatus;
+import transcetamol.aiservice.enums.external.medical_service.SeverityLevel;
 
 import java.time.LocalDateTime;
 import java.util.UUID;

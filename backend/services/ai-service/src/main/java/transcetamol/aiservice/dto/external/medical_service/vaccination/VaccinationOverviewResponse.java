@@ -1,4 +1,4 @@
-package transcetamol.medical.dto.vaccination;
+package transcetamol.aiservice.dto.external.medical_service.vaccination;
 
 
 import lombok.AllArgsConstructor;

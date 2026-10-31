@@ -1,0 +1,138 @@
+package transcetamol.medical.controllers;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import transcetamol.medical.authorization.ConsultationAuthorizationService;
+import transcetamol.medical.dto.allergy.AllergyResponse;
+import transcetamol.medical.dto.consultation.ConsultationResponse;
+import transcetamol.medical.dto.medicalFolder.MedicalFolderOverviewResponse;
+import transcetamol.medical.dto.medicalFolder.PatientMedicalFolderResponse;
+import transcetamol.medical.dto.medicalReport.MedicalReportResponse;
+import transcetamol.medical.dto.prescription.PrescriptionResponse;
+import transcetamol.medical.dto.treatment.TreatmentResponse;
+import transcetamol.medical.dto.vaccination.VaccinationResponse;
+import transcetamol.medical.security.JwtRoleExtractor;
+import transcetamol.medical.services.MedicalFolderService;
+
+import java.util.UUID;
+
+
+
+
+
+// todo: check if tahalla check user identity at doctor-patient relatioship
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/medical/patients/{patientId}/folder")
+public class DoctorMedicalFolderController {
+
+    private final MedicalFolderService              medicalFolderService;
+    private final ConsultationAuthorizationService  authorizationService;
+    private final JwtRoleExtractor                  jwtRoleExtractor;
+
+    @GetMapping
+    public PatientMedicalFolderResponse getPatientMedicalFolder(
+            @PathVariable("patientId") UUID patientId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        authorizeAccess(jwt, patientId);
+
+        return medicalFolderService.getPatientMedicalFolder(patientId);
+    }
+
+    @GetMapping("/overview")
+    public MedicalFolderOverviewResponse getPatientOverview(
+            @PathVariable("patientId") UUID patientId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        authorizeAccess(jwt, patientId);
+
+        return medicalFolderService.getPatientMedicalFolderOverview(patientId);
+    }
+
+    @GetMapping("/allergies")
+    public Page<AllergyResponse> getPatientAllergies(
+            @PathVariable("patientId") UUID patientId,
+            @AuthenticationPrincipal Jwt jwt,
+            Pageable pageable
+    ) {
+        authorizeAccess(jwt, patientId);
+
+        return medicalFolderService.getPatientAllergies(patientId, pageable);
+    }
+
+    @GetMapping("/consultations")
+    public Page<ConsultationResponse> getPatientConsultations(
+            @PathVariable("patientId") UUID patientId,
+            @AuthenticationPrincipal Jwt jwt,
+            Pageable pageable
+    ) {
+        authorizeAccess(jwt, patientId);
+
+        return medicalFolderService.getPatientConsultations(patientId, pageable);
+    }
+
+    @GetMapping("/prescriptions")
+    public Page<PrescriptionResponse> getPatientPrescriptions(
+            @PathVariable("patientId") UUID patientId,
+            @AuthenticationPrincipal Jwt jwt,
+            Pageable pageable
+    ) {
+        authorizeAccess(jwt, patientId);
+
+        return medicalFolderService.getPatientPrescriptions(patientId, pageable);
+    }
+
+    @GetMapping("/treatments")
+    public Page<TreatmentResponse> getPatientTreatments(
+            @PathVariable("patientId") UUID patientId,
+            @AuthenticationPrincipal Jwt jwt,
+            Pageable pageable
+    ) {
+        authorizeAccess(jwt, patientId);
+
+        return medicalFolderService.getPatientTreatments(patientId, pageable);
+    }
+
+    @GetMapping("/vaccinations")
+    public Page<VaccinationResponse> getPatientVaccinations(
+            @PathVariable("patientId") UUID patientId,
+            @AuthenticationPrincipal Jwt jwt,
+            Pageable pageable
+    ) {
+        authorizeAccess(jwt, patientId);
+
+        return medicalFolderService.getPatientVaccinations(patientId, pageable);
+    }
+
+    @GetMapping("/reports")
+    public Page<MedicalReportResponse> getPatientReports(
+            @PathVariable("patientId") UUID patientId,
+            @AuthenticationPrincipal Jwt jwt,
+            Pageable pageable
+    ) {
+        authorizeAccess(jwt, patientId);
+
+        return medicalFolderService.getPatientMedicalReports(patientId, pageable);
+    }
+
+    private void authorizeAccess(Jwt jwt, UUID patientId) {
+        var role = jwtRoleExtractor.extractRole(jwt);
+        UUID doctorId = UUID.fromString(jwt.getSubject());
+
+        authorizationService.authorizeDoctorPatientDataAccess(
+                doctorId,
+                patientId,
+                role
+        );
+    }
+}

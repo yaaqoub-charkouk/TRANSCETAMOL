@@ -35,7 +35,6 @@ app:
       jwk-set-uri: ${FILE_JWK_SET_URI:http://localhost:9090/realms/ft_transcetamol/protocol/openid-connect/certs}
       verification-client-id: ${VERIFICATION_FILE_CLIENT_ID:doctor_verification_service}
       metadata-role-client-id: ${FILE_METADATA_ROLE_CLIENT_ID:user_service}
-      allowed-origins: ${FILE_ALLOWED_ORIGINS:http://localhost:5173}
     storage-path: ./storage
     max-size: 52428800
     allowed-types:

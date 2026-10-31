@@ -19,8 +19,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: ${COMMUNICATION_JWT_ISSUER:http://keycloak:9090/realms/ft_transcetamol}
-          jwk-set-uri: ${COMMUNICATION_JWK_SET_URI:http://localhost:9090/realms/ft_transcetamol/protocol/openid-connect/certs}
+          issuer-uri: ${COMMUNICATION_JWT_ISSUER:${KEYCLOAK_ISSUER_URI:http://localhost:9090/realms/ft_transcetamol}}
+          jwk-set-uri: ${COMMUNICATION_JWK_SET_URI:${KEYCLOAK_JWK_SET_URI:http://localhost:9090/realms/ft_transcetamol/protocol/openid-connect/certs}}
 
 management:
   endpoints:

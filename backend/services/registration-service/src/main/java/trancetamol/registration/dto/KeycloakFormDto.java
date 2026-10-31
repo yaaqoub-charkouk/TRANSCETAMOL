@@ -10,11 +10,11 @@ import lombok.Setter;
 @Setter
 @Getter
 public class KeycloakFormDto{
-      String username;
-      String email;
-      String firstName;
-      String lastName;
-      boolean enabled;
-      boolean emailVerified;
+      private String username;
+      private String email;
+      private String firstName;
+      private String lastName;
+      private Boolean enabled;
+      private Boolean emailVerified;
 
 }

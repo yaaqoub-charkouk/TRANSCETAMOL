@@ -34,7 +34,7 @@ public class Appointments {
     @Column(nullable = false)
     private AppointmentStatus status;
 
-    @Column(nullable = false)
+
     @Enumerated(EnumType.STRING)
     private CancellationReason reason;
 

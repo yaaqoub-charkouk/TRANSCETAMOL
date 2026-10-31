@@ -11,6 +11,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.sql.Time;
+import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.util.UUID;
@@ -28,7 +29,8 @@ public class WeeklyAvailability {
     private UUID            doctorId;
 
     @Column(nullable = false)
-    private String          dayOfWeek;
+    @Enumerated(EnumType.STRING)
+    private DayOfWeek       dayOfWeek;
 
     @Column(nullable = false)
     private LocalTime       startTime;
@@ -44,7 +46,7 @@ public class WeeklyAvailability {
     @Column(nullable = false)
     private Instant         updatedAt;
 
-    public WeeklyAvailability(UUID doctorId, String dayOfWeek,
+    public WeeklyAvailability(UUID doctorId, DayOfWeek dayOfWeek,
                                LocalTime   startTime,  LocalTime   endTime
                                 ){
         this.doctorId = doctorId;
@@ -54,7 +56,7 @@ public class WeeklyAvailability {
 
     }
 
-    public void updateWeeklyAvailability(String dayOfWeek,
+    public void updateWeeklyAvailability(DayOfWeek dayOfWeek,
                                          LocalTime   startTime,  LocalTime   endTime)
     {
         this.dayOfWeek = dayOfWeek;

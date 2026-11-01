@@ -105,7 +105,10 @@ export default function LoginConfigTotp(props: LoginConfigTotpProps) {
 
         {totp.supportedApplications.length > 0 && (
           <p className="mt-6 text-xs text-slate-400">
-            Supported apps: {totp.supportedApplications.join(", ")}
+            Supported apps:{" "}
+            {totp.supportedApplications
+              .map((key) => msgStr(key as Parameters<typeof msgStr>[0]))
+              .join(", ")}
           </p>
         )}
       </div>

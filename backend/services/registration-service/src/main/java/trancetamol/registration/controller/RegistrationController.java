@@ -44,6 +44,16 @@ public class RegistrationController {
        return registrationService.enable2fa();
    }
 
+    @GetMapping("/2fa/state")
+    public ResponseEntity<Object> check2faState() {
+        return registrationService.check2faState();
+    }
+
+    @DeleteMapping("/2fa/disable")
+    public ResponseEntity<Object> disable2fa() {
+        return registrationService.disable2fa();
+    }
+
    @DeleteMapping("/delete-user")
    public ResponseEntity<Object> deleteUser(@AuthenticationPrincipal Jwt jwt){
     return registrationService.deleteUser(jwt.getSubject());
@@ -54,9 +64,9 @@ public class RegistrationController {
     return registrationService.updateDoctorRole(userId);
    }
 
-   @PatchMapping("user-info/update/{userId}")
-   public ResponseEntity<Object> updateUserInfo(@PathVariable String userId, @RequestBody UpdateInfoForm updateInfoForm) {
-        return registrationService.updateUserInfo(userId, updateInfoForm);
+   @PatchMapping("user-info/update")
+   public ResponseEntity<Object> updateUserInfo(@RequestBody UpdateInfoForm updateInfoForm) {
+        return registrationService.updateUserInfo(updateInfoForm);
 
    }
 

@@ -19,16 +19,16 @@ public class QueueEntries {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID Id;
+    private UUID             Id;
 
     @Column(nullable = false)
-    private UUID          queueSessionId;
+    private UUID             queueSessionId;
 
     @Column(nullable = false)
-    private UUID          appointmentId;
+    private UUID             appointmentId;
 
     @Column(nullable = false)
-    private UUID          patientId;
+    private UUID             patientId;
 
     @Column(nullable = false)
     private QueueEntryStatus status;

@@ -3,8 +3,11 @@ package transcetamol.aiservice.exception;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.server.ResponseStatusException;
 import transcetamol.aiservice.controller.AiChatController;
 import transcetamol.aiservice.dto.ApiError;
 
@@ -47,5 +50,45 @@ public class AiExceptionHandler {
                         "Unable to complete your request. Please try again later."
                 )
         );
+    }
+
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiError> handleResponseStatus(
+            ResponseStatusException exception
+    ) {
+        String message = exception.getReason() != null
+                ? exception.getReason()
+                : "The request could not be processed";
+
+        return ResponseEntity.status(exception.getStatusCode())
+                .headers(exception.getHeaders())
+                .body(new ApiError(
+                        "REQUEST_ERROR",
+                        message
+                ));
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiError> handleAccessDenied(
+            AccessDeniedException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ApiError(
+                        "ACCESS_DENIED",
+                        "You do not have permission to perform this action."
+                ));
+    }
+
+    // throwed by the medical service CLIENT
+    @ExceptionHandler(HttpClientErrorException.Forbidden.class)
+    public ResponseEntity<ApiError> handleDownstreamForbidden(
+            HttpClientErrorException.Forbidden exception
+    ) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ApiError(
+                        "ACCESS_DENIED",
+                        "You do not have permission to access the requested records."
+                ));
     }
 }

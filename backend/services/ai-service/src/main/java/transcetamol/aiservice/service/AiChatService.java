@@ -6,46 +6,63 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
+import transcetamol.aiservice.enums.external.medical_service.external.user_service.Role;
 
 @Service
 
 public class AiChatService {
 
-    private final ChatClient chatClient;
     // apring ai Library
-
+    private final ChatClient    chatClient;
+    private final String        systemPrompt;
+    private final String        patientPrompt;
+    private final String        doctorPrompt;
 
     // constructor
     public AiChatService(
             ChatClient.Builder builder,
-            @Value("${app.ai.system-prompt}") String systemPrompt
+            @Value("${app.ai.system-prompt}") String systemPrompt,
+            @Value("${app.ai.patient-prompt}") String patientPrompt,
+            @Value("${app.ai.doctor-prompt}") String doctorPrompt
     ) {
+        this.systemPrompt = systemPrompt;
+        this.patientPrompt = patientPrompt;
+        this.doctorPrompt = doctorPrompt;
+
         this.chatClient = builder
                 .defaultSystem(systemPrompt)
                 .build();
     }
 
+    private String systemPromptFor(Role role) {
+        String audiencePrompt = switch (role) {
+            case PATIENT -> patientPrompt;
+            case DOCTOR -> doctorPrompt;
+            default -> throw new IllegalArgumentException(
+                    "Unsupported chat role"
+            );
+        };
+
+        return systemPrompt + "\n\n" + audiencePrompt;
+    }
 
 
 
-    public String chat(String message){
+    // called in case of GENERAL ai request
+    public String chat(String message, Role role) {
         return chatClient.prompt()
+                .system(systemPromptFor(role))
                 .user(message)
                 .call()
                 .content();
-
     }
 
-
-    public Flux<String> streamChat(String message) {
-        return chatClient.prompt()
-                .user(message)
-                .stream()
-                .content();
-    }
-
-
-    public String chatWithContext(String message, String contextJson) {
+    // called in case of MEDICAL_RECORD ai request
+    public String chatWithContext(
+            String message,
+            String contextJson,
+            Role role
+    ) {
         String prompt = """
             User question:
             %s
@@ -55,10 +72,20 @@ public class AiChatService {
             """.formatted(message, contextJson);
 
         return chatClient.prompt()
+                .system(systemPromptFor(role))
                 .user(prompt)
                 .call()
                 .content();
     }
 
+
+
+
+    public Flux<String> streamChat(String message) {
+        return chatClient.prompt()
+                .user(message)
+                .stream()
+                .content();
+    }
 
 }

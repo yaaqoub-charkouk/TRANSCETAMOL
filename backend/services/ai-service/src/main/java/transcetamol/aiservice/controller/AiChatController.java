@@ -3,16 +3,22 @@ package transcetamol.aiservice.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
 import transcetamol.aiservice.dto.ChatRequest;
 import transcetamol.aiservice.dto.ChatStreamEvent;
 import transcetamol.aiservice.dto.classification.QuestionClassification;
+import transcetamol.aiservice.enums.external.medical_service.external.user_service.Role;
 import transcetamol.aiservice.service.AiChatOrchestrator;
 import transcetamol.aiservice.service.AiChatService;
 import transcetamol.aiservice.service.ClassificationService;
-
+import transcetamol.aiservice.security.JwtRoleExtractor;
 import java.util.Map;
 
 @RestController
@@ -24,30 +30,55 @@ public class AiChatController {
     // classifier
     private final ClassificationService classificationService;
     private final AiChatOrchestrator    aiChatOrchestrator;
-
+    private final JwtRoleExtractor      jwtRoleExtractor;
 
 
     @PostMapping("/chat")
     public Map<String, String> chat(
             @Valid @RequestBody ChatRequest request,
-            @RequestHeader("Authorization") String authorization
+            @AuthenticationPrincipal Jwt jwt
     ) {
-        String answer = aiChatOrchestrator.chatForPatient(
-                request.message(),
-                authorization
-        );
+        Role role = jwtRoleExtractor.extractRole(jwt);
+        String authorization = "Bearer " + jwt.getTokenValue(); // the function now read the token and then write auth header instead of taking the header param directly
+        
+
+        String answer = switch (role) {
+            case PATIENT -> {
+                if (request.patientId() != null) {
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "Patient requests must not specify a patientId"
+                    );
+                }
+
+                yield aiChatOrchestrator.chatForPatient(
+                        request.message(),
+                        authorization
+                );
+            }
+
+            case DOCTOR -> {
+                if (request.patientId() == null) {
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "patientId is required for doctor requests"
+                    );
+                }
+
+                yield aiChatOrchestrator.chatForDoctor(
+                        request.message(),
+                        authorization,
+                        request.patientId()
+                );
+            }
+
+            default -> throw new AccessDeniedException("Access denied");
+        };
 
         return Map.of("answer", answer);
     }
 
-//    @PostMapping("/chat")
-//    public Map<String, String> chat(
-//            @Valid @RequestBody ChatRequest request
-//    ) {
-//        String answer = aiChatService.chat(request.message());
-//
-//        return Map.of("answer", answer);
-//    }
+
 
 
     @PostMapping(

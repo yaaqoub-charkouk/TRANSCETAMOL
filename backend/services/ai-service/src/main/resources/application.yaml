@@ -9,7 +9,12 @@ spring:
         api-key: ${GEMINI_API_KEY}
         chat:
           model: ${AI_MODEL}
-
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://${KEYCLOAK_SERVICE_EXTERNAL_HOST}:${KEYCLOAK_SERVICE_PORT}/realms/ft_transcetamol
+          jwk-set-uri: http://${KEYCLOAK_SERVICE_INTERNAL_HOST}:${KEYCLOAK_SERVICE_PORT}/realms/ft_transcetamol/protocol/openid-connect/certs
 
 server:
   port: ${AI_SERVICE_PORT}
@@ -19,6 +24,8 @@ app:
   ai:
     system-prompt: ${AI_SYSTEM_PROMPT}
     classification-prompt: ${AI_CLASSIFICATION_PROMPT}
+    patient-prompt: ${AI_PATIENT_PROMPT}
+    doctor-prompt: ${AI_DOCTOR_PROMPT}
 
 
 services:

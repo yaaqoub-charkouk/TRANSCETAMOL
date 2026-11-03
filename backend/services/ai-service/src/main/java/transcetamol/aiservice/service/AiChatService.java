@@ -49,16 +49,16 @@ public class AiChatService {
 
 
     // called in case of GENERAL ai request
-    public String chat(String message, Role role) {
+    public Flux<String> chat(String message, Role role) {
         return chatClient.prompt()
                 .system(systemPromptFor(role))
                 .user(message)
-                .call()
+                .stream()
                 .content();
     }
 
     // called in case of MEDICAL_RECORD ai request
-    public String chatWithContext(
+    public Flux<String> chatWithContext(
             String message,
             String contextJson,
             Role role
@@ -74,7 +74,7 @@ public class AiChatService {
         return chatClient.prompt()
                 .system(systemPromptFor(role))
                 .user(prompt)
-                .call()
+                .stream()
                 .content();
     }
 

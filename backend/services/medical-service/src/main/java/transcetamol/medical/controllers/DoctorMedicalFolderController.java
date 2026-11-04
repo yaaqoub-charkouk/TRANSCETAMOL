@@ -78,7 +78,7 @@ public class DoctorMedicalFolderController {
     ) {
         authorizeAccess(jwt, patientId);
 
-        return medicalFolderService.getPatientConsultations(patientId, pageable);
+        return medicalFolderService.getPatientConsultations(patientId, null, pageable);
     }
 
     @GetMapping("/prescriptions")
@@ -100,7 +100,7 @@ public class DoctorMedicalFolderController {
     ) {
         authorizeAccess(jwt, patientId);
 
-        return medicalFolderService.getPatientTreatments(patientId, pageable);
+        return medicalFolderService.getPatientTreatments(patientId, null, pageable);
     }
 
     @GetMapping("/vaccinations")

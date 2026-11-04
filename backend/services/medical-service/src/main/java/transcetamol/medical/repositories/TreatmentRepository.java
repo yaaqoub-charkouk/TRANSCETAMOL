@@ -30,4 +30,9 @@ public interface TreatmentRepository extends JpaRepository<Treatment, UUID> {
             TreatmentStatus status
     );
 
+    Page<Treatment> findByMedicalFolderPatientIdAndStatus(
+            UUID patientId,
+            TreatmentStatus status,
+            Pageable pageable
+    );
 }

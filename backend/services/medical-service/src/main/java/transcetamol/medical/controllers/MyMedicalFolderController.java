@@ -65,7 +65,7 @@ public class MyMedicalFolderController {
 
         UUID userId = UUID.fromString(jwt.getSubject());
 
-        return medicalFolderService.getPatientConsultations(userId, pageable);
+        return medicalFolderService.getPatientConsultations(userId, null, pageable);
     }
 
     @GetMapping("/treatments")
@@ -76,7 +76,7 @@ public class MyMedicalFolderController {
 
         UUID    userId = UUID.fromString(jwt.getSubject());
 
-        return medicalFolderService.getPatientTreatments(userId, pageable);
+        return medicalFolderService.getPatientTreatments(userId, null, pageable);
     }
 
 

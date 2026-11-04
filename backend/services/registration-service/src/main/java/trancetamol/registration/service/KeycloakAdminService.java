@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -14,6 +15,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
+import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.json.JsonMapper;
 import trancetamol.registration.config.KeycloakAdminProperties;
 import trancetamol.registration.dto.*;
@@ -29,7 +31,7 @@ public class KeycloakAdminService {
     private final MultiValueMap<String, String> clientCredentials;
     private final RestClient                    restClient;
 
-    public                        KeycloakAdminService(KeycloakAdminProperties keycloakAdminProperties, UserServiceMapper userServiceMapper){
+    public  KeycloakAdminService(KeycloakAdminProperties keycloakAdminProperties, UserServiceMapper userServiceMapper){
         this.keycloakAdminProperties = keycloakAdminProperties;
         this.userServiceMapper = userServiceMapper;
         clientCredentials = new LinkedMultiValueMap<>();
@@ -58,6 +60,24 @@ public class KeycloakAdminService {
         }
         return token;
     }
+    private String                getCurrentUserId() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication != null &&
+                authentication.getPrincipal() instanceof Jwt jwt) {
+
+            return jwt.getSubject();
+        }
+
+        throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "User not authenticated"
+        );
+    }
+
+
     
     public ResponseEntity<Object> createUser(KeycloakFormDto keycloakFormDto, RegistrationForm registrationForm){
 
@@ -195,13 +215,11 @@ public class KeycloakAdminService {
                                                                         "userId", userId));
     }
 
-   public ResponseEntity<Object> enable2fa(){
+//                         |||
+//    ADTODO: RE AUTH HERE VVV
+    public ResponseEntity<Object> enable2fa(){
 
-       Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-       String userId = null;
-       if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt){
-            userId = jwt.getSubject();
-       }
+       String userId = getCurrentUserId();
 
        ServiceToken serviceToken = getServiceToken();
 
@@ -210,28 +228,129 @@ public class KeycloakAdminService {
            .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())
            .retrieve()
            .body(RequiredAction.class);
-       
-       
+
+       if (requiredActions == null) {
+           throw new IllegalStateException("Keycloak user not found");
+       }
+
+
        List<String> action = requiredActions.requiredActions() == null ? 
                     new ArrayList<>() : 
                     new ArrayList<>(requiredActions.requiredActions());
     
-       if(!action.contains("CONFIGURE_TOTP"))
-            action.add("CONFIGURE_TOTP");
-
-
+       if(!action.contains("CONFIGURE_TOTP")) {
+           action.add("CONFIGURE_TOTP");
            restClient
-           .put()
-           .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{user-id}", userId)
-           .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())
-           .body(new RequiredAction(action))
-           .retrieve()
-           .body(Object.class);
-
+                   .put()
+                   .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{user-id}", userId)
+                   .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())
+                   .body(new RequiredAction(action))
+                   .retrieve()
+                   .body(Object.class);
+       }
        return ResponseEntity.status(HttpStatus.OK).body(Map.of("success", true,
-                                                                "message", "2FA configured successfully",
+                                                                "message", "2FA setup requested successfully",
                                                                  "userId", userId));
    }
+
+    public ResponseEntity<Object> check2faState() {
+
+        String userId = getCurrentUserId();
+        ServiceToken serviceToken = getServiceToken();
+
+        List<KeycloakCredential> credentials = restClient.get()
+                .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{userId}/credentials",
+                        userId)
+                .header(HttpHeaders.AUTHORIZATION,
+                        "Bearer " + serviceToken.accessToken())
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<KeycloakCredential>>() {});
+
+        boolean enabled = credentials != null &&
+                credentials.stream()
+                        .anyMatch(c -> "otp".equals(c.type()));
+
+        RequiredAction requiredActions = restClient.get()
+                .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{userId}",
+                        userId)
+                .header(HttpHeaders.AUTHORIZATION,
+                        "Bearer " + serviceToken.accessToken())
+                .retrieve()
+                .body(RequiredAction.class);
+
+        boolean setupPending = requiredActions != null &&
+                requiredActions.requiredActions() != null &&
+                requiredActions.requiredActions().contains("CONFIGURE_TOTP");
+
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "enabled", enabled,
+                "setupPending", setupPending
+        ));
+    }
+
+    public ResponseEntity<Object> disable2fa() {
+
+        String userId = getCurrentUserId();
+        ServiceToken serviceToken = getServiceToken();
+
+
+        List<KeycloakCredential> credentials = restClient.get()
+                .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{userId}/credentials",
+                        userId)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<KeycloakCredential>>() {});
+
+        if (credentials != null) {
+            for (KeycloakCredential credential : credentials) {
+
+                if ("otp".equals(credential.type())) {
+
+                    restClient.delete()
+                            .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{userId}/credentials/{credentialId}",
+                                    userId, credential.id())
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())
+                            .retrieve()
+                            .toBodilessEntity();
+                }
+            }
+        }
+
+        RequiredAction requiredActions = restClient.get()
+                .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{userId}",
+                        userId)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())
+                .retrieve()
+                .body(RequiredAction.class);
+
+        if (requiredActions == null) {
+            throw new IllegalStateException("Keycloak user not found");
+        }
+
+        List<String> actions =
+                requiredActions.requiredActions() == null
+                        ? new ArrayList<>()
+                        : new ArrayList<>(requiredActions.requiredActions());
+
+        if (actions.remove("CONFIGURE_TOTP")) {
+
+            restClient.put()
+                    .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{userId}",
+                            userId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(new RequiredAction(actions))
+                    .retrieve()
+                    .toBodilessEntity();
+        }
+
+        return ResponseEntity.ok(Map.of(
+                "userId", userId,
+                "success", true,
+                "message", "2FA disabled successfully"
+        ));
+    }
 
    public ResponseEntity<Object> deleteUser(String userId) {
 
@@ -252,20 +371,22 @@ public class KeycloakAdminService {
                "userid", userId));
    }
 
-   public ResponseEntity<Object> updateUserInfo(String userId, UpdateInfoDto updateInfoDto){
+   public ResponseEntity<Object> updateUserInfo(UpdateInfoDto updateInfoDto){
 
        ServiceToken serviceToken = getServiceToken();
 
+       String userId = getCurrentUserId();
+
         KeycloakFormDto user = restClient
                 .get()
-                .uri("http://keycloak:9090/admin/realms/{realm}/users/{user-id}", userId)
+                .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{user-id}", userId)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())
                 .retrieve()
                 .body(KeycloakFormDto.class);
 
-
         if (user == null)
-            throw new RestClientResponseException("Registration service failed", 500, "Internal server error", null, null, null);
+            throw new RestClientResponseException("Registration service failed to retrieve user from keycloak",
+                    404, "not found", null, null, null);
 
         if (updateInfoDto.firstName() != null){
             user.setFirstName(updateInfoDto.firstName());
@@ -275,10 +396,23 @@ public class KeycloakAdminService {
             user.setLastName(updateInfoDto.lastName());
         }
 
-        if (updateInfoDto.email() != null){
+       boolean emailChanged =
+               updateInfoDto.email() != null &&
+                       !updateInfoDto.email().equalsIgnoreCase(user.getEmail());
+        if (emailChanged){
+
+            if (updateInfoDto.password() == null ||
+                updateInfoDto.password().isBlank()) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "current password is required to change email"
+                );
+            }
+
             MultiValueMap<String, String> body = new LinkedMultiValueMap<>(clientCredentials);
             body.set("grant_type", "password");
-            body.add("username", updateInfoDto.userName());
+            body.add("username", user.getUsername());
             body.add("password", updateInfoDto.password());
 
             restClient.post()
@@ -298,13 +432,13 @@ public class KeycloakAdminService {
 
        restClient
                .put()
-               .uri("http://keycloak:9090/admin/realms/{realm}/users/{user-id}", userId)
+               .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{user-id}", userId)
                .header(HttpHeaders.AUTHORIZATION, "Bearer " + serviceToken.accessToken())
                .contentType(MediaType.APPLICATION_JSON)
                .body(user)
                .retrieve()
                .toBodilessEntity();
-        if (updateInfoDto.email() != null){
+        if (emailChanged){
             restClient.put()
                     .uri(
                 uriBuilder -> uriBuilder

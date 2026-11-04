@@ -331,45 +331,45 @@ services:
       - keycloak
 
   #  appointment service
-#  appointment-service:
-#    build:
-#      context: .
-#      dockerfile: docker/Dockerfile
-#      args:
-#        SERVICE_PATH: backend/services/appointment-service
-#        SERVICE_PORT: ${APPOINTMENT_SERVICE_PORT}
-#    container_name: appointment-service
-#    restart: always
-#    ports:
-#      - "${APPOINTMENT_SERVICE_PORT}:9091"
-#    networks:
-#      - transcetamol
-#    environment:
-#      KEYCLOAK_SERVICE_EXTERNAL_HOST: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
-#      KEYCLOAK_SERVICE_INTERNAL_HOST: ${KEYCLOAK_SERVICE_INTERNAL_HOST}
-#      KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
-#      APPOINTMENT_DB_HOST: ${APPOINTMENT_DB_HOST}
-#      APPOINTMENT_DB_PORT: ${APPOINTMENT_DB_PORT}
-#      APPOINTMENT_POSTGRES_DB: ${APPOINTMENT_POSTGRES_DB}
-#      APP_DB_USERNAME: ${APP_DB_USERNAME}
-#      APP_DB_USERNAME_PASSWORD: ${APP_DB_USERNAME_PASSWORD}
+  appointment-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_PATH: backend/services/appointment-service
+        SERVICE_PORT: ${APPOINTMENT_SERVICE_PORT}
+    container_name: appointment-service
+    restart: always
+    ports:
+      - "${APPOINTMENT_SERVICE_PORT}:9091"
+    networks:
+      - transcetamol
+    environment:
+      KEYCLOAK_SERVICE_EXTERNAL_HOST: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
+      KEYCLOAK_SERVICE_INTERNAL_HOST: ${KEYCLOAK_SERVICE_INTERNAL_HOST}
+      KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
+      APPOINTMENT_DB_HOST: ${APPOINTMENT_DB_HOST}
+      APPOINTMENT_DB_PORT: ${APPOINTMENT_DB_PORT}
+      APPOINTMENT_POSTGRES_DB: ${APPOINTMENT_POSTGRES_DB}
+      APP_DB_USERNAME: ${APP_DB_USERNAME}
+      APP_DB_USERNAME_PASSWORD: ${APP_DB_USERNAME_PASSWORD}
+
+    depends_on:
+      - keycloak
 #
-#    depends_on:
-#      - keycloak
-#
-#  appointment-db:
-#    image: postgres:16-alpine
-#    container_name: appointment-db
-#    ports:
-#      - "5432:5432"
-#    environment:
-#      POSTGRES_DB: ${APPOINTMENT_DB_HOST}
-#      POSTGRES_USER: ${APP_DB_USERNAME}
-#      POSTGRES_PASSWORD: ${APP_DB_USERNAME_PASSWORD}
-#    volumes:
-#      - appointment_data:/var/lib/postgresql/data
-#    networks:
-#      - transcetamol
+  appointment-db:
+    image: postgres:16-alpine
+    container_name: appointment-db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${APPOINTMENT_DB_HOST}
+      POSTGRES_USER: ${APP_DB_USERNAME}
+      POSTGRES_PASSWORD: ${APP_DB_USERNAME_PASSWORD}
+    volumes:
+      - appointment_data:/var/lib/postgresql/data
+    networks:
+      - transcetamol
 
 
 

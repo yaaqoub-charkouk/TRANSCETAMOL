@@ -39,6 +39,14 @@ public class RegistrationService {
         return keycloakAdminService.enable2fa();
     }
 
+    public ResponseEntity<Object> check2faState(){
+        return keycloakAdminService.check2faState();
+    }
+
+    public ResponseEntity<Object> disable2fa(){
+        return keycloakAdminService.disable2fa();
+    }
+
     public ResponseEntity<Object> updateDoctorRole(String userId){
          return keycloakAdminService.updateDoctorRole(userId);
     }
@@ -47,8 +55,8 @@ public class RegistrationService {
         return keycloakAdminService.deleteUser(userId);
     }
 
-    public ResponseEntity<Object> updateUserInfo(String userId, UpdateInfoForm updateInfoForm){
-        return keycloakAdminService.updateUserInfo(userId, updateInfoMapper.toDto(updateInfoForm));
+    public ResponseEntity<Object> updateUserInfo( UpdateInfoForm updateInfoForm){
+        return keycloakAdminService.updateUserInfo(updateInfoMapper.toDto(updateInfoForm));
     }
 
     public ResponseEntity<Object> updatePassword(String userId, UpdatePasswordForm updatePasswordForm){

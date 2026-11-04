@@ -39,7 +39,7 @@ export default function TwoFactor() {
   };
 
   const isEnabled = !!twoFactorStatus?.enabled;
-  const isSetupPending = !isEnabled && !!twoFactorStatus?.pending;
+  const isSetupPending = !isEnabled && !!twoFactorStatus?.setupPending;
   const errorMessage = statusError?.message || disableError?.message;
 
   return (

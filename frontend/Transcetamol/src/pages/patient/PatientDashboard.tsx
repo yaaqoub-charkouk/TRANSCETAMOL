@@ -6,6 +6,8 @@ import PrescriptionCard from "../../components/cards/PrescriptionCard";
 import { getDaysRemaining } from "../../utils/getDaysRemaining";
 import { useCurrentUser } from "../../hooks/useUser";
 import { useAuth } from "../../context/AuthContext";
+import UpcomingAppointmentsCard from "../../components/cards/UpcomingAppointmentsCard";
+import { mockUpcomingAppointments } from "./PatientDashboard.mock";
 
 export default function PatientDashboard() {
   const { isAuthenticated, user: authUser, isMockAuth } = useAuth();
@@ -28,7 +30,7 @@ export default function PatientDashboard() {
                 dateStyle: "full",
                 timeStyle: "short",
               })
-              .substring(0, 24)}
+              .substring(0, 26)}
           </span>
         </div>
         <Button variant="primary" size="lg" className="gap-2">
@@ -36,6 +38,9 @@ export default function PatientDashboard() {
           Book an appointment
         </Button>
       </article>
+      {isMockAuth && (
+        <UpcomingAppointmentsCard section={mockUpcomingAppointments} />
+      )}
       <article className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6">
         <DashboardCard>
           <div className="flex justify-between">

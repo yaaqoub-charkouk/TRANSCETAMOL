@@ -1,5 +1,7 @@
 import type {
+  DashboardAppointmentsData,
   DashboardSection,
+  PendingRequestData,
   UpcomingAppointmentsData,
 } from "./PatientDashboardTypes";
 
@@ -52,3 +54,91 @@ export const mockUpcomingAppointments: DashboardSection<UpcomingAppointmentsData
       ],
     },
   };
+
+export const mockPendingRequests: DashboardSection<PendingRequestData> = {
+  status: "AVAILABLE",
+  data: {
+    pendingRequestCount: 3,
+    pendingRequests: [
+      {
+        requestId: "30000000-0000-4000-8000-000000000002",
+        type: "CREATE",
+        doctorId: "20000000-0000-4000-8000-000000000004",
+        doctor: {
+          firstName: "Omar",
+          lastName: "Idrissi",
+          specialtyName: "General medicine",
+          profilePictureId: null,
+        },
+        status: "PENDING_APPROVAL",
+        requestedSlot: {
+          startsAt: "2026-11-20T11:00:00",
+          endsAt: "2026-11-20T11:30:00",
+          mode: "IN_PERSON",
+        },
+        alternativeSlot: null,
+        expiresAt: "2026-11-09T18:00:00",
+        originalAppointmentId: null,
+      },
+      {
+        requestId: "30000000-0000-4000-8000-000000000001",
+        type: "CREATE",
+        doctorId: "20000000-0000-4000-8000-000000000002",
+        doctor: {
+          firstName: "Salma",
+          lastName: "Bennani",
+          specialtyName: "Dermatology",
+          profilePictureId: null,
+        },
+        status: "ALTERNATIVE_PROPOSED",
+        requestedSlot: {
+          startsAt: "2026-11-18T10:00:00",
+          endsAt: "2026-11-18T10:30:00",
+          mode: "ONLINE",
+        },
+        alternativeSlot: {
+          startsAt: "2026-11-18T14:00:00",
+          endsAt: "2026-11-18T14:30:00",
+          mode: "ONLINE",
+        },
+        expiresAt: "2026-11-08T18:00:00",
+        originalAppointmentId: null,
+      },
+      {
+        requestId: "30000000-0000-4000-8000-000000000003",
+        type: "RESCHEDULE",
+        doctorId: "20000000-0000-4000-8000-000000000001",
+        doctor: {
+          firstName: "Youssef",
+          lastName: "Amrani",
+          specialtyName: "Cardiology",
+          profilePictureId: null,
+        },
+        status: "PENDING_APPROVAL",
+        requestedSlot: {
+          startsAt: "2026-11-13T09:30:00",
+          endsAt: "2026-11-13T10:00:00",
+          mode: "IN_PERSON",
+        },
+        alternativeSlot: null,
+        expiresAt: "2026-11-09T20:00:00",
+        originalAppointmentId: "10000000-0000-4000-8000-000000000001",
+      },
+    ],
+  },
+};
+
+export const mockAppointments: DashboardSection<DashboardAppointmentsData> =
+  mockUpcomingAppointments.status === "AVAILABLE" &&
+  mockPendingRequests.status === "AVAILABLE"
+    ? {
+        status: "AVAILABLE",
+        data: {
+          ...mockUpcomingAppointments.data,
+          ...mockPendingRequests.data,
+        },
+      }
+    : {
+        status: "UNAVAILABLE",
+        data: null,
+      };

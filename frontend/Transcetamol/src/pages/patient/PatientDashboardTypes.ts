@@ -23,3 +23,37 @@ export type UpcomingAppointmentsData = {
   upcomingCount: number;
   upcomingAppointments: DashboardAppointment[];
 };
+
+export type DashboardSlot = {
+  startsAt: string;
+  endsAt: string;
+  mode: "IN_PERSON" | "ONLINE";
+};
+
+export type DashboardAppointmentRequest = {
+  requestId: string;
+  type: "CREATE" | "RESCHEDULE";
+  doctorId: string;
+  doctor: DashboardDoctor | null;
+  status:
+    | "PENDING_APPROVAL"
+    | "ALTERNATIVE_PROPOSED"
+    | "APPROVED"
+    | "REJECTED"
+    | "EXPIRED"
+    | "CANCELLED";
+  requestedSlot: DashboardSlot;
+  alternativeSlot: DashboardSlot | null;
+  expiresAt: string;
+  originalAppointmentId: string | null;
+};
+
+export type DashboardAppointmentsData = UpcomingAppointmentsData & {
+  pendingRequestCount: number;
+  pendingRequests: DashboardAppointmentRequest[];
+};
+
+export type PendingRequestData = Pick<
+  DashboardAppointmentsData,
+  "pendingRequestCount" | "pendingRequests"
+>;

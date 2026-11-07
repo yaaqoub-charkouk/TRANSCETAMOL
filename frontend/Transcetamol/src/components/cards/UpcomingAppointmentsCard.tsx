@@ -5,43 +5,28 @@ import {
   Clock3Icon,
   MapPin,
 } from "lucide-react";
-import type {
-  DashboardSection,
-  UpcomingAppointmentsData,
-} from "../../pages/patient/PatientDashboardTypes";
-import DashboardCard from "./DashboardCard";
+import type { UpcomingAppointmentsData } from "../../pages/patient/PatientDashboardTypes";
 import DoctorAvatar from "./DoctorAvatar";
 import { useState } from "react";
 import Button from "../ui/Button";
 
 type UpcomingAppointmentsCardProps = {
-  section: DashboardSection<UpcomingAppointmentsData>;
+  data: UpcomingAppointmentsData;
 };
 
 export default function UpcomingAppointmentsCard({
-  section,
+  data,
 }: UpcomingAppointmentsCardProps) {
   const [activeIndex, setActiveIndex] = useState(0);
 
-  if (section.status === "UNAVAILABLE") {
-    return (
-      <DashboardCard className="border-border/60 border">
-        <h3 className="font-heading text-lg">Upcoming Appointments</h3>
-        <p className="mt-3 text-sm text-gray-500">
-          An Error occurred while loading your upcoming appointments. Please try
-          again later.
-        </p>
-      </DashboardCard>
-    );
-  }
-  const { upcomingCount, upcomingAppointments } = section.data;
+  const { upcomingCount, upcomingAppointments } = data;
   const lastIndex = Math.max(0, upcomingAppointments.length - 1);
   const showedIndex = Math.min(lastIndex, activeIndex);
 
   return (
-    <DashboardCard className="border-border/60 border">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="font-heading text-lg">Upcoming Appointments</h3>
+    <section className="min-w-0" aria-label="Upcoming appointments">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h4 className="font-heading text-base">Upcoming appointments</h4>
         <span className="bg-primary/10 text-primary rounded-full px-3 py-1 text-xs font-medium">
           {upcomingCount} upcoming
         </span>
@@ -63,9 +48,9 @@ export default function UpcomingAppointmentsCard({
                 return (
                   <li
                     key={appointment.appointmentId}
-                    className="border-primary/15 bg-primary/4 grid gap-5 rounded-2xl border p-5 sm:p-6 lg:grid-cols-2 lg:gap-8"
+                    className="border-primary/15 bg-primary/4 grid gap-5 rounded-2xl border p-5 sm:p-6"
                   >
-                    <div className="border-primary/10 flex items-center gap-4 border-b pb-5 xl:border-e xl:border-b-0 xl:pe-6 xl:pb-0">
+                    <div className="border-primary/10 flex items-center gap-4 border-b pb-5">
                       <DoctorAvatar doctor={appointment.doctor} />
                       <div className="min-w-0">
                         <p className="font-heading text-ink text-lg font-semibold">
@@ -178,6 +163,6 @@ export default function UpcomingAppointmentsCard({
           )}
         </>
       )}
-    </DashboardCard>
+    </section>
   );
 }

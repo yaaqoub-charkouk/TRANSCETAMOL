@@ -16,7 +16,7 @@ export default function AppointmentsCard({ section }: AppointmentsCardProps) {
       <DashboardCard className="border-border/60 border">
         <h3 className="font-heading text-lg">Appointments</h3>
         <p className="mt-3 text-sm text-gray-500">
-          We couldn’t load your appointments. Please try again later.
+          We couldn&apos;t load your appointments. Please try again later.
         </p>
       </DashboardCard>
     );

@@ -57,3 +57,21 @@ export type PendingRequestData = Pick<
   DashboardAppointmentsData,
   "pendingRequestCount" | "pendingRequests"
 >;
+
+//Reminders
+
+export type DashboardReminderState = "UPCOMING" | "OVERDUE" | "DUE_TODAY";
+
+export type DashboardReminder = {
+  type: "VACCINATION_DUE";
+  vaccinationId: string;
+  vaccineName: string;
+  dueDate: string;
+  state: DashboardReminderState;
+};
+
+export type DashboardRemindersData = {
+  totalCount: number;
+  overdueCount: number;
+  items: DashboardReminder[];
+};

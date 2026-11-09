@@ -1,5 +1,6 @@
 import type {
   DashboardAppointmentsData,
+  DashboardRemindersData,
   DashboardSection,
   PendingRequestData,
   UpcomingAppointmentsData,
@@ -142,3 +143,35 @@ export const mockAppointments: DashboardSection<DashboardAppointmentsData> =
         status: "UNAVAILABLE",
         data: null,
       };
+
+//Reminders
+export const mockReminders = {
+  status: "AVAILABLE",
+  data: {
+    totalCount: 5,
+    overdueCount: 1,
+    items: [
+      {
+        type: "VACCINATION_DUE",
+        vaccinationId: "vaccination-1",
+        vaccineName: "Hepatitis B",
+        dueDate: "2026-11-05",
+        state: "OVERDUE",
+      },
+      {
+        type: "VACCINATION_DUE",
+        vaccinationId: "vaccination-2",
+        vaccineName: "Influenza",
+        dueDate: "2026-11-08",
+        state: "DUE_TODAY",
+      },
+      {
+        type: "VACCINATION_DUE",
+        vaccinationId: "vaccination-3",
+        vaccineName: "Tetanus",
+        dueDate: "2026-11-15",
+        state: "UPCOMING",
+      },
+    ],
+  },
+} satisfies DashboardSection<DashboardRemindersData>;

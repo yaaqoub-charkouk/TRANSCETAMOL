@@ -1,4 +1,8 @@
 spring:
+  mvc:
+    async:
+      request-timeout: ${AI_ASYNC_TIMEOUT}
+
   application:
     name: ${AI_SERVICE_HOST}
 
@@ -22,10 +26,15 @@ server:
 
 app:
   ai:
+    stream-timeout: ${AI_STREAM_TIMEOUT}
     system-prompt: ${AI_SYSTEM_PROMPT}
     classification-prompt: ${AI_CLASSIFICATION_PROMPT}
     patient-prompt: ${AI_PATIENT_PROMPT}
     doctor-prompt: ${AI_DOCTOR_PROMPT}
+
+    rate-limit:
+      max-requests: ${AI_RATE_LIMIT_MAX_REQUESTS}
+      window: ${AI_RATE_LIMIT_WINDOW}
 
 
 services:

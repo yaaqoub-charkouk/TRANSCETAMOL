@@ -68,12 +68,24 @@ public class MedicalContextService {
                             retrieval.scope()
                     );
 
-            case OVERVIEW -> getPatientOverview(authorization, patientId, retrieval.scope());
-            case CONSULTATIONS -> getPatientConsultations(authorization, patientId, retrieval.scope());
-            case PRESCRIPTIONS -> getPatientPrescriptions(authorization, patientId, retrieval.scope());
-            case TREATMENTS -> getPatientTreatments(authorization, patientId, retrieval.scope());
-            case VACCINATIONS -> getPatientVaccinations(authorization, patientId, retrieval.scope());
-            case REPORTS -> getPatientReports(authorization, patientId, retrieval.scope());
+            case OVERVIEW -> getPatientOverview(
+                    authorization, patientId, retrieval.scope());
+
+            case CONSULTATIONS -> getPatientConsultations(
+                    authorization, patientId, retrieval.scope());
+
+            case PRESCRIPTIONS -> getPatientPrescriptions(
+                    authorization, patientId, retrieval.scope());
+
+            case TREATMENTS -> getPatientTreatments(
+                    authorization, patientId, retrieval.scope());
+
+            case VACCINATIONS -> getPatientVaccinations(
+                    authorization, patientId, retrieval.scope());
+
+            case REPORTS -> getPatientReports(
+                    authorization, patientId, retrieval.scope());
+
         };
 
         return new MedicalContextSection(
@@ -130,22 +142,41 @@ public class MedicalContextService {
 
 
 
-    public List<ConsultationDetailsResponse> getMyConsultations(String authorization, RetrievalScope scope) {
-        var records = switch (scope) {
-            case RELEVANT -> medicalServiceClient.getMyConsultations(authorization, null, null);
-            case LATEST -> medicalServiceClient.getMyConsultations(authorization, null, 1);
-            case ACTIVE -> medicalServiceClient.getMyConsultations(authorization, ConsultationStatus.OPEN, null);
+    public List<ConsultationDetailsResponse> getMyConsultations(
+            String authorization,
+            RetrievalScope scope)
+    {
+        var records = switch (scope)
+        {
+            case RELEVANT -> medicalServiceClient.getMyConsultations(
+                    authorization, null, null);
+
+            case LATEST -> medicalServiceClient.getMyConsultations(
+                    authorization, null, 1);
+
+            case ACTIVE -> medicalServiceClient.getMyConsultations(
+                    authorization, ConsultationStatus.OPEN, null);
+
         };
         return records.stream()
                 .map(record -> medicalServiceClient.getConsultationDetails(authorization, record.getId()))
                 .toList();
     }
 
-    public List<TreatmentResponse> getMyTreatments(String authorization, RetrievalScope scope) {
-        var records = switch (scope) {
-            case RELEVANT -> medicalServiceClient.getMyTreatments(authorization, null, null);
-            case LATEST -> medicalServiceClient.getMyTreatments(authorization, null, 1);
-            case ACTIVE -> medicalServiceClient.getMyTreatments(authorization, TreatmentStatus.ACTIVE, null);
+    public List<TreatmentResponse> getMyTreatments(String authorization,
+                                                   RetrievalScope scope)
+    {
+        var records = switch (scope)
+        {
+            case RELEVANT -> medicalServiceClient.getMyTreatments(
+                    authorization, null, null);
+
+            case LATEST -> medicalServiceClient.getMyTreatments(
+                    authorization, null, 1);
+
+            case ACTIVE -> medicalServiceClient.getMyTreatments(
+                    authorization, TreatmentStatus.ACTIVE, null);
+
         };
         return records;
     }

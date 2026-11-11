@@ -6,13 +6,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
-import transcetamol.aiservice.enums.external.medical_service.external.user_service.Role;
+import transcetamol.aiservice.enums.external.user_service.Role;
 
 @Service
 
 public class AiChatService {
 
-    // apring ai Library
+    // spring ai Library
     private final ChatClient    chatClient;
     private final String        systemPrompt;
     private final String        patientPrompt;

@@ -1,4 +1,4 @@
-package transcetamol.aiservice.enums.external.medical_service.external.user_service;
+package transcetamol.aiservice.enums.external.user_service;
 
 public enum Role {
     PATIENT,

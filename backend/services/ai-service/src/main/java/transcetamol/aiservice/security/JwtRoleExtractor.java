@@ -3,7 +3,7 @@ package transcetamol.aiservice.security;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
-import transcetamol.aiservice.enums.external.medical_service.external.user_service.Role;
+import transcetamol.aiservice.enums.external.user_service.Role;
 
 import java.util.Arrays;
 import java.util.List;

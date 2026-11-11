@@ -3,6 +3,8 @@ package transcetamol.aiservice.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import java.time.Duration;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
@@ -14,12 +16,12 @@ import reactor.core.publisher.Flux;
 import transcetamol.aiservice.dto.ChatRequest;
 import transcetamol.aiservice.dto.ChatStreamEvent;
 import transcetamol.aiservice.dto.classification.QuestionClassification;
-import transcetamol.aiservice.enums.external.medical_service.external.user_service.Role;
+import transcetamol.aiservice.enums.external.user_service.Role;
+import transcetamol.aiservice.exception.ChatStreamErrorHandler;
 import transcetamol.aiservice.service.AiChatOrchestrator;
-import transcetamol.aiservice.service.AiChatService;
+import transcetamol.aiservice.service.AiRateLimitService;
 import transcetamol.aiservice.service.ClassificationService;
 import transcetamol.aiservice.security.JwtRoleExtractor;
-import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -28,9 +30,14 @@ public class AiChatController {
 
 //    private final AiChatService aiChatService;
     // classifier
-    private final ClassificationService classificationService;
-    private final AiChatOrchestrator    aiChatOrchestrator;
-    private final JwtRoleExtractor      jwtRoleExtractor;
+    private final ClassificationService     classificationService;
+    private final AiChatOrchestrator        aiChatOrchestrator;
+    private final JwtRoleExtractor          jwtRoleExtractor;
+    private final ChatStreamErrorHandler    chatStreamErrorHandler;
+    private final AiRateLimitService        aiRateLimitService;
+
+    @Value("${app.ai.stream-timeout}")
+    private Duration streamTimeout;
 
 
     @PostMapping(
@@ -42,6 +49,9 @@ public class AiChatController {
             @AuthenticationPrincipal Jwt jwt
     ) {
         Role role = jwtRoleExtractor.extractRole(jwt);
+
+        checkRateLimit(jwt);
+
         String authorization = "Bearer " + jwt.getTokenValue(); // the function now read the token and then write auth header instead of taking the header param directly
 
 
@@ -80,14 +90,12 @@ public class AiChatController {
 
 //        return Map.of("answer", answer);
         return answer
+                .timeout(streamTimeout)
                 .map(text -> new ChatStreamEvent("chunk", text))
                 .concatWithValues(new ChatStreamEvent("done", ""))
-                .onErrorResume(error -> Flux.just(
-                        new ChatStreamEvent(
-                                "error",
-                                "Unable to complete the response."
-                        )
-                ));
+                .onErrorResume(error ->
+                        Flux.just(chatStreamErrorHandler.handle(error))
+                );
     }
 
 
@@ -117,6 +125,17 @@ public class AiChatController {
     public QuestionClassification classify(
             @Valid @RequestBody ChatRequest request
     ) {
+        
         return classificationService.classify(request.message());
+    }
+
+
+    private void checkRateLimit(Jwt jwt) {
+        if (!aiRateLimitService.allowRequest(jwt.getSubject())) {
+            throw new ResponseStatusException(
+                    HttpStatus.TOO_MANY_REQUESTS,
+                    "Too many requests. Please try again later."
+            );
+        }
     }
 }

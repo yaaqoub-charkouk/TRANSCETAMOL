@@ -2,7 +2,7 @@ package transcetamol.aiservice.dto.external.medical_service.external.user_servic
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import transcetamol.aiservice.enums.external.medical_service.external.user_service.ConsultationMode;
+import transcetamol.aiservice.enums.external.user_service.ConsultationMode;
 
 import java.util.UUID;
 

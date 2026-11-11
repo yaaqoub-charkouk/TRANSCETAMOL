@@ -9,7 +9,7 @@ import tools.jackson.databind.ObjectMapper;
 import transcetamol.aiservice.dto.classification.QuestionClassification;
 import transcetamol.aiservice.dto.classification.RetrievalRequest;
 import transcetamol.aiservice.dto.context.MedicalContextSection;
-import transcetamol.aiservice.enums.external.medical_service.external.user_service.Role;
+import transcetamol.aiservice.enums.external.user_service.Role;
 
 import java.util.List;
 import java.util.UUID;

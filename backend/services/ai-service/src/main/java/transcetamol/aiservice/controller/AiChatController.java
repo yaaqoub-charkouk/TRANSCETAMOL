@@ -66,6 +66,7 @@ public class AiChatController {
 
                 yield aiChatOrchestrator.chatForPatient(
                         request.message(),
+                        request.history(),
                         authorization
                 );
             }
@@ -80,6 +81,7 @@ public class AiChatController {
 
                 yield aiChatOrchestrator.chatForDoctor(
                         request.message(),
+                        request.history(),
                         authorization,
                         request.patientId()
                 );
@@ -126,7 +128,7 @@ public class AiChatController {
             @Valid @RequestBody ChatRequest request
     ) {
         
-        return classificationService.classify(request.message());
+        return classificationService.classify(request.message(), request.history());
     }
 
 

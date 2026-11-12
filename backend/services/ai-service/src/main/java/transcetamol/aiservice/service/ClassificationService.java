@@ -2,7 +2,9 @@ package transcetamol.aiservice.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Value;
+import java.util.List;
 import org.springframework.stereotype.Service;
+import transcetamol.aiservice.dto.external.communication_service.ChatHistoryMessage;
 import transcetamol.aiservice.dto.classification.QuestionClassification;
 
 
@@ -29,7 +31,7 @@ public class ClassificationService {
 
 
 
-    public QuestionClassification classify(String message)
+    public QuestionClassification classify(String message, List<ChatHistoryMessage> history)
     {
         if (message == null || message.isBlank()) {
             throw new IllegalArgumentException(
@@ -38,6 +40,7 @@ public class ClassificationService {
         }
 
         QuestionClassification result = chatClient.prompt()
+                .messages(ChatHistoryMapper.toMessages(history))
                 .user(message)
                 .call()
                 .entity(QuestionClassification.class);

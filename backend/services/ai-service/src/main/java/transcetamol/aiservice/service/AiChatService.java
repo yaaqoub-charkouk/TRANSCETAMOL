@@ -4,7 +4,9 @@ package transcetamol.aiservice.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ai.chat.client.ChatClient;
+import java.util.List;
 import org.springframework.stereotype.Service;
+import transcetamol.aiservice.dto.external.communication_service.ChatHistoryMessage;
 import reactor.core.publisher.Flux;
 import transcetamol.aiservice.enums.external.user_service.Role;
 
@@ -49,9 +51,10 @@ public class AiChatService {
 
 
     // called in case of GENERAL ai request
-    public Flux<String> chat(String message, Role role) {
+    public Flux<String> chat(String message, List<ChatHistoryMessage> history, Role role) {
         return chatClient.prompt()
                 .system(systemPromptFor(role))
+                .messages(ChatHistoryMapper.toMessages(history))
                 .user(message)
                 .stream()
                 .content();
@@ -61,6 +64,7 @@ public class AiChatService {
     public Flux<String> chatWithContext(
             String message,
             String contextJson,
+            List<ChatHistoryMessage> history,
             Role role
     ) {
         String prompt = """
@@ -73,6 +77,7 @@ public class AiChatService {
 
         return chatClient.prompt()
                 .system(systemPromptFor(role))
+                .messages(ChatHistoryMapper.toMessages(history))
                 .user(prompt)
                 .stream()
                 .content();

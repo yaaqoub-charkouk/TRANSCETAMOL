@@ -2,6 +2,7 @@ package transcetamol.aiservice.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import transcetamol.aiservice.dto.external.communication_service.ChatHistoryMessage;
 import reactor.core.publisher.Flux;
 import reactor.core.scheduler.Schedulers;
 import tools.jackson.databind.ObjectMapper;
@@ -30,10 +31,12 @@ public class AiChatOrchestrator {
 
     public Flux<String> chatForPatient(
             String message,
+            List<ChatHistoryMessage> history,
             String authorization
     ) {
         return processChat(
                 message,
+                history,
                 Role.PATIENT,
                 retrieval -> medicalContextService.getMyContext(
                         authorization,
@@ -44,11 +47,13 @@ public class AiChatOrchestrator {
 
     public Flux<String> chatForDoctor(
             String message,
+            List<ChatHistoryMessage> history,
             String authorization,
             UUID patientId
     ) {
         return processChat(
                 message,
+                history,
                 Role.DOCTOR,
                 retrieval -> medicalContextService.getPatientContext(
                         authorization,
@@ -60,37 +65,16 @@ public class AiChatOrchestrator {
 
     private Flux<String> processChat(
             String message,
+            List<ChatHistoryMessage> history,
             Role role,
             Function<RetrievalRequest, MedicalContextSection> retrieveContext
     )
     {
-//        // 1 - classify the request & decide what to retreive
-//        QuestionClassification classification = classificationService.classify(message); // todo: add role so that the ai can classify better
-//
-//        // route to the correct ai service method
-//        return switch (classification.route()) {
-//            case GENERAL -> aiChatService.chat(message, role);
-//
-//            case CLARIFICATION -> Flux.just(classification.clarificationQuestion());// Flux but return only one sentence
-//
-//            case MEDICAL_RECORDS -> {
-//                List<MedicalContextSection> context =
-//                        classification.retrievals().stream()
-//                                .map(retrieveContext)
-//                                .toList();
-//
-//                String contextJson =
-//                        objectMapper.writeValueAsString(context);
-//
-//                yield aiChatService.chatWithContext(message, contextJson, role);
-//            }
-//        };
-
         // return a flux to free up the tomcat thread of waiting
         // a working thread from boundedElastic pool would subscribe on the Flux and run the lambda and return chunks .
         return Flux.defer(() -> {
             QuestionClassification classification =
-                    classificationService.classify(message);
+                    classificationService.classify(message, history);
 
             // just during tests:
             System.out.println(
@@ -101,7 +85,7 @@ public class AiChatOrchestrator {
             );
 
             return switch (classification.route()) {
-                case GENERAL -> aiChatService.chat(message, role);
+                case GENERAL -> aiChatService.chat(message, history, role);
 
                 case CLARIFICATION ->
                         Flux.just(classification.clarificationQuestion());
@@ -118,6 +102,7 @@ public class AiChatOrchestrator {
                     yield aiChatService.chatWithContext(
                             message,
                             contextJson,
+                            history,
                             role
                     );
                 }

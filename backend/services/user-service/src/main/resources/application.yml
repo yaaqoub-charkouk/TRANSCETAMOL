@@ -30,3 +30,8 @@ phone-verification:
   authorization: ${TRACCAR_SMS_AUTHORIZATION:}
   hash-secret: ${PHONE_OTP_HASH_SECRET:}
   sim-slot: ${TRACCAR_SMS_SIM_SLOT:-1}
+
+medical-folder:
+  provisioning-enabled: ${USER_MEDICAL_FOLDER_PROVISIONING_ENABLED:true}
+  base-url: ${USER_MEDICAL_SERVICE_URL:http://localhost:8086}
+  retry-delay-ms: 15000

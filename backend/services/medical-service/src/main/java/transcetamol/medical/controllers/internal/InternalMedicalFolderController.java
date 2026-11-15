@@ -25,7 +25,7 @@ public class InternalMedicalFolderController {
     private final InternalMedicalFolderService internalMedicalFolderService;
 
     // TESTED : it works
-    // todo: data after profile completion
+    // todo: create medical folder just after registration 
     @PostMapping("/{patientId}")
     public ResponseEntity<CreatePatientMedicalFolderResponse> createPatientMedicalFolder(
             @PathVariable UUID patientId

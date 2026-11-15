@@ -15,6 +15,8 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class PhoneVerificationService {
+    @org.springframework.beans.factory.annotation.Value("${phone-verification.enabled:false}")
+    private boolean enabled;
     private final UserRepository users;
     private final PhoneVerificationRepository challenges;
     private final TraccarSmsClient gateway;
@@ -25,6 +27,7 @@ public class PhoneVerificationService {
 
     @Transactional(noRollbackFor = PhoneVerificationException.class)
     public Sent send(UUID userId, String rawPhone) {
+        requireEnabled();
         String phone = PhoneNumbers.normalize(rawPhone);
         User user = lockUser(userId);
         if (user.isPhoneVerified() && phone.equals(user.getPhoneNumber())) {
@@ -58,6 +61,7 @@ public class PhoneVerificationService {
 
     @Transactional(noRollbackFor = PhoneVerificationException.class)
     public Status check(UUID userId, String rawPhone, String code) {
+        requireEnabled();
         String phone = PhoneNumbers.normalize(rawPhone);
         User user = lockUser(userId);
         var challenge = challenges.findById(userId).orElseThrow(() -> invalid());
@@ -83,6 +87,11 @@ public class PhoneVerificationService {
         User user = users.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
         return new Status(user.getPhoneNumber(), user.isPhoneVerified());
     }
+    private void requireEnabled() {
+        if (!enabled) throw error(HttpStatus.SERVICE_UNAVAILABLE, "PHONE_VERIFICATION_DISABLED",
+                "Phone verification is currently disabled. You can complete your profile without an SMS code.");
+    }
+
     private User lockUser(UUID id) {
         return users.findForUpdate(id).orElseThrow(() -> new UserNotFoundException("User not found"));
     }

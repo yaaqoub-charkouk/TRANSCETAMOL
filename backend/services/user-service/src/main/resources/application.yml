@@ -25,6 +25,7 @@ user-security:
   jwk-set-uri: ${USER_JWK_SET_URI:http://localhost:9090/realms/ft_transcetamol/protocol/openid-connect/certs}
   allowed-origins: ${USER_ALLOWED_ORIGINS:http://localhost:5173}
 phone-verification:
+  enabled: ${PHONE_VERIFICATION_ENABLED:false}
   traccar-url: ${TRACCAR_SMS_URL:}
   authorization: ${TRACCAR_SMS_AUTHORIZATION:}
   hash-secret: ${PHONE_OTP_HASH_SECRET:}

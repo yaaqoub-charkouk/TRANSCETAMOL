@@ -33,6 +33,7 @@ public class UserService {
     private boolean phoneVerificationEnabled;
 
     private final UserRepository userRepository;
+    private final MedicalFolderProvisioningRepository medicalFolderProvisioningRepository;
     private final DoctorProfileRepository doctorProfileRepository;
     private final PatientProfileRepository patientProfileRepository;
     private final ResponsibleProfileRepository responsibleProfileRepository;
@@ -44,6 +45,7 @@ public class UserService {
     private final DoctorSecretaryRepository doctorSecretaryRepository;
 
     public UserService(UserRepository userRepository,
+                       MedicalFolderProvisioningRepository medicalFolderProvisioningRepository,
                        DoctorProfileRepository doctorProfileRepository,
                        PatientProfileRepository patientProfileRepository,
                        ResponsibleProfileRepository responsibleProfileRepository,
@@ -54,6 +56,7 @@ public class UserService {
                        ResponsiblePatientRepository responsiblePatientRepository,
                        DoctorSecretaryRepository doctorSecretaryRepository) {
         this.userRepository = userRepository;
+        this.medicalFolderProvisioningRepository = medicalFolderProvisioningRepository;
         this.doctorProfileRepository = doctorProfileRepository;
         this.patientProfileRepository = patientProfileRepository;
         this.responsibleProfileRepository = responsibleProfileRepository;
@@ -112,6 +115,7 @@ public class UserService {
                 break;
         }
 
+        medicalFolderProvisioningRepository.save(new MedicalFolderProvisioning(user.getId()));
         return user.getId();
     }
 

@@ -29,6 +29,9 @@ import java.util.stream.Collectors;
 @Service
 public class UserService {
 
+    @org.springframework.beans.factory.annotation.Value("${phone-verification.enabled:false}")
+    private boolean phoneVerificationEnabled;
+
     private final UserRepository userRepository;
     private final DoctorProfileRepository doctorProfileRepository;
     private final PatientProfileRepository patientProfileRepository;
@@ -156,7 +159,7 @@ public class UserService {
         if (user.getRegistrationStatus() == RegistrationStatus.SUSPENDED) {
             return;
         }
-        if (user.isProfileCompleted() && user.isEmailVerified() && user.isPhoneVerified()) {
+        if (user.isProfileCompleted() && user.isEmailVerified() && (!phoneVerificationEnabled || user.isPhoneVerified())) {
             user.setRegistrationStatus(RegistrationStatus.ACTIVE);
         } else {
             user.setRegistrationStatus(RegistrationStatus.PENDING);
@@ -288,9 +291,13 @@ public class UserService {
                                      String addressLine, String city, String postalCode, String country,
                                      PreferredLanguage preferredLanguage, String timezone, UUID profilePictureId) {
         String phone = phoneNumber == null ? user.getPhoneNumber() : PhoneNumbers.normalize(phoneNumber);
-        if (!user.isPhoneVerified() || phone == null || !phone.equals(user.getPhoneNumber())) {
+        if (phoneVerificationEnabled && (!user.isPhoneVerified() || phone == null || !phone.equals(user.getPhoneNumber()))) {
             throw new com.transcetamol.userservice.exception.PhoneVerificationException(
                     org.springframework.http.HttpStatus.CONFLICT, "PHONE_NOT_VERIFIED", "Verify this phone number before completing your profile.");
+        }
+        if (!java.util.Objects.equals(phone, user.getPhoneNumber())) {
+            user.setPhoneNumber(phone);
+            user.setPhoneVerified(false);
         }
         if (gender != null) {
             user.setGender(gender);

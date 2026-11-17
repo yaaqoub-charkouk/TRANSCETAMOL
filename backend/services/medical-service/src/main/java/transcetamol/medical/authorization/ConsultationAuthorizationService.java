@@ -19,6 +19,31 @@ public class ConsultationAuthorizationService {
 
     private final UserServiceClient userServiceClient;
 
+
+    // doctor access to general patient medical data:
+    public void authorizeDoctorPatientDataAccess(
+            UUID doctorId,
+            UUID patientId,
+            Role role
+    ) {
+        if (doctorId == null || patientId == null || role != Role.DOCTOR) {
+            throw new AccessDeniedException("Access denied");
+        }
+
+        boolean hasActiveRelationship =
+                userServiceClient.hasActiveDoctorPatientRelationship(
+                        doctorId,
+                        patientId
+                );
+
+        if (!hasActiveRelationship) {
+            throw new AccessDeniedException(
+                    "You are not authorized to access this patient's medical data"
+            );
+        }
+    }
+
+
     // authorization
     public void authorizeRead(
             Consultation consultation,

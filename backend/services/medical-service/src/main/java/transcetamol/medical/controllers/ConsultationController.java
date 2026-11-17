@@ -9,6 +9,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import transcetamol.medical.dto.allergy.AllergyResponse;
 import transcetamol.medical.dto.consultation.*;
 import transcetamol.medical.dto.diagnosis.DiagnosisResponse;
 import transcetamol.medical.enums.external.auth_service.Role;
@@ -360,6 +361,30 @@ public class ConsultationController {
                 );
 
         return ResponseEntity.ok(response);
+    }
+
+
+    @PostMapping("/{consultationId}/allergies")
+    public ResponseEntity<AllergyResponse> createAllergy(
+            @PathVariable("consultationId") UUID consultationId,
+            @Valid @RequestBody CreateAllergyRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        UUID doctorId = UUID.fromString(jwt.getSubject());
+
+        Role role = jwtRoleExtractor.extractRole(jwt);
+
+        AllergyResponse response =
+                consultationService.createAllergy(
+                        consultationId,
+                        request,
+                        doctorId,
+                        role
+                );
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
     }
 
 

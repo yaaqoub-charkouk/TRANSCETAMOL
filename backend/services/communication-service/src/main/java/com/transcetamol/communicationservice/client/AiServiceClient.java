@@ -11,6 +11,7 @@ import org.springframework.web.client.RestClientException;
 
 import java.util.UUID;
 
+
 @Component
 public class AiServiceClient {
     private final ChatProperties properties;

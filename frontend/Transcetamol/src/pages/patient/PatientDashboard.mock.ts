@@ -1,5 +1,6 @@
 import type {
   DashboardAppointmentsData,
+  DashboardQueueData,
   DashboardRemindersData,
   DashboardSection,
   PendingRequestData,
@@ -175,3 +176,45 @@ export const mockReminders = {
     ],
   },
 } satisfies DashboardSection<DashboardRemindersData>;
+
+export const mockQueue = {
+  status: "AVAILABLE",
+  data: {
+    entries: [
+      {
+        queueEntryId: "queue-1",
+        appointmentId: "appointment-1",
+        doctorId: "doctor-1",
+        doctor: {
+          firstName: "Salma",
+          lastName: "Bennani",
+          specialtyName: "Dermatology",
+          profilePictureId: null,
+        },
+        sessionStatus: "OPEN",
+        queueStatus: "WAITING",
+        serviceTurnsBefore: 2,
+        estimatedFrom: "2026-11-18T10:30:00",
+        estimatedTo: "2026-11-18T10:45:00",
+        lastUpdatedAt: "2026-11-18T10:12:00",
+      },
+      {
+        queueEntryId: "queue-2",
+        appointmentId: null,
+        doctorId: "doctor-2",
+        doctor: {
+          firstName: "Omar",
+          lastName: "Idrissi",
+          specialtyName: "General medicine",
+          profilePictureId: null,
+        },
+        sessionStatus: "PAUSED",
+        queueStatus: "WAITING",
+        serviceTurnsBefore: null,
+        estimatedFrom: null,
+        estimatedTo: null,
+        lastUpdatedAt: "2026-11-18T10:15:00",
+      },
+    ],
+  },
+} satisfies DashboardSection<DashboardQueueData>;

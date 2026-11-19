@@ -6,7 +6,8 @@ import PrescriptionCard from "../../components/cards/PrescriptionCard";
 import { getDaysRemaining } from "../../utils/getDaysRemaining";
 import { useCurrentUser } from "../../hooks/useUser";
 import { useAuth } from "../../context/AuthContext";
-import { mockAppointments, mockReminders } from "./PatientDashboard.mock";
+import { mockAppointments, mockQueue, mockReminders } from "./PatientDashboard.mock";
+import QueueCard from "../../components/cards/QueueCard";
 import AppointmentsCard from "../../components/cards/AppointmentsCard";
 import RemindersCard from "../../components/cards/RemindersCard";
 
@@ -39,6 +40,7 @@ export default function PatientDashboard() {
           Book an appointment
         </Button>
       </article>
+      {isMockAuth && <QueueCard section={mockQueue} />}
       {isMockAuth && <AppointmentsCard section={mockAppointments} />}
       {isMockAuth && <RemindersCard section={mockReminders} />}
       <article className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6">

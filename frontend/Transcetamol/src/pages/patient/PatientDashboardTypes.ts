@@ -75,3 +75,32 @@ export type DashboardRemindersData = {
   overdueCount: number;
   items: DashboardReminder[];
 };
+
+export type QueueSessionStatus = "OPEN" | "PAUSED" | "CLOSED" | "CANCELLED";
+
+export type QueueEntryStatus =
+  | "SCHEDULED"
+  | "WAITING"
+  | "CALLED"
+  | "START_PENDING"
+  | "IN_CONSULTATION"
+  | "COMPLETED"
+  | "DEFERRED"
+  | "CANCELLED"
+  | "NO_SHOW"
+  | "REMOVED";
+
+export type DashboardQueueEntry = {
+  queueEntryId: string;
+  appointmentId: string | null;
+  doctorId: string;
+  doctor: DashboardDoctor | null;
+  sessionStatus: QueueSessionStatus;
+  queueStatus: QueueEntryStatus;
+  serviceTurnsBefore: number | null;
+  estimatedFrom: string | null;
+  estimatedTo: string | null;
+  lastUpdatedAt: string;
+};
+
+export type DashboardQueueData = { entries: DashboardQueueEntry[] };

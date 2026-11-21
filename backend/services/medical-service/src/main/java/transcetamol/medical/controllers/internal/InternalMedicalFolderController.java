@@ -2,16 +2,15 @@ package transcetamol.medical.controllers.internal;
 
 
 import com.nimbusds.jwt.JWT;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import transcetamol.medical.dto.internal.CreatePatientMedicalFolderResponse;
+import transcetamol.medical.dto.internal.UpdateBloodGroupRequest;
 import transcetamol.medical.services.internal.InternalMedicalFolderService;
 
 import java.util.UUID;
@@ -25,7 +24,7 @@ public class InternalMedicalFolderController {
     private final InternalMedicalFolderService internalMedicalFolderService;
 
     // TESTED : it works
-    // todo: create medical folder just after registration 
+    // todo: create medical folder just after registration
     @PostMapping("/{patientId}")
     public ResponseEntity<CreatePatientMedicalFolderResponse> createPatientMedicalFolder(
             @PathVariable UUID patientId
@@ -42,5 +41,17 @@ public class InternalMedicalFolderController {
 
 
     // put to complete the medical folder after the profile completion
+    // add blood information in the medical folder
+    @PutMapping("/{patientId}/blood-group")
+    public ResponseEntity<Void> updateBloodGroup(
+            @PathVariable UUID patientId,
+            @Valid @RequestBody UpdateBloodGroupRequest request
+    ) {
+        internalMedicalFolderService.updateBloodGroup(
+                patientId,
+                request
+        );
 
+        return ResponseEntity.noContent().build();
+    }
 }

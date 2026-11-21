@@ -9,7 +9,6 @@ import com.transcetamol.communicationservice.models.Conversation;
 import com.transcetamol.communicationservice.models.ConversationParticipant;
 import com.transcetamol.communicationservice.models.ConversationType;
 import com.transcetamol.communicationservice.models.Message;
-import com.transcetamol.communicationservice.models.ParticipantRole;
 import com.transcetamol.communicationservice.models.SenderType;
 import com.transcetamol.communicationservice.repository.ConversationRepository;
 import com.transcetamol.communicationservice.repository.MessageRepository;
@@ -48,23 +47,11 @@ public class MessageService {
         if (conversation.getType() == ConversationType.DOCTOR_PATIENT) {
             access.requireActive(members);
         } else {
-            actor.require(ParticipantRole.PATIENT);
+            throw new ChatException(HttpStatus.BAD_REQUEST, "AI_STREAM_REQUIRED", "Use the AI streaming flow for AI messages");
         }
 
         MessageResponse message = save(conversation, actor.userId(), SenderType.USER, request.content().trim(), members);
         return new SavedMessage(message, conversation.getType());
-    }
-
-    @Transactional
-    public MessageResponse saveAi(ChatActor actor, UUID conversationId, String content) {
-        validateContent(content);
-        actor.require(ParticipantRole.PATIENT);
-        var members = access.requireMember(conversationId, actor);
-        var conversation = conversations.lockById(conversationId).orElseThrow(ChatException::notFound);
-        if (conversation.getType() != ConversationType.AI_CHAT) {
-            throw ChatException.forbidden();
-        }
-        return save(conversation, null, SenderType.AI, content.trim(), members);
     }
 
     private MessageResponse save(Conversation conversation, UUID senderId, SenderType senderType,

@@ -29,4 +29,9 @@ public interface ConsultationRepository
             UUID medicalFolderId,
             ConsultationStatus status
     );
+    Page<Consultation> findByMedicalFolderPatientIdAndStatus(
+            UUID patientId,
+            ConsultationStatus status,
+            Pageable pageable
+    );
 }

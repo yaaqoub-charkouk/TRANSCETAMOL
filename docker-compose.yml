@@ -91,6 +91,47 @@ services:
     networks:
       - transcetamol
 
+
+
+  ai-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_PATH: backend/services/ai-service
+        SERVICE_PORT: ${AI_SERVICE_PORT}
+
+    environment:
+      AI_SERVICE_HOST: ${AI_SERVICE_HOST}
+      AI_SERVICE_PORT: ${AI_SERVICE_PORT}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      AI_MODEL: ${AI_MODEL}
+      AI_SYSTEM_PROMPT: ${AI_SYSTEM_PROMPT}
+      AI_CLASSIFICATION_PROMPT: ${AI_CLASSIFICATION_PROMPT}
+      MEDICAL_SERVICE_BASE_URL: "http://${MEDICAL_SERVICE_HOST}:${MEDICAL_SERVICE_PORT}"
+      KEYCLOAK_SERVICE_EXTERNAL_HOST: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
+      KEYCLOAK_SERVICE_INTERNAL_HOST: ${KEYCLOAK_SERVICE_INTERNAL_HOST}
+      KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
+      AI_PATIENT_PROMPT: ${AI_PATIENT_PROMPT}
+      AI_DOCTOR_PROMPT: ${AI_DOCTOR_PROMPT}
+      AI_STREAM_TIMEOUT: ${AI_STREAM_TIMEOUT}
+      AI_ASYNC_TIMEOUT: ${AI_ASYNC_TIMEOUT} # ?
+      AI_RATE_LIMIT_MAX_REQUESTS: ${AI_RATE_LIMIT_MAX_REQUESTS}
+      AI_RATE_LIMIT_WINDOW: ${AI_RATE_LIMIT_WINDOW}
+    ports:
+      - "${AI_SERVICE_PORT}:${AI_SERVICE_PORT}"
+
+    depends_on:
+      - medical-service
+
+    networks:
+      - transcetamol
+
+
+
+
+
+
   # File service config (upload and download files we need)
   file-service:
     build:

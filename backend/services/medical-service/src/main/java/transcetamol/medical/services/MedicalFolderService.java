@@ -21,6 +21,7 @@ import transcetamol.medical.dto.vaccination.VaccinationOverviewResponse;
 import transcetamol.medical.dto.vaccination.VaccinationResponse;
 import transcetamol.medical.enums.AllergyClinicalStatus;
 import transcetamol.medical.enums.TreatmentStatus;
+import transcetamol.medical.enums.ConsultationStatus;
 import transcetamol.medical.exceptions.MedicalFolderNotFoundException;
 import transcetamol.medical.models.*;
 import transcetamol.medical.repositories.*;
@@ -62,6 +63,8 @@ public class MedicalFolderService {
 
 
         return new PatientMedicalFolderResponse(
+                medicalFolder.getId(),
+                medicalFolder.getPatientId(),
                 medicalFolder.getBloodType(),
                 medicalFolder.getRhFactor(),
                 medicalFolder.getStatus(),
@@ -71,14 +74,17 @@ public class MedicalFolderService {
     }
 
 
-    public Page<ConsultationResponse> getPatientConsultations(UUID patientId, Pageable pageable)
+    public Page<ConsultationResponse> getPatientConsultations(UUID patientId, ConsultationStatus status, Pageable pageable)
     {
         // i need to retrieve a page of consultation from database
         Page<Consultation>  consultations =
-                consultationRepository.findByMedicalFolderPatientId(
-                        patientId,
-                        pageable
-                );
+                status == null
+                        ? consultationRepository.findByMedicalFolderPatientId(patientId, pageable)
+                        : consultationRepository.findByMedicalFolderPatientIdAndStatus(patientId, status, pageable);
+
+        if (consultations.isEmpty()) {
+            return Page.empty(pageable);
+        }
 
         Set<UUID> doctorIds = consultations.stream()
                 .map(Consultation::getDoctorId)
@@ -105,6 +111,7 @@ public class MedicalFolderService {
                         consultation.getId(),
                         doctorsById.get(consultation.getDoctorId()),
                         consultation.getStatus(),
+                        consultation.getMode(),
                         consultation.getChiefComplaint(),
                         consultation.getStartedAt(),
                         consultation.getClosedAt()
@@ -116,14 +123,14 @@ public class MedicalFolderService {
 
     public Page<TreatmentResponse>  getPatientTreatments(
             UUID        patientId,
+            TreatmentStatus status,
             Pageable    pageable
     ) {
 
         Page<Treatment> treatments =
-                treatmentRepository.findByMedicalFolderPatientId(
-                        patientId,
-                        pageable
-                );
+                status == null
+                        ? treatmentRepository.findByMedicalFolderPatientId(patientId, pageable)
+                        : treatmentRepository.findByMedicalFolderPatientIdAndStatus(patientId, status, pageable);
 
         return treatments.map(treatment ->
                 new TreatmentResponse(
@@ -132,6 +139,9 @@ public class MedicalFolderService {
                         treatment.getDescription(),
                         treatment.getStatus(),
                         treatment.getCurrentInstructions(),
+                        treatment.getDiagnosis() != null
+                                ? treatment.getDiagnosis().getId()
+                                : null,
                         treatment.getDiagnosis() != null
                                 ? treatment.getDiagnosis().getLabel()
                                 : null,
@@ -145,32 +155,58 @@ public class MedicalFolderService {
     }
 
 
-    public Page<AllergyResponse>    getPatientAllergies(
-            UUID    patientId,
+    public Page<AllergyResponse> getPatientAllergies(
+            UUID patientId,
+            AllergyClinicalStatus status,
             Pageable pageable
     ) {
+        Page<Allergy> allergies = status == null
+                ? allergyRepository.findByMedicalFolderPatientId(
+                patientId, pageable
+        )
+                : allergyRepository.findByMedicalFolderPatientIdAndClinicalStatus(
+                patientId, status, pageable
+        );
 
-        Page<Allergy>   allergies =
-                allergyRepository.findByMedicalFolderPatientId(
-                        patientId,
-                        pageable
-                );
-
-        return allergies.map(allergy ->
-                new AllergyResponse(
-                        allergy.getId(),
-                        allergy.getAllergen(),
-                        allergy.getAllergyType(),
-                        allergy.getReaction(),
-                        allergy.getSeverity(),
-                        allergy.getClinicalStatus(),
-                        allergy.getVerificationStatus(),
-                        allergy.getDiscoveredAt(),
-                        allergy.getNotes()
-                ));
-
-
+        return allergies.map(allergy -> new AllergyResponse(
+                allergy.getId(),
+                allergy.getAllergen(),
+                allergy.getAllergyType(),
+                allergy.getReaction(),
+                allergy.getSeverity(),
+                allergy.getClinicalStatus(),
+                allergy.getVerificationStatus(),
+                allergy.getDiscoveredAt(),
+                allergy.getNotes()
+        ));
     }
+
+//    public Page<AllergyResponse>    getPatientAllergies(
+//            UUID    patientId,
+//            Pageable pageable
+//    ) {
+//
+//        Page<Allergy>   allergies =
+//                allergyRepository.findByMedicalFolderPatientId(
+//                        patientId,
+//                        pageable
+//                );
+//
+//        return allergies.map(allergy ->
+//                new AllergyResponse(
+//                        allergy.getId(),
+//                        allergy.getAllergen(),
+//                        allergy.getAllergyType(),
+//                        allergy.getReaction(),
+//                        allergy.getSeverity(),
+//                        allergy.getClinicalStatus(),
+//                        allergy.getVerificationStatus(),
+//                        allergy.getDiscoveredAt(),
+//                        allergy.getNotes()
+//                ));
+//
+//
+//    }
 
     public Page<VaccinationResponse>    getPatientVaccinations(
             UUID        patientId,
@@ -234,6 +270,10 @@ public class MedicalFolderService {
                         pageable
                 );
 
+        if (prescriptions.isEmpty()) {
+            return Page.empty(pageable);
+        }
+
         Set<UUID> doctorsIds = new HashSet<UUID>();
         for (Prescription prescription : prescriptions)
             doctorsIds.add(prescription.getDoctorId());
@@ -254,6 +294,7 @@ public class MedicalFolderService {
         return prescriptions.map(prescription ->
                 new PrescriptionResponse(
                         prescription.getId(),
+                        prescription.getConsultation().getId(),
                         doctorsById.get(prescription.getDoctorId()),
                         prescription.getStatus(),
                         prescription.getGeneralInstructions(),
@@ -365,6 +406,7 @@ public class MedicalFolderService {
                             consultation.getId(),
                             doctor,
                             consultation.getStatus(),
+                            consultation.getMode(),
                             consultation.getChiefComplaint(),
                             consultation.getStartedAt(),
                             consultation.getClosedAt()
@@ -374,6 +416,14 @@ public class MedicalFolderService {
 
 
         return new MedicalFolderOverviewResponse(
+                treatmentRepository.countByMedicalFolderPatientIdAndStatus(
+                        patientId,
+                        TreatmentStatus.ACTIVE
+                ),
+                allergyRepository.countByMedicalFolderPatientIdAndClinicalStatus(
+                        patientId,
+                        AllergyClinicalStatus.ACTIVE
+                ),
                 activeTreatments,
                 activeAllergies,
                 nextVaccination,

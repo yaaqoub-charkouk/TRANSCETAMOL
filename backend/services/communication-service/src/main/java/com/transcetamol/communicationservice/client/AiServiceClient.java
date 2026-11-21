@@ -16,6 +16,7 @@ import reactor.netty.http.client.HttpClient;
 import java.util.List;
 import java.util.UUID;
 
+
 @Component
 public class AiServiceClient {
     private final ChatProperties properties;

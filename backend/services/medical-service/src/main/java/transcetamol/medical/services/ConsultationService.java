@@ -26,6 +26,12 @@ import transcetamol.medical.repositories.*;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import transcetamol.medical.dto.allergy.AllergyResponse;
+
+
+
+
+
 
 @Service
 @RequiredArgsConstructor
@@ -40,7 +46,7 @@ public class ConsultationService {
     private final PrescriptionRepository            prescriptionRepository;
     private final PrescriptionItemRepository        prescriptionItemRepository;
     private final DoctorNoteRepository              doctorNoteRepository;
-
+    private final AllergyRepository                 allergyRepository;
 
     @Transactional
     public ConsultationDetailsResponse  getConsultationDetails(
@@ -820,6 +826,57 @@ public class ConsultationService {
                 savedNote.getContent(),
                 savedNote.getCreatedAt(),
                 savedNote.getUpdatedAt()
+        );
+    }
+
+
+    @Transactional
+    public AllergyResponse createAllergy(
+            UUID consultationId,
+            CreateAllergyRequest request,
+            UUID doctorId,
+            Role role
+    ) {
+        Consultation consultation =
+                consultationRepository.findById(consultationId)
+                        .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        LocalDateTime now = LocalDateTime.now();
+
+        Allergy allergy = new Allergy();
+
+        allergy.setMedicalFolder(consultation.getMedicalFolder());
+        allergy.setSourceConsultation(consultation);
+        allergy.setRecordedByDoctorId(doctorId);
+        allergy.setAllergen(request.getAllergen().trim());
+        allergy.setAllergyType(request.getAllergyType());
+        allergy.setReaction(request.getReaction().trim());
+        allergy.setSeverity(request.getSeverity());
+        allergy.setClinicalStatus(request.getClinicalStatus());
+        allergy.setVerificationStatus(request.getVerificationStatus());
+        allergy.setDiscoveredAt(request.getDiscoveredAt());
+        allergy.setNotes(request.getNotes());
+        allergy.setCreatedAt(now);
+        allergy.setUpdatedAt(now);
+
+        Allergy savedAllergy = allergyRepository.save(allergy);
+
+        return new AllergyResponse(
+                savedAllergy.getId(),
+                savedAllergy.getAllergen(),
+                savedAllergy.getAllergyType(),
+                savedAllergy.getReaction(),
+                savedAllergy.getSeverity(),
+                savedAllergy.getClinicalStatus(),
+                savedAllergy.getVerificationStatus(),
+                savedAllergy.getDiscoveredAt(),
+                savedAllergy.getNotes()
         );
     }
 

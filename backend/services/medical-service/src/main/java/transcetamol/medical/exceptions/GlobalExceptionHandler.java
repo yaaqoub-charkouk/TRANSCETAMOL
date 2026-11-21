@@ -11,8 +11,10 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import transcetamol.medical.dto.error.ErrorBody;
+import org.springframework.web.server.ResponseStatusException;
 
 
 
@@ -319,6 +321,21 @@ public class GlobalExceptionHandler {
     }
 
 
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ErrorBody> handleResponseStatus(
+            ResponseStatusException exception
+    ) {
+        ErrorBody error = new ErrorBody(
+                "REQUEST_ERROR",
+                exception.getReason()
+        );
+
+        return ResponseEntity.status(exception.getStatusCode())
+                .headers(exception.getHeaders())
+                .body(error);
+    }
+
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorBody> handleUnexpectedException(
             Exception exception
@@ -334,6 +351,21 @@ public class GlobalExceptionHandler {
                 .body(error);
     }
 
+    // like when user not found : throwed from the user service rest client .
+    @ExceptionHandler(HttpClientErrorException.NotFound.class)
+    public ResponseEntity<ErrorBody> handleDownstreamNotFound(
+            HttpClientErrorException.NotFound exception
+    ) {
+        log.warn("A dependent service returned HTTP 404");
+
+        ErrorBody error = new ErrorBody(
+                "RELATED_RESOURCE_NOT_FOUND",
+                "A resource required to complete this request was not found."
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(error);
+    }
 
 
 }

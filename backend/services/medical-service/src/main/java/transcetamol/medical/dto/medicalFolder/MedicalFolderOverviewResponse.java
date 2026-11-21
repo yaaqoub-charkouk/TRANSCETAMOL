@@ -15,6 +15,10 @@ import java.util.List;
 @AllArgsConstructor
 public class MedicalFolderOverviewResponse {
 
+    private long activeTreatmentsCount;
+    
+    private long activeAllergiesCount;
+
     private List<TreatmentOverviewResponse> activeTreatments;
 
     private List<AllergyOverviewResponse> activeAllergies;

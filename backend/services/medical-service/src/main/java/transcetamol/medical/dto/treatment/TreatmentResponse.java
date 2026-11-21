@@ -24,6 +24,8 @@ public class TreatmentResponse {
 
     private String currentInstructions;
 
+    private UUID    diagnosisId;
+
     private String diagnosisLabel;
 
     private LocalDate startDate;

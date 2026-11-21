@@ -19,10 +19,12 @@ public class PrescriptionResponse {
 
     private UUID id;
 
+    private UUID consultationId;
+
     private DoctorSummaryResponse doctor;
 
     private PrescriptionStatus status;
-
+    
     private String generalInstructions;
 
     private LocalDate validUntil;

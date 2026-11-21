@@ -4,6 +4,7 @@ package transcetamol.medical.dto.consultation;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import transcetamol.medical.dto.external.user_service.DoctorSummaryResponse;
+import transcetamol.medical.enums.ConsultationMode;
 import transcetamol.medical.enums.ConsultationStatus;
 
 import java.time.LocalDateTime;
@@ -19,6 +20,8 @@ public class ConsultationResponse {
     private DoctorSummaryResponse doctor;
 
     private ConsultationStatus status;
+
+    private ConsultationMode mode;
 
     private String chiefComplaint;
 

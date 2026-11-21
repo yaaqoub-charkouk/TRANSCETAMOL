@@ -23,5 +23,13 @@ spring:
       ddl-auto: update
 
 
+appointment:
+  booking-horizon-days: 30
+
+services:
+  user:
+    url: http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}
+
+
 
 

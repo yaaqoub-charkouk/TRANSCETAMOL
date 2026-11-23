@@ -10,4 +10,6 @@ import java.util.UUID;
 public interface AvailabilityExceptionsRepository extends JpaRepository<AvailabilityExceptions, UUID> {
     List<AvailabilityExceptions> findByDoctorId(UUID doctorId);
 
+    void deleteByDoctorId(UUID doctorId);
+
 }

@@ -9,4 +9,6 @@ import java.util.UUID;
 public interface WeeklyAvailabilityRepository extends JpaRepository<WeeklyAvailability, UUID> {
 
     List<WeeklyAvailability> findByDoctorId(UUID doctorId);
+
+    void deleteByDoctorId(UUID doctorId);
 }

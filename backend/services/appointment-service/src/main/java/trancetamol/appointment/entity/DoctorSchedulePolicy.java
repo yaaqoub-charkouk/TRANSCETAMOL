@@ -25,9 +25,6 @@ public class DoctorSchedulePolicy {
     @Column(nullable = false)
     private int  lateGraceMinutes;
 
-    @Column(nullable = false)
-    private int  bookingHorizonDays;
-
     @Version
     private Long  version;
 
@@ -42,25 +39,21 @@ public class DoctorSchedulePolicy {
     public DoctorSchedulePolicy(UUID doctorId,
                                 String  timeZone,
                                 int  slotDurationMinutes,
-                                int  lateGraceMinutes,
-                                int  bookingHorizonDays)
+                                int  lateGraceMinutes)
     {
         this.doctorId = doctorId;
         this.timeZone = timeZone;
         this.slotDurationMinutes = slotDurationMinutes;
         this.lateGraceMinutes = lateGraceMinutes;
-        this.bookingHorizonDays = bookingHorizonDays;
     }
 
     public void updatePolicy(
             String timeZone,
             int slotDurationMinutes,
-            int lateGraceMinutes,
-            int bookingHorizonDays) {
+            int lateGraceMinutes) {
 
         this.timeZone = timeZone;
         this.slotDurationMinutes = slotDurationMinutes;
         this.lateGraceMinutes = lateGraceMinutes;
-        this.bookingHorizonDays = bookingHorizonDays;
     }
 }

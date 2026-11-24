@@ -15,15 +15,13 @@ public class DoctorSchedulePolicyMapper {
                 doctorId,
                 doctorSchedulePolicyRequest.timeZone(),
                 doctorSchedulePolicyRequest.slotDurationMinutes(),
-                doctorSchedulePolicyRequest.lateGraceMinutes(),
-                doctorSchedulePolicyRequest.bookingHorizonDays());
+                doctorSchedulePolicyRequest.lateGraceMinutes());
     }
 
     public DoctorSchedulePolicyResponse toResponse(DoctorSchedulePolicy doctorSchedulePolicy){
         return new DoctorSchedulePolicyResponse(
                 doctorSchedulePolicy.getTimeZone(),
                 doctorSchedulePolicy.getSlotDurationMinutes(),
-                doctorSchedulePolicy.getLateGraceMinutes(),
-                doctorSchedulePolicy.getBookingHorizonDays());
+                doctorSchedulePolicy.getLateGraceMinutes());
     }
 }

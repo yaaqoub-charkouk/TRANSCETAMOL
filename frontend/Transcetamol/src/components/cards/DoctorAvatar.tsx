@@ -1,9 +1,9 @@
 import Avatar from "../ui/Avatar";
 import { useProfilePicture } from "../../hooks/useProfilePicture";
-import type { DashboardDoctor } from "../../pages/patient/PatientDashboardTypes";
+import type { DoctorIdentity } from "../../types/medical";
 
 type Props = {
-  doctor: DashboardDoctor | null;
+  doctor: DoctorIdentity | null;
 };
 
 export default function DoctorAvatar({ doctor }: Props) {

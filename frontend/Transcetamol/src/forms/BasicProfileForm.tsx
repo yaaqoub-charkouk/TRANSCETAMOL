@@ -11,7 +11,7 @@ import { useState, useEffect } from "react";
 import { CheckCheckIcon } from "lucide-react";
 import ResendOTP from "../components/ui/form/ResendOTP";
 import OTPVerificationCard from "../components/ui/form/OTPVerificationCard";
-import { toast } from "react-toastify";
+// import { toast } from "react-toastify";
 import { useProfilePicture } from "../hooks/useProfilePicture";
 import { useAuth } from "../context/AuthContext";
 
@@ -140,10 +140,11 @@ export default function BasicProfileForm({
     <form
       id={id}
       onSubmit={handleSubmit((data) => {
-        if (!isCurrentPhoneVerified) {
-          toast.error("Please verify your phone number before continuing");
-          return;
-        }
+        // TODO: uncomment this after dev
+        // if (!isCurrentPhoneVerified) {
+        //   toast.error("Please verify your phone number before continuing");
+        //   return;
+        // }
         onNext(data);
       })}
       className="mb-6 flex flex-col gap-6"

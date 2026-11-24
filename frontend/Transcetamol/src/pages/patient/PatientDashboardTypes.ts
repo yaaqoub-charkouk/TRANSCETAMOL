@@ -1,12 +1,11 @@
+import type { DoctorIdentity } from "../../types/medical";
+
 export type DashboardSection<T> =
   { status: "AVAILABLE"; data: T } | { status: "UNAVAILABLE"; data: null };
 
-export type DashboardDoctor = {
-  firstName: string;
-  lastName: string;
+export interface DashboardDoctor extends DoctorIdentity {
   specialtyName: string | null;
-  profilePictureId: string | null;
-};
+}
 
 export type DashboardAppointment = {
   appointmentId: string;

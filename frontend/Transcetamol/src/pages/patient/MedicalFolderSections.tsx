@@ -1,60 +1,72 @@
-import { ArrowRight, HardDriveUpload, Plus } from "lucide-react";
+import AllergySeverityBadge from "../../components/cards/AllergySeverityBadge";
+import AllergyCard from "../../components/cards/AllergyCard";
+import { ArrowRight, HardDriveUpload } from "lucide-react";
 import DashboardCard from "../../components/cards/DashboardCard";
 import Button from "../../components/ui/Button";
+import TreatmentCard from "../../components/cards/TreatmentCard";
 import PrescriptionCard from "../../components/cards/PrescriptionCard";
-import { getDaysRemaining } from "../../utils/getDaysRemaining";
+import ConsultationCard from "../../components/cards/ConsultationCard";
+import type { AllergyOverviewResponse, AllergyResponse, ConsultationResponse, PrescriptionResponse } from "../../types/medical";
 
-export function AllSection() {
+export function AllSection({
+  onViewTreatments,
+  onViewAllergies,
+  activeAllergiesCount,
+  activeAllergies,
+}: {
+  onViewTreatments: () => void;
+  onViewAllergies: () => void;
+  activeAllergiesCount: number;
+  activeAllergies: AllergyOverviewResponse[];
+}) {
   return (
     <>
       <article className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6">
         <DashboardCard className="flex flex-col gap-3">
           <div className="flex justify-between">
-            <h4 className="font-heading text-lg">Active Prescriptions</h4>
-            <Button size="sm" variant="secondary" className="gap-2 underline">
+            <h4 className="font-heading text-lg">Active Treatments</h4>
+            <Button
+              onClick={onViewTreatments}
+              size="sm"
+              variant="secondary"
+              className="gap-2 underline"
+            >
               View all
               <ArrowRight className="h-3 w-3" />
             </Button>
           </div>
-          <PrescriptionCard
+          <TreatmentCard
             title="Amoxicillin 500mg"
-            prescription="Twice daily — 10 days"
-            status="active"
-            date={new Date("2026-08-25")}
-            days={getDaysRemaining(new Date(), new Date("2026-09-25"), 10)}
-            doctor="Dr. Sarah Smith"
-            addStatus={true}
+            currentInstructions="Twice daily — 10 days"
+            status="ACTIVE"
+            startDate="2026-08-25"
           />
-          <PrescriptionCard
+          <TreatmentCard
             title="Metformin 850mg"
-            prescription="Once daily with meals — 30 days"
-            status="active"
-            date={new Date("2026-08-15")}
-            days={14}
-            doctor="Dr. Robert Chen"
-            addStatus={true}
-          />
-          <PrescriptionCard
-            title="Azithromycin 250mg"
-            prescription="Once daily — 5 days"
-            status="expired"
-            date={new Date("2026-03-18")}
-            doctor="Dr. Robert Chen"
-            addStatus={true}
+            currentInstructions="Once daily with meals — 30 days"
+            status="ACTIVE"
+            startDate="2026-08-15"
           />
         </DashboardCard>
-        <DashboardCard>
-          <div className="flex flex-col gap-3">
-            <h3 className="font-heading text-lg">Allergies</h3>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="gap-2 border-2 border-stone-200"
-            >
-              <Plus className="h-3 w-3" />
-              Add Allergy
+        <DashboardCard className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-heading text-lg">Active Allergies ({activeAllergiesCount})</h3>
+            <Button size="sm" variant="secondary" className="gap-2" onClick={onViewAllergies} aria-label="View all allergies">
+              View all <ArrowRight size={16} aria-hidden="true" />
             </Button>
           </div>
+          {activeAllergies.length === 0 ? (
+            <p className="text-sm text-gray-500">No active allergies recorded.</p>
+          ) : (
+            <ul className="divide-y divide-stone-200">
+              {activeAllergies.map((allergy) => (
+                <li key={allergy.id} className="flex items-center justify-between gap-3 py-2">
+                  <span className="font-semibold">{allergy.allergen}</span>
+                  <AllergySeverityBadge severity={allergy.severity} />
+                </li>
+              ))}
+            </ul>
+          )}
         </DashboardCard>
       </article>
       <DashboardCard>
@@ -76,79 +88,90 @@ export function AllSection() {
   );
 }
 
-export function PrescriptionsSection() {
+export function TreatmentsSection() {
   return (
-    <article className="grid gap-6 lg:grid-cols-2">
-      <DashboardCard>
-        <div className="flex flex-col gap-3">
-          <div className="flex justify-between">
-            <h3 className="font-heading text-lg">Active Prescriptions</h3>
-            <p className="text-sm text-gray-400">Total: 3</p>
-          </div>
-          <PrescriptionCard
-            title="Amoxicillin 500mg"
-            prescription="Twice daily — 10 days"
-            status="active"
-            date={new Date("2026-08-25")}
-            days={getDaysRemaining(new Date(), new Date("2026-09-25"), 10)}
-            doctor="Dr. Sarah Smith"
-          />
-          <PrescriptionCard
-            title="Metformin 850mg"
-            prescription="Once daily with meals — 30 days"
-            status="active"
-            date={new Date("2026-08-15")}
-            days={14}
-            doctor="Dr. Robert Chen"
-          />
-          <PrescriptionCard
-            title="Paracetamol 1000mg"
-            prescription="Every 6 hours as needed — 7 days"
-            status="active"
-            date={new Date("2026-08-30")}
-            days={3}
-            doctor="Dr. Emily Taylor"
-          />
-        </div>
-      </DashboardCard>
-      <DashboardCard>
-        <div className="flex flex-col gap-3">
-          <div className="flex justify-between">
-            <h3 className="font-heading text-lg">Expired Prescriptions</h3>
-            <p className="text-sm text-gray-400">Total: 3</p>
-          </div>
-          <PrescriptionCard
-            title="Ibuprofen 400mg"
-            prescription="Three times daily — 5 days"
-            status="expired"
-            date={new Date("2026-05-10")}
-            doctor="Dr. Sarah Smith"
-          />
-          <PrescriptionCard
-            title="Azithromycin 250mg"
-            prescription="Once daily — 5 days"
-            status="expired"
-            date={new Date("2026-03-18")}
-            doctor="Dr. Robert Chen"
-          />
-          <PrescriptionCard
-            title="Omeprazole 20mg"
-            prescription="Once daily before breakfast — 14 days"
-            status="expired"
-            date={new Date("2026-01-05")}
-            doctor="Dr. Michael Vance"
-          />
-        </div>
-      </DashboardCard>
-    </article>
+    <DashboardCard>
+      <h3 className="font-heading text-lg">Treatment history</h3>
+      <TreatmentCard
+        view="full"
+        title="Amoxicillin 500mg"
+        currentInstructions="Twice daily — 10 days"
+        status="ACTIVE"
+        startDate="2026-08-25"
+      />
+      <TreatmentCard
+        view="full"
+        title="Metformin 850mg"
+        currentInstructions="Once daily with meals — 30 days"
+        status="ACTIVE"
+        startDate="2026-08-15"
+      />
+      <TreatmentCard
+        view="full"
+        title="Azithromycin 250mg"
+        currentInstructions="Once daily — 5 days"
+        status="COMPLETED"
+        startDate="2026-03-18"
+        endDate="2026-03-22"
+      />
+    </DashboardCard>
   );
 }
 
-export function AllergiesSection() {
+export function ConsultationsSection({
+  consultations,
+}: {
+  consultations: ConsultationResponse[];
+}) {
   return (
-    <>
-      <h1>Allergies Section</h1>
-    </>
+    <DashboardCard>
+      <h3 className="font-heading text-lg">Consultations</h3>
+      {consultations.length === 0 ? (
+        <p className="py-3 text-sm text-gray-500">No consultations recorded.</p>
+      ) : (
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {consultations.map((consultation) => (
+            <ConsultationCard key={consultation.id} consultation={consultation} />
+          ))}
+        </div>
+      )}
+    </DashboardCard>
+  );
+}
+
+export function PrescriptionsSection({
+  prescriptions,
+}: {
+  prescriptions: PrescriptionResponse[];
+}) {
+  return (
+    <DashboardCard>
+      <h3 className="font-heading text-lg">Prescriptions</h3>
+      {prescriptions.length === 0 ? (
+        <p className="py-3 text-sm text-gray-500">No prescriptions recorded.</p>
+      ) : (
+        prescriptions.map((prescription) => (
+          <PrescriptionCard key={prescription.id} prescription={prescription} />
+        ))
+      )}
+    </DashboardCard>
+  );
+}
+
+export function AllergiesSection({ allergies }: { allergies: AllergyResponse[] }) {
+  return (
+    <section className="space-y-4">
+      <h3 className="font-heading text-lg">Allergies</h3>
+      {allergies.length === 0 ? (
+        <DashboardCard>No allergies recorded.</DashboardCard>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {allergies.map((allergy) => (
+            <AllergyCard key={allergy.id} allergy={allergy} />
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 

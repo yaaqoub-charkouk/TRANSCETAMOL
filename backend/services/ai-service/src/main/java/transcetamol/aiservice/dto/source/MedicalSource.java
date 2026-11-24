@@ -1,4 +1,12 @@
 package transcetamol.aiservice.dto.source;
 
-public class MedicalSource {
-}
+import transcetamol.aiservice.dto.classification.MedicalCategory;
+import java.util.UUID;
+
+
+
+public record MedicalSource(
+        MedicalCategory category,
+        UUID id,
+        String label
+) {}

@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -199,6 +200,15 @@ public class UserService {
         markProfileCompleted(user);
         userRepository.save(user);
         patientProfileRepository.save(patientProfile);
+        if (patientProfile.getBloodType() != null) {
+            MedicalFolderProvisioning task = medicalFolderProvisioningRepository.findForUpdate(userId)
+                    .orElseGet(() -> new MedicalFolderProvisioning(userId));
+            task.setBloodType(patientProfile.getBloodType());
+            task.setCompletedAt(null);
+            task.setAttempts(0);
+            task.setNextAttemptAt(java.time.Instant.now());
+            medicalFolderProvisioningRepository.save(task);
+        }
     }
 
     @Transactional
@@ -476,6 +486,10 @@ public class UserService {
     }
 
     public List<DoctorPublicResponse> searchDoctors(String specialty, String consultationMode, Integer minExperience) {
+        return searchDoctors(null, specialty, consultationMode, minExperience);
+    }
+
+    public List<DoctorPublicResponse> searchDoctors(String name, String specialty, String consultationMode, Integer minExperience) {
         List<DoctorProfile> results = doctorProfileRepository.findAll();
 
         if (specialty != null && !specialty.isBlank()) {
@@ -494,7 +508,8 @@ public class UserService {
                 throw new UserValidationException("Invalid consultation mode: " + consultationMode);
             }
             results = results.stream()
-                    .filter(dp -> mode.equals(dp.getConsultationMode()))
+                    .filter(dp -> dp.getConsultationMode() != null
+                            && (mode == ConsultationMode.BOTH || mode == dp.getConsultationMode()))
                     .collect(Collectors.toList());
         }
         if (minExperience != null) {
@@ -508,6 +523,22 @@ public class UserService {
                 .collect(Collectors.toList());
         Map<UUID, User> userMap = userRepository.findAllById(userIds).stream()
                 .collect(Collectors.toMap(User::getId, u -> u));
+
+        String normalizedName = name == null ? "" : name.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+        if (!normalizedName.isEmpty()) {
+            results = results.stream()
+                    .filter(dp -> {
+                        User doctor = userMap.get(dp.getUserId());
+                        if (doctor == null) {
+                            return false;
+                        }
+                        String fullName = (java.util.Objects.toString(doctor.getFirstName(), "") + " "
+                                + java.util.Objects.toString(doctor.getLastName(), ""))
+                                .strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+                        return fullName.contains(normalizedName);
+                    })
+                    .collect(Collectors.toList());
+        }
 
         return results.stream()
                 .map(dp -> {

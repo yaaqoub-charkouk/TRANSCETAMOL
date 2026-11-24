@@ -1,5 +1,6 @@
 package com.transcetamol.userservice.models;
 
+import com.transcetamol.userservice.models.enums.BloodType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,6 +22,8 @@ public class MedicalFolderProvisioning {
     private int attempts;
     private Instant completedAt;
     private UUID medicalFolderId;
+    @Enumerated(EnumType.STRING)
+    private BloodType bloodType;
 
     public MedicalFolderProvisioning(UUID userId) { this.userId = userId; }
 }

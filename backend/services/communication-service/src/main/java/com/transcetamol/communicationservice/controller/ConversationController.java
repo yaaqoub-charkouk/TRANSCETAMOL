@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.security.Principal;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -46,9 +47,19 @@ public class ConversationController {
         return conversations.list(ChatActor.from(principal), page, size);
     }
 
+    @PostMapping("/ai/patients/{patientId}")
+    public ConversationResponse openAiForPatient(Principal principal, @PathVariable UUID patientId) {
+        return conversations.openAiForPatient(ChatActor.from(principal), patientId);
+    }
+
     @GetMapping("/{conversationId}")
     public ConversationResponse get(Principal principal, @PathVariable UUID conversationId) {
         return conversations.get(ChatActor.from(principal), conversationId);
+    }
+
+    @GetMapping("/doctor-patient")
+    public List<ConversationResponse> listDoctorPatient(Principal principal) {
+        return conversations.listDoctorPatient(ChatActor.from(principal));
     }
 
     @GetMapping("/{conversationId}/messages")

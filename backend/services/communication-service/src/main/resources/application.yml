@@ -8,6 +8,12 @@ spring:
     url: jdbc:postgresql://${COMMUNICATION_DB_HOST:localhost}:${COMMUNICATION_DB_PORT:5438}/${COMMUNICATION_DB_NAME:communication_db}
     username: ${COMMUNICATION_DB_USER:transcetamol}
     password: ${COMMUNICATION_DB_PASSWORD:changeme_in_production}
+  flyway:
+    locations: classpath:db/notification-migration
+    table: notification_schema_history
+    # Legacy chat tables are Hibernate-managed; versioned notification/AI tables start above baseline 0.
+    baseline-on-migrate: true
+    baseline-version: "0"
   jpa:
     open-in-view: false
     hibernate:
@@ -31,9 +37,10 @@ management:
 app:
   chat:
     user-service-uri: ${USER_SERVICE_URI:http://localhost:8082}
-    # Proposed AI contract is documented in README.md; unset until agreed.
-    ai-endpoint: ${AI_CHAT_ENDPOINT:}
-    ai-service-token: ${AI_SERVICE_TOKEN:}
+    ai-service-uri: ${AI_SERVICE_URI:}
+    ai-idle-timeout: ${AI_CHAT_IDLE_TIMEOUT:120s}
+    ai-max-duration: ${AI_CHAT_MAX_DURATION:330s}
+    ai-max-answer-characters: ${AI_CHAT_MAX_ANSWER_CHARACTERS:100000}
     user-service-token: ${USER_SERVICE_TOKEN:}
     allowed-origins: ${CHAT_ALLOWED_ORIGINS:http://localhost:5173}
     connect-timeout: 2s

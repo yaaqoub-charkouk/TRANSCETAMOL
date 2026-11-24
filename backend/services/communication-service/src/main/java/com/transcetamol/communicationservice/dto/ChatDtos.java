@@ -20,7 +20,14 @@ public final class ChatDtos {
     // Requests contain no sender identity; that comes from the authenticated principal.
     public record SendMessageRequest(
             @NotNull UUID conversationId,
-            @NotBlank @Size(max = 10000) String content) {}
+            @NotBlank @Size(max = 10000) String content,
+            UUID requestId) {
+        public SendMessageRequest(UUID conversationId, String content) {
+            this(conversationId, content, null);
+        }
+    }
+
+    public record CancelAiRequest(@NotNull UUID conversationId, @NotNull UUID requestId) {}
 
     public record ReadRequest(UUID throughMessageId) {}
 

@@ -1,8 +1,11 @@
 package trancetamol.appointment.enums;
 
 public enum CancellationReason {
-    PATIENT_REQUEST,
-    DOCTOR_UNAVAILABLE,
-    SECRETARY_ACTION,
-    SYSTEM
+    SECRETARY_REJECTED,
+    PATIENT_CANCELLED,
+    DOCTOR_REJECTED,
+    ADMIN_REJECTED,
+    SECRETARY_CANCELLED,
+    ADMIN_CANCELLED,
+    DOCTOR_CANCELLED
 }

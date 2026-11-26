@@ -13,6 +13,7 @@ services:
       - file-service
       - user-service
       - registration-service
+      - medical-service
     networks:
       - transcetamol
 
@@ -24,6 +25,7 @@ services:
       DOCTOR_VERIFICATION_SERVICE_URI: "http://${DOCTOR_VERIFICATION_SERVICE_HOST}:${DOCTOR_VERIFICATION_SERVICE_PORT}"
       ADMINISTRATION_SERVICE_URI: "http://${ADMINISTRATION_SERVICE_HOST}:${ADMINISTRATION_SERVICE_PORT}"
       COMMUNICATION_SERVICE_URI: "http://communication-service:8084"
+      MEDICAL_SERVICE_URI: "http://${MEDICAL_SERVICE_HOST}:${MEDICAL_SERVICE_PORT}"
 
   # Front
   frontend:

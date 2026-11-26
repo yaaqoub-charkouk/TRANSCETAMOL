@@ -1,5 +1,6 @@
 package com.transcetamol.userservice.client;
 
+import com.transcetamol.userservice.models.enums.BloodType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -32,4 +33,13 @@ public class MedicalFolderClient {
     }
 
     private record Folder(UUID medicalFolderId, UUID patientId) {}
+
+    public void updateBloodGroup(UUID userId, BloodType bloodType) {
+        http.put().uri(baseUrl + "/internal/medical-folders/{id}/blood-group", userId)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .body(new UpdateBloodGroupRequest(java.util.Objects.requireNonNull(bloodType)))
+                .retrieve().toBodilessEntity();
+    }
+
+    private record UpdateBloodGroupRequest(BloodType bloodType) {}
 }

@@ -16,7 +16,7 @@ export default function Dashboard({
       <NavBar role={role} sections={sections} />
       <div className="flex flex-1">
         <SideBar sections={sections} />
-        <main className="flex-1 p-6 lg:p-8">
+        <main className="min-w-0 flex-1 p-6 lg:p-8">
           <Outlet />
         </main>
       </div>

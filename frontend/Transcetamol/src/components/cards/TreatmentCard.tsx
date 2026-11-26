@@ -1,10 +1,11 @@
+import type { TreatmentResponse } from "../../types/medical";
 import { formatDate } from "../../utils/formatDisplay";
 import { Pill } from "lucide-react";
 
 interface TreatmentCardProps {
   title: string;
   currentInstructions?: string | null;
-  status: "ACTIVE" | "PAUSED" | "COMPLETED" | "CANCELLED";
+  status: TreatmentResponse["status"];
   startDate: string;
   endDate?: string | null;
   description?: string | null;

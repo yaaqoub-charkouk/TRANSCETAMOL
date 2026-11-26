@@ -1,3 +1,4 @@
+import { useAuth } from "../../context/AuthContext";
 import { formatDate } from "../../utils/formatDisplay";
 import { ArrowLeft } from "lucide-react";
 import ConsultationModeLabel from "../../components/cards/ConsultationModeLabel";
@@ -16,11 +17,13 @@ export default function ConsultationDetails() {
   const navigate = useNavigate();
   const { consultationId } = useParams();
   const { state } = useLocation();
-  const consultation = mockConsultationDetails.find(
+  const { isMockAuth } = useAuth();
+  const consultation = isMockAuth && mockConsultationDetails.find(
     (visit) => visit.id === consultationId,
   );
+  const origin = state?.fromTab;
   const fromTab =
-    state?.fromTab === "prescriptions" ? "prescriptions" : "consultations";
+    origin === "overview" || origin === "prescriptions" ? origin : "consultations";
 
   return (
     <section className="space-y-6">

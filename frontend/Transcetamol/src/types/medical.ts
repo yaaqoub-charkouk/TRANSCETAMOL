@@ -112,3 +112,58 @@ export interface AllergyResponse {
 }
 
 export type AllergyOverviewResponse = Pick<AllergyResponse, "id" | "allergen" | "severity">;
+
+export interface VaccinationResponse {
+  id: string;
+  vaccineName: string;
+  doseNumber: number | null;
+  administrationDate: string | null;
+  nextDueDate: string | null;
+  status: "SCHEDULED" | "GIVEN" | "COMPLETED" | "OVERDUE";
+  notes: string | null;
+}
+
+export type VaccinationOverviewResponse = Pick<
+  VaccinationResponse,
+  "id" | "vaccineName" | "nextDueDate"
+>;
+
+export interface MedicalReportResponse {
+  id: string;
+  originalFileName: string;
+  contentType: string;
+  documentType: "LAB_RESULT" | "IMAGING" | "CLINICAL_NOTE" | "OTHER";
+  title: string;
+  description: string | null;
+  fileId: string;
+  createdAt: string;
+}
+
+export interface TreatmentResponse {
+  id: string;
+  title: string;
+  description: string | null;
+  status: "ACTIVE" | "PAUSED" | "COMPLETED" | "CANCELLED";
+  currentInstructions: string | null;
+  diagnosisId: string | null;
+  diagnosisLabel: string | null;
+  startDate: string;
+  endDate: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type TreatmentOverviewResponse = Pick<
+  TreatmentResponse,
+  "id" | "title" | "status" | "startDate" | "currentInstructions"
+>;
+
+export interface PatientMedicalFolderResponse {
+  id: string;
+  patientId: string;
+  bloodType: "A" | "B" | "AB" | "O" | null;
+  rhFactor: "POSITIVE" | "NEGATIVE" | null;
+  status: "ACTIVE" | "ARCHIVED";
+  createdAt: string;
+  updatedAt: string;
+}

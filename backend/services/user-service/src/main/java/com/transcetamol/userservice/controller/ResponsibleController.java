@@ -5,6 +5,7 @@ import com.transcetamol.userservice.models.enums.ResponsibleRelationship;
 import com.transcetamol.userservice.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
@@ -21,31 +22,31 @@ public class ResponsibleController {
 
     @PutMapping("/me/complete-profile")
     public ResponseEntity<Void> completeProfile(
-            @org.springframework.security.core.annotation.AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
+            @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
             @RequestBody @Valid CompleteResponsibleProfileRequest request) {
         userService.completeResponsibleProfile(userId, request);
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/{id}/patients")
+    @PostMapping("/me/patients")
     public ResponseEntity<Void> assignPatient(
-            @PathVariable UUID id,
+            @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id,
             @RequestParam UUID patientId,
             @RequestParam ResponsibleRelationship relationship) {
         userService.assignResponsibleToPatient(id, patientId, relationship);
         return ResponseEntity.ok().build();
     }
 
-    @DeleteMapping("/{id}/patients/{patientId}")
+    @DeleteMapping("/me/patients/{patientId}")
     public ResponseEntity<Void> removePatient(
-            @PathVariable UUID id,
+            @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id,
             @PathVariable UUID patientId) {
         userService.removeResponsibleFromPatient(id, patientId);
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/{id}/patients")
-    public ResponseEntity<List<ResponsiblePatientResponse>> getResponsiblePatients(@PathVariable UUID id) {
+    @GetMapping("/me/patients")
+    public ResponseEntity<List<ResponsiblePatientResponse>> getResponsiblePatients(@AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id) {
         return ResponseEntity.ok(userService.getResponsiblePatients(id));
     }
 }

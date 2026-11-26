@@ -4,6 +4,7 @@ import com.transcetamol.userservice.dto.*;
 import com.transcetamol.userservice.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
@@ -19,7 +20,7 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserResponse> getMyProfile(@org.springframework.security.core.annotation.AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId) {
+    public ResponseEntity<UserResponse> getMyProfile(@AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId) {
         return ResponseEntity.ok(userService.getUserById(userId));
     }
 
@@ -30,14 +31,14 @@ public class UserController {
 
     @PutMapping("/me")
     public ResponseEntity<UserResponse> updateMyProfile(
-            @org.springframework.security.core.annotation.AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
+            @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
             @RequestBody @Valid UpdateUserRequest request) {
         return ResponseEntity.ok(userService.updateUserProfile(userId, request));
     }
 
     @PutMapping("/me/profile-picture")
     public ResponseEntity<Void> updateProfilePicture(
-            @org.springframework.security.core.annotation.AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
+            @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
             @RequestParam UUID profilePictureId) {
         userService.updateProfilePictureId(userId, profilePictureId);
         return ResponseEntity.ok().build();

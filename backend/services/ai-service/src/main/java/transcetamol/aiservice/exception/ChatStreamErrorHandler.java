@@ -1,6 +1,7 @@
 package transcetamol.aiservice.exception;
 
-import com.google.genai.errors.ApiException;
+import com.openai.errors.OpenAIServiceException;
+import com.openai.errors.OpenAIIoException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.ResourceAccessException;
@@ -22,14 +23,27 @@ public class ChatStreamErrorHandler {
                 Collections.newSetFromMap(new IdentityHashMap<>());
 
         boolean connectionFailure = false;
+        boolean aiConnectionFailure = false;
 
         // identify and return the correct error to the front ;
         for (Throwable cause = error;
              cause != null && visited.add(cause);
              cause = cause.getCause()) {
 
-            if (cause instanceof ApiException apiError) {
-                return switch (apiError.code()) {
+            if (cause instanceof OpenAIServiceException apiError) {
+                return switch (apiError.statusCode()) {
+                    case 400, 422 -> event(
+                            "AI_INVALID_REQUEST",
+                            "The AI provider could not process the request."
+                    );
+                    case 401, 403 -> event(
+                            "AI_CONFIGURATION_ERROR",
+                            "The AI provider authentication failed."
+                    );
+                    case 404 -> event(
+                            "AI_MODEL_UNAVAILABLE",
+                            "The configured AI model is unavailable."
+                    );
                     case 429 -> event(
                             "AI_QUOTA_EXCEEDED",
                             "The AI request limit was reached. Please try again later."
@@ -67,10 +81,21 @@ public class ChatStreamErrorHandler {
                 connectionFailure = true;
             }
 
+            if (cause instanceof OpenAIIoException) {
+                aiConnectionFailure = true;
+            }
+
             if (cause instanceof TimeoutException
                     || cause instanceof SocketTimeoutException) {
                 return timeout();
             }
+        }
+
+        if (aiConnectionFailure) {
+            return event(
+                    "AI_UNAVAILABLE",
+                    "The AI provider could not be reached. Please try again later."
+            );
         }
 
         if (connectionFailure) {

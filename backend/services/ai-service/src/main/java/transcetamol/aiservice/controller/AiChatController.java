@@ -55,7 +55,7 @@ public class AiChatController {
         String authorization = "Bearer " + jwt.getTokenValue(); // the function now read the token and then write auth header instead of taking the header param directly
 
 
-        Flux<String> answer = switch (role) {
+        Flux<ChatStreamEvent> answer = switch (role) {
             case PATIENT -> {
                 if (request.patientId() != null) {
                     throw new ResponseStatusException(
@@ -93,7 +93,6 @@ public class AiChatController {
 //        return Map.of("answer", answer);
         return answer
                 .timeout(streamTimeout)
-                .map(text -> new ChatStreamEvent("chunk", text))
                 .concatWithValues(new ChatStreamEvent("done", ""))
                 .onErrorResume(error ->
                         Flux.just(chatStreamErrorHandler.handle(error))

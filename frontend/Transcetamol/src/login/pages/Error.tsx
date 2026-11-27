@@ -1,5 +1,6 @@
 import type { PageProps } from "keycloakify/login/pages/PageProps";
 import type { KcContext } from "../KcContext";
+import { kcSanitize } from "keycloakify/lib/kcSanitize";
 import type { I18n } from "../i18n";
 import { CircleAlert } from "lucide-react";
 import Template from "../Template";
@@ -34,7 +35,7 @@ export default function LoginError(props: LoginErrorProps) {
         {message && (
           <p
             className="text-ink/70 mb-6 text-sm leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: message.summary }}
+            dangerouslySetInnerHTML={{ __html: kcSanitize(message.summary) }}
           />
         )}
 

@@ -1,5 +1,14 @@
 import keycloak from "./keycloak";
 
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(response: Response) {
+    super(`API Error: ${response.statusText}`);
+    this.status = response.status;
+  }
+}
+
 export async function secureFetch(endpoint: string, options: RequestInit = {}) {
   try {
     await keycloak.updateToken(30);
@@ -26,7 +35,7 @@ export async function secureFetch(endpoint: string, options: RequestInit = {}) {
     },
   );
   if (!response.ok) {
-    throw new Error(`API Error: ${response.statusText}`);
+    throw new ApiError(response);
   }
 
   // return response.json();

@@ -1,3 +1,4 @@
+import { formatLabel } from "../utils/formatDisplay";
 import { CheckIcon, Loader } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { ROLES } from "../types";
@@ -83,7 +84,7 @@ export default function ProfileCompletionLayout() {
                   2
                 </div>
                 <span className="text-ink mt-2 text-xs font-medium">
-                  {activeRole.charAt(0) + activeRole.slice(1).toLowerCase()}{" "}
+                  {formatLabel(activeRole)}{" "}
                   Details
                 </span>
               </div>

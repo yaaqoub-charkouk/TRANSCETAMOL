@@ -1,0 +1,169 @@
+export interface DoctorIdentity {
+  firstName: string;
+  lastName: string;
+  profilePictureId: string | null;
+}
+
+export interface DoctorSummaryResponse extends DoctorIdentity {
+  id: string;
+  specialty: string;
+}
+
+export interface PrescriptionResponse {
+  id: string;
+  consultationId: string;
+  doctor: DoctorSummaryResponse;
+  status: "DRAFT" | "FINAL" | "CANCELLED";
+  generalInstructions: string | null;
+  validUntil: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ConsultationResponse {
+  id: string;
+  doctor: DoctorSummaryResponse;
+  status: "OPEN" | "CLOSED";
+  mode: "ONLINE" | "IN_PERSON";
+  chiefComplaint: string | null;
+  startedAt: string;
+  closedAt: string | null;
+}
+
+export interface ClinicalAssessmentResponse {
+  id: string;
+  subjectiveNotes: string | null;
+  objectiveFindings: string | null;
+  assessmentSummary: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DiagnosisResponse {
+  id: string;
+  code: string | null;
+  label: string;
+  description: string | null;
+  status: "SUSPECTED" | "CONFIRMED" | "RULED_OUT";
+  severity: "MILD" | "MODERATE" | "SEVERE" | null;
+  primary: boolean;
+  createdAt: string;
+}
+
+export interface PrescriptionItemResponse {
+  id: string;
+  type:
+    | "MEDICATION"
+    | "LAB_TEST"
+    | "IMAGING"
+    | "DIET"
+    | "PHYSIOTHERAPY"
+    | "LIFESTYLE"
+    | "REFERRAL";
+  label: string;
+  details: string | null;
+  dosage: string | null;
+  dosageUnit: string | null;
+  frequency: string | null;
+  duration: string | null;
+  route: string | null;
+  quantity: number | null;
+  instructions: string | null;
+  priority: number | null;
+  createdAt: string;
+}
+
+export interface PrescriptionDetailsResponse extends Omit<
+  PrescriptionResponse,
+  "consultationId" | "doctor"
+> {
+  items: PrescriptionItemResponse[];
+}
+
+export interface ConsultationDetailsResponse extends ConsultationResponse {
+  patient: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    profilePictureId: string | null;
+  };
+  clinicalAssessment: ClinicalAssessmentResponse | null;
+  diagnoses: DiagnosisResponse[];
+  prescription: PrescriptionDetailsResponse | null;
+  doctorNote: {
+    id: string;
+    content: string;
+    createdAt: string;
+    updatedAt: string;
+  } | null;
+}
+
+export interface AllergyResponse {
+  id: string;
+  allergen: string;
+  allergyType: "FOOD" | "MEDICATION" | "ENVIRONMENTAL" | "OTHER";
+  reaction: string | null;
+  severity: "MILD" | "MODERATE" | "SEVERE";
+  clinicalStatus: "ACTIVE" | "RESOLVED";
+  verificationStatus: "SUSPECTED" | "CONFIRMED";
+  discoveredAt: string | null;
+  notes: string | null;
+}
+
+export type AllergyOverviewResponse = Pick<AllergyResponse, "id" | "allergen" | "severity">;
+
+export interface VaccinationResponse {
+  id: string;
+  vaccineName: string;
+  doseNumber: number | null;
+  administrationDate: string | null;
+  nextDueDate: string | null;
+  status: "SCHEDULED" | "GIVEN" | "COMPLETED" | "OVERDUE";
+  notes: string | null;
+}
+
+export type VaccinationOverviewResponse = Pick<
+  VaccinationResponse,
+  "id" | "vaccineName" | "nextDueDate"
+>;
+
+export interface MedicalReportResponse {
+  id: string;
+  originalFileName: string;
+  contentType: string;
+  documentType: "LAB_RESULT" | "IMAGING" | "CLINICAL_NOTE" | "OTHER";
+  title: string;
+  description: string | null;
+  fileId: string;
+  createdAt: string;
+}
+
+export interface TreatmentResponse {
+  id: string;
+  title: string;
+  description: string | null;
+  status: "ACTIVE" | "PAUSED" | "COMPLETED" | "CANCELLED";
+  currentInstructions: string | null;
+  diagnosisId: string | null;
+  diagnosisLabel: string | null;
+  startDate: string;
+  endDate: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type TreatmentOverviewResponse = Pick<
+  TreatmentResponse,
+  "id" | "title" | "status" | "startDate" | "currentInstructions"
+>;
+
+export interface PatientMedicalFolderResponse {
+  id: string;
+  patientId: string;
+  bloodType: "A" | "B" | "AB" | "O" | null;
+  rhFactor: "POSITIVE" | "NEGATIVE" | null;
+  status: "ACTIVE" | "ARCHIVED";
+  createdAt: string;
+  updatedAt: string;
+}

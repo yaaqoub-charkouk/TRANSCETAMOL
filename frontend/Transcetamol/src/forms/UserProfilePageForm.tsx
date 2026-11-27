@@ -13,6 +13,9 @@ import { CheckCheckIcon } from "lucide-react";
 import ResendOTP from "../components/ui/form/ResendOTP";
 import { toast } from "react-toastify";
 import OTPVerificationCard from "../components/ui/form/OTPVerificationCard";
+import ProfilePictureUpload from "./ProfilePictureUpload";
+import { useQueryClient } from "@tanstack/react-query";
+import { uploadProfilePicture } from "../utils/uploadProfilePicture";
 
 const countryOptions = getCountriesSorted();
 
@@ -50,6 +53,7 @@ const UserProfileSchema = z.object({
     PreferredLanguage.AR,
   ]),
   timezone: z.string(),
+  profilePicture: z.instanceof(File).nullable().optional(),
 });
 
 export type UserProfileFormValues = z.infer<typeof UserProfileSchema>;
@@ -60,6 +64,9 @@ export default function UserProfileForm({ profile }: { profile: User }) {
     profile.phoneNumber ?? "",
   );
   const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
+  const [isUploadingPicture, setIsUploadingPicture] = useState(false);
+  const [pictureKey, setPictureKey] = useState(0);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     checkIsPhoneVerified().then((isPhoneVerified) => {
@@ -73,6 +80,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
     control,
     reset,
     trigger,
+    setValue,
     formState: { isDirty, dirtyFields, errors, isSubmitting },
   } = useForm<UserProfileFormValues>({
     resolver: zodResolver(UserProfileSchema),
@@ -87,6 +95,7 @@ export default function UserProfileForm({ profile }: { profile: User }) {
       preferredLanguage: profile.preferredLanguage ?? PreferredLanguage.EN,
       timezone:
         profile.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+      profilePicture: null,
     },
   });
 
@@ -102,18 +111,45 @@ export default function UserProfileForm({ profile }: { profile: User }) {
     currentDigits.length > 0 &&
     currentDigits === verifiedDigits;
 
-  const onSubmit = (data: UserProfileFormValues) => {
+  const onSubmit = async (data: UserProfileFormValues) => {
     if (!isCurrentPhoneVerified) {
       toast.error("Please verify your phone number");
       return;
     }
+
+    if (dirtyFields.profilePicture && data.profilePicture) {
+      setIsUploadingPicture(true);
+      try {
+        await uploadProfilePicture(data.profilePicture);
+        await queryClient.invalidateQueries({ queryKey: ["profilePicture"] });
+        await queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Failed to upload profile picture",
+        );
+        return;
+      } finally {
+        setIsUploadingPicture(false);
+      }
+    }
+
     const payload: Partial<UserProfileFormValues> = {};
 
     for (const key of Object.keys(
       dirtyFields,
     ) as (keyof UserProfileFormValues)[]) {
+      if (key === "profilePicture") continue;
       payload[key] = data[key] as never;
     }
+
+    if (Object.keys(payload).length === 0) {
+      reset({ ...data, profilePicture: null });
+      setPictureKey((k) => k + 1);
+      return;
+    }
+
     updateUser(payload, {
       onSuccess: (updatedUser) => {
         reset({
@@ -129,9 +165,12 @@ export default function UserProfileForm({ profile }: { profile: User }) {
           timezone:
             updatedUser.timezone ??
             Intl.DateTimeFormat().resolvedOptions().timeZone,
+          profilePicture: null,
         });
+        setPictureKey((k) => k + 1);
       },
     });
+    toast.success("Your personal information have been updated successfully.");
   };
   const handleCancel = () => {
     reset({
@@ -145,11 +184,20 @@ export default function UserProfileForm({ profile }: { profile: User }) {
       preferredLanguage: profile.preferredLanguage ?? PreferredLanguage.EN,
       timezone:
         profile.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+      profilePicture: null,
     });
+    setPictureKey((k) => k + 1);
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-6">
+      <ProfilePictureUpload
+        key={pictureKey}
+        profile={profile}
+        onFileSelected={(file) =>
+          setValue("profilePicture", file, { shouldDirty: true })
+        }
+      />
       <div className="flex items-center justify-between">
         <h2 className="font-heading text-primary/80 text-2xl font-bold">
           Personal Information
@@ -351,9 +399,9 @@ export default function UserProfileForm({ profile }: { profile: User }) {
         <Button
           variant="primary"
           type="submit"
-          disabled={!isDirty || isPending || isSubmitting}
+          disabled={!isDirty || isPending || isSubmitting || isUploadingPicture}
         >
-          {isSubmitting ? "Saving..." : "Save Changes"}
+          {isSubmitting || isUploadingPicture ? "Saving..." : "Save Changes"}
         </Button>
       </div>
     </form>

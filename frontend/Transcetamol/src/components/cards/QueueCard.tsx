@@ -56,7 +56,7 @@ export default function QueueCard({ section }: QueueCardProps) {
       <div className="mt-2">
         {section.status === "UNAVAILABLE" ? (
           <p className="text-sm text-white/80">
-            We couldn’t load your queue. Please try again later.
+            We couldn&apos;t load your queue. Please try again later.
           </p>
         ) : count === 0 ? (
           <p className="text-sm text-white/80">

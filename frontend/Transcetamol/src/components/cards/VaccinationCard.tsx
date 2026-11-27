@@ -93,7 +93,9 @@ export default function VaccinationCard(props: VaccinationCardProps) {
             </p>
           )}
           {history?.notes && (
-            <p className="break-words whitespace-pre-line">{history.notes}</p>
+            <p className="wrap-break-word whitespace-pre-line">
+              {history.notes}
+            </p>
           )}
         </div>
       </article>

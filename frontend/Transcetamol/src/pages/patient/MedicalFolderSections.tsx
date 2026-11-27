@@ -181,7 +181,7 @@ export function TreatmentsSection() {
         <p>Sign in to view your treatments.</p>
       ) : !isMockAuth && query.isError ? (
         <div className="space-y-2">
-          <p role="alert">Couldn’t load your treatments.</p>
+          <p role="alert">Couldn&apos;t load your treatments.</p>
           <Button
             type="button"
             size="sm"

@@ -70,7 +70,7 @@ export default function PatientMedicalFolder() {
         </h2>
         {folderQuery.isError ? (
           <div className="space-y-3">
-            <p role="alert">Couldn’t load your medical folder.</p>
+            <p role="alert">Couldn&apos;t load your medical folder.</p>
             <Button
               type="button"
               variant="outline"

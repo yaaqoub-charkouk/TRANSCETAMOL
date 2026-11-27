@@ -23,7 +23,7 @@ export default function AllergyCard({ allergy }: { allergy: AllergyResponse }) {
             <ShieldAlert size={20} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h4 className="font-heading text-lg break-words">
+            <h4 className="font-heading text-lg wrap-break-word">
               {allergy.allergen}
             </h4>
             <p className="text-sm text-gray-500">
@@ -36,13 +36,17 @@ export default function AllergyCard({ allergy }: { allergy: AllergyResponse }) {
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <div>
           <dt className="text-gray-500">Clinical status</dt>
-          <dd className={`mt-1 w-fit rounded-full px-2 py-0.5 text-xs font-semibold ${clinicalStatusStyles[allergy.clinicalStatus]}`}>
+          <dd
+            className={`mt-1 w-fit rounded-full px-2 py-0.5 text-xs font-semibold ${clinicalStatusStyles[allergy.clinicalStatus]}`}
+          >
             {formatLabel(allergy.clinicalStatus)}
           </dd>
         </div>
         <div>
           <dt className="text-gray-500">Verification</dt>
-          <dd className={`mt-1 w-fit rounded-full px-2 py-0.5 text-xs font-semibold ${verificationStyles[allergy.verificationStatus]}`}>
+          <dd
+            className={`mt-1 w-fit rounded-full px-2 py-0.5 text-xs font-semibold ${verificationStyles[allergy.verificationStatus]}`}
+          >
             {formatLabel(allergy.verificationStatus)}
           </dd>
         </div>
@@ -65,7 +69,9 @@ export default function AllergyCard({ allergy }: { allergy: AllergyResponse }) {
         {allergy.notes && (
           <div className="col-span-2">
             <dt className="text-gray-500">Notes</dt>
-            <dd className="break-words whitespace-pre-line">{allergy.notes}</dd>
+            <dd className="wrap-break-word whitespace-pre-line">
+              {allergy.notes}
+            </dd>
           </div>
         )}
       </dl>

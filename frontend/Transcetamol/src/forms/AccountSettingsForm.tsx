@@ -13,6 +13,7 @@ import { CircleCheck, CircleX, Edit3 } from "lucide-react";
 import Input from "../components/ui/Input";
 import ResendEmail from "../components/ui/form/ResendEmail";
 import { useAuth } from "../context/AuthContext";
+import TwoFactor from "../components/auth/TwoFactor";
 
 const emailChangeSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -328,6 +329,7 @@ export default function AccountSettingsForm({ profile }: { profile: User }) {
           </>
         )}
       </form>
+      <TwoFactor />
     </div>
   );
 }

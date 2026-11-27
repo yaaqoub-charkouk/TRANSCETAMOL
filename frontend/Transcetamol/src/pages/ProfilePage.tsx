@@ -3,7 +3,6 @@ import { useAuth } from "../context/AuthContext";
 import { useCurrentUser } from "../hooks/useUser";
 import UserProfileForm from "../forms/UserProfilePageForm";
 import AccountSettingsForm from "../forms/AccountSettingsForm";
-import ProfilePictureUpload from "../forms/ProfilePictureUpload";
 import Loader from "../components/ui/Loader";
 import { RefreshCcw, UserRound } from "lucide-react";
 import Button from "../components/ui/Button";
@@ -114,8 +113,6 @@ export default function ProfilePage() {
       <h1 className="font-heading text-primary/80 text-3xl font-bold">
         My Profile
       </h1>
-
-      <ProfilePictureUpload profile={profile} />
 
       <UserProfileForm profile={profile} />
 

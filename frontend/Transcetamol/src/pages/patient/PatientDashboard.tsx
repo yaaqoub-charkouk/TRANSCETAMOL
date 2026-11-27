@@ -2,10 +2,18 @@ import { ArrowRight, Plus } from "lucide-react";
 import Button from "../../components/ui/Button";
 import DashboardCard from "../../components/cards/DashboardCard";
 import AiChatWidget from "../../components/features/AiChatWidget";
-import PrescriptionCard from "../../components/cards/PrescriptionCard";
-import { getDaysRemaining } from "../../utils/getDaysRemaining";
+import TreatmentCard from "../../components/cards/TreatmentCard";
+import { Link } from "react-router";
 import { useCurrentUser } from "../../hooks/useUser";
 import { useAuth } from "../../context/AuthContext";
+import {
+  mockAppointments,
+  mockQueue,
+  mockReminders,
+} from "./PatientDashboard.mock";
+import QueueCard from "../../components/cards/QueueCard";
+import AppointmentsCard from "../../components/cards/AppointmentsCard";
+import RemindersCard from "../../components/cards/RemindersCard";
 
 export default function PatientDashboard() {
   const { isAuthenticated, user: authUser, isMockAuth } = useAuth();
@@ -36,6 +44,9 @@ export default function PatientDashboard() {
           Book an appointment
         </Button>
       </article>
+      {isMockAuth && <QueueCard section={mockQueue} />}
+      {isMockAuth && <AppointmentsCard section={mockAppointments} />}
+      {isMockAuth && <RemindersCard section={mockReminders} />}
       <article className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6">
         <DashboardCard>
           <div className="flex justify-between">
@@ -48,41 +59,26 @@ export default function PatientDashboard() {
         </DashboardCard>
         <DashboardCard className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-heading text-lg">Active Prescriptions</h3>
-            <Button
-              size="sm"
-              variant="secondary"
-              className="gap-2 px-0 underline"
+            <h3 className="font-heading text-lg">Active Treatments</h3>
+            <Link
+              to="/patient/folder?tab=treatments"
+              className="text-primary inline-flex items-center gap-2 underline"
             >
               View all
               <ArrowRight className="h-3 w-3" />
-            </Button>
+            </Link>
           </div>
-          <PrescriptionCard
+          <TreatmentCard
             title="Amoxicillin 500mg"
-            prescription="Twice daily — 10 days"
-            status="active"
-            date={new Date("2026-08-25")}
-            days={getDaysRemaining(new Date(), new Date("2026-09-25"), 10)}
-            doctor="Dr. Sarah Smith"
-            addStatus={true}
+            currentInstructions="Twice daily — 10 days"
+            status="ACTIVE"
+            startDate="2026-08-25"
           />
-          <PrescriptionCard
+          <TreatmentCard
             title="Metformin 850mg"
-            prescription="Once daily with meals — 30 days"
-            status="active"
-            date={new Date("2026-08-15")}
-            days={14}
-            doctor="Dr. Robert Chen"
-            addStatus={true}
-          />
-          <PrescriptionCard
-            title="Azithromycin 250mg"
-            prescription="Once daily — 5 days"
-            status="expired"
-            date={new Date("2026-03-18")}
-            doctor="Dr. Robert Chen"
-            addStatus={true}
+            currentInstructions="Once daily with meals — 30 days"
+            status="ACTIVE"
+            startDate="2026-08-15"
           />
         </DashboardCard>
       </article>

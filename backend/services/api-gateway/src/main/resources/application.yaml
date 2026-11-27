@@ -23,6 +23,11 @@ spring:
               predicates:
                 - Path=/api/user/**
 
+            - id: medical-service
+              uri: ${MEDICAL_SERVICE_URI}
+              predicates:
+                - Path=/api/medical/**
+
 
 
 server:

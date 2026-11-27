@@ -41,7 +41,11 @@ public class PatientController {
     }
 
     @GetMapping("/me/doctors")
-    public ResponseEntity<List<DoctorPatientResponse>> getPatientDoctors(@AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID patientId) {
+    public ResponseEntity<List<PatientDoctorResponse>> getPatientDoctors(
+            @AuthenticationPrincipal(
+                    expression = "T(java.util.UUID).fromString(subject)"
+            ) UUID patientId) {
+
         return ResponseEntity.ok(userService.getPatientDoctors(patientId));
     }
 

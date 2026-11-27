@@ -31,3 +31,14 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Keep the medical record access tests despite the repository-wide test/ ignore.
+!/src/test/
+/src/test/**
+!/src/test/java/
+!/src/test/java/transcetamol/
+!/src/test/java/transcetamol/medical/
+!/src/test/java/transcetamol/medical/controllers/
+!/src/test/java/transcetamol/medical/services/
+!/src/test/java/transcetamol/medical/controllers/MedicalRecordControllerTest.java
+!/src/test/java/transcetamol/medical/services/MedicalRecordServiceTest.java

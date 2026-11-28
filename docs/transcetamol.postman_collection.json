@@ -1,0 +1,1779 @@
+{
+  "info": {
+    "_postman_id": "2daea8f8-20ce-4288-bcce-919aa06962fd",
+    "name": "transcetamol",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "56233762"
+  },
+  "item": [
+    {
+      "name": "medical-service",
+      "item": [
+        {
+          "name": "consultation_workflow",
+          "item": [
+            {
+              "name": "01 - startConsultation",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"mode\": \"IN_PERSON\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "closeConsultation",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/close",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "close"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "getConsultation",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{patientToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/a20db1b7-6738-5720-8719-8207bd366feb",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "a20db1b7-6738-5720-8719-8207bd366feb"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "02 - saveChiefComplaint",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"chiefComplaint\": \"  Headache for two days  \"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/chief-complaint",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "chief-complaint"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "03 - create/update clinicalAssessment",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"subjectiveNotes\": \"Test: patient reports headache for two days.\",\n  \"objectiveFindings\": \"Test: examination findings recorded.\",\n  \"assessmentSummary\": \"Test: assessment updated after review.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/assessment",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "assessment"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "04 - create Diagnosis",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"label\": \"  Test diagnosis  \",\n  \"description\": \"Diagnosis created for workflow testing.\",\n  \"status\": \"SUSPECTED\",\n  \"severity\": \"MILD\",\n  \"primary\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/diagnoses",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "diagnoses"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "deleteDiagnosis",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/diagnoses/6ae064d5-f237-4302-b2c6-016f229a68fe",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "diagnoses",
+                    "6ae064d5-f237-4302-b2c6-016f229a68fe"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "05 - update Diagnosis",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"primary\": false}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/diagnoses/6ae064d5-f237-4302-b2c6-016f229a68fe",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "diagnoses",
+                    "6ae064d5-f237-4302-b2c6-016f229a68fe"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "06 - add Prescription",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"generalInstructions\": \"Test prescription instructions.\",\n  \"validUntil\": \"2026-11-03\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/prescription",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "prescription"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "finalize Prescription",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/prescription/finalize",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "prescription",
+                    "finalize"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "07 - add Prescription Item",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"LAB_TEST\",\n  \"label\": \"  Test laboratory request  \",\n  \"details\": \"Sample item for workflow testing.\",\n  \"instructions\": \"Test instructions.\",\n  \"priority\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/prescription/items",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "prescription",
+                    "items"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "08 - update Prescription Item",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"label\": \"Updated test laboratory request\",\n  \"instructions\": \"Updated test instructions.\",\n  \"priority\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/prescription/items/3cb4c6b6-7dcb-4d62-8f0e-21a28b40ed24",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "prescription",
+                    "items",
+                    "3cb4c6b6-7dcb-4d62-8f0e-21a28b40ed24"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "delete Prescription Item",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/prescription/items/3cb4c6b6-7dcb-4d62-8f0e-21a28b40ed24",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "prescription",
+                    "items",
+                    "3cb4c6b6-7dcb-4d62-8f0e-21a28b40ed24"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "09 - finalize Prescription",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/prescription/finalize",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "prescription",
+                    "finalize"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "10 - add/update Doctor Note",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"content\": \"Test note: consultation findings reviewed.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/note",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "note"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "11 - close Consultation",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/close",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "close"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "11 - add allergy",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{doctorToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"allergen\": \"Latex\",\n  \"allergyType\": \"OTHER\",\n  \"reaction\": \"Test entry: skin irritation\",\n  \"severity\": \"MILD\",\n  \"clinicalStatus\": \"RESOLVED\",\n  \"verificationStatus\": \"CONFIRMED\",\n  \"notes\": \"Synthetic development test data\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/consultations/{{consultationId}}/allergies",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "consultations",
+                    "{{consultationId}}",
+                    "allergies"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "patient-folder",
+          "item": [
+            {
+              "name": "createMedicalFolder",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/internal/medical-folders/{{patientId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "internal",
+                    "medical-folders",
+                    "{{patientId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "01 - getMyMedicalFolder",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJDWW9MUnQ0aXRHeWpTdVp4NzVUUUl4MFRGZHdaTi1INV9ZUzV0NlZnWEhNIn0.eyJleHAiOjE3OTU3MTQ0NDAsImlhdCI6MTc5NTcxMzU0MCwiYXV0aF90aW1lIjoxNzk1NzEzNTQwLCJqdGkiOiI5OGJkYzczYy0zMjc0LTQyODQtYTNiOC00MGZlMDBjN2IxOTAiLCJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjkwOTAvcmVhbG1zL2Z0X3RyYW5zY2V0YW1vbCIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiJmZTc0M2YwOS1iZjIxLTQ3MTEtYmE4MS1hYjJhZGJlY2RlODYiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJmcm9udGVuZF9zZXJ2aWNlIiwibm9uY2UiOiI4ODNmOTkyZC1kODhjLTRjZTMtYTViMi1hM2UwYjgwNWEwYWMiLCJzZXNzaW9uX3N0YXRlIjoiNTgzNzY2Y2ItZDM3Ny00YTJhLTkwYWEtZDM2ODA2NjNjMWZiIiwiYWNyIjoiMSIsImFsbG93ZWQtb3JpZ2lucyI6WyJodHRwOi8vbG9jYWxob3N0OjUxNzMiXSwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtZnRfdHJhbnNjZXRhbW9sIiwib2ZmbGluZV9hY2Nlc3MiLCJQQVRJRU5UIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJhY2NvdW50Ijp7InJvbGVzIjpbIm1hbmFnZS1hY2NvdW50IiwibWFuYWdlLWFjY291bnQtbGlua3MiLCJ2aWV3LXByb2ZpbGUiXX19LCJzY29wZSI6Im9wZW5pZCBwcm9maWxlIGVtYWlsIiwic2lkIjoiNTgzNzY2Y2ItZDM3Ny00YTJhLTkwYWEtZDM2ODA2NjNjMWZiIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJuYW1lIjoidGVzdCB0ZXN0IiwicHJlZmVycmVkX3VzZXJuYW1lIjoidGVzdF9nbWFpbF9jb20iLCJnaXZlbl9uYW1lIjoidGVzdCIsImZhbWlseV9uYW1lIjoidGVzdCIsImVtYWlsIjoidGVzdEBnbWFpbC5jb20ifQ.JJ93XGJYxxBPEQr8_DAiEKnYH9TjFsMaS3CvNX1UQzYSxnfO2kJLeY2yZhYJC_gzdsgmsnlOgy592nsP5Y6wp6XjQl34J83prOH8nMPequYyIakkP5gDOToHMqAK4wCyGv_i0QJ0maL4kNnxJJWsomCuKmzt_GrZyUkutDkIkQWk-n7t1nRo3a8N2rpiyykNeYZb_Cc3S8vocllOovmqGm0wMV55IdhKXYuY2cCx0BlZTvvSLHIALEwUzmUjF-wxdWgdPiP0lDBG9DswPX1Pp4dNnk-pCNYOXEV-QdpBTQWrBMaWbMLPwk_MCh3YzktkSteQnJlCjHbtegka3q2p7w",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8080/api/medical/folders/me",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8080",
+                  "path": [
+                    "api",
+                    "medical",
+                    "folders",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "medicalFolder",
+          "item": [
+            {
+              "name": "Get medical folder",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                      "let data;",
+                      "pm.test(\"Response is JSON\", function () { data = pm.response.json(); });",
+                      "if (pm.response.code === 200 && data) {",
+                      "pm.test(\"Response contains expected fields\", function () { pm.expect(data).to.include.all.keys([\"bloodType\", \"rhFactor\", \"status\", \"createdAt\", \"updatedAt\"]); });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/folders/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "folders",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get folder overview",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                      "let data;",
+                      "pm.test(\"Response is JSON\", function () { data = pm.response.json(); });",
+                      "if (pm.response.code === 200 && data) {",
+                      "pm.test(\"Response contains expected fields\", function () { pm.expect(data).to.include.all.keys([\"activeTreatments\", \"activeAllergies\", \"nextVaccination\", \"latestConsultation\"]); });",
+                      "pm.test(\"Overview lists are arrays\", function () {",
+                      "    pm.expect(data.activeTreatments).to.be.an(\"array\");",
+                      "    pm.expect(data.activeAllergies).to.be.an(\"array\");",
+                      "});",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/folders/me/overview",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "folders",
+                    "me",
+                    "overview"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get consultations",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                      "let data;",
+                      "pm.test(\"Response is JSON\", function () { data = pm.response.json(); });",
+                      "if (pm.response.code === 200 && data) {",
+                      "pm.test(\"Response contains pagination metadata\", function () {",
+                      "    pm.expect(data.content).to.be.an(\"array\");",
+                      "    pm.expect(data.totalElements).to.be.a(\"number\").and.to.be.at.least(0);",
+                      "    pm.expect(data.totalPages).to.be.a(\"number\").and.to.be.at.least(0);",
+                      "    pm.expect(data.number).to.eql(0);",
+                      "    pm.expect(data.size).to.eql(10);",
+                      "    pm.expect(data.content.length).to.be.at.most(10);",
+                      "    pm.expect(data.totalElements).to.be.at.least(data.content.length);",
+                      "});",
+                      "if (Array.isArray(data.content)) {",
+                      "    if (data.content.length === 0) {",
+                      "        pm.test.skip(\"Record fields: no records available\", function () {});",
+                      "    } else {",
+                      "        pm.test(\"Every returned record contains expected fields\", function () {",
+                      "            data.content.forEach(function (record) {",
+                      "                pm.expect(record).to.include.all.keys([\"id\", \"doctor\", \"status\", \"chiefComplaint\", \"startedAt\", \"closedAt\"]);",
+                      "            });",
+                      "        });",
+                      "    }",
+                      "}",
+                      "if (Array.isArray(data.content) && data.content.length) {",
+                      "    pm.test(\"Every record includes a doctor identity\", function () {",
+                      "        data.content.forEach(function (record) {",
+                      "            pm.expect(record.doctor).to.be.an(\"object\");",
+                      "            pm.expect(record.doctor.id).to.be.a(\"string\").and.not.empty;",
+                      "        });",
+                      "    });",
+                      "}",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/folders/me/consultations?page=0&size=10&sort=startedAt,desc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "folders",
+                    "me",
+                    "consultations"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "startedAt,desc"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get prescriptions",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                      "let data;",
+                      "pm.test(\"Response is JSON\", function () { data = pm.response.json(); });",
+                      "if (pm.response.code === 200 && data) {",
+                      "pm.test(\"Response contains pagination metadata\", function () {",
+                      "    pm.expect(data.content).to.be.an(\"array\");",
+                      "    pm.expect(data.totalElements).to.be.a(\"number\").and.to.be.at.least(0);",
+                      "    pm.expect(data.totalPages).to.be.a(\"number\").and.to.be.at.least(0);",
+                      "    pm.expect(data.number).to.eql(0);",
+                      "    pm.expect(data.size).to.eql(10);",
+                      "    pm.expect(data.content.length).to.be.at.most(10);",
+                      "    pm.expect(data.totalElements).to.be.at.least(data.content.length);",
+                      "});",
+                      "if (Array.isArray(data.content)) {",
+                      "    if (data.content.length === 0) {",
+                      "        pm.test.skip(\"Record fields: no records available\", function () {});",
+                      "    } else {",
+                      "        pm.test(\"Every returned record contains expected fields\", function () {",
+                      "            data.content.forEach(function (record) {",
+                      "                pm.expect(record).to.include.all.keys([\"id\", \"doctor\", \"status\", \"generalInstructions\", \"validUntil\", \"createdAt\", \"updatedAt\"]);",
+                      "            });",
+                      "        });",
+                      "    }",
+                      "}",
+                      "if (Array.isArray(data.content) && data.content.length) {",
+                      "    pm.test(\"Every record includes a doctor identity\", function () {",
+                      "        data.content.forEach(function (record) {",
+                      "            pm.expect(record.doctor).to.be.an(\"object\");",
+                      "            pm.expect(record.doctor.id).to.be.a(\"string\").and.not.empty;",
+                      "        });",
+                      "    });",
+                      "}",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/folders/me/prescriptions?page=0&size=10&sort=createdAt,desc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "folders",
+                    "me",
+                    "prescriptions"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "createdAt,desc"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get treatments",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                      "let data;",
+                      "pm.test(\"Response is JSON\", function () { data = pm.response.json(); });",
+                      "if (pm.response.code === 200 && data) {",
+                      "pm.test(\"Response contains pagination metadata\", function () {",
+                      "    pm.expect(data.content).to.be.an(\"array\");",
+                      "    pm.expect(data.totalElements).to.be.a(\"number\").and.to.be.at.least(0);",
+                      "    pm.expect(data.totalPages).to.be.a(\"number\").and.to.be.at.least(0);",
+                      "    pm.expect(data.number).to.eql(0);",
+                      "    pm.expect(data.size).to.eql(10);",
+                      "    pm.expect(data.content.length).to.be.at.most(10);",
+                      "    pm.expect(data.totalElements).to.be.at.least(data.content.length);",
+                      "});",
+                      "if (Array.isArray(data.content)) {",
+                      "    if (data.content.length === 0) {",
+                      "        pm.test.skip(\"Record fields: no records available\", function () {});",
+                      "    } else {",
+                      "        pm.test(\"Every returned record contains expected fields\", function () {",
+                      "            data.content.forEach(function (record) {",
+                      "                pm.expect(record).to.include.all.keys([\"id\", \"title\", \"description\", \"status\", \"currentInstructions\", \"diagnosisLabel\", \"startDate\", \"endDate\", \"createdAt\", \"updatedAt\"]);",
+                      "            });",
+                      "        });",
+                      "    }",
+                      "}",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/folders/me/treatments?page=0&size=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "folders",
+                    "me",
+                    "treatments"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get allergies",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                      "let data;",
+                      "pm.test(\"Response is JSON\", function () { data = pm.response.json(); });",
+                      "if (pm.response.code === 200 && data) {",
+                      "pm.test(\"Response contains pagination metadata\", function () {",
+                      "    pm.expect(data.content).to.be.an(\"array\");",
+                      "    pm.expect(data.totalElements).to.be.a(\"number\").and.to.be.at.least(0);",
+                      "    pm.expect(data.totalPages).to.be.a(\"number\").and.to.be.at.least(0);",
+                      "    pm.expect(data.number).to.eql(0);",
+                      "    pm.expect(data.size).to.eql(10);",
+                      "    pm.expect(data.content.length).to.be.at.most(10);",
+                      "    pm.expect(data.totalElements).to.be.at.least(data.content.length);",
+                      "});",
+                      "if (Array.isArray(data.content)) {",
+                      "    if (data.content.length === 0) {",
+                      "        pm.test.skip(\"Record fields: no records available\", function () {});",
+                      "    } else {",
+                      "        pm.test(\"Every returned record contains expected fields\", function () {",
+                      "            data.content.forEach(function (record) {",
+                      "                pm.expect(record).to.include.all.keys([\"id\", \"allergen\", \"allergyType\", \"reaction\", \"severity\", \"clinicalStatus\", \"verificationStatus\", \"discoveredAt\", \"notes\"]);",
+                      "            });",
+                      "        });",
+                      "    }",
+                      "}",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/folders/me/allergies?page=0&size=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "folders",
+                    "me",
+                    "allergies"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get vaccinations",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                      "let data;",
+                      "pm.test(\"Response is JSON\", function () { data = pm.response.json(); });",
+                      "if (pm.response.code === 200 && data) {",
+                      "pm.test(\"Response contains pagination metadata\", function () {",
+                      "    pm.expect(data.content).to.be.an(\"array\");",
+                      "    pm.expect(data.totalElements).to.be.a(\"number\").and.to.be.at.least(0);",
+                      "    pm.expect(data.totalPages).to.be.a(\"number\").and.to.be.at.least(0);",
+                      "    pm.expect(data.number).to.eql(0);",
+                      "    pm.expect(data.size).to.eql(10);",
+                      "    pm.expect(data.content.length).to.be.at.most(10);",
+                      "    pm.expect(data.totalElements).to.be.at.least(data.content.length);",
+                      "});",
+                      "if (Array.isArray(data.content)) {",
+                      "    if (data.content.length === 0) {",
+                      "        pm.test.skip(\"Record fields: no records available\", function () {});",
+                      "    } else {",
+                      "        pm.test(\"Every returned record contains expected fields\", function () {",
+                      "            data.content.forEach(function (record) {",
+                      "                pm.expect(record).to.include.all.keys([\"id\", \"vaccineName\", \"doseNumber\", \"administrationDate\", \"nextDueDate\", \"status\", \"notes\"]);",
+                      "            });",
+                      "        });",
+                      "    }",
+                      "}",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/folders/me/vaccinations?page=0&size=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "folders",
+                    "me",
+                    "vaccinations"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get reports",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                      "let data;",
+                      "pm.test(\"Response is JSON\", function () { data = pm.response.json(); });",
+                      "if (pm.response.code === 200 && data) {",
+                      "pm.test(\"Response contains pagination metadata\", function () {",
+                      "    pm.expect(data.content).to.be.an(\"array\");",
+                      "    pm.expect(data.totalElements).to.be.a(\"number\").and.to.be.at.least(0);",
+                      "    pm.expect(data.totalPages).to.be.a(\"number\").and.to.be.at.least(0);",
+                      "    pm.expect(data.number).to.eql(0);",
+                      "    pm.expect(data.size).to.eql(10);",
+                      "    pm.expect(data.content.length).to.be.at.most(10);",
+                      "    pm.expect(data.totalElements).to.be.at.least(data.content.length);",
+                      "});",
+                      "if (Array.isArray(data.content)) {",
+                      "    if (data.content.length === 0) {",
+                      "        pm.test.skip(\"Record fields: no records available\", function () {});",
+                      "    } else {",
+                      "        pm.test(\"Every returned record contains expected fields\", function () {",
+                      "            data.content.forEach(function (record) {",
+                      "                pm.expect(record).to.include.all.keys([\"id\", \"originalFileName\", \"contentType\", \"documentType\", \"title\", \"description\", \"fileId\", \"createdAt\"]);",
+                      "            });",
+                      "        });",
+                      "    }",
+                      "}",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/medical/folders/me/reports?page=0&size=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "medical",
+                    "folders",
+                    "me",
+                    "reports"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{patientToken}}",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "register",
+      "item": [
+        {
+          "name": "register",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"testpatient\",\n    \"firstName\": \"Test\",\n    \"lastName\": \"Patient\",\n    \"email\": \"testpatient@example.com\",\n    \"phone\" : \"0000000000\",\n    \"password\": \"Test1234!\",\n    \"role\": \"PATIENT\",\n    \"termsAccepted\":true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/registration/register",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "registration",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "New Request",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "file-service",
+      "item": [
+        {
+          "name": "upload",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "",
+                  "type": "file",
+                  "src": [
+                    "/Users/ycharkou/cursus/transcetamol/docs/04-Architecture/user_registration_and_account_activation_workflow.png"
+                  ]
+                }
+              ]
+            },
+            "url": {
+              "raw": "localhost:8080/api/files/upload",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "files",
+                "upload"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "AI Service",
+      "item": [
+        {
+          "name": "orchestrate",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJDWW9MUnQ0aXRHeWpTdVp4NzVUUUl4MFRGZHdaTi1INV9ZUzV0NlZnWEhNIn0.eyJleHAiOjE3OTU2MDI4OTYsImlhdCI6MTc5NTYwMTk5NiwiYXV0aF90aW1lIjoxNzk1NjAwNDAwLCJqdGkiOiI4MmEwMmViMC0xNDk0LTQyYmMtOWFlZC05MDExYjFlNTQ2NDAiLCJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjkwOTAvcmVhbG1zL2Z0X3RyYW5zY2V0YW1vbCIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiIwMDVjODc1My02YmNlLTRhNWMtYmExZi0wMDFkOGVhMDk2NmMiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJmcm9udGVuZF9zZXJ2aWNlIiwibm9uY2UiOiI5MmFhOTVmOS1lMzI4LTQ2MDgtYjAwZS1iMTA5MWJmNjhlZjAiLCJzZXNzaW9uX3N0YXRlIjoiZjEzZjc5M2UtYWJlMy00ZTBkLThlM2MtZDAwMWJhYjZlZTU3IiwiYWNyIjoiMCIsImFsbG93ZWQtb3JpZ2lucyI6WyJodHRwOi8vbG9jYWxob3N0OjUxNzMiXSwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtZnRfdHJhbnNjZXRhbW9sIiwib2ZmbGluZV9hY2Nlc3MiLCJQQVRJRU5UIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJhY2NvdW50Ijp7InJvbGVzIjpbIm1hbmFnZS1hY2NvdW50IiwibWFuYWdlLWFjY291bnQtbGlua3MiLCJ2aWV3LXByb2ZpbGUiXX19LCJzY29wZSI6Im9wZW5pZCBwcm9maWxlIGVtYWlsIiwic2lkIjoiZjEzZjc5M2UtYWJlMy00ZTBkLThlM2MtZDAwMWJhYjZlZTU3IiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJuYW1lIjoiQWRuYW5lIE1hbnNvdXJpIiwicHJlZmVycmVkX3VzZXJuYW1lIjoicGF0aWVudF8xIiwiZ2l2ZW5fbmFtZSI6IkFkbmFuZSIsImZhbWlseV9uYW1lIjoiTWFuc291cmkiLCJlbWFpbCI6InBhdGllbnRfMUBnbWFpbC5jb20ifQ.CFu9LsBr2d-OYFLdSe2v0WDeC7_XZ9B4BoHOWBVRxq_zFWLM_lMzmEWrjn6xM1tB7VVN1kpdr7FlSWN08DPMq0pSjL9NXEZ_bPbnIM7idwnNRfQ4M2ryK9M3_NVW6VXBfeVwW6Sqpbdgc6MVC3pJVaEuh7eRu4TC30oBTOV5-mkX5VgdiLPFJMITLBXmO0ORT4L1z5h2AVdeuVGUArma1_eNh59JyxKTZeqdVOiuz9m9-z4TTuMYtUZu4b2EXjtuDteCXjEKth6_wbyyfo2ltYvZnHR2k8pDg50vHemB9gZLpjNImvk7vEdUJE-NMPvs0hpwt39uI_7gHRphvIxwbw",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8084/api/ai/test",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8084",
+              "path": [
+                "api",
+                "ai",
+                "test"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "stream chat",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJDWW9MUnQ0aXRHeWpTdVp4NzVUUUl4MFRGZHdaTi1INV9ZUzV0NlZnWEhNIn0.eyJleHAiOjE3OTU2MzExODcsImlhdCI6MTc5NTYzMDI4NywiYXV0aF90aW1lIjoxNzk1NjMwMjg3LCJqdGkiOiJkYmUzZmEwNy0zZTIyLTQ3YzgtOWNjOC1jODg0YjFkMGQ2ZTAiLCJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjkwOTAvcmVhbG1zL2Z0X3RyYW5zY2V0YW1vbCIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiIwMDVjODc1My02YmNlLTRhNWMtYmExZi0wMDFkOGVhMDk2NmMiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJmcm9udGVuZF9zZXJ2aWNlIiwibm9uY2UiOiJlMTIyYzk2NS01NGE3LTQyMDYtOTA1Zi03ZGRiNTc3MjU2NjkiLCJzZXNzaW9uX3N0YXRlIjoiNzFmNzc1MDctMGExOS00M2NmLWE0ZDYtNzUxYjVmOGNiY2JiIiwiYWNyIjoiMSIsImFsbG93ZWQtb3JpZ2lucyI6WyJodHRwOi8vbG9jYWxob3N0OjUxNzMiXSwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtZnRfdHJhbnNjZXRhbW9sIiwib2ZmbGluZV9hY2Nlc3MiLCJQQVRJRU5UIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJhY2NvdW50Ijp7InJvbGVzIjpbIm1hbmFnZS1hY2NvdW50IiwibWFuYWdlLWFjY291bnQtbGlua3MiLCJ2aWV3LXByb2ZpbGUiXX19LCJzY29wZSI6Im9wZW5pZCBwcm9maWxlIGVtYWlsIiwic2lkIjoiNzFmNzc1MDctMGExOS00M2NmLWE0ZDYtNzUxYjVmOGNiY2JiIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJuYW1lIjoiQWRuYW5lIE1hbnNvdXJpIiwicHJlZmVycmVkX3VzZXJuYW1lIjoicGF0aWVudF8xIiwiZ2l2ZW5fbmFtZSI6IkFkbmFuZSIsImZhbWlseV9uYW1lIjoiTWFuc291cmkiLCJlbWFpbCI6InBhdGllbnRfMUBnbWFpbC5jb20ifQ.k7i6Mm6RHj_q6MzlscUpkLbuqC6_LouYjccZ4UeKe7Mn059b9dLENTdUKjShSnb_oz-kQUpnxR6ivczZVAtzfk8zlyKIKpmDvgCj9DjCDs2JY4lG6F68gaycmb_wmO1N9aKwJXZcQOCRSvP_H3giq79sHCP5siY0oLW09_0xfLtISe-azLIo8HiYUWCTLz8bMXX4WQ8qtrEqUmHzR6yeAXNzHxC_Bb2H-aQFDFaFs3gv9KpOG39f6B5wgIGiUXmsEuZgZLymIDch_gcxsWIDP4ZO-F6XDB1HHivt6sCWgvPYYdS_1_fZOPyKbaO3a7375xsHWRsBEb6xIdL2jA36Mg",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What do my latest medical records say about my health? Give me a brief overview. but get all the data you can get before answering me not onlly overview\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8084/api/ai/chat",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8084",
+              "path": [
+                "api",
+                "ai",
+                "chat"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "stream chat",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "text/event-stream",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"what do you think about my current health\",\n  \"history\": [\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8084/api/ai/chat",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8084",
+                  "path": [
+                    "api",
+                    "ai",
+                    "chat"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": null,
+              "header": [
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, no-store, max-age=0, must-revalidate"
+                },
+                {
+                  "key": "Pragma",
+                  "value": "no-cache"
+                },
+                {
+                  "key": "Expires",
+                  "value": "0"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "text/event-stream"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 25 Nov 2026 18:04:49 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "data:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Your\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" current\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" health\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" snapshot\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" (\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"based\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" on\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" the\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" summary\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" record\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" we\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" have\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\")**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"|\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" What\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" we\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" know\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" |\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Notes\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" |\\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"|\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"--------------\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"|\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"-------\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"|\\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"|\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Active\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" treatments\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" (\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"3\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\")**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" |\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"1\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Drug\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" allergy\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" specialist\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" assessment\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" –\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" reviewing\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" your\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" am\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"oxic\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"illin\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" reaction\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" <\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"br\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\">\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"2\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Pe\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"anut\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" avoidance\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" and\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" allergy\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" action\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" plan\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" –\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" check\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" labels\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\",\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" follow\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" the\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" plan\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" <\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"br\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\">\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"3\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"House\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" dust\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" mite\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" exposure\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" reduction\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" –\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" wash\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" bedding\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\",\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" reduce\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" dust\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" |\\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"|\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Active\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" allergies\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" (\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"at\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" least\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"3\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\",\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" possibly\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"5\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\")**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" |\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" -\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Pe\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"anuts\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" (\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"moder\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"ate\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\")\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" <\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"br\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\">-\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Grass\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" pollen\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" (\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"m\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"ild\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\")\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" <\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"br\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\">-\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Am\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"oxic\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"illin\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" (\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"moder\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"ate\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\")\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" |\\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"|\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Latest\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" visit\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" |\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"3\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Nov\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"202\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"6\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\",\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" in\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"‑\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"person\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" follow\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"‑\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"up\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" for\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" allergic\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" rh\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"initis\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" with\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Dr\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Y\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"aaq\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"oub\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Ch\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"ark\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"ouk\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" |\\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"|\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Next\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" vaccination\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" |\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Infl\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"uenza\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" vaccine\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" due\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"5\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Oct\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"202\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"7\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" |\\n\\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"How\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" you\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"’re\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" doing\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"-\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Your\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" allergy\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" action\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" plans\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" are\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" in\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" place\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" and\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" being\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" followed\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\",\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" which\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" helps\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" keep\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" symptoms\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" under\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" control\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"-\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" The\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" specialist\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" assessment\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" for\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" your\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" drug\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" allergy\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" is\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" ongoing\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\",\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" so\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" any\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" medication\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" changes\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" will\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" be\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" carefully\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" reviewed\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"-\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Your\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" dust\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"‑\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"mite\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" reduction\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" plan\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" is\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" a\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" good\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" preventative\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" step\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" for\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" allergic\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" rh\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"initis\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\\n\\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"What\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" to\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" consider\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" next\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"-\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Keep\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" the\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" peanut\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" avoidance\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" plan\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" active\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" and\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" keep\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" food\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" labels\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" in\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" mind\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"-\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Discuss\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" any\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" new\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" or\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" worsening\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" symptoms\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" with\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Dr\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Ch\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"ark\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"ouk\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" at\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" your\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" next\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" visit\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" or\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" contact\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" the\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" clinic\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"-\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Plan\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" to\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" get\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" the\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" influenza\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" vaccine\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" in\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" October\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"202\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"7\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\";\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" you\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" may\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" want\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" to\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" schedule\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" it\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" now\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"If\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" you\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" notice\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" new\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" symptoms\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\",\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" changes\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" in\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" your\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" allergies\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\",\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" or\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" need\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" to\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" discuss\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" medication\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" options\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\",\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" please\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" reach\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" out\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" to\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" your\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" healthcare\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" provider\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" for\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" personalized\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" advice\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"sources\",\"text\":\"[{\\\"category\\\":\\\"OVERVIEW\\\",\\\"id\\\":\\\"8e5e0a2a-557f-41bb-aec3-719f7b4c0d16\\\",\\\"label\\\":\\\"Medical folder overview\\\"}]\",\"code\":null}\n\ndata:{\"type\":\"done\",\"text\":\"\",\"code\":null}\n\n"
+            },
+            {
+              "name": "stream chat",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "text/event-stream",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"What do my latest medical records say about my health? Give me a brief overview.but get all the data you can get before answering me not only overview\",\n  \"history\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "http://localhost:8084/api/ai/chat",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "8084",
+                  "path": [
+                    "api",
+                    "ai",
+                    "chat"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "",
+              "header": [
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, no-store, max-age=0, must-revalidate"
+                },
+                {
+                  "key": "Pragma",
+                  "value": "no-cache"
+                },
+                {
+                  "key": "Expires",
+                  "value": "0"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "text/event-stream"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 25 Nov 2026 18:13:22 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [
+                {
+                  "expires": "Invalid Date",
+                  "domain": "",
+                  "path": ""
+                }
+              ],
+              "body": "data:{\"type\":\"chunk\",\"text\":\"Here\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"’s\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" a\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" quick\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" snapshot\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" of\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" your\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" most\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" recent\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" medical\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" record\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" information\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\":\\n\\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"-\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Active\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" treatments\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" (\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"3\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"):\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"1\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Drug\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" allergy\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" specialist\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" assessment\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" –\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" started\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Sep\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"4\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"202\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"6\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\",\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" still\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" ongoing\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"2\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Pe\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"anut\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" avoidance\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" &\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" allergy\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" action\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" plan\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" –\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" started\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Apr\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"7\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"202\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"6\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\",\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" still\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" ongoing\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"3\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"House\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" dust\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" mite\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" exposure\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" reduction\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" –\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" started\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Sep\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"9\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"202\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"5\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\",\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" still\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" ongoing\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"-\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Active\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" allergies\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" (\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"5\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" total\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"):\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" -\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Pe\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"anuts\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" (\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"moder\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"ate\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" severity\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\")\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" -\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Grass\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" pollen\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" (\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"m\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"ild\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" severity\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\")\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" -\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Am\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"oxic\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"illin\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" (\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"moder\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"ate\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" severity\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\")\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" *\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Two\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" additional\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" allergies\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" are\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" recorded\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" but\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" not\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" listed\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" in\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" this\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" summary\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".*\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"-\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Next\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" vaccination\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\":**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" -\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Infl\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"uenza\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" vaccine\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" due\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Oct\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"5\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"202\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"7\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"-\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Latest\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" consultation\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\":**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" -\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Date\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\":**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Nov\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"3\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"202\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"6\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" (\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"in\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"‑\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"person\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\").\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" -\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Doctor\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\":**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Y\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"aaq\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"oub\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Ch\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"ark\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"ouk\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" \",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" -\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" **\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"Chief\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" complaint\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\":**\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" Follow\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"‑\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"up\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" for\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" allergic\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" rh\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"initis\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"  \\n\\n\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"That\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" covers\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" the\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" key\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" points\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" highlighted\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" in\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" your\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" current\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" record\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\".\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" If\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" you\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" need\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" more\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" detail\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" or\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" clarification\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\",\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" let\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" me\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\" know\",\"code\":null}\n\ndata:{\"type\":\"chunk\",\"text\":\"!\",\"code\":null}\n\ndata:{\"type\":\"sources\",\"text\":\"[{\\\"category\\\":\\\"OVERVIEW\\\",\\\"id\\\":\\\"8e5e0a2a-557f-41bb-aec3-719f7b4c0d16\\\",\\\"label\\\":\\\"Medical folder overview\\\"}]\",\"code\":null}\n\ndata:{\"type\":\"done\",\"text\":\"\",\"code\":null}\n\n"
+            }
+          ]
+        },
+        {
+          "name": "unstreamed chat",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Prepare a comprehensive summary of this patient's entire available medical folder. Retrieve the overview and all available consultations, prescriptions, allergies, treatments, vaccinations, and medical reports—not only the latest or active records. Organize the answer by category and date. Distinguish active from resolved conditions and confirmed from suspected allergies. Include prescription details and relevant consultation findings. Clearly identify missing or incomplete information. For reports, summarize only the available metadata; do not infer unread file contents.\",\n  \"patientId\": \"{{patientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8084/api/ai/chat?stream=false",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8084",
+              "path": [
+                "api",
+                "ai",
+                "chat"
+              ],
+              "query": [
+                {
+                  "key": "stream",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "patientDoctorActive?",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8082/internal/doctors/{{doctorId}}/patients/{{patientId}}/active",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8082",
+          "path": [
+            "internal",
+            "doctors",
+            "{{doctorId}}",
+            "patients",
+            "{{patientId}}",
+            "active"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GetDoctorPatient",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8082/api/user/doctors/{{doctorId}}/patients",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8082",
+          "path": [
+            "api",
+            "user",
+            "doctors",
+            "{{doctorId}}",
+            "patients"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getDoctorPublic",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{userBaseUrl}}/api/user/doctors/{{doctorId}}/public",
+          "host": [
+            "{{userBaseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "doctors",
+            "{{doctorId}}",
+            "public"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://localhost:8080/api/user/patients/me/doctors",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJDWW9MUnQ0aXRHeWpTdVp4NzVUUUl4MFRGZHdaTi1INV9ZUzV0NlZnWEhNIn0.eyJleHAiOjE3OTU3NzIwNzksImlhdCI6MTc5NTc3MTE3OSwiYXV0aF90aW1lIjoxNzk1NzcxMTc5LCJqdGkiOiIzMTZkOTVkMy02YWMwLTQyODItYjNjMS00NTcyYzlkYTIxYTMiLCJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjkwOTAvcmVhbG1zL2Z0X3RyYW5zY2V0YW1vbCIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiIwMDVjODc1My02YmNlLTRhNWMtYmExZi0wMDFkOGVhMDk2NmMiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJmcm9udGVuZF9zZXJ2aWNlIiwibm9uY2UiOiJlMDI2OGJlNC03NDdhLTRjNGMtYTQ5Yy0xODk5NGI4ZjNjZGUiLCJzZXNzaW9uX3N0YXRlIjoiYmZhYTY1MWYtOWFkZi00MTBlLWFlYzQtMDVlM2FmZDdkMTIxIiwiYWNyIjoiMSIsImFsbG93ZWQtb3JpZ2lucyI6WyJodHRwOi8vbG9jYWxob3N0OjUxNzMiXSwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtZnRfdHJhbnNjZXRhbW9sIiwib2ZmbGluZV9hY2Nlc3MiLCJQQVRJRU5UIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJhY2NvdW50Ijp7InJvbGVzIjpbIm1hbmFnZS1hY2NvdW50IiwibWFuYWdlLWFjY291bnQtbGlua3MiLCJ2aWV3LXByb2ZpbGUiXX19LCJzY29wZSI6Im9wZW5pZCBwcm9maWxlIGVtYWlsIiwic2lkIjoiYmZhYTY1MWYtOWFkZi00MTBlLWFlYzQtMDVlM2FmZDdkMTIxIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJuYW1lIjoiQWRuYW5lIE1hbnNvdXJpIiwicHJlZmVycmVkX3VzZXJuYW1lIjoicGF0aWVudF8xIiwiZ2l2ZW5fbmFtZSI6IkFkbmFuZSIsImZhbWlseV9uYW1lIjoiTWFuc291cmkiLCJlbWFpbCI6InBhdGllbnRfMUBnbWFpbC5jb20ifQ.QZg3ZqkcJQ1S3vWen-8-acyBXiF0Pkub1agiAsR5erMpWOR_JWcLJemilyKSYzpEUuqEMicHM5eKKnQj4VO-AyCWxn79HJVmNPrxB3oLfiWCanv9pYOupTOYgEpQnAoVnrGxX_CJ1qzzQGqYCQNak2jkbomQZ2VGSHgQVQAJfDVjWnFmyoypir6dAK8EfYJLEEutUuNyQWipVzZ3HpYGI7fJgQhXxdlrAqoa2cV_LmLEgbOaxXIi83oY_2NAF-F0FNzZo7NndZMfG3ERtaOl1DNfcSpfmhlOpzOUrK-Pr0_jsEwvwrJlQ1ynLNpSB0XNHafe9ku8k-1n_ZjYkWCh1A",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/user/patients/me/doctors",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "user",
+            "patients",
+            "me",
+            "doctors"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

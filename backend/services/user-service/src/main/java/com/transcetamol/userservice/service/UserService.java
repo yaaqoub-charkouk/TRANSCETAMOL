@@ -659,24 +659,18 @@ public class UserService {
                 .collect(Collectors.toList());
     }
 
-    public List<DoctorPatientResponse> getPatientDoctors(UUID patientId) {
-        List<DoctorPatient> assignments = doctorPatientRepository.findByPatientId(patientId);
-        List<UUID> doctorIds = assignments.stream()
-                .map(DoctorPatient::getDoctorId)
-                .collect(Collectors.toList());
-        Map<UUID, User> doctorMap = userRepository.findAllById(doctorIds).stream()
-                .collect(Collectors.toMap(User::getId, u -> u));
+    @Transactional(readOnly = true)
+    public List<PatientDoctorResponse> getPatientDoctors(UUID patientId) {
+        List<DoctorPatient> assignments =
+                doctorPatientRepository.findByPatientId(patientId);
 
         return assignments.stream()
-                .map(dp -> {
-                    User doctor = doctorMap.get(dp.getDoctorId());
-                    String firstname = doctor != null ? doctor.getFirstName() : null;
-                    String lastname = doctor != null ? doctor.getLastName() : null;
-                    return new DoctorPatientResponse(
-                            dp.getDoctorId(), dp.getPatientId(),
-                            firstname, lastname,
-                            dp.getPrimaryDoctor(), dp.getStatus(), dp.getAssignedAt());
-                })
+                .map(assignment -> new PatientDoctorResponse(
+                        getDoctorPublicProfile(assignment.getDoctorId()),
+                        assignment.getPrimaryDoctor(),
+                        assignment.getStatus(),
+                        assignment.getAssignedAt()
+                ))
                 .collect(Collectors.toList());
     }
 

@@ -1,5 +1,5 @@
-package trancetamol.appointment.entity;
 
+package trancetamol.appointment.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -8,9 +8,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-import trancetamol.appointment.enums.AppointmentStatus;
-import trancetamol.appointment.enums.AttendanceIntent;
-import trancetamol.appointment.enums.CancellationReason;
+
+import trancetamol.appointment.enums.*;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -25,24 +24,23 @@ public class Appointments {
     private UUID id;
 
     @Column(nullable = false)
-    private UUID  slotId;
+    private UUID slotId;
 
     @Column(nullable = false)
-    private UUID  doctorId;
+    private UUID doctorId;
 
     @Column(nullable = false)
-    private UUID  patientId;
+    private UUID patientId;
 
     @Column(nullable = false)
     private Instant startTime;
 
     @Column(nullable = false)
-    private Instant   endTime;
+    private Instant endTime;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private AppointmentStatus status;
-
 
     @Enumerated(EnumType.STRING)
     private CancellationReason reason;
@@ -53,81 +51,44 @@ public class Appointments {
 
     private Instant attendanceRespondedAt;
 
-    @Column(nullable = false, updatable = false)
-    @CreationTimestamp
-    private Instant         createdAt;
-
-
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    private AppointmentMode mode;
+
+    @CreationTimestamp
+    @Column(nullable = false, updatable = false)
+    private Instant createdAt;
+
     @UpdateTimestamp
-    private Instant         updateAt;
+    @Column(nullable = false)
+    private Instant updatedAt;
 
     @Version
-    private int             version;
+    private int version;
 
-    public Appointments(UUID  slotId, UUID doctorId,
-                        UUID  patientId, Instant startTime, Instant   endTime,
-                        AppointmentStatus status, CancellationReason reason
-                        ){
-        this.slotId =slotId;
+    public Appointments(
+            UUID slotId,
+            UUID doctorId,
+            UUID patientId,
+            Instant startTime,
+            Instant endTime,
+            AppointmentMode mode
+    ) {
+        this.slotId = slotId;
         this.doctorId = doctorId;
         this.patientId = patientId;
         this.startTime = startTime;
         this.endTime = endTime;
-        this.status = status;
-        this.reason = reason;
-    }
-
-    public void updateAppointments(Instant startTime,
-                                   Instant   endTime,
-                                   AppointmentStatus status,
-                                   CancellationReason reason
-                        ){
-        this.startTime = startTime;
-        this.endTime = endTime;
-        this.status = status;
-        this.reason = reason;
-    }
-
-    public void confirm() {
-
-        if (status != AppointmentStatus.PENDING) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Only pending appointments can be confirmed"
-            );
-        }
-
-        this.status = AppointmentStatus.BOOKED;
-        this.reason = null;
-    }
-
-    public void reject(CancellationReason reason) {
-
-        if (status != AppointmentStatus.PENDING) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Only pending appointments can be rejected"
-            );
-        }
-
-        if (reason == null) {
-            throw new IllegalArgumentException(
-                    "Cancellation reason cannot be null"
-            );
-        }
-
-        this.status = AppointmentStatus.CANCELLED;
-        this.reason = reason;
+        this.mode = mode;
+        this.status = AppointmentStatus.CONFIRMED;
     }
 
     public void cancel(CancellationReason reason) {
 
-        if (status != AppointmentStatus.PENDING
-                && status != AppointmentStatus.BOOKED) {
+        if (status != AppointmentStatus.CONFIRMED) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Only pending or booked appointments can be cancelled"
+                    "Only confirmed appointments can be cancelled"
             );
         }
 
@@ -141,36 +102,21 @@ public class Appointments {
         this.reason = reason;
     }
 
-    public void reschedule(Slots newSlot) {
+    public void markRescheduled() {
 
-        if (status != AppointmentStatus.PENDING
-                && status != AppointmentStatus.BOOKED) {
+        if (status != AppointmentStatus.CONFIRMED) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Only pending or booked appointments can be rescheduled"
+                    "Only confirmed appointments can be rescheduled"
             );
         }
 
-        if (!doctorId.equals(newSlot.getDoctorId())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Cannot reschedule with another doctor"
-            );
-        }
-
-        this.slotId = newSlot.getId();
-        this.startTime = newSlot.getStartTime();
-        this.endTime = newSlot.getEndTime();
-        this.status = AppointmentStatus.PENDING;
-        this.reason = null;
-
-        this.attendanceIntent = AttendanceIntent.UNKNOWN;
-        this.attendanceRespondedAt = null;
+        this.status = AppointmentStatus.RESCHEDULED;
     }
 
     public void updateAttendanceIntent(AttendanceIntent intent) {
 
-        if (status != AppointmentStatus.BOOKED) {
+        if (status != AppointmentStatus.CONFIRMED) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Attendance can only be updated for confirmed appointments"
@@ -197,14 +143,26 @@ public class Appointments {
 
     public void complete() {
 
-        if (status != AppointmentStatus.BOOKED) {
+        if (status != AppointmentStatus.CONFIRMED) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Only booked appointments can be completed"
+                    "Only confirmed appointments can be completed"
             );
         }
 
-        this.status = AppointmentStatus.COMPLETED;
+        this.status = AppointmentStatus.FULFILLED;
     }
 
+    //keep??
+    public void markNoShow() {
+
+        if (status != AppointmentStatus.CONFIRMED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only confirmed appointments can be marked as no-show"
+            );
+        }
+
+        this.status = AppointmentStatus.NO_SHOW;
+    }
 }

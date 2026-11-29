@@ -409,7 +409,7 @@ public class KeycloakAdminService {
                         "current password is required to change email"
                 );
             }
-
+//ADTODO: not working
             MultiValueMap<String, String> body = new LinkedMultiValueMap<>(clientCredentials);
             body.set("grant_type", "password");
             body.add("username", user.getUsername());

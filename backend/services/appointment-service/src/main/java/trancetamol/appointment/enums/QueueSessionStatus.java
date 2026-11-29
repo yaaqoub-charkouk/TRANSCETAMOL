@@ -1,8 +1,9 @@
 package trancetamol.appointment.enums;
 
-public enum QueueSessionStatus {
 
+public enum QueueSessionStatus {
     OPEN,
     PAUSED,
-    CLOSED
+    CLOSED,
+    CANCELLED
 }

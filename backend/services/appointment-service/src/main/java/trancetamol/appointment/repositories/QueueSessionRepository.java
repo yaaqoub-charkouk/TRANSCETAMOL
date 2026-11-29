@@ -47,6 +47,7 @@ public interface QueueSessionRepository
         ON CONFLICT (doctor_id, session_date)
         DO NOTHING
         """, nativeQuery = true)
+        //keep??
     int createIfAbsent(
             @Param("id") UUID id,
             @Param("doctorId") UUID doctorId,

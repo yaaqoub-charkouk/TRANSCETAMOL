@@ -13,20 +13,15 @@ import org.springframework.web.server.ResponseStatusException;
 import trancetamol.appointment.dto.request.*;
 import trancetamol.appointment.dto.response.*;
 import trancetamol.appointment.entity.*;
-import trancetamol.appointment.enums.AppointmentStatus;
-import trancetamol.appointment.enums.AttendanceIntent;
-import trancetamol.appointment.enums.CancellationReason;
-import trancetamol.appointment.enums.SlotStatus;
+import trancetamol.appointment.enums.*;
 import trancetamol.appointment.mapper.*;
 import trancetamol.appointment.repositories.*;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @AllArgsConstructor
@@ -36,6 +31,7 @@ public class AppointmentService {
     private final AvailabilityExceptionsRepository    availabilityExceptionsRepository;
     private final DoctorSchedulePolicyRepository      doctorSchedulePolicyRepository;
     private final WeeklyAvailabilityRepository        weeklyAvailabilityRepository;
+    private final AppointmentRequestRepository        appointmentRequestRepository;
     private final AppointmentsRepository              appointmentsRepository;
     private final QueueEntryRepository                queueEntryRepository;
     private final SlotsRepository                     slotsRepository;
@@ -165,6 +161,7 @@ public class AppointmentService {
 
     @Transactional
     public ResponseEntity<Object> bookAppointment(AppointmentRequest request) {
+
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
 
@@ -176,15 +173,29 @@ public class AppointmentService {
             );
         }
 
-        UUID patientId = UUID.fromString(jwt.getSubject());
+        UUID patientId;
 
-        Slots slot = slotsRepository.findByIdForUpdate(request.slotId())
+        try {
+            patientId = UUID.fromString(jwt.getSubject());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid authenticated patient"
+            );
+        }
+
+
+        Slots slot = slotsRepository
+                .findByIdForUpdate(request.slotId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Slot not found"
                 ));
 
-        if (!slot.getStartTime().isAfter(Instant.now())) {
+        Instant now = Instant.now();
+
+
+        if (!slot.getStartTime().isAfter(now)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Cannot book a past slot"
@@ -194,184 +205,353 @@ public class AppointmentService {
         if (slot.getStatus() != SlotStatus.AVAILABLE) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Slot is already booked or blocked"
+                    "Slot is not available"
             );
         }
 
-        boolean alreadyReserved =
-                appointmentsRepository.existsBySlotIdAndStatusIn(
+        DoctorSchedulePolicy policy = doctorSchedulePolicyRepository
+                .findById(slot.getDoctorId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Doctor schedule policy not found"
+                ));
+
+        boolean alreadyBooked =
+                appointmentsRepository.existsBySlotIdAndStatus(
                         slot.getId(),
-                        List.of(
-                                AppointmentStatus.PENDING,
-                                AppointmentStatus.BOOKED
-                        )
+                                AppointmentStatus.CONFIRMED
                 );
 
-        if (alreadyReserved) {
+        if (alreadyBooked) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Slot already has an active appointment"
             );
         }
 
-        Appointments appointment = new Appointments(
-                slot.getId(),
-                slot.getDoctorId(),
-                patientId,
-                slot.getStartTime(),
-                slot.getEndTime(),
-                AppointmentStatus.PENDING,
-                null
+
+        if (policy.getBookingMode() == BookingMode.AUTO_CONFIRM) {
+
+            slot.markReserved();
+            slot.markBooked();
+
+            Appointments appointment = new Appointments(
+                    slot.getId(),
+                    slot.getDoctorId(),
+                    patientId,
+                    slot.getStartTime(),
+                    slot.getEndTime(),
+                    request.mode()
+            );
+
+            Appointments saved = appointmentsRepository.save(appointment);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(
+                    Map.of(
+                            "success", true,
+                            "appointmentId", saved.getId(),
+                            "status", saved.getStatus().name(),
+                            "mode", saved.getMode().name(),
+                            "message", "Appointment confirmed"
+                    )
+            );
+        }
+
+        if (policy.getBookingMode()
+                != BookingMode.SECRETARY_APPROVAL_REQUIRED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Unsupported doctor booking mode"
+            );
+        }
+
+
+        if (policy.getApprovalHoldMinutes() <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Invalid approval hold policy"
+            );
+        }
+
+        Instant expiresAt = now.plus(
+                Duration.ofMinutes(policy.getApprovalHoldMinutes())
         );
 
         slot.markReserved();
 
-        Appointments saved = appointmentsRepository.save(appointment);
-
-        AppointmentsResponse response = new AppointmentsResponse(
-                saved.getId(),
-                saved.getDoctorId(),
-                saved.getPatientId(),
-                saved.getSlotId(),
-                saved.getStartTime(),
-                saved.getEndTime(),
-                saved.getStatus(),
-                AttendanceIntent.UNKNOWN,
-                Instant.now()
-        );
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
-    }
-
-    public ResponseEntity<Object> getPendingAppointments(UUID doctorId) {
-
-        List<Appointments> appointments =
-                appointmentsRepository.findByDoctorIdAndStatus(
-                        doctorId,
-                        AppointmentStatus.PENDING
+        AppointmentRequestEntity appointmentRequest =
+                new AppointmentRequestEntity(
+                        slot.getDoctorId(),
+                        patientId,
+                        slot,
+                        request.mode(),
+                        expiresAt
                 );
 
-        List<AppointmentsResponse> response = appointments.stream()
-                .map(appointment -> new AppointmentsResponse(
-                        appointment.getId(),
-                        appointment.getDoctorId(),
-                        appointment.getPatientId(),
-                        appointment.getSlotId(),
-                        appointment.getStartTime(),
-                        appointment.getEndTime(),
-                        appointment.getStatus(),
-                        appointment.getAttendanceIntent(),
-                        appointment.getAttendanceRespondedAt()
-                ))
-                .toList();
+        AppointmentRequestEntity saved =
+                appointmentRequestRepository.save(appointmentRequest);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                Map.of(
+                        "success", true,
+                        "requestId", saved.getId(),
+                        "status", saved.getStatus().name(),
+                        "type", saved.getType().name(),
+                        "expiresAt", saved.getExpiresAt().toString(),
+                        "message", "Appointment request submitted"
+                )
+        );
+    }
+
+
+    @Transactional(readOnly = true)
+    public ResponseEntity<Object> getPendingAppointments(UUID doctorId) {
+
+        List<AppointmentRequestEntity> requests =
+                appointmentRequestRepository
+                        .findByDoctorIdAndStatusInOrderByExpiresAtAsc(
+                                doctorId,
+                                List.of(
+                                        AppointmentRequestStatus.PENDING_APPROVAL,
+                                        AppointmentRequestStatus.ALTERNATIVE_PROPOSED
+                                )
+                        );
+
+        List<PendingAppointmentRequestResponse> response =
+                requests.stream()
+                        .map(request -> new PendingAppointmentRequestResponse(
+                                request.getId(),
+                                request.getDoctorId(),
+                                request.getPatientId(),
+                                request.getType(),
+                                request.getStatus(),
+                                request.getRequestedSlotId(),
+                                request.getRequestedStart(),
+                                request.getRequestedEnd(),
+                                request.getMode(),
+                                request.getAlternativeSlotId(),
+                                request.getAlternativeStart(),
+                                request.getAlternativeEnd(),
+                                request.getExpiresAt(),
+                                request.getOriginalAppointmentId()
+                        ))
+                        .toList();
 
         return ResponseEntity.ok(Map.of(
                 "success", true,
                 "doctorId", doctorId,
                 "count", response.size(),
-                "appointments", response
+                "requests", response
         ));
     }
 
 
-    @Transactional
-    public ResponseEntity<Object> confirmAppointment(UUID appointmentId) {
 
-        Appointments appointment = appointmentsRepository
-                .findByIdForUpdate(appointmentId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Appointment not found"
-                ));
-        Authentication authentication =
+    @Transactional
+    public ResponseEntity<Object> confirmAppointment(UUID requestId) {
+
+        Authentication auth =
                 SecurityContextHolder.getContext().getAuthentication();
 
+        AppointmentRequestEntity request =
+                appointmentRequestRepository.findByIdForUpdate(requestId)
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Appointment request not found"
+                        ));
+
         if (!appointmentSecurity.canManageDoctor(
-                appointment.getDoctorId(),
-                authentication
-        )) {
+                request.getDoctorId(), auth)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Not authorized to manage this appointment"
+                    "Not authorized to approve this request"
             );
         }
 
-
-        Slots slot = slotsRepository
-                .findByIdForUpdate(appointment.getSlotId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Associated slot not found"
-                ));
-
-        if (!slot.getStartTime().isAfter(Instant.now())) {
+        if (request.getStatus()
+                != AppointmentRequestStatus.PENDING_APPROVAL
+                || !request.getExpiresAt().isAfter(Instant.now())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Cannot confirm an appointment in the past"
+                    "Request is not pending or has expired"
             );
         }
 
-        appointment.confirm();
-        slot.markBooked();
+        Appointments original = null;
 
-        return ResponseEntity.ok(Map.of(
-                "success", true,
-                "message", "Appointment confirmed successfully",
-                "appointmentId", appointment.getId(),
-                "slotId", slot.getId(),
-                "status", appointment.getStatus().name()
-        ));
+        if (request.getType() == AppointmentRequestType.RESCHEDULE) {
+            if (request.getOriginalAppointmentId() == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Missing original appointment"
+                );
+            }
+
+            original = appointmentsRepository
+                    .findByIdForUpdate(request.getOriginalAppointmentId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Original appointment not found"
+                    ));
+
+            if (original.getStatus() != AppointmentStatus.CONFIRMED
+                    || !original.getDoctorId().equals(request.getDoctorId())
+                    || !original.getPatientId().equals(request.getPatientId())) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Original appointment is not valid"
+                );
+            }
+        } else if (request.getType() != AppointmentRequestType.CREATE) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Unsupported request type"
+            );
+        }
+
+        UUID newSlotId = request.getRequestedSlotId();
+
+        Map<UUID, Slots> lockedSlots =
+                new HashMap<>();
+
+        List<UUID> ids = new ArrayList<>();
+        ids.add(newSlotId);
+
+        if (original != null) {
+            ids.add(original.getSlotId());
+        }
+
+        ids.stream()
+                .distinct()
+                .sorted()
+                .forEach(id -> lockedSlots.put(
+                        id,
+                        slotsRepository.findByIdForUpdate(id)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND,
+                                        "Slot not found"
+                                ))
+                ));
+
+        Slots newSlot = lockedSlots.get(newSlotId);
+
+        if (newSlot.getStatus() != SlotStatus.RESERVED
+                || !newSlot.getDoctorId().equals(request.getDoctorId())
+                || !newSlot.getStartTime().equals(request.getRequestedStart())
+                || !newSlot.getEndTime().equals(request.getRequestedEnd())
+                || !newSlot.getStartTime().isAfter(Instant.now())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Requested slot is no longer valid"
+            );
+        }
+
+        request.approve();
+
+        if (original != null) {
+            Slots oldSlot = lockedSlots.get(original.getSlotId());
+
+            if (oldSlot.getStatus() != SlotStatus.BOOKED) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Original appointment slot is not booked"
+                );
+            }
+
+            if (oldSlot.getId().equals(newSlot.getId())) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Replacement slot must be different"
+                );
+            }
+
+            original.markRescheduled();
+            oldSlot.releaseAfterCancellation(
+                    oldSlot.getStartTime().isAfter(Instant.now())
+            );
+        }
+
+        newSlot.markBooked();
+
+        Appointments appointment = new Appointments(
+                newSlot.getId(),
+                request.getDoctorId(),
+                request.getPatientId(),
+                request.getRequestedStart(),
+                request.getRequestedEnd(),
+                request.getMode()
+        );
+
+        Appointments saved = appointmentsRepository.save(appointment);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                Map.of(
+                        "success", true,
+                        "requestId", requestId,
+                        "appointmentId", saved.getId(),
+                        "status", saved.getStatus().name(),
+                        "message", "Appointment request approved"
+                )
+        );
     }
 
+
     @Transactional
-    public ResponseEntity<Object> rejectAppointment(UUID appointmentId) {
+    public ResponseEntity<Object> rejectAppointment(UUID requestId) {
 
-        Appointments appointment = appointmentsRepository
-                .findByIdForUpdate(appointmentId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Appointment not found"
-                ));
-
-
-        Authentication authentication =
+        Authentication auth =
                 SecurityContextHolder.getContext().getAuthentication();
 
+        AppointmentRequestEntity request =
+                appointmentRequestRepository.findByIdForUpdate(requestId)
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Appointment request not found"
+                        ));
+
         if (!appointmentSecurity.canManageDoctor(
-                appointment.getDoctorId(),
-                authentication
-        )) {
+                request.getDoctorId(), auth)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Not authorized to manage this appointment"
+                    "Not authorized to reject this request"
             );
         }
 
+        if (request.getStatus()
+                != AppointmentRequestStatus.PENDING_APPROVAL
+                && request.getStatus()
+                != AppointmentRequestStatus.ALTERNATIVE_PROPOSED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Request cannot be rejected"
+            );
+        }
 
         Slots slot = slotsRepository
-                .findByIdForUpdate(appointment.getSlotId())
+                .findByIdForUpdate(request.getRequestedSlotId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "Associated slot not found"
+                        "Reserved slot not found"
                 ));
 
+        if (slot.getStatus() != SlotStatus.RESERVED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Requested slot is not reserved"
+            );
+        }
 
-        boolean stillAvailable =
-                slot.getStartTime().isAfter(Instant.now());
-//                && scheduleReconciliationService.isSlotValid(slot);
+        request.reject();
 
-        CancellationReason reason =
-                appointmentSecurity.getRejectionReason(authentication);
-
-        appointment.reject(reason);
-        slot.releaseReservation(stillAvailable);
+        slot.releaseReservation(
+                slot.getStartTime().isAfter(Instant.now())
+        );
 
         return ResponseEntity.ok(Map.of(
                 "success", true,
-                "message", "Appointment rejected successfully",
-                "appointmentId", appointment.getId(),
-                "appointmentStatus", appointment.getStatus().name(),
-                "slotStatus", slot.getStatus().name()
+                "requestId", requestId,
+                "status", request.getStatus().name(),
+                "message", "Appointment request rejected"
         ));
     }
 
@@ -427,37 +607,47 @@ public class AppointmentService {
         ));
     }
 
+
     @Transactional
     public ResponseEntity<Object> cancelAppointment(UUID appointmentId) {
 
-        Appointments appointment = appointmentsRepository
-                .findByIdForUpdate(appointmentId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Appointment not found"
-                ));
-
-        Authentication authentication =
+        Authentication auth =
                 SecurityContextHolder.getContext().getAuthentication();
 
+        Appointments appointment =
+                appointmentsRepository.findByIdForUpdate(appointmentId)
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Appointment not found"
+                        ));
+
+        // Must authorize the patient or permitted staff.
         CancellationReason reason =
                 appointmentSecurity.authorizeCancellation(
-                        appointment,
-                        authentication
+                        appointment, auth
                 );
 
-        if (queueEntryRepository.existsByAppointmentId(appointmentId)) {
+        if (appointment.getStatus() != AppointmentStatus.CONFIRMED) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Appointment has already entered the clinic queue"
+                    "Only confirmed appointments can be cancelled"
             );
         }
 
-        if (appointment.getStatus() != AppointmentStatus.PENDING
-                && appointment.getStatus() != AppointmentStatus.BOOKED) {
+        boolean hasPendingReschedule =
+                appointmentRequestRepository
+                        .existsByOriginalAppointmentIdAndStatusIn(
+                                appointmentId,
+                                List.of(
+                                        AppointmentRequestStatus.PENDING_APPROVAL,
+                                        AppointmentRequestStatus.ALTERNATIVE_PROPOSED
+                                )
+                        );
+
+        if (hasPendingReschedule) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Only pending or booked appointments can be cancelled"
+                    "Resolve the pending reschedule request before cancelling"
             );
         }
 
@@ -465,124 +655,139 @@ public class AppointmentService {
                 .findByIdForUpdate(appointment.getSlotId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "Associated slot not found"
+                        "Appointment slot not found"
                 ));
 
-        if ((appointment.getStatus() == AppointmentStatus.PENDING
-                && slot.getStatus() != SlotStatus.RESERVED)
-                || (appointment.getStatus() == AppointmentStatus.BOOKED
-                && slot.getStatus() != SlotStatus.BOOKED)) {
+        if (slot.getStatus() != SlotStatus.BOOKED) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Appointment and slot statuses are inconsistent"
+                    "Appointment slot is not booked"
             );
         }
 
-        boolean stillAvailable =
-                slot.getStartTime().isAfter(Instant.now());
-
         appointment.cancel(reason);
-        slot.releaseAfterCancellation(stillAvailable);
+
+        slot.releaseAfterCancellation(
+                slot.getStartTime().isAfter(Instant.now())
+        );
 
         return ResponseEntity.ok(Map.of(
                 "success", true,
-                "message", "Appointment cancelled successfully",
-                "appointmentId", appointment.getId(),
-                "appointmentStatus", appointment.getStatus().name(),
-                "slotStatus", slot.getStatus().name(),
-                "reason", appointment.getReason().name()
+                "appointmentId", appointmentId,
+                "status", appointment.getStatus().name(),
+                "message", "Appointment cancelled"
         ));
     }
 
+
     @Transactional
-    public ResponseEntity<Object> rescheduleAppointment(UUID appointmentId,
-            RescheduleAppointmentRequest request) {
+    public ResponseEntity<Object> rescheduleAppointment(
+            UUID appointmentId,
+            RescheduleAppointmentRequest body
+    ) {
 
-        Appointments appointment = appointmentsRepository
-                .findByIdForUpdate(appointmentId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Appointment not found"
-                ));
-
-        Authentication authentication =
+        Authentication auth =
                 SecurityContextHolder.getContext().getAuthentication();
 
-        if (!appointmentSecurity.canRescheduleAppointment(
-                appointment,
-                authentication
-        )) {
+        Appointments appointment =
+                appointmentsRepository.findByIdForUpdate(appointmentId)
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Appointment not found"
+                        ));
+
+        if (auth == null
+                || !(auth.getPrincipal() instanceof Jwt jwt)) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Authentication required"
+            );
+        }
+
+        UUID callerId;
+
+        try {
+            callerId = UUID.fromString(jwt.getSubject());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid authenticated user"
+            );
+        }
+
+        boolean isPatient =
+                auth.getAuthorities().stream()
+                        .anyMatch(a -> a.getAuthority().equals("ROLE_PATIENT"))
+                        && appointment.getPatientId().equals(callerId);
+
+        boolean isAuthorizedStaff =
+                appointmentSecurity.canManageDoctor(
+                        appointment.getDoctorId(), auth
+                );
+
+        if (!isPatient && !isAuthorizedStaff) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Not authorized to reschedule this appointment"
+                    "Not authorized to reschedule"
             );
         }
 
-        if (queueEntryRepository.existsByAppointmentId(appointmentId)) {
+        if (appointment.getStatus() != AppointmentStatus.CONFIRMED) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Appointment has already entered the clinic queue"
+                    "Only confirmed appointments can be rescheduled"
             );
         }
 
-        if (appointment.getStatus() != AppointmentStatus.PENDING
-                && appointment.getStatus() != AppointmentStatus.BOOKED) {
+        if (!appointment.getStartTime().isAfter(Instant.now())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Only pending or booked appointments can be rescheduled"
+                    "Appointment has already started"
             );
         }
 
-        UUID oldSlotId = appointment.getSlotId();
-        UUID newSlotId = request.newSlotId();
+        if (appointment.getSlotId().equals(body.newSlotId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "New slot must be different"
+            );
+        }
 
-        if (oldSlotId.equals(newSlotId)) {
+        boolean pending =
+                appointmentRequestRepository
+                        .existsByOriginalAppointmentIdAndStatusIn(
+                                appointmentId,
+                                List.of(
+                                        AppointmentRequestStatus.PENDING_APPROVAL,
+                                        AppointmentRequestStatus.ALTERNATIVE_PROPOSED
+                                )
+                        );
+
+        if (pending) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "New slot must be different from current slot"
+                    "A reschedule request already exists"
             );
         }
 
-        UUID firstId = oldSlotId.compareTo(newSlotId) < 0
-                ? oldSlotId : newSlotId;
-
-        UUID secondId = oldSlotId.compareTo(newSlotId) < 0
-                ? newSlotId : oldSlotId;
-
-        Slots firstSlot = slotsRepository.findByIdForUpdate(firstId)
+        Slots newSlot = slotsRepository
+                .findByIdForUpdate(body.newSlotId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "Slot not found"
+                        "New slot not found"
                 ));
 
-        Slots secondSlot = slotsRepository.findByIdForUpdate(secondId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Slot not found"
-                ));
-
-        Slots oldSlot = firstId.equals(oldSlotId)
-                ? firstSlot : secondSlot;
-
-        Slots newSlot = firstId.equals(newSlotId)
-                ? firstSlot : secondSlot;
-
-
-        if (!appointment.getDoctorId().equals(oldSlot.getDoctorId())
-                || !appointment.getDoctorId().equals(newSlot.getDoctorId())) {
+        if (!appointment.getDoctorId().equals(newSlot.getDoctorId())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Slots must belong to the appointment's doctor"
+                    "Cannot reschedule with another doctor"
             );
         }
 
-        if ((appointment.getStatus() == AppointmentStatus.PENDING
-                && oldSlot.getStatus() != SlotStatus.RESERVED)
-                || (appointment.getStatus() == AppointmentStatus.BOOKED
-                && oldSlot.getStatus() != SlotStatus.BOOKED)) {
+        if (!newSlot.getStartTime().isAfter(Instant.now())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Appointment and old slot statuses are inconsistent"
+                    "New slot is in the past"
             );
         }
 
@@ -593,50 +798,47 @@ public class AppointmentService {
             );
         }
 
-        Instant now = Instant.now();
+        DoctorSchedulePolicy policy =
+                doctorSchedulePolicyRepository
+                        .findById(appointment.getDoctorId())
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Doctor schedule policy not found"
+                        ));
 
-        if (!newSlot.getStartTime().isAfter(now)) {
+
+        Instant expiresAt = Instant.now().plus(Duration.ofHours(1));
+
+        if (!expiresAt.isBefore(newSlot.getStartTime())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Cannot reschedule to a past slot"
+                    "The selected slot is too close to start time"
             );
         }
-
-        boolean alreadyReserved =
-                appointmentsRepository.existsBySlotIdAndStatusIn(
-                        newSlotId,
-                        List.of(
-                                AppointmentStatus.PENDING,
-                                AppointmentStatus.BOOKED
-                        )
-                );
-
-        if (alreadyReserved) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "New slot already has an active appointment"
-            );
-        }
-
-        boolean oldSlotStillAvailable =
-                oldSlot.getStartTime().isAfter(now);
-
-        oldSlot.releaseAfterCancellation(oldSlotStillAvailable);
 
         newSlot.markReserved();
 
-        appointment.reschedule(newSlot);
+        AppointmentRequestEntity request =
+                AppointmentRequestEntity.forReschedule(
+                        appointment,
+                        newSlot,
+                        expiresAt
+                );
 
-        return ResponseEntity.ok(Map.of(
-                "success", true,
-                "message", "Appointment rescheduled successfully",
-                "appointmentId", appointment.getId(),
-                "oldSlotId", oldSlotId,
-                "newSlotId", newSlotId,
-                "startTime", appointment.getStartTime().toString(),
-                "endTime", appointment.getEndTime().toString(),
-                "appointmentStatus", appointment.getStatus().name()
-        ));
+        AppointmentRequestEntity saved =
+                appointmentRequestRepository.save(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(
+                Map.of(
+                        "success", true,
+                        "requestId", saved.getId(),
+                        "originalAppointmentId", appointmentId,
+                        "type", saved.getType().name(),
+                        "status", saved.getStatus().name(),
+                        "expiresAt", saved.getExpiresAt().toString(),
+                        "message", "Reschedule request submitted"
+                )
+        );
     }
 
     @Transactional(readOnly = true)

@@ -1,3 +1,4 @@
+
 package trancetamol.appointment.service;
 
 import lombok.RequiredArgsConstructor;
@@ -25,13 +26,29 @@ public class QueueService {
     private final DoctorSchedulePolicyRepository policyRepository;
     private final AppointmentSecurity appointmentSecurity;
 
+    private static final List<QueueEntryStatus> ACTIVE_STATUSES =
+            List.of(
+                    QueueEntryStatus.CALLED,
+                    QueueEntryStatus.START_PENDING,
+                    QueueEntryStatus.IN_CONSULTATION
+            );
+
+    private static final List<QueueEntryStatus> UNRESOLVED_STATUSES =
+            List.of(
+                    QueueEntryStatus.SCHEDULED,
+                    QueueEntryStatus.WAITING,
+                    QueueEntryStatus.CALLED,
+                    QueueEntryStatus.START_PENDING,
+                    QueueEntryStatus.IN_CONSULTATION,
+                    QueueEntryStatus.DEFERRED
+            );
+
     private void requireStaffAccess(UUID doctorId) {
         var authentication =
                 SecurityContextHolder.getContext().getAuthentication();
 
         if (!appointmentSecurity.canManageDoctor(
-                doctorId, authentication
-        )) {
+                doctorId, authentication)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Not authorized to manage this doctor's queue"
@@ -55,15 +72,60 @@ public class QueueService {
                 ));
     }
 
+    private QueueEntry lockedEntryInSession(
+            UUID entryId,
+            QueueSession session
+    ) {
+        QueueEntry entry = entryRepository.findByIdForUpdate(entryId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Queue entry not found"
+                ));
+
+        if (!entry.getSessionId().equals(session.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Queue entry belongs to another session"
+            );
+        }
+
+        return entry;
+    }
+
+    private void requireOpenSession(QueueSession session) {
+        if (session.getStatus() != QueueSessionStatus.OPEN) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Queue is not open"
+            );
+        }
+    }
+
+    private boolean hasAnyStatus(
+            UUID sessionId,
+            Collection<QueueEntryStatus> statuses
+    ) {
+        for (QueueEntryStatus status : statuses) {
+            if (entryRepository.existsBySessionIdAndStatus(
+                    sessionId, status)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private Map<String, Object> entryResponse(QueueEntry entry) {
-        return Map.of(
-                "id", entry.getId(),
-                "sessionId", entry.getSessionId(),
-                "appointmentId", entry.getAppointmentId(),
-                "patientId", entry.getPatientId(),
-                "position", entry.getPosition(),
-                "status", entry.getStatus().name()
-        );
+        Map<String, Object> response = new LinkedHashMap<>();
+
+        response.put("id", entry.getId());
+        response.put("sessionId", entry.getSessionId());
+        response.put("appointmentId", entry.getAppointmentId());
+        response.put("patientId", entry.getPatientId());
+        response.put("position", entry.getPosition());
+        response.put("status", entry.getStatus().name());
+
+        return response;
     }
 
     @Transactional
@@ -85,8 +147,10 @@ public class QueueService {
                 ));
 
         ZoneId zone = ZoneId.of(policy.getTimeZone());
+
         LocalDate date = initial.getStartTime()
-                .atZone(zone).toLocalDate();
+                .atZone(zone)
+                .toLocalDate();
 
         sessionRepository.createIfAbsent(
                 UUID.randomUUID(),
@@ -98,22 +162,24 @@ public class QueueService {
                 .findByDoctorAndDateForUpdate(
                         initial.getDoctorId(), date
                 )
-                .orElseThrow();
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Queue session not found"
+                ));
 
-        if (session.getStatus() != QueueSessionStatus.OPEN) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Queue is not open"
-            );
-        }
+        requireOpenSession(session);
 
         Appointments appointment = appointmentsRepository
                 .findByIdForUpdate(appointmentId)
-                .orElseThrow();
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Appointment not found"
+                ));
 
         if (!appointment.getDoctorId().equals(session.getDoctorId())
                 || !appointment.getStartTime()
-                .atZone(zone).toLocalDate()
+                .atZone(zone)
+                .toLocalDate()
                 .equals(session.getSessionDate())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -121,7 +187,7 @@ public class QueueService {
             );
         }
 
-        if (appointment.getStatus() != AppointmentStatus.BOOKED) {
+        if (appointment.getStatus() != AppointmentStatus.CONFIRMED) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Only confirmed appointments can check in"
@@ -129,8 +195,10 @@ public class QueueService {
         }
 
         Instant now = Instant.now();
+
         Instant earliest = appointment.getStartTime()
                 .minus(Duration.ofMinutes(30));
+
         Instant latest = appointment.getStartTime()
                 .plus(Duration.ofMinutes(policy.getLateGraceMinutes()));
 
@@ -161,11 +229,9 @@ public class QueueService {
 
         entryRepository.save(entry);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                entryResponse(entry)
-        );
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(entryResponse(entry));
     }
-
 
     @Transactional(readOnly = true)
     public ResponseEntity<Object> getDoctorQueue(
@@ -202,19 +268,12 @@ public class QueueService {
 
         QueueSession session = lockedSession(sessionId);
         requireStaffAccess(session.getDoctorId());
+        requireOpenSession(session);
 
-        if (session.getStatus() != QueueSessionStatus.OPEN) {
+        if (hasAnyStatus(sessionId, ACTIVE_STATUSES)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Queue is not open"
-            );
-        }
-
-        if (entryRepository.existsBySessionIdAndStatus(
-                sessionId, QueueEntryStatus.IN_PROGRESS)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Another consultation is already in progress"
+                    "Another patient is already being handled"
             );
         }
 
@@ -228,7 +287,7 @@ public class QueueService {
                         "No waiting patients"
                 ));
 
-        next.start();
+        next.call();
 
         return ResponseEntity.ok(Map.of(
                 "message", "Next patient called",
@@ -236,41 +295,85 @@ public class QueueService {
         ));
     }
 
-    private QueueEntry lockedEntryInSession(
-            UUID entryId,
-            QueueSession session
-    ) {
-        QueueEntry entry = entryRepository.findByIdForUpdate(entryId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Queue entry not found"
-                ));
+    @Transactional
+    public ResponseEntity<Object> markStartPending(UUID entryId) {
 
-        if (!entry.getSessionId().equals(session.getId())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Queue entry belongs to another session"
-            );
+        QueueEntry initial = findEntry(entryId);
+        QueueSession session = lockedSession(initial.getSessionId());
+
+        requireStaffAccess(session.getDoctorId());
+        requireOpenSession(session);
+
+        QueueEntry entry = lockedEntryInSession(entryId, session);
+
+        entry.markStartPending();
+
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "queueEntryId", entry.getId(),
+                "status", entry.getStatus().name()
+        ));
+    }
+
+    @Transactional
+    public ResponseEntity<Object> startConsultation(UUID entryId) {
+
+        QueueEntry initial = findEntry(entryId);
+        QueueSession session = lockedSession(initial.getSessionId());
+
+        requireStaffAccess(session.getDoctorId());
+        requireOpenSession(session);
+
+        QueueEntry entry = lockedEntryInSession(entryId, session);
+
+        if (entry.getAppointmentId() != null) {
+            Appointments appointment = appointmentsRepository
+                    .findByIdForUpdate(entry.getAppointmentId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Associated appointment not found"
+                    ));
+
+            if (!appointment.getDoctorId().equals(session.getDoctorId())
+                    || !appointment.getPatientId().equals(entry.getPatientId())
+                    || appointment.getStatus() != AppointmentStatus.CONFIRMED) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Associated appointment is not valid"
+                );
+            }
         }
 
-        return entry;
+        entry.startConsultation();
+
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "queueEntryId", entry.getId(),
+                "status", entry.getStatus().name()
+        ));
     }
 
     @Transactional
     public ResponseEntity<Object> completeConsultation(UUID entryId) {
 
-
         QueueEntry initial = findEntry(entryId);
-
         QueueSession session = lockedSession(initial.getSessionId());
+
         requireStaffAccess(session.getDoctorId());
 
         QueueEntry entry = lockedEntryInSession(entryId, session);
 
-        if (entry.getStatus() != QueueEntryStatus.IN_PROGRESS) {
+        if (entry.getStatus() != QueueEntryStatus.IN_CONSULTATION) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Consultation is not in progress"
+            );
+        }
+
+        if (entry.getAppointmentId() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Queue entry has no associated appointment"
             );
         }
 
@@ -280,6 +383,14 @@ public class QueueService {
                         HttpStatus.NOT_FOUND,
                         "Associated appointment not found"
                 ));
+
+        if (!appointment.getDoctorId().equals(session.getDoctorId())
+                || !appointment.getPatientId().equals(entry.getPatientId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Appointment does not match queue entry"
+            );
+        }
 
         appointment.complete();
         entry.complete();
@@ -300,20 +411,14 @@ public class QueueService {
         QueueSession session = lockedSession(initial.getSessionId());
 
         requireStaffAccess(session.getDoctorId());
-
-        if (session.getStatus() != QueueSessionStatus.OPEN) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Queue is not open"
-            );
-        }
+        requireOpenSession(session);
 
         QueueEntry entry = lockedEntryInSession(entryId, session);
 
-        if (entry.getStatus() != QueueEntryStatus.IN_PROGRESS) {
+        if (entry.getStatus() != QueueEntryStatus.CALLED) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Only the called patient can miss their turn"
+                    "Only called patients can miss their turn"
             );
         }
 
@@ -333,35 +438,42 @@ public class QueueService {
         QueueSession session = lockedSession(initial.getSessionId());
 
         requireStaffAccess(session.getDoctorId());
-
-        if (session.getStatus() != QueueSessionStatus.OPEN) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Queue is not open"
-            );
-        }
+        requireOpenSession(session);
 
         QueueEntry entry = lockedEntryInSession(entryId, session);
 
-        if (entry.getStatus() != QueueEntryStatus.MISSED) {
+        if (entry.getStatus() != QueueEntryStatus.DEFERRED) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Only missed patients can rejoin"
+                    "Only deferred patients can rejoin"
+            );
+        }
+
+        if (entry.getAppointmentId() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Queue entry has no associated appointment"
             );
         }
 
         Appointments appointment = appointmentsRepository
                 .findByIdForUpdate(entry.getAppointmentId())
-                .orElseThrow();
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Associated appointment not found"
+                ));
 
-        if (appointment.getStatus() != AppointmentStatus.BOOKED) {
+        if (appointment.getStatus() != AppointmentStatus.CONFIRMED
+                || !appointment.getDoctorId().equals(session.getDoctorId())
+                || !appointment.getPatientId().equals(entry.getPatientId())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Appointment is no longer booked"
+                    "Appointment is no longer valid"
             );
         }
 
         int newPosition = session.allocatePosition();
+
         entry.rejoin(newPosition);
 
         return ResponseEntity.ok(Map.of(
@@ -381,27 +493,28 @@ public class QueueService {
         QueueSession session = lockedSession(sessionId);
         requireStaffAccess(session.getDoctorId());
 
-        if (session.getStatus() == QueueSessionStatus.CLOSED) {
+        if (newStatus == null) {
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Closed queues cannot be reopened"
+                    HttpStatus.BAD_REQUEST,
+                    "Session status is required"
             );
         }
 
-        if (newStatus == QueueSessionStatus.CLOSED) {
-
-            boolean hasWaiting = entryRepository.existsBySessionIdAndStatus(
-                    sessionId, QueueEntryStatus.WAITING
+        if (session.getStatus() == QueueSessionStatus.CLOSED
+                || session.getStatus() == QueueSessionStatus.CANCELLED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Closed or cancelled queues cannot be reopened"
             );
+        }
 
-            boolean hasActive = entryRepository.existsBySessionIdAndStatus(
-                    sessionId, QueueEntryStatus.IN_PROGRESS
-            );
+        if (newStatus == QueueSessionStatus.CLOSED
+                || newStatus == QueueSessionStatus.CANCELLED) {
 
-            if (hasWaiting || hasActive) {
+            if (hasAnyStatus(sessionId, UNRESOLVED_STATUSES)) {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
-                        "Resolve waiting and active patients before closing"
+                        "Resolve active queue entries before ending session"
                 );
             }
         }
@@ -413,8 +526,4 @@ public class QueueService {
                 "status", session.getStatus().name()
         ));
     }
-
-
-
-    // Queue operations below
 }

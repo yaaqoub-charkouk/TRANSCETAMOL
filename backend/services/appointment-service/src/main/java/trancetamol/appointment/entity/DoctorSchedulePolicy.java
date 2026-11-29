@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import trancetamol.appointment.enums.BookingMode;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -24,6 +25,14 @@ public class DoctorSchedulePolicy {
 
     @Column(nullable = false)
     private int  lateGraceMinutes;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BookingMode bookingMode =
+            BookingMode.SECRETARY_APPROVAL_REQUIRED;
+
+    @Column(nullable = false)
+    private int approvalHoldMinutes = 60;
 
     @Version
     private Long  version;

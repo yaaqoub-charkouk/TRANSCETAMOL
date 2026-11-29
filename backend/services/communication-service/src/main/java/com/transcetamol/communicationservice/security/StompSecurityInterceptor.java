@@ -1,6 +1,7 @@
 package com.transcetamol.communicationservice.security;
 
 import com.transcetamol.communicationservice.exception.ChatException;
+import com.transcetamol.communicationservice.service.AiConversationAccess;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.Message;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Component;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Component
@@ -27,6 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class StompSecurityInterceptor implements ChannelInterceptor {
     private final JwtDecoder decoder;
     private final KeycloakAuthorities authorities;
+    private final AiConversationAccess aiAccess;
     private final Map<String, Instant> expiresBySession = new ConcurrentHashMap<>();
     @Override
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
@@ -74,11 +77,23 @@ public class StompSecurityInterceptor implements ChannelInterceptor {
         // Later frames reuse that principal, but must still have an unexpired token.
         ChatActor.from(headers.getUser());
         if (command == StompCommand.SEND) {
-            if (!"/app/chat.send".equals(headers.getDestination())) {
+            if (!Set.of("/app/chat.send", "/app/chat.cancel").contains(headers.getDestination())) {
                 throw ChatException.forbidden();
             }
         } else if (command == StompCommand.SUBSCRIBE) {
-            if (!Set.of("/user/queue/messages", "/user/queue/errors").contains(headers.getDestination())) {
+            String destination = headers.getDestination();
+            if (destination != null && destination.startsWith("/topic/conversations/")) {
+                String id = destination.substring("/topic/conversations/".length());
+                UUID conversationId;
+                try {
+                    conversationId = UUID.fromString(id);
+                    if (!conversationId.toString().equals(id)) throw ChatException.forbidden();
+                } catch (IllegalArgumentException failure) {
+                    throw ChatException.forbidden();
+                }
+                aiAccess.requireAccess(conversationId, ChatActor.from(headers.getUser()));
+            } else if (!Set.of("/user/queue/messages", "/user/queue/errors")
+                    .contains(destination == null ? "" : destination)) {
                 throw ChatException.forbidden();
             }
         } else if (command != StompCommand.UNSUBSCRIBE && headers.getMessageType() != SimpMessageType.HEARTBEAT) {

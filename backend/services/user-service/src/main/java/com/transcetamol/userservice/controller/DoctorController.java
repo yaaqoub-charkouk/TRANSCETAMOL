@@ -4,6 +4,7 @@ import com.transcetamol.userservice.dto.*;
 import com.transcetamol.userservice.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
@@ -20,7 +21,7 @@ public class DoctorController {
 
     @PutMapping("/me/complete-profile")
     public ResponseEntity<Void> completeProfile(
-            @org.springframework.security.core.annotation.AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
+            @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
             @RequestBody @Valid CompleteDoctorProfileRequest request) {
         userService.completeDoctorProfile(userId, request);
         return ResponseEntity.ok().build();
@@ -31,8 +32,8 @@ public class DoctorController {
         return ResponseEntity.ok(userService.getAllDoctors());
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<DoctorProfileResponse> getDoctorProfile(@PathVariable UUID id) {
+    @GetMapping("/me")
+    public ResponseEntity<DoctorProfileResponse> getDoctorProfile(@AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id) {
         return ResponseEntity.ok(userService.getDoctorProfile(id));
     }
 
@@ -43,62 +44,63 @@ public class DoctorController {
 
     @GetMapping("/search")
     public ResponseEntity<List<DoctorPublicResponse>> searchDoctors(
+            @RequestParam(required = false) String name,
             @RequestParam(required = false) String specialty,
             @RequestParam(required = false) String consultationMode,
             @RequestParam(required = false) Integer minExperience) {
-        return ResponseEntity.ok(userService.searchDoctors(specialty, consultationMode, minExperience));
+        return ResponseEntity.ok(userService.searchDoctors(name, specialty, consultationMode, minExperience));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/me")
     public ResponseEntity<Void> updateDoctorProfile(
-            @PathVariable UUID id,
+            @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id,
             @RequestBody @Valid UpdateDoctorProfileRequest request) {
         userService.updateDoctorProfile(id, request);
         return ResponseEntity.ok().build();
     }
 
     // Doctor-Patient relationships
-    @PostMapping("/{doctorId}/patients/{patientId}")
+    @PostMapping("/me/patients/{patientId}")
     public ResponseEntity<Void> assignPatient(
-            @PathVariable UUID doctorId,
+            @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID doctorId,
             @PathVariable UUID patientId,
             @RequestParam(defaultValue = "false") Boolean primaryDoctor) {
         userService.assignPatientToDoctor(doctorId, patientId, primaryDoctor);
         return ResponseEntity.ok().build();
     }
 
-    @DeleteMapping("/{doctorId}/patients/{patientId}")
+    @DeleteMapping("/me/patients/{patientId}")
     public ResponseEntity<Void> removePatient(
-            @PathVariable UUID doctorId,
+            @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID doctorId,
             @PathVariable UUID patientId) {
         userService.removePatientFromDoctor(doctorId, patientId);
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/{doctorId}/patients")
-    public ResponseEntity<List<DoctorPatientResponse>> getDoctorPatients(@PathVariable UUID doctorId) {
+    @GetMapping("/me/patients")
+    public ResponseEntity<List<DoctorPatientResponse>> getDoctorPatients(@AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID doctorId) {
         return ResponseEntity.ok(userService.getDoctorPatients(doctorId));
     }
 
     // Doctor-Secretary relationships
-    @PostMapping("/{id}/secretaries")
+    @PostMapping("/me/secretaries")
     public ResponseEntity<Void> assignSecretary(
-            @PathVariable UUID id,
+            @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id,
             @RequestParam UUID secretaryId) {
         userService.assignSecretaryToDoctor(id, secretaryId);
         return ResponseEntity.ok().build();
     }
 
-    @DeleteMapping("/{id}/secretaries/{secretaryId}")
+    @DeleteMapping("/me/secretaries/{secretaryId}")
     public ResponseEntity<Void> removeSecretary(
-            @PathVariable UUID id,
+            @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id,
             @PathVariable UUID secretaryId) {
         userService.removeSecretaryFromDoctor(id, secretaryId);
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/{id}/secretaries")
-    public ResponseEntity<List<DoctorSecretaryResponse>> getDoctorSecretaries(@PathVariable UUID id) {
+    @GetMapping("/me/secretaries")
+    public ResponseEntity<List<DoctorSecretaryResponse>> getDoctorSecretaries(@AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id) {
         return ResponseEntity.ok(userService.getDoctorSecretaries(id));
     }
 }

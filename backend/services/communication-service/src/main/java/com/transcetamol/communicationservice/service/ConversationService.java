@@ -5,25 +5,29 @@ import com.transcetamol.communicationservice.dto.ChatDtos.ConversationResponse;
 import com.transcetamol.communicationservice.dto.ChatDtos.PageResponse;
 import com.transcetamol.communicationservice.dto.ChatDtos.ParticipantResponse;
 import com.transcetamol.communicationservice.exception.ChatException;
+import com.transcetamol.communicationservice.models.AiConversationContext;
 import com.transcetamol.communicationservice.models.Conversation;
 import com.transcetamol.communicationservice.models.ConversationParticipant;
 import com.transcetamol.communicationservice.models.ConversationType;
 import com.transcetamol.communicationservice.models.ParticipantRole;
+import com.transcetamol.communicationservice.repository.AiConversationContextRepository;
 import com.transcetamol.communicationservice.repository.ConversationRepository;
 import com.transcetamol.communicationservice.repository.ParticipantRepository;
 import com.transcetamol.communicationservice.security.ChatActor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class ConversationService {
@@ -32,14 +36,17 @@ public class ConversationService {
     private final UserServiceClient users;
     private final ChatAccessService access;
     private final TransactionTemplate transactions;
+    private final AiConversationContextRepository aiContexts;
 
     public ConversationService(ConversationRepository conversations, ParticipantRepository participants,
-            UserServiceClient users, ChatAccessService access, PlatformTransactionManager manager) {
+            UserServiceClient users, ChatAccessService access, PlatformTransactionManager manager,
+            AiConversationContextRepository aiContexts) {
         this.conversations = conversations;
         this.participants = participants;
         this.users = users;
         this.access = access;
         this.transactions = new TransactionTemplate(manager);
+        this.aiContexts = aiContexts;
     }
 
     public ConversationResponse openDoctorPatient(ChatActor actor, UUID otherId) {
@@ -85,6 +92,18 @@ public class ConversationService {
     }
 
     private ConversationResponse getOrCreate(String key, ConversationType type, Map<UUID, ParticipantRole> members) {
+        return getOrCreate(key, type, members, null);
+    }
+
+    public ConversationResponse openAiForPatient(ChatActor actor, UUID patientId) {
+        actor.require(ParticipantRole.DOCTOR);
+        if (!users.doctorExists(actor.userId()) || !users.patientExists(patientId)) throw ChatException.forbidden();
+        users.requireActive(actor.userId(), patientId);
+        return getOrCreate("AI_CHAT:DOCTOR:" + actor.userId() + ":" + patientId,
+                ConversationType.AI_CHAT, Map.of(actor.userId(), ParticipantRole.DOCTOR), patientId);
+    }
+
+    private ConversationResponse getOrCreate(String key, ConversationType type, Map<UUID, ParticipantRole> members, UUID patientId) {
         try {
             return transactions.execute(status -> {
                 var existing = conversations.findByConversationKey(key);
@@ -102,6 +121,12 @@ public class ConversationService {
                             conversation.getId(), member.getKey(), member.getValue()));
                 }
                 participants.flush();
+                if (patientId != null) {
+                    var context = new AiConversationContext();
+                    context.setConversationId(conversation.getId());
+                    context.setPatientId(patientId);
+                    aiContexts.saveAndFlush(context);
+                }
                 return response(conversation);
             });
         } catch (DataIntegrityViolationException collision) {
@@ -134,6 +159,26 @@ public class ConversationService {
                     "page must be >= 0; size must be between 1 and 100");
         }
         return PageRequest.of(page, size, sort);
+    }
+
+    public List<ConversationResponse> listDoctorPatient(ChatActor actor) {
+        return transactions.execute(status -> {
+            var results = conversations.findDoctorPatientForUser(actor.userId());
+            if (results.isEmpty()) {
+                return List.of();
+            }
+            var ids = results.stream().map(Conversation::getId).toList();
+            var members = participants.findByConversationIdIn(ids).stream()
+                    .collect(Collectors.groupingBy(ConversationParticipant::getConversationId,
+                            Collectors.mapping(participant -> new ParticipantResponse(
+                                    participant.getUserId(), participant.getRole(), participant.getJoinedAt()),
+                                    Collectors.toList())));
+            return results.stream()
+                    .map(conversation -> new ConversationResponse(conversation.getId(), conversation.getType(),
+                            members.getOrDefault(conversation.getId(), List.of()),
+                            conversation.getCreatedAt(), conversation.getUpdatedAt()))
+                    .toList();
+        });
     }
 
     private ConversationResponse response(Conversation conversation) {

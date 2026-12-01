@@ -12,18 +12,22 @@ import {
   DiagnosesCard,
   ConsultationPrescriptionCard,
 } from "./ConsultationDetailSections";
+import { useConsultationDetails } from "../../hooks/useMedicalFolder";
 
 export default function ConsultationDetails() {
   const navigate = useNavigate();
   const { consultationId } = useParams();
   const { state } = useLocation();
+  const consultationQuery = useConsultationDetails(consultationId);
   const { isMockAuth } = useAuth();
-  const consultation = isMockAuth && mockConsultationDetails.find(
-    (visit) => visit.id === consultationId,
-  );
+  const consultation = isMockAuth
+    ? mockConsultationDetails.find((visit) => visit.id === consultationId)
+    : consultationQuery.data;
   const origin = state?.fromTab;
   const fromTab =
-    origin === "overview" || origin === "prescriptions" ? origin : "consultations";
+    origin === "overview" || origin === "prescriptions"
+      ? origin
+      : "consultations";
 
   return (
     <section className="space-y-6">
@@ -83,6 +87,21 @@ export default function ConsultationDetails() {
             />
           </div>
         </>
+      ) : !isMockAuth && consultationQuery.isLoading ? (
+        <p role="status">Loading consultation details…</p>
+      ) : !isMockAuth && consultationQuery.isError ? (
+        <DashboardCard>
+          <p role="alert">Couldn&apos;t load this consultation.</p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => consultationQuery.refetch()}
+            disabled={consultationQuery.isFetching}
+          >
+            Retry
+          </Button>
+        </DashboardCard>
       ) : (
         <DashboardCard>Consultation unavailable.</DashboardCard>
       )}

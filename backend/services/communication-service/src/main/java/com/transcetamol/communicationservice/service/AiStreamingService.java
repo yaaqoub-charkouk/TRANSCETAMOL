@@ -139,6 +139,9 @@ public class AiStreamingService {
                         if ((long) handle.answer.length() + text.length() > properties.getAiMaxAnswerCharacters()) throw new IllegalStateException("AI answer too long");
                         handle.answer.append(text);
                     }
+                    case "sources" -> {
+                        if (!event.path("text").isTextual()) throw new IllegalStateException("Invalid AI sources");
+                    }
                     case "done" -> {
                         store.complete(handle.actor, handle.input.conversationId(), handle.input.requestId(), handle.answer.toString());
                         handle.terminal = true;

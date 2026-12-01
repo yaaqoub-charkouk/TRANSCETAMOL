@@ -2,12 +2,10 @@ import { mockTreatmentOverview } from "./Treatments.mock";
 import { mockMedicalFolder } from "./MedicalFolder.mock";
 import { useAuth } from "../../context/AuthContext";
 import { formatLabel } from "../../utils/formatDisplay";
-import { mockMedicalReports } from "./MedicalReports.mock";
 import type { ConsultationResponse } from "../../types/medical";
-import { mockAllergies, mockAllergyOverview } from "./Allergies.mock";
+import { mockAllergyOverview } from "./Allergies.mock";
 import { mockConsultations } from "./Consultations.mock";
-import { mockNextVaccination, mockVaccinations } from "./Vaccinations.mock";
-import { mockPrescriptions } from "./Prescriptions.mock";
+import { mockNextVaccination } from "./Vaccinations.mock";
 import {
   CircleHelp,
   CircleMinus,
@@ -139,7 +137,7 @@ export default function PatientMedicalFolder() {
       id: "consultations",
       label: "Consultations",
       icon: CalendarDays,
-      component: <ConsultationsSection consultations={mockConsultations} />,
+      component: <ConsultationsSection />,
     },
     {
       id: "treatments",
@@ -151,25 +149,25 @@ export default function PatientMedicalFolder() {
       id: "prescriptions",
       label: "Prescriptions",
       icon: FileText,
-      component: <PrescriptionsSection prescriptions={mockPrescriptions} />,
+      component: <PrescriptionsSection />,
     },
     {
       id: "allergies",
       label: "Allergies",
       icon: ShieldAlert,
-      component: <AllergiesSection allergies={mockAllergies} />,
+      component: <AllergiesSection />,
     },
     {
       id: "vaccinations",
       label: "Vaccinations",
       icon: SyringeIcon,
-      component: <VaccinationsSection vaccinations={mockVaccinations} />,
+      component: <VaccinationsSection />,
     },
     {
       id: "documents",
       label: "Medical Reports",
       icon: Files,
-      component: <MedicalReportsSection reports={mockMedicalReports} />,
+      component: <MedicalReportsSection />,
     },
   ];
   const selectedTab =
@@ -209,7 +207,7 @@ export default function PatientMedicalFolder() {
           </li>
         ))}
       </ul>
-      {isMockAuth || selectedTab.id === "treatments" ? (
+      {isMockAuth || selectedTab.id !== "overview" ? (
         selectedTab.component
       ) : (
         <DashboardCard>{selectedTab.label} is not yet connected.</DashboardCard>

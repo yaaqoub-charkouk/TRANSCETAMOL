@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import keycloak from "../services/keycloak";
 
-async function fetchProfilePicture(fileId: string): Promise<string> {
+export async function fetchFile(fileId: string): Promise<Blob> {
   try {
     await keycloak.updateToken(30);
   } catch (err) {
@@ -23,14 +23,23 @@ async function fetchProfilePicture(fileId: string): Promise<string> {
   if (!response.ok) throw new Error("Failed to fetch profile picture");
 
   const blob = await response.blob();
-  return URL.createObjectURL(blob);
+  return blob;
 }
 
 export function useProfilePicture(fileId: string | undefined | null) {
   return useQuery({
     queryKey: ["profilePicture", fileId],
-    queryFn: () => fetchProfilePicture(fileId!),
+    queryFn: async () => URL.createObjectURL(await fetchFile(fileId!)),
     enabled: !!fileId,
     staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useFileFetch(fileId: string) {
+  return useQuery({
+    queryKey: ["files", fileId],
+    queryFn: () => fetchFile(fileId),
+    enabled: !!fileId,
+    staleTime: 10 * 60 * 1000,
   });
 }

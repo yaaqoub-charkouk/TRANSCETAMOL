@@ -293,7 +293,7 @@ services:
         SERVICE_PORT: "8084"
     container_name: transcetamol-communication-service
     ports:
-      - "${COMMUNICATION_SERVICE_PORT:-18085}:8084"
+      - "${COMMUNICATION_SERVICE_PORT:-8085}:8084"
     environment:
       COMMUNICATION_SERVICE_PORT: 8084
       COMMUNICATION_DB_HOST: communication-db

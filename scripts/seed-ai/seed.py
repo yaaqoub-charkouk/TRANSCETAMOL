@@ -209,7 +209,7 @@ def main():
         tokens[label] = token
         # A successful login alone does not prove registration created a service profile.
         plural = 'patients' if role == 'PATIENT' else 'doctors'
-        request(bases['USER']+f'/api/user/{plural}/'+known['id'], token=token)
+        request(bases['USER']+f'/api/user/{plural}/me', token=token)
         if role == 'PATIENT':
             folder = request(bases['MEDICAL']+'/internal/medical-folders/'+known['id'], 'POST', token=token)
             state['folders'][label] = str(uuid.UUID(folder['medicalFolderId']))
@@ -218,7 +218,7 @@ def main():
     doctor = state['accounts']['doctor_main']['id']
     for label in ('patient_rich','patient_small','patient_empty'):
         patient = state['accounts'][label]['id']
-        request(bases['USER']+f'/api/user/doctors/{doctor}/patients/{patient}?primaryDoctor=true',
+        request(bases['USER']+f'/api/user/doctors/me/patients/{patient}?primaryDoctor=true',
                 'POST', token=tokens['doctor_main'])
         if request(bases['USER']+f'/internal/doctors/{doctor}/patients/{patient}/active',
                    token=tokens['doctor_main']) is not True:

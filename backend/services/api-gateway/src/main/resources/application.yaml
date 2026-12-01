@@ -30,6 +30,8 @@ spring:
 
 
 
+
+
 server:
   port: ${GATEWAY_PORT}
 

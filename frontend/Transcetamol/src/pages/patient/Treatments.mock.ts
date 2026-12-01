@@ -1,4 +1,3 @@
-import type { Page } from "../../hooks/usePagination";
 import type {
   TreatmentResponse,
   TreatmentOverviewResponse,
@@ -96,17 +95,3 @@ export const mockTreatmentOverview = {
       }),
     ),
 };
-
-export function getMockTreatmentsPage(page: number, size: number): Page<TreatmentResponse> {
-  const totalElements = mockTreatments.length;
-  const totalPages = Math.ceil(totalElements / size);
-  return {
-    content: mockTreatments.slice(page * size, (page + 1) * size),
-    number: page,
-    size,
-    totalElements,
-    totalPages,
-    first: page === 0,
-    last: page + 1 >= totalPages,
-  };
-}

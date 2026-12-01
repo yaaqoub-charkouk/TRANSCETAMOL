@@ -1,6 +1,7 @@
 package com.transcetamol.userservice.models;
 
 import com.transcetamol.userservice.models.enums.DoctorPatientStatus;
+import com.transcetamol.userservice.models.enums.FriendshipStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,13 +29,17 @@ public class DoctorPatient {
     private UUID patientId;
 
     @Column(name = "primary_doctor", nullable = false)
-    private Boolean primaryDoctor;
+    private Boolean primaryDoctor = false;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "friendship_status", nullable = false)
+    private FriendshipStatus friendshipStatus = FriendshipStatus.NONE;
+
+    @Enumerated(EnumType.STRING)
+    @Column
     private DoctorPatientStatus status;
 
-    @Column(name = "assigned_at", nullable = false)
+    @Column(name = "assigned_at")
     private LocalDateTime assignedAt;
 
     @Column(name = "ended_at")
@@ -51,6 +56,6 @@ public class DoctorPatient {
 
     @PrePersist
     protected void onCreate() {
-        this.assignedAt = LocalDateTime.now();
+        if (status != null && assignedAt == null) this.assignedAt = LocalDateTime.now();
     }
 }

@@ -12,6 +12,10 @@ import java.util.UUID;
 @Repository
 public interface DoctorPatientRepository extends JpaRepository<DoctorPatient, DoctorPatientId> {
     List<DoctorPatient> findByDoctorId(UUID doctorId);
+    List<DoctorPatient> findByDoctorIdAndStatusIsNotNull(UUID doctorId);
+    List<DoctorPatient> findByPatientIdAndStatusIsNotNull(UUID patientId);
+    List<DoctorPatient> findByDoctorIdAndFriendshipStatus(UUID doctorId, com.transcetamol.userservice.models.enums.FriendshipStatus status);
+    List<DoctorPatient> findByPatientIdAndFriendshipStatus(UUID patientId, com.transcetamol.userservice.models.enums.FriendshipStatus status);
     List<DoctorPatient> findByPatientId(UUID patientId);
     Optional<DoctorPatient> findByDoctorIdAndPatientId(UUID doctorId, UUID patientId);
     boolean existsByDoctorIdAndPatientId(UUID doctorId, UUID patientId);

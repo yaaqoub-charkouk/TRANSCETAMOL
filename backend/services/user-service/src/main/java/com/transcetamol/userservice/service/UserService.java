@@ -608,6 +608,7 @@ public class UserService {
 
     @Transactional
     public void assignPatientToDoctor(UUID doctorId, UUID patientId, Boolean primaryDoctor) {
+        userRepository.findForUpdate(patientId).orElseThrow(() -> new UserNotFoundException("Patient not found"));
         if (!doctorProfileRepository.existsByUserId(doctorId)) {
             throw new UserNotFoundException("Doctor profile not found for user id: " + doctorId);
         }
@@ -616,30 +617,32 @@ public class UserService {
         }
 
         DoctorPatient existing = doctorPatientRepository.findByDoctorIdAndPatientId(doctorId, patientId).orElse(null);
-        if (existing != null) {
-//            throw new DuplicateResourceException(
-//                    "Patient " + patientId + " is already assigned to doctor " + doctorId);
-            return;
-        }
-
-        DoctorPatient doctorPatient = new DoctorPatient(doctorId, patientId, primaryDoctor,
-                DoctorPatientStatus.ACTIVE, null);
-        doctorPatientRepository.save(doctorPatient);
+        if (existing != null && existing.getStatus() != null) return;
+        DoctorPatient relationship = existing == null ? new DoctorPatient() : existing;
+        relationship.setDoctorId(doctorId);
+        relationship.setPatientId(patientId);
+        relationship.setPrimaryDoctor(Boolean.TRUE.equals(primaryDoctor));
+        relationship.setStatus(DoctorPatientStatus.ACTIVE);
+        relationship.setAssignedAt(LocalDateTime.now());
+        relationship.setEndedAt(null);
+        doctorPatientRepository.save(relationship);
     }
 
     @Transactional
     public void removePatientFromDoctor(UUID doctorId, UUID patientId) {
+        userRepository.findForUpdate(patientId).orElseThrow(() -> new UserNotFoundException("Patient not found"));
         DoctorPatient doctorPatient = doctorPatientRepository.findByDoctorIdAndPatientId(doctorId, patientId)
                 .orElseThrow(() -> new UserNotFoundException(
                         "Assignment not found for doctor " + doctorId + " and patient " + patientId));
 
+        if (doctorPatient.getStatus() == null) throw new UserNotFoundException("Clinical assignment not found");
         doctorPatient.setStatus(DoctorPatientStatus.ENDED);
         doctorPatient.setEndedAt(LocalDateTime.now());
         doctorPatientRepository.save(doctorPatient);
     }
 
     public List<DoctorPatientResponse> getDoctorPatients(UUID doctorId) {
-        List<DoctorPatient> assignments = doctorPatientRepository.findByDoctorId(doctorId);
+        List<DoctorPatient> assignments = doctorPatientRepository.findByDoctorIdAndStatusIsNotNull(doctorId);
         List<UUID> patientIds = assignments.stream()
                 .map(DoctorPatient::getPatientId)
                 .collect(Collectors.toList());
@@ -662,7 +665,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public List<PatientDoctorResponse> getPatientDoctors(UUID patientId) {
         List<DoctorPatient> assignments =
-                doctorPatientRepository.findByPatientId(patientId);
+                doctorPatientRepository.findByPatientIdAndStatusIsNotNull(patientId);
 
         return assignments.stream()
                 .map(assignment -> new PatientDoctorResponse(

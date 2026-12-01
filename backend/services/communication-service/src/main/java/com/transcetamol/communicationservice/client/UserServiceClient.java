@@ -38,6 +38,22 @@ public class UserServiceClient {
         }
     }
 
+    public void requireAcceptedFriends(java.util.List<UUID> targets, String token) {
+        try {
+            Boolean accepted = client.get().uri(builder -> builder.path("/internal/friendships/me/accepted")
+                    .queryParam("userIds", targets.stream().map(UUID::toString).collect(java.util.stream.Collectors.joining(","))).build())
+                    .headers(headers -> headers.setBearerAuth(token)).retrieve().body(Boolean.class);
+            if (accepted == null) throw ChatException.unavailable("User Service");
+            if (!accepted) throw ChatException.forbidden();
+        } catch (org.springframework.web.client.HttpClientErrorException failure) {
+            if (failure.getStatusCode().value() == 401 || failure.getStatusCode().value() == 403)
+                throw ChatException.forbidden();
+            throw ChatException.unavailable("User Service");
+        } catch (RestClientException failure) {
+            throw ChatException.unavailable("User Service");
+        }
+    }
+
     private boolean get(String path, Object... args) {
         try {
             Boolean result = client.get().uri(path, args).retrieve().body(Boolean.class);

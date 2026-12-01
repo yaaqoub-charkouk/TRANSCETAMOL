@@ -28,11 +28,10 @@ public class DoctorSchedulePolicy {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private BookingMode bookingMode =
-            BookingMode.SECRETARY_APPROVAL_REQUIRED;
+    private BookingMode bookingMode;
 
     @Column(nullable = false)
-    private int approvalHoldMinutes = 60;
+    private int approvalHoldMinutes;
 
     @Version
     private Long  version;
@@ -54,8 +53,11 @@ public class DoctorSchedulePolicy {
         this.timeZone = timeZone;
         this.slotDurationMinutes = slotDurationMinutes;
         this.lateGraceMinutes = lateGraceMinutes;
+        this.bookingMode = BookingMode.SECRETARY_APPROVAL_REQUIRED;
+        this.approvalHoldMinutes = 60;
     }
 
+    //ADTODO: NEEDED??
     public void updatePolicy(
             String timeZone,
             int slotDurationMinutes,

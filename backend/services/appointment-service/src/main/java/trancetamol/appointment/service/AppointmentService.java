@@ -100,7 +100,7 @@ public class AppointmentService {
 
         DoctorSchedulePolicy            doctorSchedulePolicy =          saveDoctorSchedulePolicy(doctorId, request.policy());
         List<WeeklyAvailability>        weeklyAvailabilityList =        saveWeeklyAvailability(doctorId, request.weeklyAvailability());
-        List<AvailabilityExceptions>    availabilityExceptionsList =    saveAvailabilityExceptions(doctorId, request.exceptions());
+        List<AvailabilityExceptions>    availabilityExceptionsList =    saveAvailabilityExceptions(doctorId, request.availabilityExceptions());
 
         int numberOfSlots = slotGenerationService.generateSlots(doctorId);
 
@@ -173,6 +173,8 @@ public class AppointmentService {
             );
         }
 
+
+
         UUID patientId;
 
         try {
@@ -229,6 +231,8 @@ public class AppointmentService {
             );
         }
 
+
+        System.out.println("----#$$$$@@@@@@@@22222@@@@@@@@@@>>>>>>>>>>>>>>");
 
         if (policy.getBookingMode() == BookingMode.AUTO_CONFIRM) {
 

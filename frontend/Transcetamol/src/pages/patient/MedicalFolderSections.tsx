@@ -53,7 +53,7 @@ export function AllSection({
 }) {
   return (
     <>
-      <article className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6">
+      <article className="mb-3 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6">
         <DashboardCard className="flex flex-col gap-3">
           <div className="flex justify-between">
             <h4 className="font-heading text-lg">

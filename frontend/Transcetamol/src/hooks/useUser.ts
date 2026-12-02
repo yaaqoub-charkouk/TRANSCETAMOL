@@ -35,14 +35,14 @@ export function useUpdatePatient(id: string) {
 
   return useMutation({
     mutationFn: (data: PatientProfileInput) =>
-      secureFetch("/user/patients/" + id, {
+      secureFetch("/user/patients/me", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       }) as Promise<Patient>,
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["roleProfile", "PATIENT"],
+        queryKey: ["roleProfile", "PATIENT", id],
       });
     },
   });
@@ -53,14 +53,14 @@ export function useUpdateDoctor(id: string) {
 
   return useMutation({
     mutationFn: (data: DoctorProfileInput) =>
-      secureFetch("/user/doctors/" + id, {
+      secureFetch("/user/doctors/me", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       }) as Promise<Doctor>,
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["roleProfile", "DOCTOR"],
+        queryKey: ["roleProfile", "DOCTOR", id],
       });
     },
   });

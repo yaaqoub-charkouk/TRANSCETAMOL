@@ -10,19 +10,23 @@ import PrescriptionCard from "../../components/cards/PrescriptionCard";
 import ConsultationCard from "../../components/cards/ConsultationCard";
 import type {
   AllergyOverviewResponse,
-  AllergyResponse,
   ConsultationResponse,
-  MedicalReportResponse,
-  PrescriptionResponse,
   TreatmentOverviewResponse,
   VaccinationOverviewResponse,
-  VaccinationResponse,
 } from "../../types/medical";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { getMockTreatmentsPage } from "./Treatments.mock";
-import { getTreatmentsPage } from "../../hooks/usePagination";
+import { useState, type ReactNode } from "react";
+import { mockTreatments } from "./Treatments.mock";
+import {
+  useMedicalFolderPagination,
+  type MedicalFolderItems,
+} from "../../hooks/usePagination";
 import { useAuth } from "../../context/AuthContext";
+
+import { mockConsultations } from "./Consultations.mock";
+import { mockPrescriptions } from "./Prescriptions.mock";
+import { mockAllergies } from "./Allergies.mock";
+import { mockVaccinations } from "./Vaccinations.mock";
+import { mockMedicalReports } from "./MedicalReports.mock";
 
 export function AllSection({
   onViewTreatments,
@@ -49,7 +53,7 @@ export function AllSection({
 }) {
   return (
     <>
-      <article className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6">
+      <article className="mb-3 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6">
         <DashboardCard className="flex flex-col gap-3">
           <div className="flex justify-between">
             <h4 className="font-heading text-lg">
@@ -152,197 +156,215 @@ export function AllSection({
   );
 }
 
-const treatmentsPageSize = 10;
-
-export function TreatmentsSection() {
+function PaginatedSection<Tab extends keyof MedicalFolderItems>({
+  tab,
+  mockItems,
+  children,
+}: {
+  tab: Tab;
+  mockItems: MedicalFolderItems[Tab][];
+  children: (items: MedicalFolderItems[Tab][]) => ReactNode;
+}) {
   const [page, setPage] = useState(0);
+  const size = 10;
   const { user, isMockAuth, isAuthenticated } = useAuth();
-  const userId = user?.id;
-  const query = useQuery({
-    queryKey: [
-      "medical-folder",
-      userId,
-      "treatments",
-      "page",
-      page,
-      treatmentsPageSize,
-    ],
-    queryFn: () => getTreatmentsPage(page, treatmentsPageSize),
-    enabled: isAuthenticated && !isMockAuth && !!userId,
-  });
-  const result = isMockAuth
-    ? getMockTreatmentsPage(page, treatmentsPageSize)
-    : query.data;
-
+  const query = useMedicalFolderPagination(tab, page, size);
+  const label = tab === "reports" ? "medical reports" : tab;
+  if (!isMockAuth && (!isAuthenticated || !user?.id)) {
+    return <p>Sign in to view your {label}.</p>;
+  }
+  if (!isMockAuth && query.isError) {
+    return (
+      <div className="space-y-2">
+        <p role="alert">Couldn&apos;t load your {label}.</p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={query.isFetching}
+          onClick={() => query.refetch()}
+        >
+          Retry
+        </Button>
+      </div>
+    );
+  }
+  const items = isMockAuth
+    ? mockItems.slice(page * size, (page + 1) * size)
+    : query.data?.content;
+  if (!items) return <p role="status">Loading {label}…</p>;
+  const totalPages = isMockAuth
+    ? Math.ceil(mockItems.length / size)
+    : query.data!.totalPages;
   return (
-    <DashboardCard>
-      <h3 className="font-heading mb-3 text-lg">Treatment history</h3>
-      {!isMockAuth && (!isAuthenticated || !userId) ? (
-        <p>Sign in to view your treatments.</p>
-      ) : !isMockAuth && query.isError ? (
-        <div className="space-y-2">
-          <p role="alert">Couldn&apos;t load your treatments.</p>
+    <>
+      {children(items)}
+      {totalPages > 0 && (
+        <nav
+          aria-label={`${label} pages`}
+          className="mt-4 flex flex-wrap items-center justify-between gap-2"
+        >
           <Button
             type="button"
             size="sm"
             variant="outline"
-            onClick={() => query.refetch()}
-            disabled={query.isFetching}
+            disabled={page === 0}
+            onClick={() => setPage(page - 1)}
           >
-            Retry
+            Previous
           </Button>
-        </div>
-      ) : !result ? (
-        <p role="status">Loading treatments…</p>
-      ) : (
-        <>
-          {result.content.length === 0 ? (
+          <span aria-live="polite" className="text-sm text-gray-500">
+            Page {page + 1} of {totalPages}
+          </span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={page + 1 >= totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            Next
+          </Button>
+        </nav>
+      )}
+    </>
+  );
+}
+
+export function TreatmentsSection() {
+  return (
+    <DashboardCard>
+      <h3 className="font-heading mb-3 text-lg">Treatment history</h3>
+      <PaginatedSection tab="treatments" mockItems={mockTreatments}>
+        {(treatments) =>
+          treatments.length === 0 ? (
             <p className="text-sm text-gray-500">No treatments recorded.</p>
           ) : (
-            result.content.map((treatment) => (
+            treatments.map((treatment) => (
               <TreatmentCard key={treatment.id} view="full" {...treatment} />
             ))
-          )}
-          {result.totalPages > 0 && (
-            <nav
-              aria-label="Treatment history pages"
-              className="mt-4 flex flex-wrap items-center justify-between gap-2"
-            >
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={result.first}
-                onClick={() => setPage(result.number - 1)}
-              >
-                Previous
-              </Button>
-              <span aria-live="polite" className="text-sm text-gray-500">
-                Page {result.number + 1} of {result.totalPages}
-              </span>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={result.last}
-                onClick={() => setPage(result.number + 1)}
-              >
-                Next
-              </Button>
-            </nav>
-          )}
-        </>
-      )}
+          )
+        }
+      </PaginatedSection>
     </DashboardCard>
   );
 }
 
-export function ConsultationsSection({
-  consultations,
-}: {
-  consultations: ConsultationResponse[];
-}) {
+export function ConsultationsSection() {
   return (
     <DashboardCard>
       <h3 className="font-heading mb-3 text-lg">Consultations</h3>
-      {consultations.length === 0 ? (
-        <p className="py-3 text-sm text-gray-500">No consultations recorded.</p>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {consultations.map((consultation) => (
-            <ConsultationCard
-              key={consultation.id}
-              consultation={consultation}
-            />
-          ))}
-        </div>
-      )}
+      <PaginatedSection tab="consultations" mockItems={mockConsultations}>
+        {(consultations) =>
+          consultations.length === 0 ? (
+            <p className="py-3 text-sm text-gray-500">
+              No consultations recorded.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {consultations.map((consultation) => (
+                <ConsultationCard
+                  key={consultation.id}
+                  consultation={consultation}
+                />
+              ))}
+            </div>
+          )
+        }
+      </PaginatedSection>
     </DashboardCard>
   );
 }
 
-export function PrescriptionsSection({
-  prescriptions,
-}: {
-  prescriptions: PrescriptionResponse[];
-}) {
+export function PrescriptionsSection() {
   return (
     <DashboardCard>
       <h3 className="font-heading mb-3 text-lg">Prescriptions</h3>
-      {prescriptions.length === 0 ? (
-        <p className="py-3 text-sm text-gray-500">No prescriptions recorded.</p>
-      ) : (
-        prescriptions.map((prescription) => (
-          <PrescriptionCard key={prescription.id} prescription={prescription} />
-        ))
-      )}
+      <PaginatedSection tab="prescriptions" mockItems={mockPrescriptions}>
+        {(prescriptions) =>
+          prescriptions.length === 0 ? (
+            <p className="py-3 text-sm text-gray-500">
+              No prescriptions recorded.
+            </p>
+          ) : (
+            prescriptions.map((prescription) => (
+              <PrescriptionCard
+                key={prescription.id}
+                prescription={prescription}
+              />
+            ))
+          )
+        }
+      </PaginatedSection>
     </DashboardCard>
   );
 }
 
-export function AllergiesSection({
-  allergies,
-}: {
-  allergies: AllergyResponse[];
-}) {
+export function AllergiesSection() {
   return (
     <section className="space-y-3">
       <h3 className="font-heading text-lg">Allergies</h3>
-      {allergies.length === 0 ? (
-        <DashboardCard>No allergies recorded.</DashboardCard>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {allergies.map((allergy) => (
-            <AllergyCard key={allergy.id} allergy={allergy} />
-          ))}
-        </div>
-      )}
+      <PaginatedSection tab="allergies" mockItems={mockAllergies}>
+        {(allergies) =>
+          allergies.length === 0 ? (
+            <DashboardCard>No allergies recorded.</DashboardCard>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {allergies.map((allergy) => (
+                <AllergyCard key={allergy.id} allergy={allergy} />
+              ))}
+            </div>
+          )
+        }
+      </PaginatedSection>
     </section>
   );
 }
 
-export function VaccinationsSection({
-  vaccinations,
-}: {
-  vaccinations: VaccinationResponse[];
-}) {
+export function VaccinationsSection() {
   return (
     <DashboardCard>
       <h3 className="font-heading text-lg">Vaccinations</h3>
-      {vaccinations.length === 0 ? (
-        <p className="py-3 text-sm text-gray-500">No vaccinations recorded.</p>
-      ) : (
-        <ul className="mt-3">
-          {vaccinations.map((vaccination) => (
-            <li key={vaccination.id}>
-              <VaccinationCard view="history" vaccination={vaccination} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <PaginatedSection tab="vaccinations" mockItems={mockVaccinations}>
+        {(vaccinations) =>
+          vaccinations.length === 0 ? (
+            <p className="py-3 text-sm text-gray-500">
+              No vaccinations recorded.
+            </p>
+          ) : (
+            <ul className="mt-3">
+              {vaccinations.map((vaccination) => (
+                <li key={vaccination.id}>
+                  <VaccinationCard view="history" vaccination={vaccination} />
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </PaginatedSection>
     </DashboardCard>
   );
 }
 
-export function MedicalReportsSection({
-  reports,
-}: {
-  reports: MedicalReportResponse[];
-}) {
+export function MedicalReportsSection() {
   return (
     <DashboardCard>
       <h3 className="font-heading text-lg">Medical Reports</h3>
-      {reports.length === 0 ? (
-        <p className="py-3 text-sm text-gray-500">
-          No medical reports recorded.
-        </p>
-      ) : (
-        <ul className="mt-3">
-          {reports.map((report) => (
-            <MedicalReportRow key={report.id} report={report} />
-          ))}
-        </ul>
-      )}
+      <PaginatedSection tab="reports" mockItems={mockMedicalReports}>
+        {(reports) =>
+          reports.length === 0 ? (
+            <p className="py-3 text-sm text-gray-500">
+              No medical reports recorded.
+            </p>
+          ) : (
+            <ul className="mt-3">
+              {reports.map((report) => (
+                <MedicalReportRow key={report.id} report={report} />
+              ))}
+            </ul>
+          )
+        }
+      </PaginatedSection>
     </DashboardCard>
   );
 }

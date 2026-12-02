@@ -33,6 +33,10 @@ public class SecurityConfig {
                                 HttpMethod.POST,
                                 "/internal/medical-folders/*"
                         ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/internal/medical-folders/*/blood-group")
+                        .permitAll()
                         .anyRequest().authenticated()
                 )
 

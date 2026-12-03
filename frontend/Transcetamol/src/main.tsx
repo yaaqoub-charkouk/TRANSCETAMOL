@@ -9,6 +9,8 @@ import PatientView from "./features/patient/PatientView.tsx";
 import PatientDashboard from "./pages/patient/PatientDashboard.tsx";
 import ConsultationDetails from "./pages/patient/ConsultationDetails";
 import PatientMedicalFolder from "./pages/patient/PatientMedicalFolder.tsx";
+import DoctorProfile from "./pages/DoctorProfile";
+import MyDoctors from "./pages/patient/MyDoctors.tsx";
 import ProtectedRoute from "./components/auth/ProtectedRoute.tsx";
 import RegisterPage from "./pages/RegisterPage.tsx";
 import ProfileCompletionLayout from "./layouts/ProfileCompletionLayout.tsx";
@@ -28,6 +30,10 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <HomePage />,
+      },
+      {
+        path: "doctors/:doctorId",
+        element: <DoctorProfile />,
       },
       {
         path: "register",
@@ -87,6 +93,10 @@ const router = createBrowserRouter([
           {
             path: "prescriptions",
             element: <></>,
+          },
+          {
+            path: "my-doctors",
+            element: <MyDoctors />,
           },
           {
             path: "allergies",

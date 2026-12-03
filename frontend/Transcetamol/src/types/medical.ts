@@ -1,3 +1,5 @@
+import type { ConsultationMode } from ".";
+
 export interface DoctorIdentity {
   firstName: string;
   lastName: string;
@@ -9,6 +11,15 @@ export interface DoctorSummaryResponse extends DoctorIdentity {
   specialty: string;
 }
 
+export interface DoctorPublicResponse extends DoctorIdentity {
+  id: string;
+  userId: string;
+  specialtyName: string;
+  yearsExperience: number;
+  biography: string;
+  officeAddress: string;
+  consultationMode: ConsultationMode;
+}
 export interface PrescriptionResponse {
   id: string;
   consultationId: string;
@@ -111,7 +122,10 @@ export interface AllergyResponse {
   notes: string | null;
 }
 
-export type AllergyOverviewResponse = Pick<AllergyResponse, "id" | "allergen" | "severity">;
+export type AllergyOverviewResponse = Pick<
+  AllergyResponse,
+  "id" | "allergen" | "severity"
+>;
 
 export interface VaccinationResponse {
   id: string;
@@ -176,4 +190,22 @@ export interface MedicalFolderOverviewResponse {
   activeAllergies: AllergyOverviewResponse[];
   nextVaccination: VaccinationOverviewResponse | null;
   latestConsultation: ConsultationResponse | null;
+}
+
+export const DoctorPatientStatus = {
+  ACTIVE: "ACTIVE",
+  REFERRED: "REFERRED",
+  ENDED: "ENDED",
+} as const;
+
+type DoctorPatientStatus =
+  (typeof DoctorPatientStatus)[keyof typeof DoctorPatientStatus];
+
+// My Doctors
+
+export interface MyDoctorsResponse {
+  doctor: DoctorPublicResponse;
+  primaryDoctor: boolean;
+  status: DoctorPatientStatus;
+  assignedAt: string;
 }

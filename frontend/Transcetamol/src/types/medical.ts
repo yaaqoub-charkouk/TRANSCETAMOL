@@ -158,6 +158,7 @@ export type TreatmentOverviewResponse = Pick<
   "id" | "title" | "status" | "startDate" | "currentInstructions"
 >;
 
+// Patient medical folder Overview
 export interface PatientMedicalFolderResponse {
   id: string;
   patientId: string;
@@ -166,4 +167,13 @@ export interface PatientMedicalFolderResponse {
   status: "ACTIVE" | "ARCHIVED";
   createdAt: string;
   updatedAt: string;
+}
+
+export interface MedicalFolderOverviewResponse {
+  activeTreatmentsCount: number;
+  activeAllergiesCount: number;
+  activeTreatments: TreatmentOverviewResponse[];
+  activeAllergies: AllergyOverviewResponse[];
+  nextVaccination: VaccinationOverviewResponse | null;
+  latestConsultation: ConsultationResponse | null;
 }

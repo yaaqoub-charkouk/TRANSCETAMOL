@@ -4,8 +4,6 @@ import AvatarUpload from "../components/ui/form/AvatarUpload";
 
 const MAX_FILE_SIZE_MB = 5;
 
-
-/** Picker only — the parent form decides when to upload. */
 export default function ProfilePictureUpload({
   profile,
   onFileSelected,

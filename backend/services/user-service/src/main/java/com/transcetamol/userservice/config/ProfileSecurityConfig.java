@@ -18,6 +18,7 @@ public class ProfileSecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/internal/users/*/phone-verification").denyAll()
+                        .requestMatchers("/internal/friendships/**").authenticated()
                         .requestMatchers("/api/user/*/me", "/api/user/*/me/**").authenticated()
                         .anyRequest().permitAll())
                 .oauth2ResourceServer(o -> o.jwt(j -> {})).build();

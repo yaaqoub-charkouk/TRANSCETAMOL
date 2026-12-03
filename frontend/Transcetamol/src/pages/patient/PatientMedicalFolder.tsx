@@ -2,12 +2,10 @@ import { mockTreatmentOverview } from "./Treatments.mock";
 import { mockMedicalFolder } from "./MedicalFolder.mock";
 import { useAuth } from "../../context/AuthContext";
 import { formatLabel } from "../../utils/formatDisplay";
-import { mockMedicalReports } from "./MedicalReports.mock";
 import type { ConsultationResponse } from "../../types/medical";
-import { mockAllergies, mockAllergyOverview } from "./Allergies.mock";
+import { mockAllergyOverview } from "./Allergies.mock";
 import { mockConsultations } from "./Consultations.mock";
-import { mockNextVaccination, mockVaccinations } from "./Vaccinations.mock";
-import { mockPrescriptions } from "./Prescriptions.mock";
+import { mockNextVaccination } from "./Vaccinations.mock";
 import {
   CircleHelp,
   CircleMinus,
@@ -24,7 +22,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Button from "../../components/ui/Button";
-import { useMedicalFolder } from "../../hooks/useMedicalFolder";
+import {
+  useMedicalFolder,
+  useMedicalFolderOverview,
+} from "../../hooks/useMedicalFolder";
 import DashboardCard from "../../components/cards/DashboardCard";
 import { useSearchParams } from "react-router";
 import {
@@ -36,6 +37,7 @@ import {
   TreatmentsSection,
   VaccinationsSection,
 } from "./MedicalFolderSections";
+import NotFound from "../NotFound";
 
 const latestConsultation =
   mockConsultations.reduce<ConsultationResponse | null>(
@@ -61,6 +63,8 @@ export default function PatientMedicalFolder() {
   const [params, setParams] = useSearchParams();
   const { isMockAuth } = useAuth();
   const folderQuery = useMedicalFolder();
+  const activeTab = params.get("tab") ?? "overview";
+  const overviewQuery = useMedicalFolderOverview(activeTab === "overview");
   const folder = isMockAuth ? mockMedicalFolder : folderQuery.data;
   if (!folder || (!isMockAuth && folderQuery.isError)) {
     return (
@@ -112,6 +116,16 @@ export default function PatientMedicalFolder() {
   const getTabClass = ({ isActive }: { isActive: boolean }) =>
     `inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 cursor-pointer transition-all duration-300
     ${isActive ? "border-b-2 border-primary text-primary font-semibold" : "text-ink/60 hover:scale-105 hover:text-ink"}`;
+
+  const overview = isMockAuth
+    ? {
+        ...mockTreatmentOverview,
+        ...mockAllergyOverview,
+        nextVaccination: mockNextVaccination,
+        latestConsultation,
+      }
+    : overviewQuery.data;
+
   const tabs: {
     id: Tab;
     label: string;
@@ -122,24 +136,35 @@ export default function PatientMedicalFolder() {
       id: "overview",
       label: "Overview",
       icon: LayoutDashboard,
-      component: (
+      component: overview ? (
         <AllSection
-          nextVaccination={mockNextVaccination}
+          {...overview}
           onViewVaccinations={() => setActiveTab("vaccinations")}
           onViewReports={() => setActiveTab("documents")}
-          latestConsultation={latestConsultation}
-          {...mockTreatmentOverview}
-          {...mockAllergyOverview}
           onViewTreatments={() => setActiveTab("treatments")}
           onViewAllergies={() => setActiveTab("allergies")}
         />
+      ) : overviewQuery.isError ? (
+        <DashboardCard>
+          <p role="alert">Couldn&apos;t load your overview.</p>
+          <Button
+            onClick={() => overviewQuery.refetch()}
+            disabled={overviewQuery.isFetching}
+          >
+            Retry
+          </Button>
+        </DashboardCard>
+      ) : overviewQuery.isPending ? (
+        <p role="status">Loading your overview…</p>
+      ) : (
+        <p>Overview unavailable.</p>
       ),
     },
     {
       id: "consultations",
       label: "Consultations",
       icon: CalendarDays,
-      component: <ConsultationsSection consultations={mockConsultations} />,
+      component: <ConsultationsSection />,
     },
     {
       id: "treatments",
@@ -151,29 +176,31 @@ export default function PatientMedicalFolder() {
       id: "prescriptions",
       label: "Prescriptions",
       icon: FileText,
-      component: <PrescriptionsSection prescriptions={mockPrescriptions} />,
+      component: <PrescriptionsSection />,
     },
     {
       id: "allergies",
       label: "Allergies",
       icon: ShieldAlert,
-      component: <AllergiesSection allergies={mockAllergies} />,
+      component: <AllergiesSection />,
     },
     {
       id: "vaccinations",
       label: "Vaccinations",
       icon: SyringeIcon,
-      component: <VaccinationsSection vaccinations={mockVaccinations} />,
+      component: <VaccinationsSection />,
     },
     {
       id: "documents",
       label: "Medical Reports",
       icon: Files,
-      component: <MedicalReportsSection reports={mockMedicalReports} />,
+      component: <MedicalReportsSection />,
     },
   ];
-  const selectedTab =
-    tabs.find((tab) => tab.id === params.get("tab")) ?? tabs[0];
+
+  const selectedTab = tabs.find((tab) => tab.id === activeTab);
+  if (!selectedTab) return <NotFound />;
+
   return (
     <section className="space-y-6">
       <header className="space-y-4">
@@ -209,10 +236,10 @@ export default function PatientMedicalFolder() {
           </li>
         ))}
       </ul>
-      {isMockAuth || selectedTab.id === "treatments" ? (
+      {isMockAuth || selectedTab.id !== "overview" ? (
         selectedTab.component
       ) : (
-        <DashboardCard>{selectedTab.label} is not yet connected.</DashboardCard>
+        <DashboardCard>{selectedTab.component}</DashboardCard>
       )}
     </section>
   );

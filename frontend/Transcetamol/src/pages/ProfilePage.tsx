@@ -45,7 +45,7 @@ export default function ProfilePage() {
   } = useQuery({
     queryKey: ["roleProfile", role, profile?.id],
     queryFn: () =>
-      secureFetch(`/user/${role?.toLowerCase()}s/${profile?.id}`) as Promise<Patient | Doctor>,
+      secureFetch(`/user/${role?.toLowerCase()}s/me`) as Promise<Patient | Doctor>,
     enabled: !isMockAuth && !!profile?.id && !!role,
   });
 

@@ -1,6 +1,7 @@
 package com.transcetamol.userservice.controller;
 
 import com.transcetamol.userservice.dto.*;
+import com.transcetamol.userservice.models.enums.DoctorPatientStatus;
 import com.transcetamol.userservice.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -44,9 +45,10 @@ public class PatientController {
     public ResponseEntity<List<PatientDoctorResponse>> getPatientDoctors(
             @AuthenticationPrincipal(
                     expression = "T(java.util.UUID).fromString(subject)"
-            ) UUID patientId) {
+            ) UUID patientId,
+            @RequestParam(required = false) DoctorPatientStatus status) {
 
-        return ResponseEntity.ok(userService.getPatientDoctors(patientId));
+        return ResponseEntity.ok(userService.getPatientDoctors(patientId, status));
     }
 
     @GetMapping("/me/responsibles")

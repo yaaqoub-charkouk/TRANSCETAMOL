@@ -52,11 +52,10 @@ public class DoctorController {
     }
 
     @PutMapping("/me")
-    public ResponseEntity<Void> updateDoctorProfile(
+    public ResponseEntity<DoctorProfileResponse> updateDoctorProfile(
             @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id,
             @RequestBody @Valid UpdateDoctorProfileRequest request) {
-        userService.updateDoctorProfile(id, request);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(userService.updateDoctorProfile(id, request));
     }
 
     // Doctor-Patient relationships

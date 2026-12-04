@@ -34,11 +34,10 @@ public class PatientController {
     }
 
     @PutMapping("/me")
-    public ResponseEntity<Void> updatePatientProfile(
+    public ResponseEntity<PatientProfileResponse> updatePatientProfile(
             @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id,
             @RequestBody @Valid UpdatePatientProfileRequest request) {
-        userService.updatePatientProfile(id, request);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(userService.updatePatientProfile(id, request));
     }
 
     @GetMapping("/me/doctors")

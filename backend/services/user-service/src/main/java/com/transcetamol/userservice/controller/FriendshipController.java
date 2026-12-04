@@ -1,5 +1,6 @@
 package com.transcetamol.userservice.controller;
 
+import com.transcetamol.userservice.dto.ChatContactResponse;
 import com.transcetamol.userservice.dto.FriendResponse;
 import com.transcetamol.userservice.models.enums.FriendshipStatus;
 import com.transcetamol.userservice.service.FriendshipService;
@@ -41,6 +42,12 @@ public class FriendshipController {
     public void doctorRemove(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID patientId) {
         friends.remove(caller(jwt, "DOCTOR"), patientId);
     }
+
+    @GetMapping("/api/user/patients/me/chat-contacts")
+    public List<ChatContactResponse> getPatientChatContacts(@AuthenticationPrincipal Jwt jwt) {
+        return friends.getPatientChatContacts(caller(jwt, "PATIENT"));
+    }
+
     @GetMapping("/api/user/patients/me/friends")
     public List<FriendResponse> patientList(@AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "ACCEPTED") FriendshipStatus status) {

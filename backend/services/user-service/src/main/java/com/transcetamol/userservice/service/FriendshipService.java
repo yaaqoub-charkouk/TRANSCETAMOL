@@ -1,5 +1,6 @@
 package com.transcetamol.userservice.service;
 
+import com.transcetamol.userservice.dto.ChatContactResponse;
 import com.transcetamol.userservice.dto.FriendResponse;
 import com.transcetamol.userservice.models.DoctorPatient;
 import com.transcetamol.userservice.models.enums.FriendshipStatus;
@@ -50,6 +51,11 @@ public class FriendshipService {
     public void remove(UUID doctor, UUID patient) {
         var pair = lockedPair(doctor, patient);
         if (pair != null) pair.setFriendshipStatus(FriendshipStatus.NONE);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ChatContactResponse> getPatientChatContacts(UUID patientId) {
+        return relationships.findPatientChatContacts(patientId);
     }
 
     @Transactional(readOnly = true)

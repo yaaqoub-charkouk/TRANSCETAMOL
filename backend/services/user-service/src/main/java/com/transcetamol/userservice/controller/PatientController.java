@@ -1,8 +1,11 @@
 package com.transcetamol.userservice.controller;
 
+import com.transcetamol.userservice.service.ResponsiblePatientService;
+import com.transcetamol.userservice.service.PatientProfileService;
+import com.transcetamol.userservice.service.ProfileCompletionService;
 import com.transcetamol.userservice.dto.*;
 import com.transcetamol.userservice.models.enums.DoctorPatientStatus;
-import com.transcetamol.userservice.service.UserService;
+import com.transcetamol.userservice.service.DoctorPatientService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -14,30 +17,39 @@ import java.util.UUID;
 @RequestMapping("/api/user/patients")
 public class PatientController {
 
-    private final UserService userService;
+    private final DoctorPatientService doctorPatientService;
+    private final ProfileCompletionService profileCompletionService;
+    private final PatientProfileService patientProfileService;
+    private final ResponsiblePatientService responsiblePatientService;
 
-    public PatientController(UserService userService) {
-        this.userService = userService;
+    public PatientController(DoctorPatientService doctorPatientService,
+                             ProfileCompletionService profileCompletionService,
+                             PatientProfileService patientProfileService,
+                             ResponsiblePatientService responsiblePatientService) {
+        this.doctorPatientService = doctorPatientService;
+        this.profileCompletionService = profileCompletionService;
+        this.patientProfileService = patientProfileService;
+        this.responsiblePatientService = responsiblePatientService;
     }
 
     @PutMapping("/me/complete-profile")
     public ResponseEntity<Void> completeProfile(
             @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
             @RequestBody @Valid CompletePatientProfileRequest request) {
-        userService.completePatientProfile(userId, request);
+        profileCompletionService.completePatientProfile(userId, request);
         return ResponseEntity.ok().build();
     }
 
     @GetMapping("/me")
     public ResponseEntity<PatientProfileResponse> getPatientProfile(@AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id) {
-        return ResponseEntity.ok(userService.getPatientProfile(id));
+        return ResponseEntity.ok(patientProfileService.getPatientProfile(id));
     }
 
     @PutMapping("/me")
     public ResponseEntity<Void> updatePatientProfile(
             @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id,
             @RequestBody @Valid UpdatePatientProfileRequest request) {
-        userService.updatePatientProfile(id, request);
+        patientProfileService.updatePatientProfile(id, request);
         return ResponseEntity.ok().build();
     }
 
@@ -48,11 +60,11 @@ public class PatientController {
             ) UUID patientId,
             @RequestParam(required = false) DoctorPatientStatus status) {
 
-        return ResponseEntity.ok(userService.getPatientDoctors(patientId, status));
+        return ResponseEntity.ok(doctorPatientService.getPatientDoctors(patientId, status));
     }
 
     @GetMapping("/me/responsibles")
     public ResponseEntity<List<ResponsiblePatientResponse>> getPatientResponsibles(@AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id) {
-        return ResponseEntity.ok(userService.getPatientResponsibles(id));
+        return ResponseEntity.ok(responsiblePatientService.getPatientResponsibles(id));
     }
 }

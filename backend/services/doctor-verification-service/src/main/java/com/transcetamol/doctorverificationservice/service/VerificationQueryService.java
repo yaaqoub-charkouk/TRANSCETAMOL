@@ -9,9 +9,9 @@ import com.transcetamol.doctorverificationservice.dto.response.DoctorVerificatio
 import com.transcetamol.doctorverificationservice.dto.response.MyDoctorVerificationResponse;
 import com.transcetamol.doctorverificationservice.dto.response.ProfessionalProfileEditabilityResponse;
 import com.transcetamol.doctorverificationservice.dto.response.PageResponse;
+import com.transcetamol.doctorverificationservice.dto.response.VerificationDocumentResponse;
 import com.transcetamol.doctorverificationservice.dto.response.VerificationApplicationDetailResponse;
 import com.transcetamol.doctorverificationservice.dto.response.VerificationApplicationSummaryResponse;
-import com.transcetamol.doctorverificationservice.dto.response.VerificationDocumentResponse;
 import com.transcetamol.doctorverificationservice.exception.VerificationNotFoundException;
 import com.transcetamol.doctorverificationservice.models.DoctorVerification;
 import com.transcetamol.doctorverificationservice.models.VerificationApplication;
@@ -290,7 +290,7 @@ public class VerificationQueryService {
 
         List<VerificationDocumentResponse> documents =
                 documentRepository.findByApplicationIdOrderByCreatedAtAsc(application.getId()).stream()
-                        .map(this::toDocumentResponse)
+                        .map(VerificationDocumentMapper::toResponse)
                         .toList();
 
         VerificationApplicationDetailResponse.ReviewSnapshot review = null;
@@ -424,24 +424,4 @@ public class VerificationQueryService {
                 .doctorUserId(doctorUserId).editable(false).reasonCode(reasonCode).build();
     }
 
-    private VerificationDocumentResponse toDocumentResponse(VerificationDocument document) {
-        return VerificationDocumentResponse.builder()
-                .documentId(document.getId())
-                .fileId(document.getFileId())
-                .documentType(document.getDocumentType())
-                .documentNumber(document.getDocumentNumber())
-                .issuingAuthority(document.getIssuingAuthority())
-                .issuingCountry(document.getIssuingCountry())
-                .issuedOn(document.getIssuedOn())
-                .expiresOn(document.getExpiresOn())
-                .fileName(document.getFileName())
-                .mimeType(document.getMimeType())
-                .size(document.getFileSize())
-                .checksum(document.getChecksum())
-                .reviewStatus(document.getReviewStatus())
-                .reviewComment(document.getReviewComment())
-                .reviewedByUserId(document.getReviewedByUserId())
-                .reviewedAt(document.getReviewedAt())
-                .build();
-    }
 }

@@ -663,9 +663,12 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public List<PatientDoctorResponse> getPatientDoctors(UUID patientId) {
-        List<DoctorPatient> assignments =
-                doctorPatientRepository.findByPatientIdAndStatusIsNotNull(patientId);
+    public List<PatientDoctorResponse> getPatientDoctors(
+            UUID patientId,
+            DoctorPatientStatus status) {
+        List<DoctorPatient> assignments = status == null
+                ? doctorPatientRepository.findByPatientIdAndStatusIsNotNull(patientId)
+                : doctorPatientRepository.findByPatientIdAndStatus(patientId, status);
 
         return assignments.stream()
                 .map(assignment -> new PatientDoctorResponse(

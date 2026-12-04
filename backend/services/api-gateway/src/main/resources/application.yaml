@@ -5,7 +5,18 @@ spring:
   cloud:
     gateway:
       server:
-        webmvc:
+        webflux:
+
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowedOrigins: ["http://localhost:5173"]
+                allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+                allowedHeaders: ["*"]
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials
+
 
           routes:
             - id: file-service
@@ -28,9 +39,15 @@ spring:
               predicates:
                 - Path=/api/medical/**
 
+            - id: communication-chat
+              uri: ${COMMUNICATION_SERVICE_URI}
+              predicates:
+                - Path=/api/chat/**
 
-
-
+            - id: communication-websocket
+              uri: ${COMMUNICATION_WS_URI}
+              predicates:
+                - Path=/ws
 
 server:
   port: ${GATEWAY_PORT}

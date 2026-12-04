@@ -1371,12 +1371,12 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "http://localhost:8084/api/ai/test",
+              "raw": "http://localhost:8087/api/ai/test",
               "protocol": "http",
               "host": [
                 "localhost"
               ],
-              "port": "8084",
+              "port": "8087",
               "path": [
                 "api",
                 "ai",
@@ -1422,12 +1422,12 @@
               }
             },
             "url": {
-              "raw": "http://localhost:8084/api/ai/chat",
+              "raw": "http://localhost:8087/api/ai/chat",
               "protocol": "http",
               "host": [
                 "localhost"
               ],
-              "port": "8084",
+              "port": "8087",
               "path": [
                 "api",
                 "ai",
@@ -1462,12 +1462,12 @@
                   }
                 },
                 "url": {
-                  "raw": "http://localhost:8084/api/ai/chat",
+                  "raw": "http://localhost:8087/api/ai/chat",
                   "protocol": "http",
                   "host": [
                     "localhost"
                   ],
-                  "port": "8084",
+                  "port": "8087",
                   "path": [
                     "api",
                     "ai",
@@ -1553,12 +1553,12 @@
                   }
                 },
                 "url": {
-                  "raw": "http://localhost:8084/api/ai/chat",
+                  "raw": "http://localhost:8087/api/ai/chat",
                   "protocol": "http",
                   "host": [
                     "localhost"
                   ],
-                  "port": "8084",
+                  "port": "8087",
                   "path": [
                     "api",
                     "ai",
@@ -1651,12 +1651,12 @@
               }
             },
             "url": {
-              "raw": "http://localhost:8084/api/ai/chat?stream=false",
+              "raw": "http://localhost:8087/api/ai/chat?stream=false",
               "protocol": "http",
               "host": [
                 "localhost"
               ],
-              "port": "8084",
+              "port": "8087",
               "path": [
                 "api",
                 "ai",

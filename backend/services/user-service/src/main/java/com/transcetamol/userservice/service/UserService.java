@@ -549,7 +549,7 @@ public class UserService {
     }
 
     @Transactional
-    public void updateDoctorProfile(UUID userId, UpdateDoctorProfileRequest request) {
+    public DoctorProfileResponse updateDoctorProfile(UUID userId, UpdateDoctorProfileRequest request) {
         DoctorProfile doctorProfile = doctorProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new UserNotFoundException("Doctor profile not found for user id: " + userId));
 
@@ -572,7 +572,7 @@ public class UserService {
             doctorProfile.setConsultationMode(request.getConsultationMode());
         }
 
-        doctorProfileRepository.save(doctorProfile);
+        return mapToDoctorProfileResponse(doctorProfileRepository.saveAndFlush(doctorProfile));
     }
 
     // ==================== PATIENT PROFILE MANAGEMENT ====================
@@ -584,7 +584,7 @@ public class UserService {
     }
 
     @Transactional
-    public void updatePatientProfile(UUID userId, UpdatePatientProfileRequest request) {
+    public PatientProfileResponse updatePatientProfile(UUID userId, UpdatePatientProfileRequest request) {
         PatientProfile patientProfile = patientProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new UserNotFoundException("Patient profile not found for user id: " + userId));
 
@@ -601,7 +601,7 @@ public class UserService {
             patientProfile.setEmergencyContactRelationship(request.getEmergencyContactRelationship());
         }
 
-        patientProfileRepository.save(patientProfile);
+        return mapToPatientProfileResponse(patientProfileRepository.saveAndFlush(patientProfile));
     }
 
     // ==================== DOCTOR-PATIENT RELATIONSHIPS ====================

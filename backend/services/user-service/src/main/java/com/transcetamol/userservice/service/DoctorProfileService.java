@@ -147,7 +147,7 @@ public class DoctorProfileService {
     }
 
     @Transactional
-    public void updateDoctorProfile(UUID userId, UpdateDoctorProfileRequest request) {
+    public DoctorProfileResponse updateDoctorProfile(UUID userId, UpdateDoctorProfileRequest request) {
         DoctorProfile doctorProfile = doctorProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new UserNotFoundException("Doctor profile not found for user id: " + userId));
 
@@ -170,7 +170,7 @@ public class DoctorProfileService {
             doctorProfile.setConsultationMode(request.getConsultationMode());
         }
 
-        doctorProfileRepository.save(doctorProfile);
+        return mapToDoctorProfileResponse(doctorProfileRepository.saveAndFlush(doctorProfile));
     }
 
     public boolean doctorExists(UUID doctorId) {

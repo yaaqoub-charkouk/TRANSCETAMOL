@@ -27,7 +27,7 @@ public class PatientProfileService {
     }
 
     @Transactional
-    public void updatePatientProfile(UUID userId, UpdatePatientProfileRequest request) {
+    public PatientProfileResponse updatePatientProfile(UUID userId, UpdatePatientProfileRequest request) {
         PatientProfile patientProfile = patientProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new UserNotFoundException("Patient profile not found for user id: " + userId));
 
@@ -44,7 +44,7 @@ public class PatientProfileService {
             patientProfile.setEmergencyContactRelationship(request.getEmergencyContactRelationship());
         }
 
-        patientProfileRepository.save(patientProfile);
+        return mapToPatientProfileResponse(patientProfileRepository.saveAndFlush(patientProfile));
     }
 
     public boolean patientExists(UUID patientId) {

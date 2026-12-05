@@ -73,7 +73,7 @@ public class ConversationService {
             throw ChatException.forbidden();
         }
 
-        users.requireActive(doctor, patient);
+        users.requireChatAllowed(doctor, patient);
         return getOrCreate(
                 "DOCTOR_PATIENT:" + doctor + ":" + patient,
                 ConversationType.DOCTOR_PATIENT,
@@ -149,7 +149,9 @@ public class ConversationService {
         return transactions.execute(status -> {
             Pageable pagination = page(page, size, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
             Page<Conversation> results = conversations.findForUser(actor.userId(), pagination);
-            return PageResponse.from(results.map(this::response));
+            var members = loadParticipants(results.getContent());
+            return PageResponse.from(results.map(conversation -> response(
+                    conversation, members.getOrDefault(conversation.getId(), List.of()))));
         });
     }
 
@@ -164,21 +166,25 @@ public class ConversationService {
     public List<ConversationResponse> listDoctorPatient(ChatActor actor) {
         return transactions.execute(status -> {
             var results = conversations.findDoctorPatientForUser(actor.userId());
-            if (results.isEmpty()) {
-                return List.of();
-            }
-            var ids = results.stream().map(Conversation::getId).toList();
-            var members = participants.findByConversationIdIn(ids).stream()
-                    .collect(Collectors.groupingBy(ConversationParticipant::getConversationId,
-                            Collectors.mapping(participant -> new ParticipantResponse(
-                                    participant.getUserId(), participant.getRole(), participant.getJoinedAt()),
-                                    Collectors.toList())));
+            var members = loadParticipants(results);
             return results.stream()
-                    .map(conversation -> new ConversationResponse(conversation.getId(), conversation.getType(),
-                            members.getOrDefault(conversation.getId(), List.of()),
-                            conversation.getCreatedAt(), conversation.getUpdatedAt()))
+                    .map(conversation -> response(conversation,
+                            members.getOrDefault(conversation.getId(), List.of())))
                     .toList();
         });
+    }
+
+    private Map<UUID, List<ParticipantResponse>> loadParticipants(List<Conversation> results) {
+        if (results.isEmpty()) {
+            return Map.of();
+        }
+        var ids = results.stream().map(Conversation::getId).toList();
+        // Fetch participants once for the entire list, then group them by conversation.
+        return participants.findByConversationIdIn(ids).stream()
+                .collect(Collectors.groupingBy(ConversationParticipant::getConversationId,
+                        Collectors.mapping(participant -> new ParticipantResponse(
+                                participant.getUserId(), participant.getRole(), participant.getJoinedAt()),
+                                Collectors.toList())));
     }
 
     private ConversationResponse response(Conversation conversation) {
@@ -186,6 +192,10 @@ public class ConversationService {
                 .map(participant -> new ParticipantResponse(
                         participant.getUserId(), participant.getRole(), participant.getJoinedAt()))
                 .toList();
+        return response(conversation, members);
+    }
+
+    private ConversationResponse response(Conversation conversation, List<ParticipantResponse> members) {
         return new ConversationResponse(conversation.getId(), conversation.getType(), members,
                 conversation.getCreatedAt(), conversation.getUpdatedAt());
     }

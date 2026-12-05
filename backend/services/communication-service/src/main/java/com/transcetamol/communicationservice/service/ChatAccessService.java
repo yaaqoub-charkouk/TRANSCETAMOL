@@ -29,10 +29,10 @@ public class ChatAccessService {
         return members;
     }
 
-    public void requireActive(List<ConversationParticipant> members) {
+    public void requireChatAllowed(List<ConversationParticipant> members) {
         UUID doctor = member(members, ParticipantRole.DOCTOR);
         UUID patient = member(members, ParticipantRole.PATIENT);
-        users.requireActive(doctor, patient);
+        users.requireChatAllowed(doctor, patient);
     }
 
     private UUID member(List<ConversationParticipant> members, ParticipantRole role) {

@@ -38,6 +38,12 @@ public class UserServiceClient {
         }
     }
 
+    public void requireChatAllowed(UUID doctorId, UUID patientId) {
+        if (!get("/internal/doctors/{doctorId}/patients/{patientId}/chat-allowed", doctorId, patientId)) {
+            throw ChatException.forbidden();
+        }
+    }
+
     public void requireAcceptedFriends(java.util.List<UUID> targets, String token) {
         try {
             Boolean accepted = client.get().uri(builder -> builder.path("/internal/friendships/me/accepted")

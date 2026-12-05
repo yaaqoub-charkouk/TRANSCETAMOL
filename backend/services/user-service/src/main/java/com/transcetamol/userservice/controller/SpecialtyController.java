@@ -1,7 +1,7 @@
 package com.transcetamol.userservice.controller;
 
+import com.transcetamol.userservice.service.SpecialtyService;
 import com.transcetamol.userservice.dto.*;
-import com.transcetamol.userservice.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,24 +12,24 @@ import java.util.UUID;
 @RequestMapping("/api/user/specialties")
 public class SpecialtyController {
 
-    private final UserService userService;
+    private final SpecialtyService specialtyService;
 
-    public SpecialtyController(UserService userService) {
-        this.userService = userService;
+    public SpecialtyController(SpecialtyService specialtyService) {
+        this.specialtyService = specialtyService;
     }
 
     @GetMapping
     public ResponseEntity<List<SpecialtyResponse>> getAllSpecialties() {
-        return ResponseEntity.ok(userService.getAllSpecialties());
+        return ResponseEntity.ok(specialtyService.getAllSpecialties());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<SpecialtyResponse> getSpecialtyById(@PathVariable UUID id) {
-        return ResponseEntity.ok(userService.getSpecialtyById(id));
+        return ResponseEntity.ok(specialtyService.getSpecialtyById(id));
     }
 
     @PostMapping
     public ResponseEntity<SpecialtyResponse> createSpecialty(@Valid @RequestBody CreateSpecialtyRequest request) {
-        return ResponseEntity.ok(userService.createSpecialty(request));
+        return ResponseEntity.ok(specialtyService.createSpecialty(request));
     }
 }

@@ -45,7 +45,7 @@ public class MessageService {
         // Serialize writes within this conversation so message order and read markers agree.
         var conversation = conversations.lockById(request.conversationId()).orElseThrow(ChatException::notFound);
         if (conversation.getType() == ConversationType.DOCTOR_PATIENT) {
-            access.requireActive(members);
+            access.requireChatAllowed(members);
         } else {
             throw new ChatException(HttpStatus.BAD_REQUEST, "AI_STREAM_REQUIRED", "Use the AI streaming flow for AI messages");
         }

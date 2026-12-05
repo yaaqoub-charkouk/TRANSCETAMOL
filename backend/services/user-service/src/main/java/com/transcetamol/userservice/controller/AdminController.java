@@ -1,7 +1,7 @@
 package com.transcetamol.userservice.controller;
 
+import com.transcetamol.userservice.service.ProfileCompletionService;
 import com.transcetamol.userservice.dto.CompleteAdminProfileRequest;
-import com.transcetamol.userservice.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -12,17 +12,17 @@ import java.util.UUID;
 @RequestMapping("/api/user/admins")
 public class AdminController {
 
-    private final UserService userService;
+    private final ProfileCompletionService profileCompletionService;
 
-    public AdminController(UserService userService) {
-        this.userService = userService;
+    public AdminController(ProfileCompletionService profileCompletionService) {
+        this.profileCompletionService = profileCompletionService;
     }
 
     @PutMapping("/me/complete-profile")
     public ResponseEntity<Void> completeProfile(
             @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
             @RequestBody @Valid CompleteAdminProfileRequest request) {
-        userService.completeAdminProfile(userId, request);
+        profileCompletionService.completeAdminProfile(userId, request);
         return ResponseEntity.ok().build();
     }
 }

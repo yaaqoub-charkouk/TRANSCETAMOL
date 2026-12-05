@@ -7,6 +7,7 @@ import {
   CalendarHeart,
   Search,
   MessagesSquare,
+  Stethoscope,
 } from "lucide-react";
 
 export const patientSidebarSections: NavSection[] = [
@@ -14,6 +15,7 @@ export const patientSidebarSections: NavSection[] = [
     title: "MY HEALTH",
     links: [
       { label: "Dashboard", href: "/patient/dashboard", icon: LayoutDashboard },
+      { label: "My Doctors", href: "/patient/my-doctors", icon: Stethoscope },
       { label: "Medical Folder", href: "/patient/folder", icon: FolderHeart },
     ],
   },

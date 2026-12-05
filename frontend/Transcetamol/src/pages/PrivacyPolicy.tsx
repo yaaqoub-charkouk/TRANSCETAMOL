@@ -8,15 +8,9 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          Transcetamol is a healthcare management platform that connects
-          patients with healthcare professionals. This policy explains what
-          information is collected when you register, use the platform, or
-          interact with its features.
-        </p>
-        <p>
-          We are committed to handling your information responsibly. Please
-          review this policy to understand how your data is collected, used,
-          and protected.
+          This policy explains how Transcetamol handles information when you
+          browse public doctor profiles, manage your account or use your Medical
+          Folder.
         </p>
       </>
     ),
@@ -46,8 +40,8 @@ const sections: LegalSection[] = [
           verification.
         </li>
         <li>
-          <strong>Messages and requests:</strong> content you submit
-          through communication features on the platform.
+          <strong>Messages and requests:</strong> content you submit through
+          communication features on the platform.
         </li>
       </ul>
     ),
@@ -90,15 +84,18 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          Information you enter may be visible to other accounts according to
-          their roles and permissions. Professional profile details may appear
-          in doctor listings. Authorized team members may access platform data
-          for operational, support, and security purposes.
+          Visitors can open a doctor profile without signing in and see the
+          published name, specialty, biography, office address, consultation
+          mode and years of experience. If you publish a profile, use a practice
+          address you intend to share publicly.
         </p>
         <p>
-          Sign-in and registration use Keycloak, and verification messages pass
-          through the configured email service. Submitted records and files are
-          handled by the platform's backend and storage services.
+          The My Doctors page shows the signed-in patient their care-team
+          assignments. The Medical Folder displays that patient’s consultations,
+          allergies, treatments, prescriptions and reports. Sign-in and
+          registration use Keycloak, and verification messages pass through the
+          configured email service. Submitted records and files are handled by
+          the platform's backend and storage services.
         </p>
         <p>
           The website also loads fonts from Google Fonts. Your browser contacts
@@ -123,16 +120,13 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          Exercise caution when using AI-powered features. Do not enter
-          sensitive health records, passwords, identity documents, or another
-          person's private information into AI prompts unless you understand
-          how the data will be processed.
+          When you use Ask AI, your question is sent to an AI service to
+          generate a response. If you ask about your Medical Folder, relevant
+          information from your records may be included.
         </p>
         <p>
-          AI-generated responses are for informational purposes only and should
-          not be treated as medical advice. If the platform connects to an
-          external AI provider, refer to the provider's privacy documentation
-          for details on how inputs are handled.
+          Include only the details needed for your question. Keep passwords and
+          unrelated personal information out of your messages.
         </p>
       </>
     ),
@@ -143,21 +137,14 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          Sign-in services may use cookies or similar browser technology to
-          establish and maintain your session. Browser storage can also remember
-          settings. Blocking or clearing essential sign-in cookies can interrupt
-          access or require you to sign in again.
+          Keycloak uses browser cookies to manage sign-in and recognize an
+          existing session. Blocking its cookies can interrupt sign-in. On a
+          shared device, use Sign out when you finish.
         </p>
         <p>
           You can review or remove cookies and site data through your browser
           settings. Clearing browser data does not delete your account or
           records held by the service.
-        </p>
-        <p>
-          The platform may store your role preferences in local browser
-          storage. This preference stays in that browser until it is changed or
-          cleared. This policy does not request permission for advertising or
-          optional tracking.
         </p>
       </>
     ),
@@ -174,10 +161,9 @@ const sections: LegalSection[] = [
           shared or unsecured devices.
         </p>
         <p>
-          Your account data, records, and uploaded files are retained for as
-          long as necessary to provide the service. You may request deletion of
-          your data at any time. Do not rely on the platform as your sole
-          repository for important information.
+          Transcetamol stores account details, medical records and uploaded
+          files so you can access them across sessions. Keep a copy of important
+          documents.
         </p>
       </>
     ),
@@ -193,12 +179,7 @@ const sections: LegalSection[] = [
           rights to access, correct, or request deletion of your personal
           information, or object to certain uses.
         </p>
-        <p>
-          For questions or a request about your data, contact the Transcetamol
-          support team through the contact information provided on the
-          platform. Identify the account concerned without sending your password
-          or additional health information.
-        </p>
+        <p>You can review and edit profile details in your account settings.</p>
         <p>
           Signing out or clearing browser storage does not itself remove
           information already submitted to the platform.

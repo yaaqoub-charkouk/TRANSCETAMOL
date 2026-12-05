@@ -6,9 +6,82 @@ import DoctorPracticeDetails from "../components/cards/DoctorPracticeDetails";
 import Avatar from "../components/ui/Avatar";
 import Button from "../components/ui/Button";
 import { useAuth } from "../context/AuthContext";
-import { useDoctorProfile } from "../hooks/usePatient";
+import {
+  useDoctorProfile,
+  useMyFriends,
+  useUpdateFriend,
+} from "../hooks/usePatient";
 import { ApiError } from "../services/api";
 import { ROLES } from "../types";
+
+function ProfileFriendButton({ doctorUserId }: { doctorUserId: string }) {
+  const accepted = useMyFriends("ACCEPTED");
+  const pending = useMyFriends("PENDING");
+  const updateFriend = useUpdateFriend();
+
+  if (accepted.isError || pending.isError) {
+    return (
+      <div>
+        <p role="alert">Couldn’t load friendship status.</p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={accepted.isFetching || pending.isFetching}
+          onClick={() => {
+            if (accepted.isError) void accepted.refetch();
+            if (pending.isError) void pending.refetch();
+          }}
+        >
+          Retry
+        </Button>
+      </div>
+    );
+  }
+  if (!accepted.data || !pending.data) {
+    return <p role="status">Loading friendship status…</p>;
+  }
+
+  const isFriend = accepted.data.some(
+    (friend) => friend.userId === doctorUserId,
+  );
+  const requestSent = pending.data.some(
+    (friend) => friend.userId === doctorUserId,
+  );
+  const action = isFriend ? "remove" : requestSent ? "cancel" : "send";
+  const label = {
+    send: "Add friend",
+    cancel: "Cancel request",
+    remove: "Remove friend",
+  }[action];
+  const retry =
+    updateFriend.isError && updateFriend.variables?.action === action;
+
+  return (
+    <div className="space-y-2">
+      <Button
+        type="button"
+        size="sm"
+        variant={action === "send" ? "primary" : "outline"}
+        disabled={updateFriend.isPending}
+        onClick={() => updateFriend.mutate({ doctorUserId, action })}
+      >
+        {updateFriend.isPending ? "Updating…" : retry ? "Retry" : label}
+      </Button>
+      {retry && (
+        <p role="alert" className="text-sm text-red-700">
+          {
+            {
+              send: "Couldn’t send the friend request.",
+              cancel: "Couldn’t cancel the friend request.",
+              remove: "Couldn’t remove this friend.",
+            }[action]
+          }
+        </p>
+      )}
+    </div>
+  );
+}
 
 export default function DoctorProfile() {
   const { doctorId } = useParams();
@@ -20,12 +93,15 @@ export default function DoctorProfile() {
   const fromTeam =
     isAuthenticated &&
     role === ROLES.PATIENT &&
-    (tab === "past" || tab === "current");
+    (tab === "past" ||
+      tab === "current" ||
+      tab === "sent" ||
+      tab === "friends");
   const missing = query.error instanceof ApiError && query.error.status === 404;
 
   // Todo: check if the fileservice can fetch the picture without authentication for users that are not logged in
   return (
-    <main className="text-ink mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+    <div className="text-ink mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
       <Link
         to={fromTeam ? `/patient/my-doctors?tab=${tab}` : "/"}
         className="text-primary inline-flex items-center gap-2 font-semibold hover:underline"
@@ -35,7 +111,7 @@ export default function DoctorProfile() {
       </Link>
       {doctor ? (
         <>
-          <DashboardCard className="flex items-center gap-4">
+          <DashboardCard className="flex flex-wrap items-center gap-4">
             {isAuthenticated && !isMockAuth ? (
               <DoctorAvatar doctor={doctor} />
             ) : (
@@ -51,6 +127,12 @@ export default function DoctorProfile() {
               </h1>
               <p className="text-gray-600">{doctor.specialtyName}</p>
             </header>
+            {isAuthenticated && !isMockAuth && role === ROLES.PATIENT && (
+              <ProfileFriendButton
+                key={doctor.userId}
+                doctorUserId={doctor.userId}
+              />
+            )}
           </DashboardCard>
           {doctor.biography && (
             <DashboardCard className="space-y-3">
@@ -98,6 +180,6 @@ export default function DoctorProfile() {
           )}
         </DashboardCard>
       )}
-    </main>
+    </div>
   );
 }

@@ -14,6 +14,7 @@
     "@hookform/resolvers": "^5.9.1",
     "@icons-pack/react-simple-icons": "^13.13.0",
     "@keycloakify/email-native": "^260007.0.0",
+    "@stomp/stompjs": "^7.5.0",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-query": "^5.102.3",
     "clsx": "^2.1.1",

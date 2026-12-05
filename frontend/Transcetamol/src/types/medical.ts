@@ -209,3 +209,8 @@ export interface MyDoctorsResponse {
   status: DoctorPatientStatus;
   assignedAt: string;
 }
+
+export interface FriendResponse extends DoctorIdentity {
+  userId: string;
+  friendshipStatus: "PENDING" | "ACCEPTED";
+}

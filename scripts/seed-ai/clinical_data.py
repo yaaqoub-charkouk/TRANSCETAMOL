@@ -25,6 +25,31 @@ DOCTOR_PRACTICES = {
     },
 }
 
+# Keep usernames stable so existing seed state can be reused.
+DIRECTORY_DOCTORS = [
+    ('doctor_3', 'Sara', 'Amrani', 'FEMALE', 'Cardiology', 15, 'ONLINE', 'Rabat'),
+    ('doctor_4', 'Omar', 'Bennani', 'MALE', 'Dermatology', 5, 'INPERSON', 'Casablanca'),
+    ('doctor_5', 'Lina', 'Idrissi', 'FEMALE', 'Neurology', 10, 'BOTH', 'Rabat'),
+    ('doctor_6', 'Adam', 'Tazi', 'MALE', 'Pediatrics', 2, 'ONLINE', 'Fes'),
+    ('doctor_7', 'Salma', 'Fassi', 'FEMALE', 'Cardiology', 3, 'BOTH', 'Agadir'),
+    ('doctor_8', 'Karim', 'Alami', 'MALE', 'General Medicine', 4, 'INPERSON', 'Oujda'),
+    ('doctor_9', 'Sara', 'Mansouri', 'FEMALE', 'Dermatology', 9, 'ONLINE', 'Tanger'),
+    ('doctor_10', 'Amine', 'Chraibi', 'MALE', 'Orthopedics', 14, 'INPERSON', 'Fes'),
+    ('doctor_11', 'Nora', 'Saidi', 'FEMALE', 'Pediatrics', 16, 'BOTH', 'Rabat'),
+    ('doctor_12', 'Sami', 'Tahiri', 'MALE', 'Neurology', 6, 'ONLINE', 'Agadir'),
+    ('doctor_13', 'Leila', 'Rami', 'FEMALE', 'General Medicine', 1, 'BOTH', 'Tanger'),
+    ('doctor_14', 'Rayan', 'Naciri', 'MALE', 'Cardiology', 18, 'INPERSON', 'Casablanca'),
+]
+for username, first, last, gender, specialty, years, mode, city in DIRECTORY_DOCTORS:
+    PROFILES[username] = (username, first, last, f'{1998 - years}-04-12', gender)
+    DOCTOR_PRACTICES[username] = {
+        'specialtyName': specialty,
+        'yearsExperience': years,
+        'biography': f'I practice {specialty.lower()} in {city}.',
+        'officeAddress': f'Atlas Demo Clinic, 24 Avenue Hassan II, {city}',
+        'consultationMode': mode,
+    }
+
 # complaint, diagnosis, subjective history, examination, assessment/plan
 VISITS = [
  ('Sneezing and nasal itching', 'Allergic rhinitis', 'Recurrent sneezing and clear rhinorrhoea during dust exposure. No wheeze or breathlessness.', 'Pale nasal mucosa; clear discharge. Chest clear.', 'Dust-associated rhinitis. Discuss trigger reduction and review response.'),

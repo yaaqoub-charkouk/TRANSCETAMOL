@@ -12,6 +12,7 @@ import PatientMedicalFolder from "./pages/patient/PatientMedicalFolder.tsx";
 import DoctorProfile from "./pages/DoctorProfile";
 import DoctorProfileLayout from "./layouts/DoctorProfileLayout";
 import MyDoctors from "./pages/patient/MyDoctors.tsx";
+import FindDoctor from "./pages/patient/FindDoctor.tsx";
 import ProtectedRoute from "./components/auth/ProtectedRoute.tsx";
 import RegisterPage from "./pages/RegisterPage.tsx";
 import ProfileCompletionLayout from "./layouts/ProfileCompletionLayout.tsx";
@@ -114,7 +115,7 @@ const router = createBrowserRouter([
           },
           {
             path: "search",
-            element: <></>,
+            element: <FindDoctor />,
           },
           {
             path: "family",

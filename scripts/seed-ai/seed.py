@@ -176,7 +176,7 @@ def main():
     if not re.fullmatch(r'[a-z][a-z0-9_]{0,15}', args.prefix):
         raise SeedError('Prefix must be 1-16 lowercase letters/digits/underscores, starting with a letter.')
     if not args.apply:
-        print('Preview: 3 patients, 2 doctors; rich + small + empty folders; 17 consultations,')
+        print(f'Preview: 3 patients, {len(DOCTOR_PRACTICES)} doctors; rich + small + empty folders; 17 consultations,')
         print('12 prescriptions, 7 allergies, 9 treatments, 11 vaccinations, 8 uploaded report PDFs.')
         print('No requests or database changes. Read README.md, configure environment, then use --apply.')
         return

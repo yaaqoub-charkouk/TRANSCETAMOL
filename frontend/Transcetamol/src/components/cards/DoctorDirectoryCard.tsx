@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { ArrowRight, Star } from "lucide-react";
-import type { MyDoctorsResponse } from "../../types/medical";
+import type {
+  DoctorPublicResponse,
+  MyDoctorsResponse,
+} from "../../types/medical";
 import { formatDate, formatLabel } from "../../utils/formatDisplay";
 import Button from "../ui/Button";
 import DashboardCard from "./DashboardCard";
@@ -13,19 +16,22 @@ const statusStyles = {
   ENDED: "bg-gray-200 text-gray-600",
 } satisfies Record<MyDoctorsResponse["status"], string>;
 
-interface MyDoctorCardProps {
-  relationship: MyDoctorsResponse;
+interface DoctorDirectoryCardProps {
+  doctor: DoctorPublicResponse;
+  relationship?: Pick<
+    MyDoctorsResponse,
+    "primaryDoctor" | "status" | "assignedAt"
+  >;
   onViewProfile?: () => void;
   friendAction?: ReactNode;
 }
 
-export default function MyDoctorCard({
+export default function DoctorDirectoryCard({
+  doctor,
   relationship,
   onViewProfile,
   friendAction,
-}: MyDoctorCardProps) {
-  const { doctor, primaryDoctor, status, assignedAt } = relationship;
-
+}: DoctorDirectoryCardProps) {
   return (
     <DashboardCard className="flex h-full min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -36,30 +42,36 @@ export default function MyDoctorCard({
               Dr. {doctor.firstName} {doctor.lastName}
             </h3>
             <p className="text-sm text-gray-500">{doctor.specialtyName}</p>
-            {primaryDoctor && (
+            {relationship?.primaryDoctor && (
               <span className="text-primary mt-1 inline-flex items-center gap-1 text-xs font-semibold">
                 <Star size={14} aria-hidden="true" />
-                {status === "ENDED"
+                {relationship.status === "ENDED"
                   ? "Former primary doctor"
                   : "Primary doctor"}
               </span>
             )}
           </div>
         </div>
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[status]}`}
-        >
-          {formatLabel(status)}
-        </span>
+        {relationship && (
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[relationship.status]}`}
+          >
+            {formatLabel(relationship.status)}
+          </span>
+        )}
       </div>
 
       <DoctorPracticeDetails doctor={doctor} />
 
       <footer className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-3">
-        <span className="text-sm text-gray-500">
-          Assigned on{" "}
-          <time dateTime={assignedAt}>{formatDate(assignedAt)}</time>
-        </span>
+        {relationship && (
+          <span className="text-sm text-gray-500">
+            Assigned on{" "}
+            <time dateTime={relationship.assignedAt}>
+              {formatDate(relationship.assignedAt)}
+            </time>
+          </span>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           {friendAction}
           {onViewProfile && (

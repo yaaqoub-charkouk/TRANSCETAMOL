@@ -10,7 +10,7 @@ import {
   useMyFriends,
 } from "../../hooks/usePatient";
 import DashboardCard from "../../components/cards/DashboardCard";
-import MyDoctorCard from "../../components/cards/MyDoctorCard";
+import DoctorDirectoryCard from "../../components/cards/DoctorDirectoryCard";
 
 const tabs = [
   { id: "current", label: "Current care team" },
@@ -75,8 +75,9 @@ function CareTeamList({ tab }: { tab: "current" | "past" }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {doctors.map((relationship) => (
-        <MyDoctorCard
+        <DoctorDirectoryCard
           key={relationship.doctor.userId}
+          doctor={relationship.doctor}
           relationship={relationship}
           onViewProfile={() =>
             navigate(`/doctors/${relationship.doctor.userId}`, {

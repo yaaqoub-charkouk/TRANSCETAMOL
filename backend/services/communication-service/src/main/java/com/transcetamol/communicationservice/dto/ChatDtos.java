@@ -40,7 +40,9 @@ public final class ChatDtos {
             ConversationType type,
             List<ParticipantResponse> participants,
             Instant createdAt,
-            Instant updatedAt) {}
+            Instant updatedAt,
+            MessageResponse lastMessage,
+            long totalUnreadMessages) {}
 
     public record MessageResponse(
             UUID id,

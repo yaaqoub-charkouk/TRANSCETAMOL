@@ -39,5 +39,8 @@ public interface QueueEntryRepository
             @Param("id") UUID id
     );
 
+    //keep??
     boolean existsByAppointmentId(UUID appointmentId);
+
+    List<QueueEntry> findByPatientId(UUID patientId);
 }

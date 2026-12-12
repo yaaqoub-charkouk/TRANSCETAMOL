@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import trancetamol.appointment.enums.QueueEntryStatus;
@@ -46,7 +47,14 @@ public class QueueEntry {
     @CreationTimestamp
     private Instant checkedInAt;
 
+    @UpdateTimestamp
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    //ADTODO: SHOULD WE ADD     @CreationTimestamp ??
     private Instant startedAt;
+
+
     private Instant completedAt;
 
     @Version
@@ -65,20 +73,47 @@ public class QueueEntry {
         this.status = QueueEntryStatus.WAITING;
     }
 
-    public void start() {
+
+    public void call() {
         if (status != QueueEntryStatus.WAITING) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Only waiting patients can be called"
             );
         }
 
-        status = QueueEntryStatus.IN_PROGRESS;
+        status = QueueEntryStatus.CALLED;
+    }
+
+    public void markStartPending() {
+
+        if (status != QueueEntryStatus.CALLED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only called patients can be marked ready to start"
+            );
+        }
+
+        status = QueueEntryStatus.START_PENDING;
+    }
+
+    public void startConsultation() {
+        if (status != QueueEntryStatus.CALLED
+                && status != QueueEntryStatus.START_PENDING) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Patient must be called before consultation"
+            );
+        }
+
+        status = QueueEntryStatus.IN_CONSULTATION;
         startedAt = Instant.now();
     }
 
     public void complete() {
-        if (status != QueueEntryStatus.IN_PROGRESS) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+        if (status != QueueEntryStatus.IN_CONSULTATION) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
                     "Consultation is not in progress"
             );
         }
@@ -88,19 +123,28 @@ public class QueueEntry {
     }
 
     public void markMissed() {
-        if (status != QueueEntryStatus.IN_PROGRESS) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Only the called patient can miss their turn"
+        if (status != QueueEntryStatus.CALLED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only called patients can miss their turn"
             );
         }
 
-        status = QueueEntryStatus.MISSED;
+        status = QueueEntryStatus.DEFERRED;
     }
 
     public void rejoin(int newPosition) {
-        if (status != QueueEntryStatus.MISSED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Only missed patients can rejoin"
+        if (status != QueueEntryStatus.DEFERRED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only deferred patients can rejoin"
+            );
+        }
+
+        if (newPosition <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Queue position must be positive"
             );
         }
 
@@ -108,4 +152,5 @@ public class QueueEntry {
         status = QueueEntryStatus.WAITING;
         startedAt = null;
     }
+
 }

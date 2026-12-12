@@ -5,7 +5,7 @@ import trancetamol.appointment.dto.response.AppointmentsResponse;
 import trancetamol.appointment.entity.Appointments;
 
 @Component
-public record AppointmentMapper() {
+public class AppointmentMapper {
 
     public AppointmentsResponse toAppointmentResponse(
             Appointments appointment
@@ -17,8 +17,8 @@ public record AppointmentMapper() {
                 appointment.getSlotId(),
                 appointment.getStartTime(),
                 appointment.getEndTime(),
+                appointment.getMode(),
                 appointment.getStatus()
         );
     }
-
 }

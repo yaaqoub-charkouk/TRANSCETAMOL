@@ -56,13 +56,6 @@ public class WeeklyAvailability {
 
     }
 
-    public void updateWeeklyAvailability(DayOfWeek dayOfWeek,
-                                         LocalTime   startTime,  LocalTime   endTime)
-    {
-        this.dayOfWeek = dayOfWeek;
-        this.startTime = startTime;
-        this.endTime = endTime;
-    }
 
 
 }

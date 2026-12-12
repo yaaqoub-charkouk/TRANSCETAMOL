@@ -173,16 +173,24 @@ public class ConversationService {
         return responses(List.of(conversation), viewerId).getFirst();
     }
 
+    private ParticipantResponse participantResponse(ConversationParticipant participant, UserServiceClient.UserSummary profile) {
+        return new ParticipantResponse(participant.getUserId(), participant.getRole(), participant.getJoinedAt(),
+                profile == null ? null : profile.firstName(),
+                profile == null ? null : profile.lastName(),
+                profile == null ? null : profile.profilePictureId());
+    }
+
     private List<ConversationResponse> responses(List<Conversation> results, UUID viewerId) {
         if (results.isEmpty()) {
             return List.of();
         }
         // Only use conversations already authorized for the caller. Load each summary in batches.
         var ids = results.stream().map(Conversation::getId).toList();
-        var members = participants.findByConversationIdIn(ids).stream()
+        var participantRows = participants.findByConversationIdIn(ids);
+        var profiles = users.summaries(participantRows.stream().map(ConversationParticipant::getUserId).toList());
+        var members = participantRows.stream()
                 .collect(Collectors.groupingBy(ConversationParticipant::getConversationId,
-                        Collectors.mapping(participant -> new ParticipantResponse(
-                                participant.getUserId(), participant.getRole(), participant.getJoinedAt()),
+                        Collectors.mapping(participant -> participantResponse(participant, profiles.get(participant.getUserId())),
                                 Collectors.toList())));
         var lastMessages = messages.findLastMessages(ids).stream()
                 .map(MessageResponse::from)

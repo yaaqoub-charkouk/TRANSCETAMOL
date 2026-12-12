@@ -33,7 +33,8 @@ public final class ChatDtos {
 
     public record ReadResponse(int updatedMessages, Instant readAt) {}
 
-    public record ParticipantResponse(UUID userId, ParticipantRole role, Instant joinedAt) {}
+    public record ParticipantResponse(UUID userId, ParticipantRole role, Instant joinedAt,
+                                      String firstName, String lastName, UUID profilePictureId) {}
 
     public record ConversationResponse(
             UUID id,

@@ -81,8 +81,10 @@ public class AppointmentController {
 
     @PreAuthorize("hasRole('PATIENT')")
     @GetMapping("/appointments/me")
-    public ResponseEntity<Object> getMyAppointments() {
-        return appointmentService.getMyAppointments();
+    public ResponseEntity<Object> getMyAppointments(
+            @RequestParam(required = false) UUID childId
+    ) {
+        return appointmentService.getMyAppointments(childId);
     }
 
     @PreAuthorize(

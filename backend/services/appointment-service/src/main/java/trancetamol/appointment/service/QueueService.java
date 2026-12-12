@@ -25,6 +25,7 @@ public class QueueService {
     private final AppointmentsRepository appointmentsRepository;
     private final DoctorSchedulePolicyRepository policyRepository;
     private final AppointmentSecurity appointmentSecurity;
+    private final CareAccessOutboxService careAccessOutboxService;
 
     private static final List<QueueEntryStatus> ACTIVE_STATUSES =
             List.of(
@@ -394,6 +395,11 @@ public class QueueService {
 
         appointment.complete();
         entry.complete();
+
+        careAccessOutboxService.recordAccessChange(
+                appointment,
+                false
+        );
 
         return ResponseEntity.ok(Map.of(
                 "success", true,

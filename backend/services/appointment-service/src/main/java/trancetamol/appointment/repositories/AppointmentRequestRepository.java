@@ -10,6 +10,7 @@ import trancetamol.appointment.entity.AppointmentRequestEntity;
 import trancetamol.appointment.enums.AppointmentRequestStatus;
 
 //import java.awt.print.Pageable;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -48,5 +49,11 @@ public interface AppointmentRequestRepository
     boolean existsByOriginalAppointmentIdAndStatusIn(
             UUID originalAppointmentId,
             Collection<AppointmentRequestStatus> statuses
+    );
+
+    List<AppointmentRequestEntity>
+    findTop50ByStatusAndExpiresAtBeforeOrderByExpiresAtAsc(
+            AppointmentRequestStatus status,
+            Instant now
     );
 }

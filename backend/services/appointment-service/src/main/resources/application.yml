@@ -25,10 +25,18 @@ spring:
 
 appointment:
   booking-horizon-days: 30
+  expiration-poll-ms: 30000
 
 services:
   user:
     url: http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}
+
+care-access:
+  keycloak-url: http://${KEYCLOAK_SERVICE_INTERNAL_HOST}:${KEYCLOAK_SERVICE_PORT}
+  realm: ft_transcetamol
+  client-id: ${APPOINTMENT_SERVICE_CLIENT_ID}
+  client-secret: ${APPOINTMENT_SERVICE_CLIENT_SECRET}
+  poll-delay-ms: 5000
 
 
 

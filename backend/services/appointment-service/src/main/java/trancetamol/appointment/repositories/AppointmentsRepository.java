@@ -20,6 +20,7 @@ public interface AppointmentsRepository extends JpaRepository<Appointments, UUID
     boolean existsBySlotIdAndStatus(UUID slotId, AppointmentStatus status
     );
 
+    //ADTODO: NEEDED??
     List<Appointments> findByDoctorIdAndStatus(
             UUID doctorId,
             AppointmentStatus status
@@ -50,5 +51,22 @@ public interface AppointmentsRepository extends JpaRepository<Appointments, UUID
             Pageable pageable
     );
 
+    @Query("""
+    SELECT a
+    FROM Appointments a
+    WHERE a.status = :status
+      AND a.endTime < :cutoff
+      AND NOT EXISTS (
+          SELECT e.id
+          FROM QueueEntry e
+          WHERE e.appointmentId = a.id
+      )
+    ORDER BY a.endTime ASC
+    """)
+    List<Appointments> findUnattendedAppointments(
+            @Param("status") AppointmentStatus status,
+            @Param("cutoff") Instant cutoff,
+            Pageable pageable
+    );
 
 }

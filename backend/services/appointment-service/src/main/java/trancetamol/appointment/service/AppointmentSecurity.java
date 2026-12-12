@@ -1,3 +1,4 @@
+
 package trancetamol.appointment.service;
 
 import lombok.RequiredArgsConstructor;
@@ -9,32 +10,55 @@ import org.springframework.web.server.ResponseStatusException;
 import trancetamol.appointment.entity.Appointments;
 import trancetamol.appointment.enums.CancellationReason;
 
-import java.util.Objects;
 import java.util.UUID;
 
 @RequiredArgsConstructor
-@Component()
+@Component
 public class AppointmentSecurity {
 
     private final UserServiceClient userServiceClient;
+
+    private boolean hasRole(
+            Authentication authentication,
+            String role
+    ) {
+        return authentication != null
+                && authentication.getAuthorities().stream()
+                .anyMatch(authority ->
+                        authority.getAuthority()
+                                .equals("ROLE_" + role)
+                );
+    }
+
+    private UUID getCallerId(Jwt jwt) {
+        if (jwt == null || jwt.getSubject() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid authentication"
+            );
+        }
+
+        try {
+            return UUID.fromString(jwt.getSubject());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid authenticated user ID"
+            );
+        }
+    }
 
     public boolean canManageDoctor(
             UUID doctorId,
             Authentication authentication
     ) {
-        if (doctorId == null ||
-                authentication == null ||
-                !(authentication.getPrincipal() instanceof Jwt jwt)) {
+        if (doctorId == null
+                || authentication == null
+                || !(authentication.getPrincipal() instanceof Jwt jwt)) {
             return false;
         }
 
-        UUID callerId;
-
-        try {
-            callerId = UUID.fromString(Objects.requireNonNull(jwt.getSubject()));
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
+        UUID callerId = getCallerId(jwt);
 
         if (hasRole(authentication, "ADMIN")) {
             return true;
@@ -55,17 +79,102 @@ public class AppointmentSecurity {
         return false;
     }
 
-    private boolean hasRole(
-            Authentication authentication,
-            String role
+    public boolean isAppointmentPatient(
+            Appointments appointment,
+            Authentication authentication
     ) {
-        return authentication.getAuthorities().stream()
-                .anyMatch(authority ->
-                        authority.getAuthority().equals("ROLE_" + role)
-                );
+        if (appointment == null
+                || authentication == null
+                || !(authentication.getPrincipal() instanceof Jwt jwt)
+                || !hasRole(authentication, "PATIENT")) {
+            return false;
+        }
+
+        UUID callerId = getCallerId(jwt);
+        UUID patientId = appointment.getPatientId();
+
+        if (callerId.equals(patientId)) {
+            return true;
+        }
+
+        // Only a currently approved parent can manage
+        // the appointment of another patient.
+        userServiceClient.requireApprovedParentChild(
+                callerId,
+                patientId,
+                jwt.getTokenValue()
+        );
+
+        return true;
     }
 
-    //keep??
+    //ADTODO: keep??
+    public boolean canRescheduleAppointment(
+            Appointments appointment,
+            Authentication authentication
+    ) {
+        if (appointment == null || authentication == null) {
+            return false;
+        }
+
+        if (canManageDoctor(
+                appointment.getDoctorId(),
+                authentication
+        )) {
+            return true;
+        }
+
+        return isAppointmentPatient(
+                appointment,
+                authentication
+        );
+    }
+
+    public CancellationReason authorizeCancellation(
+            Appointments appointment,
+            Authentication authentication
+    ) {
+        if (appointment == null
+                || authentication == null
+                || !(authentication.getPrincipal() instanceof Jwt jwt)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Not authorized to cancel this appointment"
+            );
+        }
+
+        UUID callerId = getCallerId(jwt);
+
+        if (hasRole(authentication, "ADMIN")) {
+            return CancellationReason.ADMIN_CANCELLED;
+        }
+
+        if (hasRole(authentication, "DOCTOR")
+                && callerId.equals(appointment.getDoctorId())) {
+            return CancellationReason.DOCTOR_CANCELLED;
+        }
+
+        if (hasRole(authentication, "SECRETARY")
+                && userServiceClient.isSecretaryAssignedToDoctor(
+                callerId,
+                appointment.getDoctorId(),
+                jwt.getTokenValue()
+        )) {
+            return CancellationReason.SECRETARY_CANCELLED;
+        }
+
+        if (isAppointmentPatient(appointment, authentication)) {
+            return CancellationReason.PATIENT_CANCELLED;
+        }
+
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Not authorized to cancel this appointment"
+        );
+    }
+
+    //ADTODO: keep??
+
     public CancellationReason getRejectionReason(
             Authentication authentication
     ) {
@@ -86,111 +195,6 @@ public class AppointmentSecurity {
                 "Not authorized to reject appointments"
         );
     }
-
-    public CancellationReason authorizeCancellation(
-            Appointments appointment,
-            Authentication authentication
-    ) {
-        if (appointment == null
-                || authentication == null
-                || !(authentication.getPrincipal() instanceof Jwt jwt)) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Not authorized to cancel this appointment"
-            );
-        }
-
-        UUID callerId;
-
-        try {
-            callerId = UUID.fromString(jwt.getSubject());
-        } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Invalid authenticated user"
-            );
-        }
-
-        if (hasRole(authentication, "ADMIN")) {
-            return CancellationReason.ADMIN_CANCELLED;
-        }
-
-        if (hasRole(authentication, "DOCTOR")
-                && callerId.equals(appointment.getDoctorId())) {
-            return CancellationReason.DOCTOR_CANCELLED;
-        }
-
-        if (hasRole(authentication, "SECRETARY")
-                && userServiceClient.isSecretaryAssignedToDoctor(
-                callerId,
-                appointment.getDoctorId(),
-                jwt.getTokenValue()
-        )) {
-            return CancellationReason.SECRETARY_CANCELLED;
-        }
-
-        if (hasRole(authentication, "PATIENT")
-                && callerId.equals(appointment.getPatientId())) {
-            return CancellationReason.PATIENT_CANCELLED;
-        }
-
-        throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "Not authorized to cancel this appointment"
-        );
-    }
-    //keep??
-    public boolean canRescheduleAppointment(
-            Appointments appointment,
-            Authentication authentication
-    ) {
-        if (appointment == null
-                || authentication == null
-                || !(authentication.getPrincipal() instanceof Jwt jwt)) {
-            return false;
-        }
-
-        UUID callerId;
-
-        try {
-            callerId = UUID.fromString(jwt.getSubject());
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
-
-        if (canManageDoctor(
-                appointment.getDoctorId(),
-                authentication
-        )) {
-            return true;
-        }
-
-        return hasRole(authentication, "PATIENT")
-                && callerId.equals(appointment.getPatientId());
-    }
-
-    //ADTODO: ADD EXCEPTIONS HANDLER
-    public boolean isAppointmentPatient(
-            Appointments appointment,
-            Authentication authentication
-    ) {
-        if (appointment == null
-                || authentication == null
-                || !(authentication.getPrincipal() instanceof Jwt jwt)) {
-            return false;
-        }
-
-        if (!hasRole(authentication, "PATIENT")) {
-            return false;
-        }
-
-        try {
-            UUID patientId = UUID.fromString(jwt.getSubject());
-
-            return patientId.equals(appointment.getPatientId());
-
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
-    }
 }
+
+//ADTODO: ADD EXCEPTIONS HANDLER

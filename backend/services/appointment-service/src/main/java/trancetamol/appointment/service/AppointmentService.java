@@ -42,8 +42,10 @@ public class AppointmentService {
     private final AppointmentMapper               appointmentMapper;
     private final SlotsMapper                     slotsMapper;
 
+    private final CareAccessOutboxService         careAccessOutboxService;
     private final SlotGenerationService           slotGenerationService;
     private final AppointmentSecurity             appointmentSecurity;
+    private final UserServiceClient               userServiceClient;
 
 
     private DoctorSchedulePolicy            saveDoctorSchedulePolicy(UUID doctorId, DoctorSchedulePolicyRequest request){
@@ -175,15 +177,28 @@ public class AppointmentService {
 
 
 
-        UUID patientId;
+
+        UUID authenticatedPatientId;
 
         try {
-            patientId = UUID.fromString(jwt.getSubject());
+            authenticatedPatientId = UUID.fromString(jwt.getSubject());
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
                     "Invalid authenticated patient"
             );
+        }
+
+        UUID patientId = authenticatedPatientId;
+
+        if (request.childId() != null) {
+            userServiceClient.requireApprovedParentChild(
+                    authenticatedPatientId,
+                    request.childId(),
+                    jwt.getTokenValue()
+            );
+
+            patientId = request.childId();
         }
 
 
@@ -232,8 +247,6 @@ public class AppointmentService {
         }
 
 
-        System.out.println("----#$$$$@@@@@@@@22222@@@@@@@@@@>>>>>>>>>>>>>>");
-
         if (policy.getBookingMode() == BookingMode.AUTO_CONFIRM) {
 
             slot.markReserved();
@@ -249,6 +262,7 @@ public class AppointmentService {
             );
 
             Appointments saved = appointmentsRepository.save(appointment);
+            careAccessOutboxService.recordAccessChange(saved, true);
 
             return ResponseEntity.status(HttpStatus.CREATED).body(
                     Map.of(
@@ -473,6 +487,7 @@ public class AppointmentService {
             oldSlot.releaseAfterCancellation(
                     oldSlot.getStartTime().isAfter(Instant.now())
             );
+            careAccessOutboxService.recordAccessChange(original, false);
         }
 
         newSlot.markBooked();
@@ -487,6 +502,7 @@ public class AppointmentService {
         );
 
         Appointments saved = appointmentsRepository.save(appointment);
+        careAccessOutboxService.recordAccessChange(saved, true);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(
                 Map.of(
@@ -560,8 +576,9 @@ public class AppointmentService {
     }
 
 
-    @Transactional
-    public ResponseEntity<Object> getMyAppointments() {
+
+    @Transactional(readOnly = true)
+    public ResponseEntity<Object> getMyAppointments(UUID childId) {
 
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
@@ -574,14 +591,37 @@ public class AppointmentService {
             );
         }
 
-        UUID patientId = UUID.fromString(jwt.getSubject());
+        UUID authenticatedPatientId;
+
+        try {
+            authenticatedPatientId = UUID.fromString(jwt.getSubject());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid authenticated patient"
+            );
+        }
+
+        UUID patientId = authenticatedPatientId;
+
+        if (childId != null) {
+            userServiceClient.requireApprovedParentChild(
+                    authenticatedPatientId,
+                    childId,
+                    jwt.getTokenValue()
+            );
+
+            patientId = childId;
+        }
 
         List<Appointments> appointments =
                 appointmentsRepository.findByPatientId(patientId);
-//ADTODO WHAT IS METHODREFERENCE
+
         List<AppointmentsResponse> response = appointments.stream()
                 .map(appointmentMapper::toAppointmentResponse)
-                .sorted(Comparator.comparing(AppointmentsResponse::startsAt))
+                .sorted(Comparator.comparing(
+                        AppointmentsResponse::startsAt
+                ))
                 .toList();
 
         return ResponseEntity.ok(Map.of(
@@ -590,6 +630,7 @@ public class AppointmentService {
                 "appointments", response
         ));
     }
+
 
     @Transactional
     public ResponseEntity<Object> getDoctorAppointments(UUID doctorId) {
@@ -625,7 +666,6 @@ public class AppointmentService {
                                 "Appointment not found"
                         ));
 
-        // Must authorize the patient or permitted staff.
         CancellationReason reason =
                 appointmentSecurity.authorizeCancellation(
                         appointment, auth
@@ -670,6 +710,7 @@ public class AppointmentService {
         }
 
         appointment.cancel(reason);
+        careAccessOutboxService.recordAccessChange(appointment,false);
 
         slot.releaseAfterCancellation(
                 slot.getStartTime().isAfter(Instant.now())
@@ -719,20 +760,14 @@ public class AppointmentService {
             );
         }
 
-        boolean isPatient =
-                auth.getAuthorities().stream()
-                        .anyMatch(a -> a.getAuthority().equals("ROLE_PATIENT"))
-                        && appointment.getPatientId().equals(callerId);
-
-        boolean isAuthorizedStaff =
-                appointmentSecurity.canManageDoctor(
-                        appointment.getDoctorId(), auth
-                );
-
-        if (!isPatient && !isAuthorizedStaff) {
+        
+        if (!appointmentSecurity.canRescheduleAppointment(
+                appointment,
+                auth
+        )) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Not authorized to reschedule"
+                    "Not authorized to reschedule this appointment"
             );
         }
 

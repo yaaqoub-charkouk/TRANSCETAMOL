@@ -8,6 +8,23 @@ PROFILES = {
     'patient_small': ('patient_2', 'Tahalla', 'Idrissi', '1998-09-07', 'FEMALE'),
     'patient_empty': ('patient_3', 'Adnino', 'Alaoui', '2001-02-23', 'MALE'),
 }
+DOCTOR_PRACTICES = {
+    'doctor_main': {
+        'specialtyName': 'General Medicine',
+        'yearsExperience': 12,
+        'biography': 'I see adults for routine checkups and follow-up visits. My practice focuses on allergy symptoms, preventive care and recovery from everyday injuries.',
+        'officeAddress': 'Atlas Demo Clinic, 24 Avenue Hassan II, Rabat',
+        'consultationMode': 'BOTH',
+    },
+    'doctor_other': {
+        'specialtyName': 'Cardiology',
+        'yearsExperience': 8,
+        'biography': 'I work with adults on blood pressure follow-up and heart health. During office visits we review symptoms, discuss test results and plan the next visit together.',
+        'officeAddress': 'Palm Demo Clinic, 18 Boulevard Zerktouni, Casablanca',
+        'consultationMode': 'INPERSON',
+    },
+}
+
 # complaint, diagnosis, subjective history, examination, assessment/plan
 VISITS = [
  ('Sneezing and nasal itching', 'Allergic rhinitis', 'Recurrent sneezing and clear rhinorrhoea during dust exposure. No wheeze or breathlessness.', 'Pale nasal mucosa; clear discharge. Chest clear.', 'Dust-associated rhinitis. Discuss trigger reduction and review response.'),

@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
-import { AuthContext } from "./AuthContext";
+import { AuthContext, useAuth } from "./AuthContext";
 import keycloak from "../services/keycloak";
 import Loader from "../components/ui/Loader";
 import { type Role, ROLES, type User } from "../types";
+import { createStompClient } from "../services/stomp";
+import type { Client } from "@stomp/stompjs";
+import { WebSocketContext } from "./WebSocketContext";
 
 let keycloakInitialized = false;
 const mockAuthEnabled =
@@ -16,6 +19,35 @@ const mockUser: User = {
   email: "demo@transcetamol.test",
   profileCompleted: true,
 };
+
+export function WebSocketProvider({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, user, isMockAuth } = useAuth();
+  const [connectedClient, setConnectedClient] = useState<Client | null>(null);
+
+  const userId = user?.id;
+  useEffect(() => {
+    if (!isAuthenticated || !userId || isMockAuth) return;
+
+    const wsUrl = new URL("/ws", import.meta.env.VITE_API_GATEWAY_URL);
+    wsUrl.protocol = wsUrl.protocol === "https:" ? "wss:" : "ws:";
+    const client = createStompClient(wsUrl.href);
+    client.onConnect = () => setConnectedClient(client);
+    client.onWebSocketClose = () => setConnectedClient(null);
+    client.activate();
+
+    return () => {
+      client.onConnect = () => {};
+      client.onWebSocketClose = () => {};
+      setConnectedClient(null);
+      void client.deactivate();
+    };
+  }, [isAuthenticated, userId, isMockAuth]);
+  return (
+    <WebSocketContext.Provider value={{ client: connectedClient }}>
+      {children}
+    </WebSocketContext.Provider>
+  );
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(mockAuthEnabled);
@@ -100,7 +132,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ...(mockAuthEnabled ? { setMockRole: selectMockRole } : {}),
       }}
     >
-      {children}
+      <WebSocketProvider>{children}</WebSocketProvider>
     </AuthContext.Provider>
   );
 }

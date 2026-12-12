@@ -39,8 +39,8 @@ public class UserController {
     @PutMapping("/me/profile-picture")
     public ResponseEntity<Void> updateProfilePicture(
             @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID userId,
-            @RequestParam UUID profilePictureId) {
-        userService.updateProfilePictureId(userId, profilePictureId);
+            @RequestBody @Valid UpdateProfilePictureRequest request) {
+        userService.updateProfilePictureId(userId, request.profilePictureId());
         return ResponseEntity.ok().build();
     }
 

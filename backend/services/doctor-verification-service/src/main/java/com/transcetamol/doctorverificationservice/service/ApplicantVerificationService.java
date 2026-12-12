@@ -208,7 +208,7 @@ public class ApplicantVerificationService {
 
         audit(owned.caseId(), applicationId, doctorUserId, "DOCUMENT_ADDED",
                 null, Map.of("fileId", document.getFileId().toString(), "documentType", document.getDocumentType().name()));
-        return toDocumentResponse(document);
+        return VerificationDocumentMapper.toResponse(document);
     }
 
     @Transactional
@@ -407,26 +407,6 @@ public class ApplicantVerificationService {
         );
     }
 
-    private VerificationDocumentResponse toDocumentResponse(VerificationDocument document) {
-        return VerificationDocumentResponse.builder()
-                .documentId(document.getId())
-                .fileId(document.getFileId())
-                .documentType(document.getDocumentType())
-                .documentNumber(document.getDocumentNumber())
-                .issuingAuthority(document.getIssuingAuthority())
-                .issuingCountry(document.getIssuingCountry())
-                .issuedOn(document.getIssuedOn())
-                .expiresOn(document.getExpiresOn())
-                .fileName(document.getFileName())
-                .mimeType(document.getMimeType())
-                .size(document.getFileSize())
-                .checksum(document.getChecksum())
-                .reviewStatus(document.getReviewStatus())
-                .reviewComment(document.getReviewComment())
-                .reviewedByUserId(document.getReviewedByUserId())
-                .reviewedAt(document.getReviewedAt())
-                .build();
-    }
 
     private record Owned<T>(T application, UUID caseId) {}
 }

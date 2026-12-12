@@ -85,10 +85,10 @@ export default function LegalPageLayout({
                 <div className="text-ink/65 mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 text-xs sm:text-sm">
                   <span>
                     Last updated{" "}
-                    <time dateTime="2026-09-26">September 26, 2026</time>
+                    <time dateTime="2026-12-03">December 3, 2026</time>
                   </span>
                   <span className="border-border rounded-full border bg-white px-3 py-1 font-medium">
-                    Version 1.0
+                    Version 1.1
                   </span>
                 </div>
               </div>
@@ -164,11 +164,6 @@ export default function LegalPageLayout({
               <h2 className="text-lg font-bold">Before you read</h2>
               <p className="text-ink/75 mt-3 text-sm leading-7 sm:text-base">
                 {summary}
-              </p>
-              <p className="text-ink/60 mt-4 text-sm leading-6">
-                Transcetamol is a healthcare management platform. The
-                information presented on this site is for general informational
-                purposes and does not constitute professional medical advice.
               </p>
             </div>
 

@@ -8,9 +8,9 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          Transcetamol is a healthcare management platform that connects
-          patients with healthcare professionals. It provides tools for managing
-          profiles, appointments, medical records, and related features.
+          Transcetamol helps patients find doctors, view their care team and
+          manage medical records. Doctors can publish practice details and
+          record information about consultations.
         </p>
         <p>
           These terms explain how to use the platform responsibly. Read them
@@ -41,9 +41,8 @@ const sections: LegalSection[] = [
             unauthorized access.
           </li>
           <li>
-            Doctor roles and verification workflows confirm that a professional
-            account has been reviewed. They do not replace independent
-            verification of a practitioner's credentials.
+            If you publish a doctor profile, keep your specialty, office address
+            and consultation options accurate.
           </li>
         </ul>
       </>
@@ -93,14 +92,14 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          Appointment scheduling and medical records are managed through the
-          platform. Creating a booking arranges a consultation with the selected
-          professional, subject to their availability and confirmation.
+          Review the doctor, date and consultation mode when requesting an
+          appointment. Check your confirmation before visiting the practice or
+          joining a video consultation.
         </p>
         <p>
-          Any prices or availability shown in the interface reflect the
-          information provided by healthcare professionals. Do not submit
-          payment details through unsecured forms or messages.
+          Your Medical Folder brings together consultations, treatments,
+          prescriptions and reports. If an entry looks incorrect, raise it with
+          the healthcare professional responsible for the record.
         </p>
       </>
     ),
@@ -182,9 +181,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           These terms may be updated as the platform evolves. The date at the
-          top identifies the latest revision. For questions about the service,
-          please reach out to the Transcetamol support team through the
-          contact information provided on the platform.
+          top identifies the latest revision.
         </p>
         <p>
           For information about personal data, read the{" "}
@@ -201,7 +198,7 @@ export default function TermsOfService() {
     <LegalPageLayout
       kind="terms"
       description="A clear guide to using the Transcetamol platform, looking after your account, and respecting other users."
-      summary="Use the platform responsibly, keep your account secure, and respect other people's information. Appointments, profiles, and AI responses are tools to support your healthcare journey, not a substitute for professional medical care."
+      summary="Keep your profile and appointment details accurate. Keep your credentials private and access only the accounts and records you are authorized to use."
       sections={sections}
     />
   );

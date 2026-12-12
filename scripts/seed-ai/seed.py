@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 import uuid
 import textwrap
-from clinical_data import PROFILES, build_dataset, report_lines
+from clinical_data import DOCTOR_PRACTICES, PROFILES, build_dataset, report_lines
 
 NAMESPACE = uuid.UUID('28e5b207-07bd-48be-8103-94675c36c962')
 ACCOUNTS = [(label, 'DOCTOR' if label.startswith('doctor') else 'PATIENT', profile[1])
@@ -153,6 +153,19 @@ def load_seed_environment(root):
         os.environ.setdefault('SEED_'+name+'_URL', f'http://localhost:{port}{suffix}')
 
 
+def seed_doctor_practice(base, label, user_id, token):
+    practice = DOCTOR_PRACTICES[label]
+    specialties = request(base+'/api/user/specialties', token=token)
+    specialty = next((item for item in specialties if item['name'] == practice['specialtyName']), None)
+    if not specialty:
+        raise SeedError(f"Missing specialty: {practice['specialtyName']}")
+    fields = {k: v for k, v in practice.items() if k != 'specialtyName'}
+    request(base+'/api/user/doctors/me', 'PUT', dict(fields, specialtyId=specialty['id']), token)
+    public = request(base+f'/api/user/doctors/{user_id}/public')
+    if any(public.get(k) != v for k, v in practice.items()):
+        raise SeedError(f'Public profile did not match the fixture for {label}.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true', help='Create local accounts and insert fixtures')
@@ -210,6 +223,8 @@ def main():
         # A successful login alone does not prove registration created a service profile.
         plural = 'patients' if role == 'PATIENT' else 'doctors'
         request(bases['USER']+f'/api/user/{plural}/me', token=token)
+        if role == 'DOCTOR':
+            seed_doctor_practice(bases['USER'], label, known['id'], token)
         if role == 'PATIENT':
             folder = request(bases['MEDICAL']+'/internal/medical-folders/'+known['id'], 'POST', token=token)
             state['folders'][label] = str(uuid.UUID(folder['medicalFolderId']))

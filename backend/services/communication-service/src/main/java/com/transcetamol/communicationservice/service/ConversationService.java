@@ -2,6 +2,7 @@ package com.transcetamol.communicationservice.service;
 
 import com.transcetamol.communicationservice.client.UserServiceClient;
 import com.transcetamol.communicationservice.dto.ChatDtos.ConversationResponse;
+import com.transcetamol.communicationservice.dto.ChatDtos.MessageResponse;
 import com.transcetamol.communicationservice.dto.ChatDtos.PageResponse;
 import com.transcetamol.communicationservice.dto.ChatDtos.ParticipantResponse;
 import com.transcetamol.communicationservice.exception.ChatException;
@@ -13,6 +14,7 @@ import com.transcetamol.communicationservice.models.ParticipantRole;
 import com.transcetamol.communicationservice.repository.AiConversationContextRepository;
 import com.transcetamol.communicationservice.repository.ConversationRepository;
 import com.transcetamol.communicationservice.repository.ParticipantRepository;
+import com.transcetamol.communicationservice.repository.MessageRepository;
 import com.transcetamol.communicationservice.security.ChatActor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -33,6 +35,7 @@ import java.util.stream.Collectors;
 public class ConversationService {
     private final ConversationRepository conversations;
     private final ParticipantRepository participants;
+    private final MessageRepository messages;
     private final UserServiceClient users;
     private final ChatAccessService access;
     private final TransactionTemplate transactions;
@@ -40,13 +43,14 @@ public class ConversationService {
 
     public ConversationService(ConversationRepository conversations, ParticipantRepository participants,
             UserServiceClient users, ChatAccessService access, PlatformTransactionManager manager,
-            AiConversationContextRepository aiContexts) {
+            AiConversationContextRepository aiContexts, MessageRepository messages) {
         this.conversations = conversations;
         this.participants = participants;
         this.users = users;
         this.access = access;
         this.transactions = new TransactionTemplate(manager);
         this.aiContexts = aiContexts;
+        this.messages = messages;
     }
 
     public ConversationResponse openDoctorPatient(ChatActor actor, UUID otherId) {
@@ -73,11 +77,11 @@ public class ConversationService {
             throw ChatException.forbidden();
         }
 
-        users.requireActive(doctor, patient);
+        users.requireChatAllowed(doctor, patient);
         return getOrCreate(
                 "DOCTOR_PATIENT:" + doctor + ":" + patient,
                 ConversationType.DOCTOR_PATIENT,
-                Map.of(doctor, ParticipantRole.DOCTOR, patient, ParticipantRole.PATIENT));
+                Map.of(doctor, ParticipantRole.DOCTOR, patient, ParticipantRole.PATIENT), null, actor.userId());
     }
 
     public ConversationResponse openAi(ChatActor actor) {
@@ -88,11 +92,7 @@ public class ConversationService {
         return getOrCreate(
                 "AI_CHAT:" + actor.userId(),
                 ConversationType.AI_CHAT,
-                Map.of(actor.userId(), ParticipantRole.PATIENT));
-    }
-
-    private ConversationResponse getOrCreate(String key, ConversationType type, Map<UUID, ParticipantRole> members) {
-        return getOrCreate(key, type, members, null);
+                Map.of(actor.userId(), ParticipantRole.PATIENT), null, actor.userId());
     }
 
     public ConversationResponse openAiForPatient(ChatActor actor, UUID patientId) {
@@ -100,15 +100,15 @@ public class ConversationService {
         if (!users.doctorExists(actor.userId()) || !users.patientExists(patientId)) throw ChatException.forbidden();
         users.requireActive(actor.userId(), patientId);
         return getOrCreate("AI_CHAT:DOCTOR:" + actor.userId() + ":" + patientId,
-                ConversationType.AI_CHAT, Map.of(actor.userId(), ParticipantRole.DOCTOR), patientId);
+                ConversationType.AI_CHAT, Map.of(actor.userId(), ParticipantRole.DOCTOR), patientId, actor.userId());
     }
 
-    private ConversationResponse getOrCreate(String key, ConversationType type, Map<UUID, ParticipantRole> members, UUID patientId) {
+    private ConversationResponse getOrCreate(String key, ConversationType type, Map<UUID, ParticipantRole> members, UUID patientId, UUID viewerId) {
         try {
             return transactions.execute(status -> {
                 var existing = conversations.findByConversationKey(key);
                 if (existing.isPresent()) {
-                    return response(existing.get());
+                    return response(existing.get(), viewerId);
                 }
 
                 var conversation = new Conversation();
@@ -127,13 +127,13 @@ public class ConversationService {
                     context.setPatientId(patientId);
                     aiContexts.saveAndFlush(context);
                 }
-                return response(conversation);
+                return response(conversation, viewerId);
             });
         } catch (DataIntegrityViolationException collision) {
             // Another request may have created this pair first. The failed transaction
             // must finish rolling back before we can read that request's conversation.
             return transactions.execute(status -> conversations.findByConversationKey(key)
-                    .map(this::response)
+                    .map(conversation -> response(conversation, viewerId))
                     .orElseThrow(() -> collision));
         }
     }
@@ -141,7 +141,7 @@ public class ConversationService {
     public ConversationResponse get(ChatActor actor, UUID id) {
         return transactions.execute(status -> {
             access.requireMember(id, actor);
-            return response(conversations.findById(id).orElseThrow(ChatException::notFound));
+            return response(conversations.findById(id).orElseThrow(ChatException::notFound), actor.userId());
         });
     }
 
@@ -149,7 +149,8 @@ public class ConversationService {
         return transactions.execute(status -> {
             Pageable pagination = page(page, size, Sort.by(Sort.Direction.DESC, "updatedAt", "id"));
             Page<Conversation> results = conversations.findForUser(actor.userId(), pagination);
-            return PageResponse.from(results.map(this::response));
+            return new PageResponse<>(responses(results.getContent(), actor.userId()),
+                    results.getNumber(), results.getSize(), results.getTotalElements(), results.getTotalPages());
         });
     }
 
@@ -164,29 +165,47 @@ public class ConversationService {
     public List<ConversationResponse> listDoctorPatient(ChatActor actor) {
         return transactions.execute(status -> {
             var results = conversations.findDoctorPatientForUser(actor.userId());
-            if (results.isEmpty()) {
-                return List.of();
-            }
-            var ids = results.stream().map(Conversation::getId).toList();
-            var members = participants.findByConversationIdIn(ids).stream()
-                    .collect(Collectors.groupingBy(ConversationParticipant::getConversationId,
-                            Collectors.mapping(participant -> new ParticipantResponse(
-                                    participant.getUserId(), participant.getRole(), participant.getJoinedAt()),
-                                    Collectors.toList())));
-            return results.stream()
-                    .map(conversation -> new ConversationResponse(conversation.getId(), conversation.getType(),
-                            members.getOrDefault(conversation.getId(), List.of()),
-                            conversation.getCreatedAt(), conversation.getUpdatedAt()))
-                    .toList();
+            return responses(results, actor.userId());
         });
     }
 
-    private ConversationResponse response(Conversation conversation) {
-        var members = participants.findByConversationId(conversation.getId()).stream()
-                .map(participant -> new ParticipantResponse(
-                        participant.getUserId(), participant.getRole(), participant.getJoinedAt()))
+    private ConversationResponse response(Conversation conversation, UUID viewerId) {
+        return responses(List.of(conversation), viewerId).getFirst();
+    }
+
+    private ParticipantResponse participantResponse(ConversationParticipant participant, UserServiceClient.UserSummary profile) {
+        return new ParticipantResponse(participant.getUserId(), participant.getRole(), participant.getJoinedAt(),
+                profile == null ? null : profile.firstName(),
+                profile == null ? null : profile.lastName(),
+                profile == null ? null : profile.profilePictureId());
+    }
+
+    private List<ConversationResponse> responses(List<Conversation> results, UUID viewerId) {
+        if (results.isEmpty()) {
+            return List.of();
+        }
+        // Only use conversations already authorized for the caller. Load each summary in batches.
+        var ids = results.stream().map(Conversation::getId).toList();
+        var participantRows = participants.findByConversationIdIn(ids);
+        var profiles = users.summaries(participantRows.stream().map(ConversationParticipant::getUserId).toList());
+        var members = participantRows.stream()
+                .collect(Collectors.groupingBy(ConversationParticipant::getConversationId,
+                        Collectors.mapping(participant -> participantResponse(participant, profiles.get(participant.getUserId())),
+                                Collectors.toList())));
+        var lastMessages = messages.findLastMessages(ids).stream()
+                .map(MessageResponse::from)
+                .collect(Collectors.toMap(MessageResponse::conversationId, message -> message));
+        var unreadCounts = messages.countUnreadByConversation(ids, viewerId).stream()
+                .collect(Collectors.toMap(MessageRepository.UnreadCount::getConversationId,
+                        MessageRepository.UnreadCount::getTotal));
+
+        return results.stream()
+                .map(conversation -> new ConversationResponse(
+                        conversation.getId(), conversation.getType(),
+                        members.getOrDefault(conversation.getId(), List.of()),
+                        conversation.getCreatedAt(), conversation.getUpdatedAt(),
+                        lastMessages.get(conversation.getId()),
+                        unreadCounts.getOrDefault(conversation.getId(), 0L)))
                 .toList();
-        return new ConversationResponse(conversation.getId(), conversation.getType(), members,
-                conversation.getCreatedAt(), conversation.getUpdatedAt());
     }
 }

@@ -118,9 +118,11 @@ export default function TwoFactor() {
           </Button>
         )
       ) : (
-        <Button type="button" variant="primary" onClick={handleEnable}>
-          {isSetupPending ? "Finish 2FA setup" : "Enable 2FA"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="primary" onClick={handleEnable}>
+            {isSetupPending ? "Finish 2FA setup" : "Enable 2FA"}
+          </Button>
+        </div>
       )}
     </div>
   );

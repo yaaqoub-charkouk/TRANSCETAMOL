@@ -430,8 +430,13 @@ services:
       APPOINTMENT_POSTGRES_DB: ${APPOINTMENT_POSTGRES_DB}
       APP_DB_USERNAME: ${APP_DB_USERNAME}
       APP_DB_USERNAME_PASSWORD: ${APP_DB_USERNAME_PASSWORD}
+      USER_SERVICE_HOST: ${USER_SERVICE_HOST}
+      USER_SERVICE_PORT: ${USER_SERVICE_PORT}
+      APPOINTMENT_SERVICE_CLIENT_ID: ${APPOINTMENT_SERVICE_CLIENT_ID}
+      APPOINTMENT_SERVICE_CLIENT_SECRET: ${APPOINTMENT_SERVICE_CLIENT_SECRET}
 
     depends_on:
+      - appointment-db
       - keycloak
 #
   appointment-db:
@@ -440,7 +445,7 @@ services:
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_DB: ${APPOINTMENT_DB_HOST}
+      POSTGRES_DB: ${APPOINTMENT_POSTGRES_DB}
       POSTGRES_USER: ${APP_DB_USERNAME}
       POSTGRES_PASSWORD: ${APP_DB_USERNAME_PASSWORD}
     volumes:
@@ -511,7 +516,7 @@ services:
       - keycloak_db
 
     ports:
-      - "${KEYCLOAK_SERVICE_PORT}:9090"#ADTODO: DO NOT EXP PORTS
+      - "${KEYCLOAK_SERVICE_PORT}:9090" #ADTODO: DO NOT EXP PORTS
     networks:
       - transcetamol
 

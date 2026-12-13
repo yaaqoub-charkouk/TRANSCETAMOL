@@ -1,14 +1,13 @@
 package trancetamol.registration.dto;
 
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Builder
 @Setter
 @Getter
+@AllArgsConstructor
+@NoArgsConstructor
 public class KeycloakFormDto{
       private String username;
       private String email;

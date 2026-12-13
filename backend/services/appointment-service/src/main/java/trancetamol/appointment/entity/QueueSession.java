@@ -51,6 +51,7 @@ public class QueueSession {
     @UpdateTimestamp
     private Instant             updateAt;
 
+    //keep??
     public QueueSession(UUID doctorId, LocalDate sessionDate) {
         this.id = UUID.randomUUID();
         this.doctorId = doctorId;

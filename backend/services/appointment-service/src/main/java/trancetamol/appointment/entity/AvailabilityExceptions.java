@@ -68,16 +68,4 @@ public class AvailabilityExceptions {
         this.reason = reason;
 
     }
-    public void updateAvailabilityExceptions(LocalDate exceptionDate,
-                                  AvailabilityExceptionType   type,
-                                  LocalTime startTime,
-                                  LocalTime endTime,
-                                  String   reason){
-        this.exceptionDate = exceptionDate;
-        this.type = type;
-        this.startTime = startTime;
-        this.endTime = endTime;
-        this.reason = reason;
-
-    }
 }

@@ -2,8 +2,11 @@ package transcetamol.medical.authorization;
 
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.server.ResponseStatusException;
 import transcetamol.medical.clients.UserServiceClient;
 import transcetamol.medical.enums.ConsultationStatus;
 import transcetamol.medical.enums.external.auth_service.Role;
@@ -43,6 +46,36 @@ public class ConsultationAuthorizationService {
         }
     }
 
+
+    public void authorizeParentRead(
+            UUID parentId,
+            UUID childId
+    ) {
+        Boolean approved;
+        try {
+            approved = userServiceClient.isApprovedParent(
+                    parentId,
+                    childId
+            );
+        } catch (RestClientException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Family access check is unavailable",
+                    exception
+            );
+        }
+        if (approved == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Family access check is unavailable"
+            );
+        }
+        if (!approved) {
+            throw new AccessDeniedException(
+                    "Access denied"
+            );
+        }
+    }
 
     // authorization
     public void authorizeRead(

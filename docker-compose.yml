@@ -154,6 +154,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${FILE_DB_PASSWORD}
       FILE_USER_SERVICE_URI: http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}
       FILE_USER_SERVICE_TOKEN: ${FILE_USER_SERVICE_TOKEN:-}
+      APP_FILE_SECURITY_ADMINISTRATION_CLIENT_ID: ${FAMILY_ADMIN_CLIENT_ID:-administration_service}
       APP_FILE_STORAGE_PATH: /storage
       FILE_JWT_ISSUER: ${FILE_JWT_ISSUER:-http://localhost:9090/realms/ft_transcetamol}
       FILE_JWK_SET_URI: http://keycloak:${KEYCLOAK_SERVICE_PORT:-9090}/realms/ft_transcetamol/protocol/openid-connect/certs
@@ -204,6 +205,9 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${USER_DB_PASSWORD}
       USER_JWT_ISSUER: ${USER_JWT_ISSUER:-http://localhost:9090/realms/ft_transcetamol}
       USER_JWK_SET_URI: http://keycloak:${KEYCLOAK_SERVICE_PORT:-9090}/realms/ft_transcetamol/protocol/openid-connect/certs
+      FAMILY_CLIENTS_ADMINISTRATION: ${FAMILY_ADMIN_CLIENT_ID:-administration_service}
+      FAMILY_CLIENTS_APPOINTMENT: ${FAMILY_APPOINTMENT_CLIENT_ID:-appointment_service}
+      FAMILY_CLIENTS_MEDICAL: ${FAMILY_MEDICAL_CLIENT_ID:-medical_service}
       USER_ALLOWED_ORIGINS: ${USER_ALLOWED_ORIGINS:-http://localhost:5173}
       USER_MEDICAL_FOLDER_PROVISIONING_ENABLED: ${USER_MEDICAL_FOLDER_PROVISIONING_ENABLED:-true}
       USER_MEDICAL_SERVICE_URL: http://${MEDICAL_SERVICE_HOST:-medical-service}:${MEDICAL_SERVICE_PORT:-8086}
@@ -336,29 +340,48 @@ services:
       timeout: 5s
       retries: 10
 
-  # admin service — NOT IMPLEMENTED YET (scaffold only). Uncomment when built.
-  # administration-service:
-  #   build:
-  #     context: .
-  #     dockerfile: docker/Dockerfile
-  #     args:
-  #       SERVICE_PATH: backend/services/administration-service
-  #       SERVICE_PORT: "8085"
-  #   container_name: transcetamol-administration-service
-  #   ports:
-  #     - "${ADMINISTRATION_SERVICE_PORT}:8085"
-  #   environment:
-  #     SPRING_DATASOURCE_URL: jdbc:postgresql://${ADMINISTRATION_DB_HOST}:5432/${ADMINISTRATION_DB_NAME}
-  #     SPRING_DATASOURCE_USERNAME: ${ADMINISTRATION_DB_USER}
-  #     SPRING_DATASOURCE_PASSWORD: ${ADMINISTRATION_DB_PASSWORD}
-  #   depends_on:
-  #     administration-db:
-  #       condition: service_healthy
-  #   networks:
-  #     - transcetamol
+  # Family review API. Start with --profile family; port 18086 avoids Communication's 8085.
+  administration-service:
+    profiles: [family]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_PATH: backend/services/administration-service
+        SERVICE_PORT: "8085"
+    ports:
+      - "${FAMILY_ADMIN_PORT:-18086}:8085"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://administration-db:5432/administration_db
+      SPRING_DATASOURCE_USERNAME: ${FAMILY_DB_USER:-transcetamol}
+      SPRING_DATASOURCE_PASSWORD: ${FAMILY_DB_PASSWORD:-local-family-development}
+      USER_JWT_ISSUER: ${USER_JWT_ISSUER:-http://localhost:9090/realms/ft_transcetamol}
+      USER_JWT_JWK_SET_URI: http://keycloak:${KEYCLOAK_SERVICE_PORT:-9090}/realms/ft_transcetamol/protocol/openid-connect/certs
+      FAMILY_USER_URL: http://user-service:${USER_SERVICE_PORT:-8082}
+      FAMILY_FILE_URL: http://file-service:${FILE_SERVICE_PORT:-8081}
+      FAMILY_TOKEN_URL: http://keycloak:${KEYCLOAK_SERVICE_PORT:-9090}/realms/ft_transcetamol/protocol/openid-connect/token
+      FAMILY_ADMIN_CLIENT_ID: ${FAMILY_ADMIN_CLIENT_ID:-administration_service}
+      FAMILY_ADMIN_CLIENT_SECRET: ${FAMILY_ADMIN_CLIENT_SECRET:-}
+    depends_on:
+      administration-db:
+        condition: service_healthy
+    networks: [transcetamol]
 
-  #  administration-db:
-  #   mn ba3d 4adi t9ad
+  administration-db:
+    profiles: [family]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: administration_db
+      POSTGRES_USER: ${FAMILY_DB_USER:-transcetamol}
+      POSTGRES_PASSWORD: ${FAMILY_DB_PASSWORD:-local-family-development}
+    volumes:
+      - administration-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [transcetamol]
 
   registration-service:
     build:
@@ -503,6 +526,7 @@ volumes:
   user-db-data:
   doctor-verification-db-data:
   communication-db-data:
+  administration-db-data:
 
 networks:
   transcetamol:

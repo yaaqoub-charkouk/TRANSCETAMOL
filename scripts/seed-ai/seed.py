@@ -121,7 +121,7 @@ def load_seed_environment(root):
     """Read only seed settings; never execute the .env file as shell code."""
     keys = {'REGISTRATION_SERVICE_CLIENT_ID', 'REGISTRATION_SERVICE_CLIENT_SECRET',
             'REGISTRATION_SERVICE_PORT', 'USER_SERVICE_PORT', 'MEDICAL_SERVICE_PORT',
-            'FILE_SERVICE_PORT', 'KEYCLOAK_SERVICE_PORT'}
+            'FILE_SERVICE_PORT', 'KEYCLOAK_SERVICE_PORT', 'GATEWAY_PORT'}
     path = root / '.env'
     if path.exists():
         for number, line in enumerate(path.read_text().splitlines(), 1):
@@ -153,6 +153,20 @@ def load_seed_environment(root):
         os.environ.setdefault('SEED_'+name+'_URL', f'http://localhost:{port}{suffix}')
 
 
+def complete_profile(base, label, plural, user_id, token):
+    current_user = base + '/api/user/users/me'
+    if request(current_user, token=token)['profileCompleted']:
+        return
+    _, _, _, birth_date, gender = PROFILES[label]
+    fields = dict(dateOfBirth=birth_date, gender=gender)
+    if plural == 'doctors':
+        fields.update(licenseNumber=f'SEED-{user_id}',
+                      consultationMode=DOCTOR_PRACTICES[label]['consultationMode'])
+    request(base + f'/api/user/{plural}/me/complete-profile', 'PUT', fields, token)
+    if request(current_user, token=token)['profileCompleted'] is not True:
+        raise SeedError(f'Profile completion failed for {label}.')
+
+
 def seed_doctor_practice(base, label, user_id, token):
     practice = DOCTOR_PRACTICES[label]
     specialties = request(base+'/api/user/specialties', token=token)
@@ -166,9 +180,58 @@ def seed_doctor_practice(base, label, user_id, token):
         raise SeedError(f'Public profile did not match the fixture for {label}.')
 
 
+def seed_chat_history(conversation_id, patient_id, doctor_id):
+    sql = """
+        WITH inserted AS (
+            INSERT INTO messages (id, conversation_id, sender_id, sender_type, content, created_at)
+            SELECT md5(c.id::text || ':seed-chat:' || n)::uuid, c.id,
+                   CASE WHEN n % 2 = 1 THEN :'patient'::uuid ELSE :'doctor'::uuid END,
+                   'USER',
+                   CASE WHEN n % 2 = 1 THEN 'Appointment question ' ELSE 'Appointment reply ' END
+                     || ((n + 1) / 2)::text,
+                   now() - least(now() - c.created_at, interval '45 minutes') * ((45 - n) / 45.0)
+            FROM conversations c CROSS JOIN generate_series(1, 45) AS series(n)
+            WHERE c.id = :'conversation'::uuid
+            ON CONFLICT (id) DO NOTHING
+            RETURNING created_at
+        )
+        UPDATE conversations SET updated_at = greatest(updated_at, (SELECT max(created_at) FROM inserted))
+        WHERE id = :'conversation'::uuid AND EXISTS (SELECT 1 FROM inserted);
+    """
+    subprocess.run(
+        ['docker', 'compose', 'exec', '-T', 'communication-db', 'sh', '-c',
+         'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" "$@"',
+         'psql', '-v', f'conversation={uuid.UUID(conversation_id)}',
+         '-v', f'patient={uuid.UUID(patient_id)}', '-v', f'doctor={uuid.UUID(doctor_id)}'],
+        input=sql, text=True, cwd=Path(__file__).resolve().parents[2],
+        check=True, stdout=subprocess.DEVNULL)
+
+
+def seed_chat(gateway, patient_id, patient_token, doctors):
+    expected = set()
+    for doctor_id, doctor_token, primary in doctors:
+        request(gateway + f'/api/user/doctors/me/patients/{patient_id}?primaryDoctor={primary}',
+                'POST', token=doctor_token)
+        conversation = request(gateway + f'/api/chat/conversations/doctor-patient/{doctor_id}',
+                               'POST', token=patient_token)
+        conversation_id = conversation['id']
+        seed_chat_history(conversation_id, patient_id, doctor_id)
+        history = request(gateway + f'/api/chat/conversations/{conversation_id}/messages?page=2&size=20',
+                          token=patient_token)
+        if history['totalElements'] < 45 or not history['content']:
+            raise SeedError('Expected at least 45 messages and a populated third page.')
+        expected.add(conversation_id)
+    inbox = request(gateway + '/api/chat/conversations/doctor-patient', token=patient_token)
+    conversations = inbox if isinstance(inbox, list) else inbox['conversations']
+    if len(expected) != 2 or not expected.issubset({item['id'] for item in conversations}):
+        raise SeedError('Both doctor conversations must appear in the patient inbox.')
+    print('Verified two doctor conversations with at least 45 messages each for patient_1@gmail.com.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true', help='Create local accounts and insert fixtures')
+    parser.add_argument('--chat-only', action='store_true', help='Seed conversations for existing test accounts only')
     parser.add_argument('--anchor-date', type=dt.date.fromisoformat, default=dt.date(2026,11,4))
     parser.add_argument('--prefix', default='seed_ai_v2')
     parser.add_argument('--state-dir', type=Path, default=Path(__file__).resolve().parent / '.state')
@@ -176,7 +239,11 @@ def main():
     if not re.fullmatch(r'[a-z][a-z0-9_]{0,15}', args.prefix):
         raise SeedError('Prefix must be 1-16 lowercase letters/digits/underscores, starting with a letter.')
     if not args.apply:
+        if args.chat_only:
+            print('Preview: open patient_1 conversations with doctor_1 and doctor_2 and seed 45 messages each. Use --apply to run.')
+            return
         print(f'Preview: 3 patients, {len(DOCTOR_PRACTICES)} doctors; rich + small + empty folders; 17 consultations,')
+        print('Complete all patient and doctor profiles.')
         print('12 prescriptions, 7 allergies, 9 treatments, 11 vaccinations, 8 uploaded report PDFs.')
         print('No requests or database changes. Read README.md, configure environment, then use --apply.')
         return
@@ -194,6 +261,15 @@ def main():
         parsed = urllib.parse.urlsplit(url)
         if parsed.scheme not in ('http','https') or parsed.hostname not in ('localhost','127.0.0.1','::1') or parsed.username:
             raise SeedError('This fixture script only accepts local service URLs.')
+    gateway = 'http://localhost:' + str(int(os.environ.get('GATEWAY_PORT', '8080')))
+    chat_labels = ('patient_rich', 'doctor_main', 'doctor_other')
+    if args.chat_only:
+        tokens = {label: login(bases['TOKEN'], client, os.environ.get('SEED_CLIENT_SECRET'),
+                               PROFILES[label][0], password) for label in chat_labels}
+        seed_chat(gateway, claims(tokens['patient_rich'])['sub'], tokens['patient_rich'],
+                  [(claims(tokens[label])['sub'], tokens[label], primary)
+                   for label, primary in [('doctor_main', 'true'), ('doctor_other', 'false')]])
+        return
     # Verify the local database container before creating any accounts.
     db_cmd = ['docker','compose','exec','-T','medical-db','sh','-c',
               'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"']
@@ -223,6 +299,7 @@ def main():
         # A successful login alone does not prove registration created a service profile.
         plural = 'patients' if role == 'PATIENT' else 'doctors'
         request(bases['USER']+f'/api/user/{plural}/me', token=token)
+        complete_profile(bases['USER'], label, plural, known['id'], token)
         if role == 'DOCTOR':
             seed_doctor_practice(bases['USER'], label, known['id'], token)
         if role == 'PATIENT':
@@ -238,6 +315,9 @@ def main():
         if request(bases['USER']+f'/internal/doctors/{doctor}/patients/{patient}/active',
                    token=tokens['doctor_main']) is not True:
             raise SeedError('Doctor relationship is not active; refusing to insert history.')
+    seed_chat(gateway, state['accounts']['patient_rich']['id'], tokens['patient_rich'],
+              [(state['accounts'][label]['id'], tokens[label], primary)
+               for label, primary in [('doctor_main', 'true'), ('doctor_other', 'false')]])
     # Upload actual files so medical_report.file_id never points at invented objects.
     reports = state['reports'].setdefault('patient_rich', [])
     for file_id in reports:

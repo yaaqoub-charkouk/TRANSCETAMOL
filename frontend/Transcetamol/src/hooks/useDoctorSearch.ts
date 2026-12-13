@@ -4,6 +4,20 @@ import type { DoctorPublicResponse } from "../types/medical";
 
 import type { ConsultationMode } from "../types";
 
+export function usePublicDoctors() {
+  return useQuery<DoctorPublicResponse[]>({
+    queryKey: ["public-doctors"],
+    queryFn: async ({ signal }) => {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_GATEWAY_URL}/api/user/doctors`,
+        { signal },
+      );
+      if (!response.ok) throw new ApiError(response);
+      return response.json();
+    },
+  });
+}
+
 export function useDoctorSearch(
   name: string,
   specialty: string,

@@ -22,6 +22,7 @@ import NotFound from "./pages/NotFound.tsx";
 import ProfilePage from "./pages/ProfilePage.tsx";
 import TermsOfService from "./pages/TermsOfService.tsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
+import ChatPage from "./pages/ChatPage.tsx";
 
 const router = createBrowserRouter([
   {
@@ -34,9 +35,12 @@ const router = createBrowserRouter([
         element: <HomePage />,
       },
       {
-        path: "doctors/:doctorId",
+        path: "doctors",
         element: <DoctorProfileLayout />,
-        children: [{ index: true, element: <DoctorProfile /> }],
+        children: [
+          { index: true, element: <FindDoctor /> },
+          { path: ":doctorId", element: <DoctorProfile /> },
+        ],
       },
       {
         path: "register",
@@ -123,7 +127,7 @@ const router = createBrowserRouter([
           },
           {
             path: "chat",
-            element: <></>,
+            element: <ChatPage />,
           },
           {
             path: "ai",
@@ -173,7 +177,7 @@ const router = createBrowserRouter([
           },
           {
             path: "chat",
-            element: <></>,
+            element: <ChatPage />,
           },
           {
             path: "verify",

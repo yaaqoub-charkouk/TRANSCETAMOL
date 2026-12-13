@@ -33,7 +33,7 @@ export default function DoctorDirectoryCard({
   friendAction,
 }: DoctorDirectoryCardProps) {
   return (
-    <DashboardCard className="flex h-full min-w-0 flex-col gap-4">
+    <DashboardCard className="border-border/70 flex h-full min-w-0 flex-col gap-4 border transition-shadow hover:shadow-md">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <DoctorAvatar doctor={doctor} />
@@ -72,7 +72,7 @@ export default function DoctorDirectoryCard({
             </time>
           </span>
         )}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           {friendAction}
           {onViewProfile && (
             <Button

@@ -5,6 +5,7 @@ import DoctorAvatar from "../components/cards/DoctorAvatar";
 import DoctorPracticeDetails from "../components/cards/DoctorPracticeDetails";
 import Avatar from "../components/ui/Avatar";
 import Button from "../components/ui/Button";
+import Pending from "../components/ui/Pending";
 import { useAuth } from "../context/AuthContext";
 import {
   useDoctorProfile,
@@ -97,17 +98,48 @@ export default function DoctorProfile() {
       tab === "current" ||
       tab === "sent" ||
       tab === "friends");
+  const fromChat =
+    isAuthenticated &&
+    (state?.from === "/patient/chat" || state?.from === "/doctor/chat") &&
+    typeof state?.conversationId === "string";
+  const fromPatientSearch =
+    isAuthenticated &&
+    role === ROLES.PATIENT &&
+    (state?.from === "/patient/search" ||
+      state?.from?.startsWith("/patient/search?"));
+  const fromPublicDoctors =
+    state?.from === "/doctors" || state?.from?.startsWith("/doctors?");
+  const fromSearch = fromPatientSearch || fromPublicDoctors;
+
+  const backTarget = fromChat
+    ? state.from
+    : fromTeam
+      ? `/patient/my-doctors?tab=${tab}`
+      : fromSearch
+        ? state.from
+        : "/";
+  const backState = fromChat
+    ? { conversationId: state.conversationId }
+    : undefined;
+  const backLabel = fromChat
+    ? "Back to conversation"
+    : fromTeam
+      ? "Back to My Doctors"
+      : fromSearch
+        ? "Back to Find a Doctor"
+        : "Home";
   const missing = query.error instanceof ApiError && query.error.status === 404;
 
   // Todo: check if the fileservice can fetch the picture without authentication for users that are not logged in
   return (
     <div className="text-ink mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
       <Link
-        to={fromTeam ? `/patient/my-doctors?tab=${tab}` : "/"}
+        to={backTarget}
+        state={backState}
         className="text-primary inline-flex items-center gap-2 font-semibold hover:underline"
       >
         <ArrowLeft size={16} aria-hidden="true" />
-        {fromTeam ? "Back to My Doctors" : "Home"}
+        {backLabel}
       </Link>
       {doctor ? (
         <>
@@ -176,7 +208,7 @@ export default function DoctorProfile() {
               )}
             </>
           ) : (
-            <p role="status">Loading doctor profile…</p>
+            <Pending rows={3} label="Loading doctor profile" />
           )}
         </DashboardCard>
       )}

@@ -1,6 +1,7 @@
 import { Circle, Search } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import Button from "../../components/ui/Button";
+import Pending from "../../components/ui/Pending";
 import NotFound from "../NotFound";
 import SentRequestCard from "../../components/cards/SentRequestCard";
 import DoctorAvatar from "../../components/cards/DoctorAvatar";
@@ -40,7 +41,13 @@ function CareTeamList({ tab }: { tab: "current" | "past" }) {
       </DashboardCard>
     );
   }
-  if (!query.data) return <p role="status">Loading your doctors...</p>;
+  if (!query.data) {
+    return (
+      <DashboardCard>
+        <Pending rows={3} label="Loading your doctors" />
+      </DashboardCard>
+    );
+  }
 
   const doctors =
     tab === "current"
@@ -115,7 +122,11 @@ function FriendsTab() {
     );
   }
   if (friends.isLoading) {
-    return <p role="status">Loading your friends...</p>;
+    return (
+      <DashboardCard>
+        <Pending rows={3} label="Loading your friends" />
+      </DashboardCard>
+    );
   }
 
   if (friends.data?.length === 0) {
@@ -251,7 +262,11 @@ export default function MyDoctors() {
               </Button>
             </DashboardCard>
           )}
-          {pending.isLoading && <p role="status">Loading sent requests…</p>}
+          {pending.isLoading && (
+            <DashboardCard>
+              <Pending rows={3} label="Loading sent requests" />
+            </DashboardCard>
+          )}
           {pending.data?.length === 0 && (
             <DashboardCard>You have no pending friend requests.</DashboardCard>
           )}

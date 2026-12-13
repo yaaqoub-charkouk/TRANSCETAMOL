@@ -1,15 +1,14 @@
-import { useState } from "react";
+import { useNavigate } from "react-router";
 import heroImage from "../../assets/images/hero-doctor.png";
-import Button from "../ui/Button.tsx";
+import DoctorAvatar from "../cards/DoctorAvatar.tsx";
+import SearchAutocomplete from "../ui/SearchAutocomplete.tsx";
+import type { DoctorPublicResponse } from "../../types/medical.ts";
 import { Bot } from "lucide-react";
 
 export default function HeroSection() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const handleSearch = () => {
-    // TODO: Implement search functionality after backend is ready.
-  };
+  const navigate = useNavigate();
   return (
-    <section className="bg-ink relative w-full overflow-hidden pt-24 pb-16 lg:pt-32 lg:pb-24">
+    <section className="bg-ink relative w-full overflow-x-clip pt-24 pb-16 lg:pt-32 lg:pb-24">
       <div className="absolute inset-0 z-0">
         <img
           src={heroImage}
@@ -31,35 +30,35 @@ export default function HeroSection() {
             Transcetamol connects you with verified doctors and uses AI to keep
             your care seamless, safe, and personal.
           </p>
-          <form
-            className="mb-12 flex w-full max-w-3xl flex-col items-center gap-2 rounded-3xl bg-white p-2 shadow-xl sm:flex-row sm:rounded-full"
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSearch();
+          <SearchAutocomplete<DoctorPublicResponse>
+            endpoint="/user/doctors/search"
+            placeholder="Search for doctor..."
+            label="Search for doctor"
+            variant="hero"
+            className="mb-12 w-full max-w-3xl"
+            getOptionKey={(doctor) => doctor.userId}
+            renderOption={(doctor) => (
+              <div className="flex min-w-0 cursor-pointer items-center gap-3">
+                <DoctorAvatar doctor={doctor} />
+                <div className="min-w-0">
+                  <p className="text-ink truncate text-sm font-semibold">
+                    Dr. {doctor.firstName} {doctor.lastName}
+                  </p>
+                  <p className="text-ink/60 truncate text-xs">
+                    {doctor.specialtyName}
+                  </p>
+                </div>
+              </div>
+            )}
+            onSelect={(doctor) => navigate(`/doctors/${doctor.userId}`)}
+            onSubmit={(query) => {
+              navigate(
+                query
+                  ? `/doctors?name=${encodeURIComponent(query)}`
+                  : "/doctors",
+              );
             }}
-            role="search"
-          >
-            <div className="border-border flex w-full flex-1 items-center border-b px-4 py-2 sm:border-r sm:border-b-0">
-              <label htmlFor="doctor" className="sr-only">
-                Search for doctor
-              </label>
-              <input
-                type="search"
-                id="doctor"
-                placeholder="Search for doctor..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="text-ink placeholder:text-ink/50 w-full bg-transparent outline-none"
-              />
-            </div>
-            <Button
-              variant="primary"
-              size="md"
-              className="w-full sm:w-auto sm:px-8"
-            >
-              Search
-            </Button>
-          </form>
+          />
           <div className="grid grid-cols-2 gap-8 border-t border-white/20 pt-8 sm:grid-cols-3">
             <div className="sm:block">
               <p className="font-heading text-3xl font-black text-white">

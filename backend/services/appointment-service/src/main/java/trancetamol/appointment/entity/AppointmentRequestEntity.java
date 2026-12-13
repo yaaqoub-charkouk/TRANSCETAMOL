@@ -139,4 +139,22 @@ public class AppointmentRequestEntity {
 
         status = AppointmentRequestStatus.REJECTED;
     }
+
+    public void expire() {
+        if (status != AppointmentRequestStatus.PENDING_APPROVAL) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only pending requests can expire"
+            );
+        }
+
+        if (expiresAt.isAfter(Instant.now())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Request has not expired yet"
+            );
+        }
+
+        status = AppointmentRequestStatus.EXPIRED;
+    }
 }

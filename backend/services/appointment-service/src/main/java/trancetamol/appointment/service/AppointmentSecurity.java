@@ -65,6 +65,7 @@ public class AppointmentSecurity {
                 );
     }
 
+    //keep??
     public CancellationReason getRejectionReason(
             Authentication authentication
     ) {
@@ -138,7 +139,7 @@ public class AppointmentSecurity {
                 "Not authorized to cancel this appointment"
         );
     }
-
+    //keep??
     public boolean canRescheduleAppointment(
             Appointments appointment,
             Authentication authentication

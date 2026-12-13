@@ -19,10 +19,10 @@ public class UserServiceClient {
     private final RestClient restClient;
 
     public UserServiceClient(
-            RestClient.Builder builder,
             @Value("${services.user.url}") String userServiceUrl
     ) {
-        this.restClient = builder
+        this.restClient = RestClient
+                .builder()
                 .baseUrl(userServiceUrl)
                 .build();
     }

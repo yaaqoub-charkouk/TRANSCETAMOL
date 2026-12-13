@@ -8,7 +8,8 @@ import org.springframework.data.repository.query.Param;
 import trancetamol.appointment.entity.Appointments;
 import trancetamol.appointment.enums.AppointmentStatus;
 
-import java.util.Collection;
+import org.springframework.data.domain.Pageable;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -16,8 +17,7 @@ import java.util.UUID;
 public interface AppointmentsRepository extends JpaRepository<Appointments, UUID> {
 
 
-    boolean existsBySlotIdAndStatusIn(UUID slotId,
-            Collection<AppointmentStatus> statuses
+    boolean existsBySlotIdAndStatus(UUID slotId, AppointmentStatus status
     );
 
     List<Appointments> findByDoctorIdAndStatus(
@@ -33,4 +33,22 @@ public interface AppointmentsRepository extends JpaRepository<Appointments, UUID
     List<Appointments> findByPatientId(UUID patientId);
 
     List<Appointments> findByDoctorId(UUID doctorId);
+
+    long countByPatientIdAndStatusAndStartTimeAfter(
+            UUID patientId,
+            AppointmentStatus status,
+            Instant now
+    );
+
+
+    //ADTODO: what is  Pageable
+    List<Appointments>
+    findByPatientIdAndStatusAndStartTimeAfterOrderByStartTimeAsc(
+            UUID patientId,
+            AppointmentStatus status,
+            Instant now,
+            Pageable pageable
+    );
+
+
 }

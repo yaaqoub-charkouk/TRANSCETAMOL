@@ -377,6 +377,7 @@ public class KeycloakAdminService {
 
        String userId = getCurrentUserId();
 
+
         KeycloakFormDto user = restClient
                 .get()
                 .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{user-id}", userId)
@@ -401,6 +402,7 @@ public class KeycloakAdminService {
                        !updateInfoDto.email().equalsIgnoreCase(user.getEmail());
         if (emailChanged){
 
+            //ADTODO: REPLACE WITH @VALID @NotEmpty...etc
             if (updateInfoDto.password() == null ||
                 updateInfoDto.password().isBlank()) {
 
@@ -409,7 +411,7 @@ public class KeycloakAdminService {
                         "current password is required to change email"
                 );
             }
-
+//ADTODO: not working
             MultiValueMap<String, String> body = new LinkedMultiValueMap<>(clientCredentials);
             body.set("grant_type", "password");
             body.add("username", user.getUsername());
@@ -429,7 +431,7 @@ public class KeycloakAdminService {
             user.setEmail(updateInfoDto.email());
             user.setEmailVerified(false);
         }
-
+//ADTODO: UPDATING EMAIL DOES NOT WORK
        restClient
                .put()
                .uri("http://keycloak:9090/admin/realms/ft_transcetamol/users/{user-id}", userId)

@@ -48,6 +48,9 @@ public final class ChatDtos {
             MessageResponse lastMessage,
             long totalUnreadMessages) {}
 
+    public record ConversationListResponse(List<ConversationResponse> conversations,
+                                           long totalUnreadMessages) {}
+
     public record MessageResponse(
             UUID id,
             UUID conversationId,

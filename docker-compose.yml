@@ -340,9 +340,7 @@ services:
       timeout: 5s
       retries: 10
 
-  # Family review API. Start with --profile family; port 18086 avoids Communication's 8085.
   administration-service:
-    profiles: [family]
     build:
       context: .
       dockerfile: docker/Dockerfile
@@ -368,7 +366,6 @@ services:
     networks: [transcetamol]
 
   administration-db:
-    profiles: [family]
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: administration_db

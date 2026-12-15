@@ -48,6 +48,20 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
 
     Optional<Message> findByIdAndConversationId(UUID id, UUID conversationId);
 
+    // Capture exactly which incoming messages will change, for the live receipt.
+    @Query("""
+        select m.id from Message m
+        where m.conversationId = :conversationId
+          and m.readAt is null
+          and (m.senderId is null or m.senderId <> :reader)
+          and (m.createdAt < :cutoff
+               or (m.createdAt = :cutoff and (:lastId is null or m.id <= :lastId)))
+        """)
+    List<UUID> findIncomingUnreadIds(@Param("conversationId") UUID conversationId,
+                                    @Param("reader") UUID reader,
+                                    @Param("cutoff") Instant cutoff,
+                                    @Param("lastId") UUID lastId);
+
     @Modifying
     @Query("""
     update Message m

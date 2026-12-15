@@ -2,6 +2,7 @@ package com.transcetamol.communicationservice.service;
 
 import com.transcetamol.communicationservice.client.UserServiceClient;
 import com.transcetamol.communicationservice.dto.ChatDtos.ConversationResponse;
+import com.transcetamol.communicationservice.dto.ChatDtos.ConversationListResponse;
 import com.transcetamol.communicationservice.dto.ChatDtos.MessageResponse;
 import com.transcetamol.communicationservice.dto.ChatDtos.PageResponse;
 import com.transcetamol.communicationservice.dto.ChatDtos.ParticipantResponse;
@@ -167,6 +168,12 @@ public class ConversationService {
             var results = conversations.findDoctorPatientForUser(actor.userId());
             return responses(results, actor.userId());
         });
+    }
+
+    public ConversationListResponse doctorPatientSummary(ChatActor actor) {
+        var items = listDoctorPatient(actor);
+        long totalUnread = items.stream().mapToLong(ConversationResponse::totalUnreadMessages).sum();
+        return new ConversationListResponse(items, totalUnread);
     }
 
     private ConversationResponse response(Conversation conversation, UUID viewerId) {

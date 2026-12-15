@@ -3,6 +3,7 @@ package com.transcetamol.communicationservice.service;
 import com.transcetamol.communicationservice.dto.ChatDtos.MessageResponse;
 import com.transcetamol.communicationservice.dto.ChatDtos.PageResponse;
 import com.transcetamol.communicationservice.dto.ChatDtos.ReadResponse;
+import com.transcetamol.communicationservice.dto.ChatDtos.ReadReceipt;
 import com.transcetamol.communicationservice.dto.ChatDtos.SendMessageRequest;
 import com.transcetamol.communicationservice.exception.ChatException;
 import com.transcetamol.communicationservice.models.Conversation;
@@ -35,6 +36,7 @@ public class MessageService {
     private final ApplicationEventPublisher events;
 
     public record SavedMessage(MessageResponse message, ConversationType type) {}
+    public record ReadCommitted(ReadReceipt receipt, List<UUID> recipients) {}
     public record MessageCommitted(MessageResponse message, List<UUID> recipients) {}
 
     @Transactional
@@ -82,18 +84,26 @@ public class MessageService {
 
     @Transactional
     public ReadResponse markRead(ChatActor actor, UUID conversationId, UUID throughMessageId) {
-        access.requireMember(conversationId, actor);
+        var members = access.requireMember(conversationId, actor);
         conversations.lockById(conversationId).orElseThrow(ChatException::notFound);
         Instant now = Instant.now();
         int updated;
+        List<UUID> readIds;
         if (throughMessageId == null) {
             // No marker: mark incoming messages that existed when this operation started.
+            readIds = messages.findIncomingUnreadIds(conversationId, actor.userId(), now, null);
             updated = messages.markIncomingRead(conversationId, actor.userId(), now, now);
         } else {
             // A marker must belong to this conversation, not just be a valid message ID.
             var last = messages.findByIdAndConversationId(throughMessageId, conversationId)
                     .orElseThrow(ChatException::notFound);
+            readIds = messages.findIncomingUnreadIds(conversationId, actor.userId(), last.getCreatedAt(), last.getId());
             updated = messages.markIncomingReadThrough(conversationId, actor.userId(), last.getCreatedAt(), last.getId(), now);
+        }
+        if (updated > 0) {
+            var receipt = new ReadReceipt(conversationId, actor.userId(), List.copyOf(readIds), now);
+            var recipients = members.stream().map(ConversationParticipant::getUserId).toList();
+            events.publishEvent(new ReadCommitted(receipt, recipients));
         }
         return new ReadResponse(updated, now);
     }

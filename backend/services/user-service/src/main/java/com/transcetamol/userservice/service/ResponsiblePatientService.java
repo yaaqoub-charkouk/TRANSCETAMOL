@@ -40,7 +40,8 @@ public class ResponsiblePatientService {
     @Transactional
     public void assignResponsibleToPatient(UUID responsibleId, UUID patientId,
                                            ResponsibleRelationship relationship) {
-        if (!responsibleProfileRepository.existsByUserId(responsibleId)) {
+        if (!patientProfileRepository.existsByUserId(responsibleId)
+                && !responsibleProfileRepository.existsByUserId(responsibleId)) {
             throw new UserNotFoundException("Responsible profile not found for user id: " + responsibleId);
         }
         if (!patientProfileRepository.existsByUserId(patientId)) {

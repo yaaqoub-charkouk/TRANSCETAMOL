@@ -5,9 +5,12 @@ import menuIcon from "../../assets/svg/menu.svg";
 import closeIcon from "../../assets/svg/close.svg";
 import { BellIcon } from "lucide-react";
 import { SearchBar } from "../ui/SearchBar.tsx";
+import SearchAutocomplete from "../ui/SearchAutocomplete.tsx";
+import DoctorAvatar from "../cards/DoctorAvatar.tsx";
 import Avatar from "../ui/Avatar.tsx";
 import type { Role } from "../../types/index.ts";
 import type { NavSection } from "../../types/nav.ts";
+import type { DoctorPublicResponse } from "../../types/medical.ts";
 import { useCurrentUser } from "../../hooks/useUser.ts";
 import Button from "../ui/Button.tsx";
 import { useAuth } from "../../context/AuthContext.ts";
@@ -89,7 +92,6 @@ export default function NavBar({
       label: "Profile",
       url: `/${authRole?.toLowerCase()}/profile`,
     },
-    { id: "Settings", label: "Settings", url: "/settings" },
   ];
   const switchMockRole = (nextRole: "PATIENT" | "DOCTOR") => {
     setMockRole?.(nextRole);
@@ -101,7 +103,7 @@ export default function NavBar({
   let placeHolder = "";
   switch (role) {
     case "PATIENT":
-      placeHolder = "Search Doctor, Pharmacy, etc...";
+      placeHolder = "Search for a doctor...";
       break;
     case "DOCTOR":
       placeHolder = "Search for patients, records, etc...";
@@ -114,6 +116,47 @@ export default function NavBar({
       break;
   }
   const { data: pictureSrc } = useProfilePicture(user?.profilePictureId);
+
+  function renderNavSearch(inputClassName = "") {
+    if (role === ROLES.PATIENT) {
+      return (
+        <SearchAutocomplete<DoctorPublicResponse>
+          endpoint="/user/doctors/search"
+          placeholder={placeHolder}
+          variant="navbar"
+          className="w-full lg:w-72"
+          inputClassName={inputClassName}
+          getOptionKey={(doctor) => doctor.userId}
+          renderOption={(doctor) => (
+            <div className="flex min-w-0 cursor-pointer items-center gap-3">
+              <DoctorAvatar doctor={doctor} />
+              <div className="min-w-0">
+                <p className="text-ink truncate text-sm font-semibold">
+                  Dr. {doctor.firstName} {doctor.lastName}
+                </p>
+                <p className="text-ink/60 truncate text-xs">
+                  {doctor.specialtyName}
+                </p>
+              </div>
+            </div>
+          )}
+          onSelect={(doctor) => {
+            setFalse();
+            navigate(`/doctors/${doctor.userId}`);
+          }}
+          onSubmit={(query) => {
+            setFalse();
+            navigate(
+              query
+                ? `/patient/search?name=${encodeURIComponent(query)}`
+                : "/patient/search",
+            );
+          }}
+        />
+      );
+    }
+    return <SearchBar placeholder={placeHolder} className={inputClassName} />;
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white py-4">
@@ -128,10 +171,10 @@ export default function NavBar({
           </Link>
         </div>
         <nav
-          className="bg-canvas hidden lg:flex lg:gap-x-12"
+          className="hidden lg:flex lg:gap-x-12"
           aria-label="Global"
         >
-          {!hideSearchBar && <SearchBar placeholder={placeHolder} />}
+          {!hideSearchBar && renderNavSearch("bg-canvas")}
         </nav>
         <div className="hidden lg:flex lg:flex-1 lg:items-center lg:justify-end lg:gap-4">
           <BellIcon className="text-ink h-5 w-5" />
@@ -291,12 +334,7 @@ export default function NavBar({
                   </div>
                 ) : (
                   <>
-                    {!hideSearchBar && (
-                      <SearchBar
-                        placeholder={placeHolder}
-                        className="bg-canvas"
-                      />
-                    )}
+                    {!hideSearchBar && renderNavSearch("bg-canvas")}
                   </>
                 )}
               </div>
@@ -321,9 +359,9 @@ export default function NavBar({
                                 <link.icon className="h-5 w-5" />
                                 {link.label}
                               </div>
-                              {link.badge && (
-                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
-                                  {link.badge > 10 ? "10+" : link.badge}
+                              {link.badge !== undefined && link.badge > 0 && (
+                                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-semibold text-white">
+                                  {link.badge > 99 ? "99+" : link.badge}
                                 </span>
                               )}
                             </NavLink>

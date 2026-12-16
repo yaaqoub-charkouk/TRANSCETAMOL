@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import ConsultationModeLabel from "../../components/cards/ConsultationModeLabel";
 import { useNavigate, useLocation, useParams } from "react-router";
 import Button from "../../components/ui/Button";
+import Pending from "../../components/ui/Pending";
 import DashboardCard from "../../components/cards/DashboardCard";
 import DoctorAvatar from "../../components/cards/DoctorAvatar";
 import { mockConsultationDetails } from "./ConsultationDetails.mock";
@@ -88,7 +89,9 @@ export default function ConsultationDetails() {
           </div>
         </>
       ) : !isMockAuth && consultationQuery.isLoading ? (
-        <p role="status">Loading consultation details…</p>
+        <DashboardCard>
+          <Pending rows={3} label="Loading consultation details" />
+        </DashboardCard>
       ) : !isMockAuth && consultationQuery.isError ? (
         <DashboardCard>
           <p role="alert">Couldn&apos;t load this consultation.</p>

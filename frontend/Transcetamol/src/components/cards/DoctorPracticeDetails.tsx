@@ -16,12 +16,12 @@ export default function DoctorPracticeDetails({
   const ModeIcon = mode?.icon;
 
   return (
-    <ul className="space-y-2 text-sm">
+    <ul className="text-ink/80 space-y-2 text-sm">
       {mode && ModeIcon && (
         <li className="flex items-center gap-2">
           <ModeIcon
             size={16}
-            className="shrink-0 text-gray-500"
+            className="text-primary/80 shrink-0"
             aria-hidden="true"
           />
           {mode.label}
@@ -31,7 +31,7 @@ export default function DoctorPracticeDetails({
         <li className="flex items-start gap-2">
           <MapPin
             size={16}
-            className="mt-0.5 shrink-0 text-gray-500"
+            className="text-primary/80 mt-0.5 shrink-0"
             aria-hidden="true"
           />
           <span className="wrap-break-word">{doctor.officeAddress}</span>
@@ -41,7 +41,7 @@ export default function DoctorPracticeDetails({
         <li className="flex items-center gap-2">
           <BriefcaseBusiness
             size={16}
-            className="shrink-0 text-gray-500"
+            className="text-primary/80 shrink-0"
             aria-hidden="true"
           />
           {doctor.yearsExperience}{" "}

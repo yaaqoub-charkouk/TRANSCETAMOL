@@ -43,7 +43,6 @@ export const patientSidebarSections: NavSection[] = [
         label: "Chat with Doctor",
         href: "/patient/chat",
         icon: MessagesSquare,
-        badge: 2,
       },
       { label: "Ask AI", href: "/patient/ai", icon: Brain },
     ],

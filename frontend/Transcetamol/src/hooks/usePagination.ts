@@ -1,5 +1,6 @@
 import type {
   AllergyResponse,
+  ChatMessage,
   ConsultationResponse,
   MedicalReportResponse,
   PrescriptionResponse,
@@ -7,7 +8,7 @@ import type {
   VaccinationResponse,
 } from "../types/medical";
 import { secureFetch } from "../services/api";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
 
 export type MedicalFolderItems = {
@@ -19,14 +20,19 @@ export type MedicalFolderItems = {
   prescriptions: PrescriptionResponse;
 };
 
-export interface Page<T> {
+interface PageBase<T> {
   content: T[];
-  number: number;
   size: number;
   totalElements: number;
   totalPages: number;
+}
+export interface Page<T> extends PageBase<T> {
+  number: number;
   first: boolean;
   last: boolean;
+}
+export interface ChatPageResponse<T> extends PageBase<T> {
+  page: number;
 }
 
 export function useMedicalFolderPagination<
@@ -58,8 +64,20 @@ export function useMedicalFolderPagination<
   });
 }
 
-// export function useInfiniteQueryPagination(userId: string) {
-//     return useInfiniteQuery({
-//         queryKey:
-//     })
-// }
+export function useChatMessages(conversationId: string | null) {
+  const { user, isAuthenticated } = useAuth();
+  return useInfiniteQuery({
+    queryKey: ["chat", user?.id, "messages", conversationId],
+    enabled: isAuthenticated && !!user?.id && !!conversationId,
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }): Promise<ChatPageResponse<ChatMessage>> =>
+      secureFetch(
+        `/chat/conversations/${conversationId}/messages?page=${pageParam}&size=20`,
+        { signal },
+      ),
+    getNextPageParam: (lastPage) => {
+      const nextPage = lastPage.page + 1;
+      return nextPage < lastPage.totalPages ? nextPage : undefined;
+    },
+  });
+}

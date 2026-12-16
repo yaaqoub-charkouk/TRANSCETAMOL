@@ -98,20 +98,8 @@ const router = createBrowserRouter([
             element: <ConsultationDetails />,
           },
           {
-            path: "prescriptions",
-            element: <></>,
-          },
-          {
             path: "my-doctors",
             element: <MyDoctors />,
-          },
-          {
-            path: "allergies",
-            element: <></>,
-          },
-          {
-            path: "documents",
-            element: <></>,
           },
           {
             path: "reservations",

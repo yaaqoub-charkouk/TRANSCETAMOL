@@ -81,7 +81,9 @@ export default function ChatPage() {
   );
   const [conversationSearch, setConversationSearch] = useState("");
 
-  const selectedConversation = conversations.data?.find(
+  const conversationList = conversations.data?.conversations ?? [];
+
+  const selectedConversation = conversationList.find(
     (conversation) => conversation.id === selectedId,
   );
   const selectedPeer =
@@ -92,7 +94,7 @@ export default function ChatPage() {
       : undefined;
 
   const normalizedSearch = conversationSearch.trim().toLowerCase();
-  const filteredConversations = (conversations.data ?? []).filter(
+  const filteredConversations = conversationList.filter(
     (conversation) => {
       if (!normalizedSearch || !user) return true;
       const peer = conversation.participants.find(
@@ -121,7 +123,7 @@ export default function ChatPage() {
           </div>
         </div>
         <NewConversationPopover
-          conversations={conversations.data ?? []}
+          conversations={conversationList}
           onSelectConversation={setSelectedId}
         />
       </header>
@@ -170,7 +172,7 @@ export default function ChatPage() {
 
       {conversations.isSuccess &&
         user &&
-        (conversations.data.length === 0 ? (
+        (conversationList.length === 0 ? (
           <div className="border-border flex flex-col items-center justify-center gap-3 rounded-3xl border bg-white px-6 py-16 text-center shadow-sm">
             <div className="bg-primary/10 text-primary flex h-14 w-14 items-center justify-center rounded-2xl">
               <MessageSquare size={24} aria-hidden="true" />
@@ -196,7 +198,7 @@ export default function ChatPage() {
                   Your conversations
                 </span>
                 <span className="bg-canvas text-ink/70 rounded-full px-2.5 py-0.5 text-xs font-semibold">
-                  {conversations.data.length}
+                  {conversationList.length}
                 </span>
               </div>
               <div className="border-border border-b px-3 py-2.5">

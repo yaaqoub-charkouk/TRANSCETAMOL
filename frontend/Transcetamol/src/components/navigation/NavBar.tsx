@@ -359,9 +359,9 @@ export default function NavBar({
                                 <link.icon className="h-5 w-5" />
                                 {link.label}
                               </div>
-                              {link.badge && (
-                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
-                                  {link.badge > 10 ? "10+" : link.badge}
+                              {link.badge !== undefined && link.badge > 0 && (
+                                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-semibold text-white">
+                                  {link.badge > 99 ? "99+" : link.badge}
                                 </span>
                               )}
                             </NavLink>

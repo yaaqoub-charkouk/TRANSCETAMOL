@@ -240,6 +240,12 @@ export interface DoctorChatConversation {
   createdAt: string;
   updatedAt: string;
   lastMessage: ChatMessage | null;
+  totalUnreadMessages: number;
+}
+
+export interface DoctorChatListResponse {
+  conversations: DoctorChatConversation[];
+  totalUnreadMessages: number;
 }
 
 export interface ChatReadResponse {
@@ -247,11 +253,14 @@ export interface ChatReadResponse {
   readAt: string;
 }
 
+export interface ChatReadReceipt {
+  conversationId: string;
+  readerId: string;
+  messageIds: string[];
+  readAt: string;
+}
+
 export interface ChatContactResponse extends DoctorIdentity {
   userId: string;
   relationship: "CARE_TEAM" | "FRIEND";
 }
-// export interface DoctorChatListResponse {
-//   conversations: DoctorChatConversation[];
-//   totalUnreadMessages: number;
-// }

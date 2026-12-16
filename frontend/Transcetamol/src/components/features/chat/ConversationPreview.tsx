@@ -49,11 +49,8 @@ export default function ConversationPreview({
   const displayName = formatPeerName(peer);
   const timestamp = formatPreviewTime(conversation.lastMessage?.createdAt);
   const lastMessage = conversation.lastMessage?.content;
-  const isUnread = Boolean(
-    conversation.lastMessage &&
-      !conversation.lastMessage.readAt &&
-      conversation.lastMessage.senderId !== currentUserId,
-  );
+  const unreadCount = conversation.totalUnreadMessages;
+  const isUnread = unreadCount > 0;
 
   return (
     <div className="flex min-w-0 items-center gap-3">
@@ -93,8 +90,11 @@ export default function ConversationPreview({
             {lastMessage ?? "Start Your First Chat?"}
           </p>
           {isUnread && (
-            <span className="bg-primary h-2.5 w-2.5 shrink-0 rounded-full">
-              <span className="sr-only">Unread messages</span>
+            <span
+              className="bg-primary flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold text-white"
+              aria-label={`${unreadCount} unread ${unreadCount === 1 ? "message" : "messages"}`}
+            >
+              {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}
         </div>

@@ -35,7 +35,7 @@ export const doctorSidebarSections: NavSection[] = [
     title: "TOOLS",
     links: [
       { label: "AI Assistant", href: "/doctor/ai", icon: Brain },
-      { label: "Chat", href: "/doctor/chat", icon: MessagesSquare, badge: 1 },
+      { label: "Chat", href: "/doctor/chat", icon: MessagesSquare },
       { label: "Verify Account", href: "/doctor/verify", icon: ShieldCheck },
     ],
   },

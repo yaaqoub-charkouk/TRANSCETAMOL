@@ -2,6 +2,11 @@ server:
   port: 8081
 
 spring:
+  flyway:
+    locations: classpath:db/family-migration
+    table: file_family_schema_history
+    baseline-on-migrate: true
+    baseline-version: 0
   application:
     name: file-service
 

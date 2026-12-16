@@ -61,6 +61,15 @@ public class SecurityConfig {
                 .cors(cors -> cors.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                    .requestMatchers(HttpMethod.GET, "/internal/files/{id}/content").access((authentication, context) -> {
+                        var principal = authentication.get();
+                        boolean permitted = principal instanceof JwtAuthenticationToken jwt
+                                && principal.isAuthenticated()
+                                && properties.getAdministrationClientId().equals(jwt.getToken().getClaimAsString("azp"))
+                                && ("service-account-" + properties.getAdministrationClientId()).equals(
+                                        jwt.getToken().getClaimAsString("preferred_username"));
+                        return new AuthorizationDecision(permitted);
+                    })
                     .requestMatchers(HttpMethod.GET, "/internal/files/{id}/metadata").access((authentication, context) -> {
                         var principal = authentication.get();
                         boolean permitted = principal instanceof JwtAuthenticationToken jwt

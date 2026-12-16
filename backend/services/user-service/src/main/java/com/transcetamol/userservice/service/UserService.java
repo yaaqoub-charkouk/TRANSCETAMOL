@@ -109,6 +109,19 @@ public class UserService {
         return user.getId();
     }
 
+    @Transactional
+    public UUID createDependentPatient(String firstName, String lastName, java.time.LocalDate dateOfBirth) {
+        User child = new User();
+        child.setId(UUID.randomUUID());
+        child.setFirstName(firstName.trim());
+        child.setLastName(lastName.trim());
+        child.setDateOfBirth(dateOfBirth);
+        userRepository.save(child);
+        patientProfileRepository.save(new PatientProfile(child.getId()));
+        medicalFolderProvisioningRepository.save(new MedicalFolderProvisioning(child.getId()));
+        return child.getId();
+    }
+
     private void validateCreateUserRequest(CreateUserProfileRequest request) {
         if (request.getUserId() == null) {
             throw new UserValidationException("User ID is required");

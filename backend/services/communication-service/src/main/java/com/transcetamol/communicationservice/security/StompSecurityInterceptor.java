@@ -92,7 +92,7 @@ public class StompSecurityInterceptor implements ChannelInterceptor {
                     throw ChatException.forbidden();
                 }
                 aiAccess.requireAccess(conversationId, ChatActor.from(headers.getUser()));
-            } else if (!Set.of("/user/queue/messages", "/user/queue/errors")
+            } else if (!Set.of("/user/queue/read-receipts", "/user/queue/messages", "/user/queue/errors")
                     .contains(destination == null ? "" : destination)) {
                 throw ChatException.forbidden();
             }

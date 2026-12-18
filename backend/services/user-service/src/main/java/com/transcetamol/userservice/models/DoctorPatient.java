@@ -28,6 +28,9 @@ public class DoctorPatient {
     @Column(name = "patient_id")
     private UUID patientId;
 
+    @Column(name = "care_established", nullable = false)
+    private boolean careEstablished;
+
     @Column(name = "primary_doctor", nullable = false)
     private Boolean primaryDoctor = false;
 

@@ -33,14 +33,23 @@ public final class ChatDtos {
 
     public record ReadResponse(int updatedMessages, Instant readAt) {}
 
-    public record ParticipantResponse(UUID userId, ParticipantRole role, Instant joinedAt) {}
+    public record ReadReceipt(UUID conversationId, UUID readerId,
+                              List<UUID> messageIds, Instant readAt) {}
+
+    public record ParticipantResponse(UUID userId, ParticipantRole role, Instant joinedAt,
+                                      String firstName, String lastName, UUID profilePictureId) {}
 
     public record ConversationResponse(
             UUID id,
             ConversationType type,
             List<ParticipantResponse> participants,
             Instant createdAt,
-            Instant updatedAt) {}
+            Instant updatedAt,
+            MessageResponse lastMessage,
+            long totalUnreadMessages) {}
+
+    public record ConversationListResponse(List<ConversationResponse> conversations,
+                                           long totalUnreadMessages) {}
 
     public record MessageResponse(
             UUID id,

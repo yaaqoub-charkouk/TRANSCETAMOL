@@ -48,6 +48,22 @@ public class QueueController {
     }
 
     @PreAuthorize("hasAnyRole('DOCTOR', 'SECRETARY', 'ADMIN')")
+    @PostMapping("/queue-entries/{entryId}/start-pending")
+    public ResponseEntity<Object> markStartPending(
+            @PathVariable UUID entryId
+    ) {
+        return queueService.markStartPending(entryId);
+    }
+
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SECRETARY', 'ADMIN')")
+    @PostMapping("/queue-entries/{entryId}/start")
+    public ResponseEntity<Object> startConsultation(
+            @PathVariable UUID entryId
+    ) {
+        return queueService.startConsultation(entryId);
+    }
+
+    @PreAuthorize("hasAnyRole('DOCTOR', 'SECRETARY', 'ADMIN')")
     @PostMapping("/queue-entries/{entryId}/complete")
     public ResponseEntity<Object> complete(
             @PathVariable UUID entryId

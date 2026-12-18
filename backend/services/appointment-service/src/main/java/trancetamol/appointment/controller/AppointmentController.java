@@ -26,7 +26,7 @@ public class AppointmentController {
             "@appointmentSecurity.canManageDoctor(#doctorId, authentication)"
     )
     @PostMapping("/doctors/{doctorId}/schedule")
-    public ResponseEntity<Object> fillDoctorSchedulePolicy(@RequestBody DoctorScheduleRequest doctorScheduleRequest,
+    public ResponseEntity<Object> fillDoctorSchedulePolicy(@Valid @RequestBody DoctorScheduleRequest doctorScheduleRequest,
                                                            @PathVariable UUID doctorId){
         return appointmentService.configureSchedule(doctorId, doctorScheduleRequest);
     }
@@ -50,7 +50,7 @@ public class AppointmentController {
     @PreAuthorize("hasRole('PATIENT')")
     @PostMapping("/appointments")
     public ResponseEntity<Object> bookAppointment(
-            @RequestBody AppointmentRequest request
+            @Valid @RequestBody AppointmentRequest request
     ) {
         return appointmentService.bookAppointment(request);
     }
@@ -65,24 +65,26 @@ public class AppointmentController {
         return appointmentService.getPendingAppointments(doctorId);
     }
 
-    @PostMapping("/appointments/{appointmentId}/confirm")
+    @PostMapping("/appointment-requests/{requestId}/approve")
     public ResponseEntity<Object> confirmAppointment(
-            @PathVariable UUID appointmentId
+            @PathVariable UUID requestId
     ) {
-        return appointmentService.confirmAppointment(appointmentId);
+        return appointmentService.confirmAppointment(requestId);
     }
 
-    @PostMapping("/appointments/{appointmentId}/reject")
+    @PostMapping("/appointment-requests/{requestId}/reject")
     public ResponseEntity<Object> rejectAppointment(
-            @PathVariable UUID appointmentId
+            @PathVariable UUID requestId
     ) {
-        return appointmentService.rejectAppointment(appointmentId);
+        return appointmentService.rejectAppointment(requestId);
     }
 
     @PreAuthorize("hasRole('PATIENT')")
     @GetMapping("/appointments/me")
-    public ResponseEntity<Object> getMyAppointments() {
-        return appointmentService.getMyAppointments();
+    public ResponseEntity<Object> getMyAppointments(
+            @RequestParam(required = false) UUID childId
+    ) {
+        return appointmentService.getMyAppointments(childId);
     }
 
     @PreAuthorize(
@@ -95,7 +97,6 @@ public class AppointmentController {
         return appointmentService.getDoctorAppointments(doctorId);
     }
 
-    @PreAuthorize("hasAnyRole('PATIENT', 'DOCTOR', 'SECRETARY', 'ADMIN')")
     @PostMapping("/appointments/{appointmentId}/cancel")
     public ResponseEntity<Object> cancelAppointment(
             @PathVariable UUID appointmentId
@@ -103,17 +104,13 @@ public class AppointmentController {
         return appointmentService.cancelAppointment(appointmentId);
     }
 
-    @PreAuthorize(
-            "hasAnyRole('PATIENT', 'DOCTOR', 'SECRETARY', 'ADMIN')"
-    )
     @PostMapping("/appointments/{appointmentId}/reschedule")
     public ResponseEntity<Object> rescheduleAppointment(
             @PathVariable UUID appointmentId,
             @Valid @RequestBody RescheduleAppointmentRequest request
     ) {
         return appointmentService.rescheduleAppointment(
-                appointmentId,
-                request
+                appointmentId, request
         );
     }
 

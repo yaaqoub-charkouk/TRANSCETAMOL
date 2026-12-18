@@ -5,6 +5,7 @@ import AllergyCard from "../../components/cards/AllergyCard";
 import { ArrowRight } from "lucide-react";
 import DashboardCard from "../../components/cards/DashboardCard";
 import Button from "../../components/ui/Button";
+import Pending from "../../components/ui/Pending";
 import TreatmentCard from "../../components/cards/TreatmentCard";
 import PrescriptionCard from "../../components/cards/PrescriptionCard";
 import ConsultationCard from "../../components/cards/ConsultationCard";
@@ -192,7 +193,15 @@ function PaginatedSection<Tab extends keyof MedicalFolderItems>({
   const items = isMockAuth
     ? mockItems.slice(page * size, (page + 1) * size)
     : query.data?.content;
-  if (!items) return <p role="status">Loading {label}…</p>;
+  if (!items) {
+    return (
+      <Pending
+        rows={3}
+        label={`Loading ${label}`}
+        className="border-border rounded-3xl border bg-white p-4 shadow-sm"
+      />
+    );
+  }
   const totalPages = isMockAuth
     ? Math.ceil(mockItems.length / size)
     : query.data!.totalPages;

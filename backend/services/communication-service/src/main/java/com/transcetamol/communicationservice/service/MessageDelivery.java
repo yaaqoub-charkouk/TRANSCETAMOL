@@ -25,4 +25,15 @@ public class MessageDelivery {
             }
         }
     }
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void deliverRead(MessageService.ReadCommitted event) {
+        for (var recipient : event.recipients()) {
+            try {
+                messaging.convertAndSendToUser(recipient.toString(), "/queue/read-receipts", event.receipt());
+            } catch (RuntimeException e) {
+                log.warn("Live read receipt failed for conversation {}; history remains available",
+                        event.receipt().conversationId());
+            }
+        }
+    }
 }

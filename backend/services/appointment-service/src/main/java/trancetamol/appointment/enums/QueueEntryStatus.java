@@ -1,8 +1,14 @@
 package trancetamol.appointment.enums;
 
 public enum QueueEntryStatus {
+    SCHEDULED,
     WAITING,
-    IN_PROGRESS,
-    MISSED,
-    COMPLETED
+    CALLED,
+    START_PENDING,
+    IN_CONSULTATION,
+    COMPLETED,
+    DEFERRED,
+    CANCELLED,
+    NO_SHOW,
+    REMOVED
 }

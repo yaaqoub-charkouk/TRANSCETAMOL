@@ -23,17 +23,20 @@ import java.util.stream.Collectors;
 /** nanages clinical doctor–patient relationships independently de friendships */
 @Service
 public class DoctorPatientService {
+    private final com.transcetamol.userservice.repository.AppointmentCareGrantRepository careGrants;
     private final UserRepository userRepository;
     private final DoctorProfileRepository doctorProfileRepository;
     private final PatientProfileRepository patientProfileRepository;
     private final DoctorPatientRepository doctorPatientRepository;
     private final DoctorProfileService doctorProfileService;
 
-    public DoctorPatientService(UserRepository userRepository,
+    public DoctorPatientService(com.transcetamol.userservice.repository.AppointmentCareGrantRepository careGrants,
+                                UserRepository userRepository,
                                 DoctorProfileRepository doctorProfileRepository,
                                 PatientProfileRepository patientProfileRepository,
                                 DoctorPatientRepository doctorPatientRepository,
                                 DoctorProfileService doctorProfileService) {
+        this.careGrants = careGrants;
         this.userRepository = userRepository;
         this.doctorProfileRepository = doctorProfileRepository;
         this.patientProfileRepository = patientProfileRepository;
@@ -71,6 +74,11 @@ public class DoctorPatientService {
                         "Assignment not found for doctor " + doctorId + " and patient " + patientId));
 
         if (doctorPatient.getStatus() == null) throw new UserNotFoundException("Clinical assignment not found");
+        if (doctorPatient.isCareEstablished()
+                || careGrants.existsByDoctorIdAndPatientIdAndGrantsAccessTrue(doctorId, patientId)) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
+                    "Care cannot end while an appointment grants access or a consultation has established care");
+        }
         doctorPatient.setStatus(DoctorPatientStatus.ENDED);
         doctorPatient.setEndedAt(LocalDateTime.now());
         doctorPatientRepository.save(doctorPatient);

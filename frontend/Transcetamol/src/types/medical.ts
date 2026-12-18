@@ -264,3 +264,33 @@ export interface ChatContactResponse extends DoctorIdentity {
   userId: string;
   relationship: "CARE_TEAM" | "FRIEND";
 }
+
+// Ai Chat
+
+export type AiSourceCategory =
+  | "ALLERGIES"
+  | "CONSULTATIONS"
+  | "PRESCRIPTIONS"
+  | "TREATMENTS"
+  | "VACCINATIONS"
+  | "REPORTS"
+  | "OVERVIEW";
+
+export interface AiSource {
+  category: AiSourceCategory;
+  id: string;
+  label: string;
+}
+
+export interface AiStreamEvent {
+  type: "chunk" | "sources" | "done" | "error";
+  text?: string;
+  code?: string;
+}
+
+export interface AiChatConversation extends Omit<
+  DoctorChatConversation,
+  "type"
+> {
+  type: "AI_CHAT";
+}

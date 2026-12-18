@@ -18,8 +18,7 @@ export default function AiAssistantSection() {
     {
       id: "2",
       sender: "ai",
-      isAlert: true,
-      text: "Our records show a documented penicillin allergy. I've flagged this for your doctor's review before the prescription is finalized.",
+      text: "Your medical folder lists a documented **penicillin allergy**. Please confirm this prescription with your doctor before taking Amoxicillin.",
     },
   ];
 

@@ -23,6 +23,7 @@ import ProfilePage from "./pages/ProfilePage.tsx";
 import TermsOfService from "./pages/TermsOfService.tsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
 import ChatPage from "./pages/ChatPage.tsx";
+import AiAssistantPage from "./pages/AiAssistantPage.tsx";
 
 const router = createBrowserRouter([
   {
@@ -119,7 +120,7 @@ const router = createBrowserRouter([
           },
           {
             path: "ai",
-            element: <></>,
+            element: <AiAssistantPage />,
           },
         ],
       },

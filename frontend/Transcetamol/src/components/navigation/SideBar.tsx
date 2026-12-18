@@ -3,7 +3,7 @@ import type { NavSection } from "../../types/nav";
 
 export default function SideBar({ sections }: { sections: NavSection[] }) {
   return (
-    <aside className="hidden min-h-screen w-64 flex-col gap-8 border-t border-r border-gray-200 bg-white p-6 lg:flex">
+    <aside className="sticky top-18 hidden h-dvh w-64 shrink-0 flex-col gap-8 self-start overflow-y-auto border-t border-r border-gray-200 bg-white p-6 lg:flex">
       <div className="flex flex-col gap-8">
         {sections.map((section) => (
           <div key={section.title}>

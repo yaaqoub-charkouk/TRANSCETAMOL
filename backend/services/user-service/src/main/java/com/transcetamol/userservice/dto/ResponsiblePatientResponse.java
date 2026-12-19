@@ -21,8 +21,8 @@ public class ResponsiblePatientResponse {
 
     private UUID responsibleId;
     private UUID patientId;
-    private String patientFirstname;
-    private String patientLastname;
+    private String patientFirstName;
+    private String patientLastName;
     private ResponsibleRelationship relationship;
     private LocalDateTime assignedAt;
 }

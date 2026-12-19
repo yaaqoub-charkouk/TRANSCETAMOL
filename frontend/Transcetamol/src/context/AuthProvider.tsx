@@ -6,6 +6,7 @@ import { type Role, ROLES, type User } from "../types";
 import { createStompClient } from "../services/stomp";
 import type { Client } from "@stomp/stompjs";
 import { WebSocketContext } from "./WebSocketContext";
+import ChatMessageListener from "../components/features/chat/ChatMessageListener";
 
 let keycloakInitialized = false;
 const mockAuthEnabled =
@@ -132,7 +133,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ...(mockAuthEnabled ? { setMockRole: selectMockRole } : {}),
       }}
     >
-      <WebSocketProvider>{children}</WebSocketProvider>
+      <WebSocketProvider>
+        <ChatMessageListener />
+        {children}
+      </WebSocketProvider>
     </AuthContext.Provider>
   );
 }

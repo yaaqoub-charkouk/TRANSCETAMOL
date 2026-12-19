@@ -12,6 +12,7 @@ import PatientMedicalFolder from "./pages/patient/PatientMedicalFolder.tsx";
 import DoctorProfile from "./pages/DoctorProfile";
 import DoctorProfileLayout from "./layouts/DoctorProfileLayout";
 import MyDoctors from "./pages/patient/MyDoctors.tsx";
+import FindDoctor from "./pages/patient/FindDoctor.tsx";
 import ProtectedRoute from "./components/auth/ProtectedRoute.tsx";
 import RegisterPage from "./pages/RegisterPage.tsx";
 import ProfileCompletionLayout from "./layouts/ProfileCompletionLayout.tsx";
@@ -21,6 +22,7 @@ import NotFound from "./pages/NotFound.tsx";
 import ProfilePage from "./pages/ProfilePage.tsx";
 import TermsOfService from "./pages/TermsOfService.tsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
+import ChatPage from "./pages/ChatPage.tsx";
 
 const router = createBrowserRouter([
   {
@@ -33,9 +35,12 @@ const router = createBrowserRouter([
         element: <HomePage />,
       },
       {
-        path: "doctors/:doctorId",
+        path: "doctors",
         element: <DoctorProfileLayout />,
-        children: [{ index: true, element: <DoctorProfile /> }],
+        children: [
+          { index: true, element: <FindDoctor /> },
+          { path: ":doctorId", element: <DoctorProfile /> },
+        ],
       },
       {
         path: "register",
@@ -93,20 +98,8 @@ const router = createBrowserRouter([
             element: <ConsultationDetails />,
           },
           {
-            path: "prescriptions",
-            element: <></>,
-          },
-          {
             path: "my-doctors",
             element: <MyDoctors />,
-          },
-          {
-            path: "allergies",
-            element: <></>,
-          },
-          {
-            path: "documents",
-            element: <></>,
           },
           {
             path: "reservations",
@@ -114,7 +107,7 @@ const router = createBrowserRouter([
           },
           {
             path: "search",
-            element: <></>,
+            element: <FindDoctor />,
           },
           {
             path: "family",
@@ -122,7 +115,7 @@ const router = createBrowserRouter([
           },
           {
             path: "chat",
-            element: <></>,
+            element: <ChatPage />,
           },
           {
             path: "ai",
@@ -172,7 +165,7 @@ const router = createBrowserRouter([
           },
           {
             path: "chat",
-            element: <></>,
+            element: <ChatPage />,
           },
           {
             path: "verify",

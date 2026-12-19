@@ -1,4 +1,5 @@
 import Avatar from "../ui/Avatar";
+import { useAuth } from "../../context/AuthContext";
 import { useProfilePicture } from "../../hooks/useProfilePicture";
 import type { DoctorIdentity } from "../../types/medical";
 
@@ -7,7 +8,10 @@ type Props = {
 };
 
 export default function DoctorAvatar({ doctor }: Props) {
-  const { data: pictureSrc } = useProfilePicture(doctor?.profilePictureId);
+  const { isAuthenticated, isMockAuth } = useAuth();
+  const { data: pictureSrc } = useProfilePicture(
+    isAuthenticated && !isMockAuth ? doctor?.profilePictureId : null,
+  );
 
   return (
     <Avatar

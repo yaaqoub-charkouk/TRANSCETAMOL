@@ -10,6 +10,11 @@ Fictional medical histories. Default password for every account: `SyntheticTest2
 | doctor_1 | doctor_1@example.test | Yaaqoub CHARKOUK |
 | doctor_2 | doctor_2@example.test | Yassine Benali |
 
+The directory also includes `doctor_3` through `doctor_14`, each using
+`<username>@example.test`. With only these 14 seeded doctors, Load more shows
+6, then 12, then 14 cards. Search for `Sara` to see two matches. Adding
+Cardiology, Video and 15+ years narrows those matches to Sara Amrani.
+
 | Patient | Consultations | Prescriptions/items | Allergies | Treatments | Vaccinations | Reports/PDFs |
 |---|---:|---:|---:|---:|---:|---:|
 | patient_1 | 15 | 10/10 | 6 | 8 | 10 | 8/8 |

@@ -39,7 +39,10 @@ export default function LoginResetPassword(props: LoginResetPasswordProps) {
     },
   });
 
-  const onSubmit = (_data: ResetPasswordInput, event?: React.BaseSyntheticEvent) => {
+  const onSubmit = (
+    _data: ResetPasswordInput,
+    event?: React.BaseSyntheticEvent,
+  ) => {
     event?.target.submit();
   };
 
@@ -88,7 +91,9 @@ export default function LoginResetPassword(props: LoginResetPasswordProps) {
             error={errors.username?.message}
             aria-invalid={!!errors.username}
             aria-describedby={
-              errors.username?.message ? `${errors.username?.message}` : undefined
+              errors.username?.message
+                ? `${errors.username?.message}`
+                : undefined
             }
           />
           <Button

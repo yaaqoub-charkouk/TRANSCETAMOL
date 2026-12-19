@@ -43,10 +43,9 @@ export function useConsultationDetails(consultationId: string | undefined) {
     queryKey: ["medical-folder", user?.id, "consultation", consultationId],
     queryFn: async ({ signal }) => {
       try {
-        return await secureFetch(
-          `/medical/consultations/${consultationId}`,
-          { signal },
-        );
+        return await secureFetch(`/medical/consultations/${consultationId}`, {
+          signal,
+        });
       } catch (error) {
         if (error instanceof ApiError && error.status === 404) return null;
         throw error;

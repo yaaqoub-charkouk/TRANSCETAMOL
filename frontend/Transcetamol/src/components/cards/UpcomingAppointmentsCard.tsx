@@ -1,167 +1,122 @@
+import { MapPin, Video } from "lucide-react";
+import type {
+  DashboardAppointment,
+  UpcomingAppointmentsData,
+} from "../../pages/patient/PatientDashboardTypes";
 import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarDaysIcon,
-  Clock3Icon,
-  MapPin,
-} from "lucide-react";
-import type { UpcomingAppointmentsData } from "../../pages/patient/PatientDashboardTypes";
+  formatDashboardDate,
+  formatLabel,
+  formatTimeRange,
+} from "../../utils/formatDisplay";
 import DoctorAvatar from "./DoctorAvatar";
-import { useState } from "react";
-import Button from "../ui/Button";
 
-type UpcomingAppointmentsCardProps = {
-  data: UpcomingAppointmentsData;
-};
+type UpcomingAppointmentsCardProps = { data: UpcomingAppointmentsData };
+const statusStyles = {
+  CONFIRMED: "bg-green-100 text-green-800",
+  FULFILLED: "bg-primary/10 text-primary",
+  CANCELLED: "bg-rose-50 text-rose-700",
+  NO_SHOW: "bg-gray-100 text-gray-600",
+  RESCHEDULED: "bg-amber-50 text-amber-800",
+} satisfies Record<DashboardAppointment["status"], string>;
 
 export default function UpcomingAppointmentsCard({
   data,
 }: UpcomingAppointmentsCardProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
-
   const { upcomingCount, upcomingAppointments } = data;
-  const lastIndex = Math.max(0, upcomingAppointments.length - 1);
-  const showedIndex = Math.min(lastIndex, activeIndex);
-
   return (
-    <section className="min-w-0" aria-label="Upcoming appointments">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h4 className="font-heading text-base">Upcoming appointments</h4>
-        <span className="bg-primary/10 text-primary rounded-full px-3 py-1 text-xs font-medium">
-          {upcomingCount} upcoming
-        </span>
+    <section className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-heading text-ink text-lg font-bold">
+          Upcoming appointments ({upcomingCount})
+        </h3>
       </div>
       {upcomingAppointments.length === 0 ? (
-        <p className="mt-3 text-sm text-gray-500">
-          You have no upcoming appointments
+        <p className="text-ink/60 mt-4 text-sm">
+          You have no upcoming appointments.
         </p>
       ) : (
-        <>
-          <ul className="mt-4 space-y-4">
-            {upcomingAppointments
-              .slice(showedIndex, showedIndex + 1)
-              .map((appointment) => {
-                const [date, startTime] = appointment.scheduledStart.split("T");
-                const [, endTime] = appointment.scheduledEnd.split("T");
-                const [year, month, day] = date.split("-");
-
-                return (
-                  <li
-                    key={appointment.appointmentId}
-                    className="border-primary/15 bg-primary/4 grid gap-5 rounded-2xl border p-5 sm:p-6"
+        <ul className="divide-border mt-2 divide-y">
+          {upcomingAppointments.map((appointment) => {
+            const {
+              appointmentId,
+              doctor,
+              scheduledStart,
+              scheduledEnd,
+              mode,
+              officeAddress,
+              status,
+            } = appointment;
+            const date = formatDashboardDate(scheduledStart);
+            const [day, month, year] = date.split(" ");
+            return (
+              <li
+                key={appointmentId}
+                className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <time
+                    dateTime={scheduledStart}
+                    className="border-border flex w-14 shrink-0 flex-col items-center rounded-xl border py-2"
                   >
-                    <div className="border-primary/10 flex items-center gap-4 border-b pb-5">
-                      <DoctorAvatar doctor={appointment.doctor} />
-                      <div className="min-w-0">
-                        <p className="font-heading text-ink text-lg font-semibold">
-                          {appointment.doctor
-                            ? `Dr. ${appointment.doctor.firstName} ${appointment.doctor.lastName} `
-                            : "Doctor Details Unavailable"}
-                        </p>
-                        {appointment.doctor?.specialtyName && (
-                          <p className="text-sm text-gray-500">
-                            {appointment.doctor.specialtyName}
-                          </p>
-                        )}
-                      </div>
+                    <span className="text-ink text-lg leading-none font-bold">
+                      {day}
+                    </span>
+                    <span className="text-ink/60 mt-1 text-xs font-medium uppercase">
+                      {month}
+                    </span>
+                    <span className="text-ink/50 text-xs">{year}</span>
+                  </time>
+                  <div className="shrink-0">
+                    <DoctorAvatar doctor={doctor} />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-ink text-sm font-semibold wrap-anywhere">
+                      {doctor
+                        ? `Dr. ${doctor.firstName} ${doctor.lastName}`
+                        : "Doctor details unavailable"}
+                    </p>
+                    <div className="text-ink/60 flex flex-wrap items-center gap-1.5 text-xs">
+                      {doctor?.specialtyName && (
+                        <span>{doctor.specialtyName} ·</span>
+                      )}
+                      {mode === "ONLINE" ? (
+                        <>
+                          <Video size={14} />
+                          <span>Online</span>
+                        </>
+                      ) : (
+                        <>
+                          <MapPin size={14} />
+                          <span>In person</span>
+                        </>
+                      )}
                     </div>
-
-                    <div className="min-w-0">
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="flex items-start gap-3">
-                          <CalendarDaysIcon
-                            className="text-primary mt-1 h-4 w-4 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <div>
-                            <p className="text-ink/55 text-xs">Date</p>
-                            <p className="text-ink mt-1 text-sm font-medium">
-                              {day}/{month}/{year}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-start gap-3">
-                          <Clock3Icon
-                            className="text-primary mt-1 h-4 w-4 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <div>
-                            <p className="text-ink/55 text-xs">Time</p>
-                            <p className="text-ink mt-1 text-sm font-medium tabular-nums">
-                              {startTime.slice(0, 5)}–{endTime.slice(0, 5)}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="mt-5 flex flex-wrap items-center gap-3">
-                        <span className="text-primary ring-primary/15 rounded-full bg-white px-3 py-1.5 text-xs font-medium ring-1">
-                          {appointment.mode === "ONLINE"
-                            ? "Online consultation"
-                            : "In-person appointment"}
-                        </span>
-                        {appointment.mode === "IN_PERSON" && (
-                          <p className="text-ink/65 flex min-w-0 items-start gap-2 text-sm">
-                            <MapPin
-                              className="text-primary mt-0.5 h-4 w-4 shrink-0"
-                              aria-hidden="true"
-                            />
-                            <span className="wrap-anywhere">
-                              {appointment.officeAddress ??
-                                "Address unavailable"}
-                            </span>
-                          </p>
-                        )}
-                      </div>
-                      <div className="border-primary/10 mt-5 flex justify-end border-t pt-4">
-                        <button
-                          type="button"
-                          className="bg-primary hover:bg-primary/90 inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold text-white transition-colors"
-                        >
-                          See details
-                          <ArrowRight
-                            className="h-4 w-4 rtl:rotate-180"
-                            aria-hidden="true"
-                          />
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-          </ul>
-          {upcomingAppointments.length > 1 && (
-            <div className="mt-5 flex items-center justify-end gap-4">
-              <Button
-                variant="secondary"
-                className="border-border hover:border-primary hover:bg-primary/5 h-11 w-11 border p-0"
-                type="button"
-                size="sm"
-                disabled={showedIndex === 0}
-                onClick={() => setActiveIndex(showedIndex - 1)}
-                aria-label="Previous Appointment"
-              >
-                <ArrowLeft className="text-primary h-4 w-4 shrink-0" />
-              </Button>
-              <span
-                className="text-ink/60 min-w-12 text-center text-xs font-medium"
-                aria-live="polite"
-              >
-                {showedIndex + 1} of {upcomingAppointments.length}
-              </span>
-              <Button
-                variant="secondary"
-                className="border-border hover:border-primary hover:bg-primary/5 h-11 w-11 border p-0"
-                type="button"
-                size="sm"
-                disabled={showedIndex === lastIndex}
-                onClick={() => setActiveIndex(showedIndex + 1)}
-                aria-label="Next Appointment"
-              >
-                <ArrowRight className="text-primary h-4 w-4 shrink-0" />
-              </Button>
-            </div>
-          )}
-        </>
+                    {mode === "IN_PERSON" && (
+                      <p className="text-ink/60 text-xs wrap-anywhere">
+                        {officeAddress ?? "Address unavailable"}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:flex-col sm:items-end">
+                  <p className="text-ink text-sm font-semibold tabular-nums">
+                    {formatTimeRange(scheduledStart, scheduledEnd)}
+                  </p>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[status]}`}
+                  >
+                    {formatLabel(status)}
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {upcomingCount > upcomingAppointments.length && (
+        <p className="text-ink/60 mt-2 text-xs">
+          Showing {upcomingAppointments.length} of {upcomingCount} appointments
+        </p>
       )}
     </section>
   );

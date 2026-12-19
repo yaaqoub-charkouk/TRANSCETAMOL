@@ -134,9 +134,7 @@ export default function SearchAutocomplete<T>({
       setActiveIndex((prev) => (prev + 1) % suggestions.length);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setActiveIndex((prev) =>
-        prev <= 0 ? suggestions.length - 1 : prev - 1,
-      );
+      setActiveIndex((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
     }
   }
 

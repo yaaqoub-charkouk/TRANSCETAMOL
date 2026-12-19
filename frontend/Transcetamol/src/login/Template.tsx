@@ -6,9 +6,5 @@ import AuthLayout from "./AuthLayout";
 export default function Template(props: TemplateProps<KcContext, I18n>) {
   const { children, kcContext } = props;
 
-  return (
-    <AuthLayout kcContext={kcContext}>
-        {children}
-    </AuthLayout>
-  );
+  return <AuthLayout kcContext={kcContext}>{children}</AuthLayout>;
 }

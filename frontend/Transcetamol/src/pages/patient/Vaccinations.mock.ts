@@ -1,4 +1,7 @@
-import type { VaccinationOverviewResponse, VaccinationResponse } from "../../types/medical";
+import type {
+  VaccinationOverviewResponse,
+  VaccinationResponse,
+} from "../../types/medical";
 
 export const mockVaccinations: VaccinationResponse[] = [
   {
@@ -43,10 +46,11 @@ const scheduledDose = mockVaccinations.find(
   (vaccination) => vaccination.status === "SCHEDULED",
 );
 
-export const mockNextVaccination: VaccinationOverviewResponse | null = scheduledDose
-  ? {
-      id: scheduledDose.id,
-      vaccineName: scheduledDose.vaccineName,
-      nextDueDate: scheduledDose.nextDueDate,
-    }
-  : null;
+export const mockNextVaccination: VaccinationOverviewResponse | null =
+  scheduledDose
+    ? {
+        id: scheduledDose.id,
+        vaccineName: scheduledDose.vaccineName,
+        nextDueDate: scheduledDose.nextDueDate,
+      }
+    : null;

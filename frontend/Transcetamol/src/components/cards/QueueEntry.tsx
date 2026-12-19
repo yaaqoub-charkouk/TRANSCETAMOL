@@ -3,12 +3,16 @@ import type {
   QueueEntryStatus,
   QueueSessionStatus,
 } from "../../pages/patient/PatientDashboardTypes";
-import DoctorAvatar from "./DoctorAvatar";
+import {
+  formatDashboardDate,
+  formatTime,
+  formatTimeRange,
+} from "../../utils/formatDisplay";
 
 const entryLabels: Record<QueueEntryStatus, string> = {
   SCHEDULED: "Scheduled",
   WAITING: "Waiting",
-  CALLED: "You’ve been called",
+  CALLED: "You've been called",
   START_PENDING: "Awaiting consultation start",
   IN_CONSULTATION: "In consultation",
   COMPLETED: "Completed",
@@ -25,71 +29,67 @@ const sessionLabels: Record<QueueSessionStatus, string> = {
   CANCELLED: "Queue cancelled",
 };
 
-function formatDateTime(value: string) {
-  const [date, time] = value.split("T");
-  const [year, month, day] = date.split("-");
-  return `${day}/${month}/${year} · ${time.slice(0, 5)}`;
-}
-
 export default function QueueEntry({ entry }: { entry: DashboardQueueEntry }) {
-  const { doctor, queueStatus, sessionStatus, estimatedFrom, estimatedTo } =
-    entry;
+  const {
+    doctor,
+    queueStatus,
+    sessionStatus,
+    estimatedFrom,
+    estimatedTo,
+    serviceTurnsBefore,
+    lastUpdatedAt,
+  } = entry;
   const showEstimate =
     sessionStatus === "OPEN" &&
     (queueStatus === "WAITING" || queueStatus === "SCHEDULED");
-  let estimatedWindow = "Estimate unavailable";
-  if (showEstimate && estimatedFrom && estimatedTo) {
-    const sameDay = estimatedFrom.slice(0, 10) === estimatedTo.slice(0, 10);
-    const end = sameDay
-      ? estimatedTo.slice(11, 16)
-      : formatDateTime(estimatedTo);
-    estimatedWindow = `${formatDateTime(estimatedFrom)} – ${end}`;
-  }
+  const estimatedWindow =
+    estimatedFrom && estimatedTo
+      ? `${formatDashboardDate(estimatedFrom)}, ${formatTimeRange(estimatedFrom, estimatedTo)}`
+      : "Unavailable";
+  const turnsLabel =
+    serviceTurnsBefore === null
+      ? "Turns unavailable"
+      : serviceTurnsBefore === 0
+        ? "You're next"
+        : `${serviceTurnsBefore} ${serviceTurnsBefore === 1 ? "turn" : "turns"} ahead`;
   return (
-    <article className="text-ink flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-white/90 px-4 py-5">
-      <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
-        <DoctorAvatar doctor={doctor} />
-        <div className="min-w-0 flex-1">
-          <p className="text-base font-bold">
-            {doctor
-              ? `Dr. ${doctor.firstName} ${doctor.lastName}`
-              : "Doctor details unavailable"}
-          </p>
-          {doctor?.specialtyName && (
-            <p className="text-ink text-sm">{doctor.specialtyName}</p>
-          )}
-        </div>
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${queueStatus === "CALLED" ? "bg-teal-900 text-white" : "bg-indigo-50 text-indigo-800"}`}
-        >
-          {entryLabels[queueStatus]}
-        </span>
-        {sessionStatus !== "OPEN" && (
-          <p className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
+    <article className="flex min-w-0 flex-1 flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
+      <div className="min-w-0 space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="font-heading text-ink font-bold">Your visit</h3>
+          <span
+            className={`rounded-full px-2.5 py-1 text-xs font-semibold ${sessionStatus === "OPEN" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}
+          >
             {sessionLabels[sessionStatus]}
-          </p>
-        )}
+          </span>
+        </div>
+        <p className="text-ink/70 text-sm wrap-anywhere">
+          {doctor
+            ? `Dr. ${doctor.firstName} ${doctor.lastName}`
+            : "Doctor details unavailable"}
+          {doctor?.specialtyName && ` · ${doctor.specialtyName}`}
+        </p>
       </div>
-      {showEstimate && (
-        <dl className="flex flex-wrap gap-x-5 gap-y-1 sm:border-l sm:border-teal-900/15 sm:pl-5">
-          <div>
-            <dt className="text-ink text-xs">Turns before yours</dt>
-            <dd className="mt-1 text-base font-bold">
-              {entry.serviceTurnsBefore ?? "Unavailable"}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-ink text-xs">Estimated time</dt>
-            <dd className="mt-1 text-base font-bold">{estimatedWindow}</dd>
-          </div>
-        </dl>
-      )}
-      <p className="text-xs text-slate-600 sm:ml-auto">
-        Last updated{" "}
-        <time dateTime={entry.lastUpdatedAt}>
-          {formatDateTime(entry.lastUpdatedAt)}
-        </time>
-      </p>
+      <div className="border-primary/20 space-y-1 border-t pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+        <p className="font-heading text-ink text-2xl font-bold">
+          {showEstimate ? turnsLabel : entryLabels[queueStatus]}
+        </p>
+        <div className="text-ink/65 flex flex-wrap gap-x-2 gap-y-1 text-xs">
+          {showEstimate && (
+            <>
+              <span>{entryLabels[queueStatus]}</span>
+              <span>·</span>
+              <span>Estimated time {estimatedWindow}</span>
+            </>
+          )}
+          <span>
+            Updated{" "}
+            <time dateTime={lastUpdatedAt}>
+              {formatDashboardDate(lastUpdatedAt)}, {formatTime(lastUpdatedAt)}
+            </time>
+          </span>
+        </div>
+      </div>
     </article>
   );
 }

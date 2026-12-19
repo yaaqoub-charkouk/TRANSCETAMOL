@@ -39,19 +39,18 @@ export default function ProfilePage() {
         }
       : null;
 
-  const {
-    data: roleProfile,
-    isLoading: isRoleProfileLoading,
-  } = useQuery({
+  const { data: roleProfile, isLoading: isRoleProfileLoading } = useQuery({
     queryKey: ["roleProfile", role, profile?.id],
     queryFn: () =>
-      secureFetch(`/user/${role?.toLowerCase()}s/me`) as Promise<Patient | Doctor>,
+      secureFetch(`/user/${role?.toLowerCase()}s/me`) as Promise<
+        Patient | Doctor
+      >,
     enabled: !isMockAuth && !!profile?.id && !!role,
   });
 
   const resolvedRoleProfile: Patient | Doctor | null = isMockAuth
     ? mockPatient
-    : roleProfile ?? null;
+    : (roleProfile ?? null);
 
   if (isLoading && !isMockAuth) return <Loader />;
 
@@ -109,16 +108,21 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="flex flex-col gap-8 lg:items-center">
-      <h1 className="font-heading text-primary/80 text-3xl font-bold">
-        My Profile
-      </h1>
+    <section className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <header className="space-y-2">
+        <h1 className="font-heading text-ink text-3xl font-bold md:text-4xl">
+          My Profile
+        </h1>
+        <p className="text-ink/60 text-sm md:text-base">
+          Manage your personal details, account security, and profile.
+        </p>
+      </header>
 
       <UserProfileForm profile={profile} />
 
       <AccountSettingsForm profile={profile} />
 
-      {roleContent && <>{roleContent}</>}
-    </div>
+      {roleContent}
+    </section>
   );
 }

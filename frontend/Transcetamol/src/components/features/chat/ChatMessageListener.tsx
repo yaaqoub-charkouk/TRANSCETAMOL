@@ -143,9 +143,7 @@ export default function ChatMessageListener() {
             }
             return conv;
           });
-          return didChange
-            ? { ...old, conversations: nextConversations }
-            : old;
+          return didChange ? { ...old, conversations: nextConversations } : old;
         },
       );
     };

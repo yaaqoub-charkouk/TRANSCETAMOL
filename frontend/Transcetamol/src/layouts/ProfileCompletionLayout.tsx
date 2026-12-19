@@ -84,8 +84,7 @@ export default function ProfileCompletionLayout() {
                   2
                 </div>
                 <span className="text-ink mt-2 text-xs font-medium">
-                  {formatLabel(activeRole)}{" "}
-                  Details
+                  {formatLabel(activeRole)} Details
                 </span>
               </div>
             </div>

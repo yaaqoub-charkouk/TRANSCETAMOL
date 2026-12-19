@@ -39,9 +39,7 @@ export default function ConsultationCard({
       )}
       <div className="mt-auto flex items-center justify-between gap-3">
         <div className="text-sm text-gray-500">
-          <time dateTime={startedAt}>
-            {formatDate(startedAt)}
-          </time>
+          <time dateTime={startedAt}>{formatDate(startedAt)}</time>
           <p>
             <ConsultationModeLabel mode={mode} />
           </p>

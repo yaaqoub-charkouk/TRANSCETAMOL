@@ -12,7 +12,8 @@ export default function PublicNavbar(): React.ReactElement {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const setFalse = () => setMobileMenuOpen(false);
   const navigate = useNavigate();
-  const { isAuthenticated, isMockAuth, login, logout, role, setMockRole } = useAuth();
+  const { isAuthenticated, isMockAuth, login, logout, role, setMockRole } =
+    useAuth();
 
   const switchMockRole = (nextRole: "PATIENT" | "DOCTOR") => {
     setMockRole?.(nextRole);
@@ -80,14 +81,14 @@ export default function PublicNavbar(): React.ReactElement {
                   <button
                     type="button"
                     onClick={() => switchMockRole(ROLES.PATIENT)}
-                    className={`rounded-md px-2 py-1 ${role === ROLES.PATIENT ? "bg-white text-primary shadow-sm" : "text-gray-500"}`}
+                    className={`rounded-md px-2 py-1 ${role === ROLES.PATIENT ? "text-primary bg-white shadow-sm" : "text-gray-500"}`}
                   >
                     Patient
                   </button>
                   <button
                     type="button"
                     onClick={() => switchMockRole(ROLES.DOCTOR)}
-                    className={`rounded-md px-2 py-1 ${role === ROLES.DOCTOR ? "bg-white text-primary shadow-sm" : "text-gray-500"}`}
+                    className={`rounded-md px-2 py-1 ${role === ROLES.DOCTOR ? "text-primary bg-white shadow-sm" : "text-gray-500"}`}
                   >
                     Doctor
                   </button>
@@ -213,10 +214,18 @@ export default function PublicNavbar(): React.ReactElement {
                     <>
                       {isMockAuth && (
                         <div className="flex gap-2 py-2">
-                          <Button variant="secondary" className="flex-1" onClick={() => switchMockRole(ROLES.PATIENT)}>
+                          <Button
+                            variant="secondary"
+                            className="flex-1"
+                            onClick={() => switchMockRole(ROLES.PATIENT)}
+                          >
                             Patient view
                           </Button>
-                          <Button variant="secondary" className="flex-1" onClick={() => switchMockRole(ROLES.DOCTOR)}>
+                          <Button
+                            variant="secondary"
+                            className="flex-1"
+                            onClick={() => switchMockRole(ROLES.DOCTOR)}
+                          >
                             Doctor view
                           </Button>
                         </div>

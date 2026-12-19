@@ -1,11 +1,10 @@
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Bot, Plus } from "lucide-react";
 import Button from "../../components/ui/Button";
 import DashboardCard from "../../components/cards/DashboardCard";
-import AiChatWidget from "../../components/features/AiChatWidget";
 import TreatmentCard from "../../components/cards/TreatmentCard";
 import AllergySeverityBadge from "../../components/cards/AllergySeverityBadge";
 import Pending from "../../components/ui/Pending";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useCurrentUser } from "../../hooks/useUser";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -32,6 +31,7 @@ export default function PatientDashboard() {
     enabled: isAuthenticated && !isMockAuth,
   });
   const overviewQuery = useMedicalFolderOverview(true);
+  const navigate = useNavigate();
   const now = new Date();
   const firstName = user?.firstName ?? authUser?.firstName;
 
@@ -53,33 +53,88 @@ export default function PatientDashboard() {
 
   return (
     <section className="space-y-6">
-      <article className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-col gap-3">
-          <h2 className="text-ink font-heading text-3xl font-bold">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="font-heading text-ink text-3xl font-bold md:text-4xl">
             {getGreeting(now.getHours())}
             {firstName ? `, ${firstName}` : ""}
-          </h2>
-          <span className="text-sm text-gray-400">
-            {now
-              .toLocaleString("en-GB", {
-                dateStyle: "full",
-                timeStyle: "short",
-              })
-              .substring(0, 24)}
-          </span>
+          </h1>
+          <p className="text-ink/60 text-sm md:text-base">
+            {now.toLocaleDateString("en-GB", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </p>
         </div>
-        <Button variant="primary" size="lg" className="gap-2">
-          <Plus className="h-5 w-5" />
-          Book an appointment
+        <Button
+          variant="primary"
+          size="lg"
+          className="gap-2 self-start sm:self-auto"
+          onClick={() => navigate("/patient/search")}
+        >
+          <Plus size={18} /> Find a doctor
         </Button>
-      </article>
-      {isMockAuth && <QueueCard section={mockQueue} />}
-      {isMockAuth && <AppointmentsCard section={mockAppointments} />}
-      {isMockAuth && <RemindersCard section={mockReminders} />}
-      <article className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-6">
-        <DashboardCard className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="font-heading text-lg">
+      </header>
+      {isMockAuth && (
+        <>
+          <QueueCard section={mockQueue} />
+          <div className="grid gap-6 xl:grid-cols-3">
+            <div className="min-w-0 xl:col-span-2">
+              <AppointmentsCard section={mockAppointments} />
+            </div>
+            <RemindersCard section={mockReminders} />
+          </div>
+        </>
+      )}
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <DashboardCard className="border-border flex min-w-0 flex-col gap-4 border">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-heading text-ink text-lg font-bold">
+              Active Treatments
+              {!isOverviewLoading && !isOverviewError
+                ? ` (${activeTreatmentsCount})`
+                : ""}
+            </h3>
+            <Link
+              to="/patient/folder?tab=treatments"
+              className="text-primary inline-flex items-center gap-1 text-sm font-semibold hover:underline"
+            >
+              View all
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+          {isOverviewLoading ? (
+            <Pending rows={2} label="Loading active treatments" />
+          ) : isOverviewError ? (
+            <div className="space-y-3">
+              <p role="alert" className="text-sm text-gray-500">
+                Couldn&apos;t load your active treatments.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => overviewQuery.refetch()}
+                disabled={overviewQuery.isFetching}
+              >
+                Retry
+              </Button>
+            </div>
+          ) : activeTreatments.length === 0 ? (
+            <p className="text-sm text-gray-500">
+              No active treatments recorded.
+            </p>
+          ) : (
+            activeTreatments.map(({ id, ...treatment }) => (
+              <TreatmentCard key={id} view="compact" {...treatment} />
+            ))
+          )}
+        </DashboardCard>
+        <DashboardCard className="border-border flex min-w-0 flex-col gap-4 border">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-heading text-ink text-lg font-bold">
               Allergies
               {!isOverviewLoading && !isOverviewError
                 ? ` (${activeAllergiesCount})`
@@ -87,10 +142,10 @@ export default function PatientDashboard() {
             </h3>
             <Link
               to="/patient/folder?tab=allergies"
-              className="text-primary inline-flex items-center gap-2 underline"
+              className="text-primary inline-flex items-center gap-1 text-sm font-semibold hover:underline"
             >
               View all
-              <ArrowRight className="h-3 w-3" />
+              <ArrowRight size={14} />
             </Link>
           </div>
           {isOverviewLoading ? (
@@ -128,53 +183,33 @@ export default function PatientDashboard() {
             </ul>
           )}
         </DashboardCard>
-        <DashboardCard className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h3 className="font-heading text-lg">
-              Active Treatments
-              {!isOverviewLoading && !isOverviewError
-                ? ` (${activeTreatmentsCount})`
-                : ""}
-            </h3>
-            <Link
-              to="/patient/folder?tab=treatments"
-              className="text-primary inline-flex items-center gap-2 underline"
-            >
-              View all
-              <ArrowRight className="h-3 w-3" />
-            </Link>
+        <DashboardCard className="border-border flex flex-col items-center justify-center gap-4 border text-center md:col-span-2 xl:col-span-1">
+          <div className="bg-primary/10 text-primary rounded-2xl p-3">
+            <Bot size={28} />
           </div>
-          {isOverviewLoading ? (
-            <Pending rows={2} label="Loading active treatments" />
-          ) : isOverviewError ? (
-            <div className="space-y-3">
-              <p role="alert" className="text-sm text-gray-500">
-                Couldn&apos;t load your active treatments.
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => overviewQuery.refetch()}
-                disabled={overviewQuery.isFetching}
-              >
-                Retry
-              </Button>
-            </div>
-          ) : activeTreatments.length === 0 ? (
-            <p className="text-sm text-gray-500">
-              No active treatments recorded.
+          <div className="space-y-2">
+            <h3 className="font-heading text-ink text-xl font-bold">
+              Need a quick summary?
+            </h3>
+            <p className="text-ink/60 text-sm">
+              Ask Transcetamol AI about your medical folder, allergies, or
+              treatments.
             </p>
-          ) : (
-            activeTreatments.map(({ id, ...treatment }) => (
-              <TreatmentCard key={id} view="compact" {...treatment} />
-            ))
-          )}
+          </div>
+          <Button
+            className="w-full gap-2"
+            onClick={() => navigate("/patient/ai")}
+          >
+            Ask Transcetamol AI <ArrowRight size={16} />
+          </Button>
+          <Link
+            to="/patient/folder"
+            className="text-primary inline-flex items-center gap-2 text-sm font-semibold hover:underline"
+          >
+            Open medical folder <ArrowRight size={14} />
+          </Link>
         </DashboardCard>
-      </article>
-      <DashboardCard>
-        <AiChatWidget messages={[]}></AiChatWidget>
-      </DashboardCard>
+      </div>
     </section>
   );
 }

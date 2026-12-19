@@ -170,10 +170,7 @@ export default function NavBar({
             />
           </Link>
         </div>
-        <nav
-          className="hidden lg:flex lg:gap-x-12"
-          aria-label="Global"
-        >
+        <nav className="hidden lg:flex lg:gap-x-12" aria-label="Global">
           {!hideSearchBar && renderNavSearch("bg-canvas")}
         </nav>
         <div className="hidden lg:flex lg:flex-1 lg:items-center lg:justify-end lg:gap-4">
@@ -333,9 +330,7 @@ export default function NavBar({
                     />
                   </div>
                 ) : (
-                  <>
-                    {!hideSearchBar && renderNavSearch("bg-canvas")}
-                  </>
+                  <>{!hideSearchBar && renderNavSearch("bg-canvas")}</>
                 )}
               </div>
               {!mobileProfileOpen && (

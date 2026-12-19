@@ -71,13 +71,9 @@ export default function TreatmentCard({
       <div className="flex items-center gap-6">
         <div className="text-end">
           <p className="text-sm font-semibold">Started</p>
-          <span className="text-sm text-gray-400">
-            {formatDate(startDate)}
-          </span>
+          <span className="text-sm text-gray-400">{formatDate(startDate)}</span>
           {view === "full" && endDate && (
-            <p className="text-sm text-gray-400">
-              Ended {formatDate(endDate)}
-            </p>
+            <p className="text-sm text-gray-400">Ended {formatDate(endDate)}</p>
           )}
         </div>
         {view === "full" && (

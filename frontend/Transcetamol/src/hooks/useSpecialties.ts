@@ -21,7 +21,8 @@ export function useSpecialties() {
 export function useSpecialty(id: string | undefined | null) {
   return useQuery({
     queryKey: ["specialty", id],
-    queryFn: () => secureFetch(`/user/specialties/${id!}`) as Promise<Specialty>,
+    queryFn: () =>
+      secureFetch(`/user/specialties/${id!}`) as Promise<Specialty>,
     staleTime: 20 * 60 * 1000,
     enabled: !!id,
   });

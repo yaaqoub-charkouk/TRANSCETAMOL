@@ -6,7 +6,7 @@ export default function CtaSection() {
   return (
     <section className="w-full bg-white py-16 lg:py-24">
       <div className="bg-primary relative mx-auto mb-6 flex max-w-7xl flex-col items-center justify-center overflow-hidden rounded-4xl px-6 py-20 lg:px-8">
-        <div className="pointer-events-none absolute inset-0 glow-bl"></div>
+        <div className="glow-bl pointer-events-none absolute inset-0"></div>
         <h2 className="font-heading mb-6 text-4xl font-bold text-white sm:text-5xl">
           Ready to take charge of your health?
         </h2>

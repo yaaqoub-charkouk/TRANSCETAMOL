@@ -5,7 +5,11 @@ import type {
   VaccinationOverviewResponse,
   VaccinationResponse,
 } from "../../types/medical";
-import { formatDate, formatLabel } from "../../utils/formatDisplay";
+import {
+  formatDashboardDate,
+  formatDate,
+  formatLabel,
+} from "../../utils/formatDisplay";
 
 type VaccinationCardProps =
   | {
@@ -34,31 +38,45 @@ const remindersStyle = {
   },
   UPCOMING: {
     label: "Upcoming",
-    className: "bg-teal-50 text-teal-700",
+    className: "bg-primary/10 text-primary",
   },
 } satisfies Record<
   DashboardReminderState,
   { label: string; className: string }
 >;
 
-function formatRemindersDate(date: string): string {
-  const [year, month, day] = date.split("-");
-  return `${day}/${month}/${year}`;
-}
-
 export default function VaccinationCard(props: VaccinationCardProps) {
-  const history =
-    "view" in props && props.view === "history" ? props.vaccination : undefined;
-  const vaccineName =
-    "view" in props ? props.vaccination.vaccineName : props.vaccineName;
-  const nextDueDate = "view" in props ? props.vaccination.nextDueDate : null;
-  const badge =
-    "state" in props
-      ? remindersStyle[props.state]
-      : history && {
-          label: formatLabel(history.status),
-          className: historyStyles[history.status],
-        };
+  if ("state" in props) {
+    const { vaccineName, dueDate, state } = props;
+    const badge = remindersStyle[state];
+    return (
+      <article className="flex flex-wrap items-center gap-3 py-3">
+        <div className={`shrink-0 rounded-full p-2 ${badge.className}`}>
+          <SyringeIcon size={17} />
+        </div>
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="text-ink text-sm font-semibold wrap-anywhere">
+            {vaccineName}
+          </p>
+          <p className="text-ink/60 text-xs">
+            Due <time dateTime={dueDate}>{formatDashboardDate(dueDate)}</time>
+          </p>
+        </div>
+        <span
+          className={`rounded-full px-2.5 py-1 text-xs font-medium ${badge.className}`}
+        >
+          {badge.label}
+        </span>
+      </article>
+    );
+  }
+
+  const history = props.view === "history" ? props.vaccination : undefined;
+  const { vaccineName, nextDueDate } = props.vaccination;
+  const badge = history && {
+    label: formatLabel(history.status),
+    className: historyStyles[history.status],
+  };
   return (
     <section className="flex flex-wrap items-start gap-3 border-b-2 border-stone-200 py-2">
       <div
@@ -69,14 +87,6 @@ export default function VaccinationCard(props: VaccinationCardProps) {
       <article className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{vaccineName}</p>
         <div className="mt-1 space-y-1 text-xs text-gray-500">
-          {"state" in props && (
-            <p>
-              Due :{" "}
-              <time dateTime={props.dueDate}>
-                {formatRemindersDate(props.dueDate)}
-              </time>
-            </p>
-          )}
           {history?.doseNumber != null && <p>Dose {history.doseNumber}</p>}
           {history?.administrationDate && (
             <p>

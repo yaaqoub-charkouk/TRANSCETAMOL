@@ -29,7 +29,6 @@ function SectionHeading({
   );
 }
 
-
 function Field({
   label,
   value,
@@ -136,8 +135,7 @@ export function ConsultationPrescriptionCard({
             <p>
               {formatLabel(prescription.status)}
               {prescription.validUntil &&
-                " · Valid until " +
-                  formatDate(prescription.validUntil)}
+                " · Valid until " + formatDate(prescription.validUntil)}
             </p>
             {prescription.generalInstructions && (
               <p className="text-sm wrap-break-word whitespace-pre-line">
@@ -152,7 +150,9 @@ export function ConsultationPrescriptionCard({
                     className="space-y-2 border-t border-stone-200 py-3"
                   >
                     <h4 className="font-semibold">{item.label}</h4>
-                    <p className="text-ink/70 text-sm">{formatLabel(item.type)}</p>
+                    <p className="text-ink/70 text-sm">
+                      {formatLabel(item.type)}
+                    </p>
                     <dl className="space-y-2">
                       <Field label="Details" value={item.details} />
                       <Field

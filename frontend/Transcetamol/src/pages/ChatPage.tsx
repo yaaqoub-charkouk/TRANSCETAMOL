@@ -94,17 +94,15 @@ export default function ChatPage() {
       : undefined;
 
   const normalizedSearch = conversationSearch.trim().toLowerCase();
-  const filteredConversations = conversationList.filter(
-    (conversation) => {
-      if (!normalizedSearch || !user) return true;
-      const peer = conversation.participants.find(
-        (participant) => participant.userId !== user.id,
-      );
-      return peer
-        ? formatPeerName(peer).toLowerCase().includes(normalizedSearch)
-        : false;
-    },
-  );
+  const filteredConversations = conversationList.filter((conversation) => {
+    if (!normalizedSearch || !user) return true;
+    const peer = conversation.participants.find(
+      (participant) => participant.userId !== user.id,
+    );
+    return peer
+      ? formatPeerName(peer).toLowerCase().includes(normalizedSearch)
+      : false;
+  });
 
   return (
     <section className="space-y-5">
@@ -224,7 +222,7 @@ export default function ChatPage() {
                           type="button"
                           aria-pressed={isSelected}
                           onClick={() => setSelectedId(conversation.id)}
-                          className="hover:bg-canvas/70 aria-pressed:bg-primary/10 aria-pressed:ring-primary/25 focus-visible:ring-primary/40 relative w-full cursor-pointer rounded-2xl px-3.5 py-3 text-left transition-colors aria-pressed:ring-1 focus-visible:ring-2 focus-visible:outline-none"
+                          className="hover:bg-canvas/70 aria-pressed:bg-primary/10 aria-pressed:ring-primary/25 focus-visible:ring-primary/40 relative w-full cursor-pointer rounded-2xl px-3.5 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none aria-pressed:ring-1"
                         >
                           {isSelected && (
                             <span

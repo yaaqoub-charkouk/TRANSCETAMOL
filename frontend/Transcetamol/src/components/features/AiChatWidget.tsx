@@ -422,7 +422,7 @@ export default function AiChatWidget({
                         : "bg-primary rounded-tr-none p-4 text-white",
                     )}
                   >
-                    <p className="text-sm leading-relaxed font-medium whitespace-pre-wrap wrap-break-word sm:text-base">
+                    <p className="text-sm leading-relaxed font-medium wrap-break-word whitespace-pre-wrap sm:text-base">
                       {msg.text}
                     </p>
                   </div>
@@ -601,7 +601,7 @@ export default function AiChatWidget({
                 "flex-1 rounded-full bg-white px-6 py-3.5 shadow-sm ring-1 transition-colors",
                 validationError
                   ? "ring-red-500"
-                  : "ring-transparent focus-within:ring-primary/40",
+                  : "focus-within:ring-primary/40 ring-transparent",
               )}
             >
               {readOnly ? (

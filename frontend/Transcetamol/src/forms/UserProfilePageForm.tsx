@@ -1,3 +1,4 @@
+import DashboardCard from "../components/cards/DashboardCard";
 import z from "zod";
 import { PreferredLanguage, type User } from "../types";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,7 +10,7 @@ import Select from "../components/ui/Select";
 import { getCountriesSorted } from "../utils/getCountriesSorted";
 import { useEffect, useState } from "react";
 import { checkIsPhoneVerified } from "../utils/phoneUtils";
-import { CheckCheckIcon } from "lucide-react";
+import { CheckCheckIcon, UserRound } from "lucide-react";
 import ResendOTP from "../components/ui/form/ResendOTP";
 import { toast } from "react-toastify";
 import OTPVerificationCard from "../components/ui/form/OTPVerificationCard";
@@ -198,169 +199,180 @@ export default function UserProfileForm({ profile }: { profile: User }) {
           setValue("profilePicture", file, { shouldDirty: true })
         }
       />
-      <div className="flex items-center justify-between">
-        <h2 className="font-heading text-primary/80 text-2xl font-bold">
-          Personal Information
-        </h2>
-      </div>
-      <div className="flex flex-col space-y-4">
-        <div className="flex w-full flex-col items-center gap-4 lg:flex-row">
-          <Input
-            label="First Name"
-            type="text"
-            {...register("firstName")}
-            error={errors.firstName?.message}
-            aria-invalid={!!errors.firstName}
-            aria-describedby={
-              errors.firstName?.message
-                ? `${errors.firstName?.message}`
-                : undefined
-            }
-            isProfileSettingForm={true}
-          />
-          <Input
-            label="Last Name"
-            type="text"
-            {...register("lastName")}
-            error={errors.lastName?.message}
-            aria-invalid={!!errors.lastName}
-            aria-describedby={
-              errors.lastName?.message
-                ? `${errors.lastName?.message}`
-                : undefined
-            }
-            isProfileSettingForm={true}
-          />
+      <DashboardCard className="border-border space-y-6 border">
+        <div className="flex items-center gap-3">
+          <div className="bg-primary/10 text-primary rounded-xl p-2.5">
+            <UserRound size={22} />
+          </div>
+          <div>
+            <h2 className="font-heading text-ink text-xl font-bold">
+              Personal Information
+            </h2>
+            <p className="text-ink/60 text-sm">
+              Update your personal and contact details.
+            </p>
+          </div>
         </div>
-        <div className="flex w-full flex-col items-center gap-4 lg:flex-row">
-          <Controller
-            control={control}
-            name="phoneNumber"
-            render={({ field, fieldState }) => (
-              <Input
-                {...field}
-                value={field.value ?? ""}
-                label="Phone Number*"
-                type="tel"
-                error={fieldState.error?.message}
-                aria-invalid={!!errors.phoneNumber}
-                aria-describedby={
-                  errors.phoneNumber?.message
-                    ? `${errors.phoneNumber?.message}`
-                    : undefined
-                }
-                isProfileSettingForm={true}
+        <div className="space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              label="First Name"
+              type="text"
+              {...register("firstName")}
+              error={errors.firstName?.message}
+              aria-invalid={!!errors.firstName}
+              aria-describedby={
+                errors.firstName?.message
+                  ? `${errors.firstName?.message}`
+                  : undefined
+              }
+              isProfileSettingForm={true}
+            />
+            <Input
+              label="Last Name"
+              type="text"
+              {...register("lastName")}
+              error={errors.lastName?.message}
+              aria-invalid={!!errors.lastName}
+              aria-describedby={
+                errors.lastName?.message
+                  ? `${errors.lastName?.message}`
+                  : undefined
+              }
+              isProfileSettingForm={true}
+            />
+          </div>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+            <Controller
+              control={control}
+              name="phoneNumber"
+              render={({ field, fieldState }) => (
+                <Input
+                  {...field}
+                  value={field.value ?? ""}
+                  label="Phone Number*"
+                  type="tel"
+                  error={fieldState.error?.message}
+                  aria-invalid={!!errors.phoneNumber}
+                  aria-describedby={
+                    errors.phoneNumber?.message
+                      ? `${errors.phoneNumber?.message}`
+                      : undefined
+                  }
+                  isProfileSettingForm={true}
+                />
+              )}
+            />
+            {isCurrentPhoneVerified ? (
+              <div className="flex items-center gap-2 rounded-lg p-2">
+                <CheckCheckIcon className="text-primary/80 text-xl" />
+                <p className="text-ink/80 text-sm">Phone Number Verified</p>
+              </div>
+            ) : (
+              <ResendOTP
+                phoneNumber={phoneNumber ?? ""}
+                onAlreadyVerified={(verifiedPhone) => {
+                  setVerifiedPhoneNumber(verifiedPhone);
+                  setIsPhoneVerified(true);
+                  setIsVerifyingPhone(false);
+                }}
+                onCodeSent={() => setIsVerifyingPhone(true)}
+                onVerifyStart={() => trigger("phoneNumber")}
               />
             )}
-          />
-          {isCurrentPhoneVerified ? (
-            <div className="flex items-center gap-2 rounded-lg p-2">
-              <CheckCheckIcon className="text-primary/80 text-xl" />
-              <p className="text-ink/80 text-sm">Phone Number Verified</p>
-            </div>
-          ) : (
-            <ResendOTP
-              phoneNumber={phoneNumber ?? ""}
-              onAlreadyVerified={(verifiedPhone) => {
-                setVerifiedPhoneNumber(verifiedPhone);
-                setIsPhoneVerified(true);
-                setIsVerifyingPhone(false);
-              }}
-              onCodeSent={() => setIsVerifyingPhone(true)}
-              onVerifyStart={() => trigger("phoneNumber")}
-            />
-          )}
-        </div>
-        <div className="flex items-center gap-4">
-          {isVerifyingPhone && !isCurrentPhoneVerified && (
-            <OTPVerificationCard
-              key={phoneNumber ?? ""}
+          </div>
+          <div className="flex items-center gap-4">
+            {isVerifyingPhone && !isCurrentPhoneVerified && (
+              <OTPVerificationCard
+                key={phoneNumber ?? ""}
+                isProfileSettingForm={true}
+                phoneNumber={phoneNumber ?? ""}
+                onVerified={() => {
+                  setVerifiedPhoneNumber(phoneNumber ?? "");
+                  setIsPhoneVerified(true);
+                  setIsVerifyingPhone(false);
+                }}
+              />
+            )}
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Input
+              label="Address Line*"
+              type="text"
+              {...register("addressLine")}
+              error={errors.addressLine?.message}
+              aria-invalid={!!errors.addressLine}
+              aria-describedby={
+                errors.addressLine?.message
+                  ? `${errors.addressLine?.message}`
+                  : undefined
+              }
               isProfileSettingForm={true}
-              phoneNumber={phoneNumber ?? ""}
-              onVerified={() => {
-                setVerifiedPhoneNumber(phoneNumber ?? "");
-                setIsPhoneVerified(true);
-                setIsVerifyingPhone(false);
-              }}
             />
-          )}
-        </div>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <Input
-            label="Address Line*"
-            type="text"
-            {...register("addressLine")}
-            error={errors.addressLine?.message}
-            aria-invalid={!!errors.addressLine}
-            aria-describedby={
-              errors.addressLine?.message
-                ? `${errors.addressLine?.message}`
-                : undefined
-            }
-            isProfileSettingForm={true}
-          />
-          <Input
-            label="City*"
-            type="text"
-            {...register("city")}
-            error={errors.city?.message}
-            aria-invalid={!!errors.city}
-            aria-describedby={
-              errors.city?.message ? `${errors.city?.message}` : undefined
-            }
-            isProfileSettingForm={true}
-          />
-          <Input
-            label="Postal Code*"
-            type="text"
-            {...register("postalCode")}
-            error={errors.postalCode?.message}
-            aria-invalid={!!errors.postalCode}
-            aria-describedby={
-              errors.postalCode?.message
-                ? `${errors.postalCode?.message}`
-                : undefined
-            }
-            isProfileSettingForm={true}
-          />
-        </div>
-        <div className="flex w-full flex-col items-center gap-4 lg:flex-row">
-          <Select
-            label="Country*"
-            {...register("country")}
-            error={errors.country?.message}
-            aria-invalid={!!errors.country}
-            aria-describedby={
-              errors.country?.message ? `${errors.country?.message}` : undefined
-            }
-            isProfileSettingForm={true}
-          >
-            <option value="">Select Country</option>
-            {countryOptions.map((country) => (
-              <option key={country.code} value={country.name}>
-                {country.emoji} {country.name}
-              </option>
-            ))}
-          </Select>
-          <Select
-            label="Preferred Language*"
-            {...register("preferredLanguage")}
-            error={errors.preferredLanguage?.message}
-            aria-invalid={!!errors.preferredLanguage}
-            aria-describedby={
-              errors.preferredLanguage?.message
-                ? `${errors.preferredLanguage?.message}`
-                : undefined
-            }
-            isProfileSettingForm={true}
-          >
-            <option value="">Select Preferred Language</option>
-            <option value={PreferredLanguage.EN}>English</option>
-            <option value={PreferredLanguage.FR}>French</option>
-            <option value={PreferredLanguage.AR}>Arabic</option>
-          </Select>
-        </div>
-        {/* <Controller
+            <Input
+              label="City*"
+              type="text"
+              {...register("city")}
+              error={errors.city?.message}
+              aria-invalid={!!errors.city}
+              aria-describedby={
+                errors.city?.message ? `${errors.city?.message}` : undefined
+              }
+              isProfileSettingForm={true}
+            />
+            <Input
+              label="Postal Code*"
+              type="text"
+              {...register("postalCode")}
+              error={errors.postalCode?.message}
+              aria-invalid={!!errors.postalCode}
+              aria-describedby={
+                errors.postalCode?.message
+                  ? `${errors.postalCode?.message}`
+                  : undefined
+              }
+              isProfileSettingForm={true}
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Select
+              label="Country*"
+              {...register("country")}
+              error={errors.country?.message}
+              aria-invalid={!!errors.country}
+              aria-describedby={
+                errors.country?.message
+                  ? `${errors.country?.message}`
+                  : undefined
+              }
+              isProfileSettingForm={true}
+            >
+              <option value="">Select Country</option>
+              {countryOptions.map((country) => (
+                <option key={country.code} value={country.name}>
+                  {country.emoji} {country.name}
+                </option>
+              ))}
+            </Select>
+            <Select
+              label="Preferred Language*"
+              {...register("preferredLanguage")}
+              error={errors.preferredLanguage?.message}
+              aria-invalid={!!errors.preferredLanguage}
+              aria-describedby={
+                errors.preferredLanguage?.message
+                  ? `${errors.preferredLanguage?.message}`
+                  : undefined
+              }
+              isProfileSettingForm={true}
+            >
+              <option value="">Select Preferred Language</option>
+              <option value={PreferredLanguage.EN}>English</option>
+              <option value={PreferredLanguage.FR}>French</option>
+              <option value={PreferredLanguage.AR}>Arabic</option>
+            </Select>
+          </div>
+          {/* <Controller
             control={control}
             name="dateOfBirth"
             render={({ field }) => {
@@ -380,30 +392,33 @@ export default function UserProfileForm({ profile }: { profile: User }) {
               />;
             }}
           /> */}
-      </div>
-      <div className="flex items-center gap-3">
-        {isDirty && (
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          {isDirty && (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => handleCancel()}
+            >
+              Cancel
+            </Button>
+          )}
+          {updateError && (
+            <p className="text-sm font-semibold text-red-600">
+              {updateError.message}
+            </p>
+          )}
           <Button
-            type="button"
-            variant="secondary"
-            onClick={() => handleCancel()}
+            variant="primary"
+            type="submit"
+            disabled={
+              !isDirty || isPending || isSubmitting || isUploadingPicture
+            }
           >
-            Cancel
+            {isSubmitting || isUploadingPicture ? "Saving..." : "Save Changes"}
           </Button>
-        )}
-        {updateError && (
-          <p className="text-sm font-semibold text-red-600">
-            {updateError.message}
-          </p>
-        )}
-        <Button
-          variant="primary"
-          type="submit"
-          disabled={!isDirty || isPending || isSubmitting || isUploadingPicture}
-        >
-          {isSubmitting || isUploadingPicture ? "Saving..." : "Save Changes"}
-        </Button>
-      </div>
+        </div>
+      </DashboardCard>
     </form>
   );
 }

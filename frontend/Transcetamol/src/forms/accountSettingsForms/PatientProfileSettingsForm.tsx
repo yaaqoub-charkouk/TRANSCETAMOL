@@ -1,3 +1,5 @@
+import { HeartPulse } from "lucide-react";
+import DashboardCard from "../../components/cards/DashboardCard";
 import { Controller, useForm } from "react-hook-form";
 import type { Patient } from "../../types";
 import {
@@ -80,36 +82,41 @@ export default function PatientProfileSettingsForm({
     );
 
   return (
-    <div className="w-full space-y-6">
-      <h2 className="font-heading text-primary/80 text-2xl font-bold">
-        Patient Profile
-      </h2>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="mb-6 flex w-full flex-col flex-wrap items-center gap-4"
-      >
-        <Select
-          label="Blood Type*"
-          {...register("bloodType")}
-          error={errors.bloodType?.message}
-          aria-invalid={!!errors.bloodType}
-          aria-describedby={
-            errors.bloodType?.message
-              ? `${errors.bloodType?.message}`
-              : undefined
-          }
-          isProfileSettingForm={true}
-        >
-          <option value="" disabled>
-            Select blood type
-          </option>
-          {BloodTypeOptions}
-        </Select>
-        <div className="flex flex-col justify-between gap-6 p-4">
-          <h5 className="font-heading text-primary/80 text-lg font-bold">
-            Emergency Contact Information
-          </h5>
-          <div className="grid grid-cols-2 gap-2">
+    <DashboardCard className="border-border space-y-6 border">
+      <div className="flex items-center gap-3">
+        <div className="bg-primary/10 text-primary rounded-xl p-2.5">
+          <HeartPulse size={22} />
+        </div>
+
+        <h2 className="font-heading text-ink text-xl font-bold">
+          Patient Profile
+        </h2>
+      </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Select
+            label="Blood Type*"
+            {...register("bloodType")}
+            error={errors.bloodType?.message}
+            aria-invalid={!!errors.bloodType}
+            aria-describedby={
+              errors.bloodType?.message
+                ? `${errors.bloodType?.message}`
+                : undefined
+            }
+            isProfileSettingForm={true}
+          >
+            <option value="" disabled>
+              Select blood type
+            </option>
+            {BloodTypeOptions}
+          </Select>
+        </div>
+        <div className="border-border space-y-4 border-t pt-5">
+          <h3 className="font-heading text-ink font-semibold">
+            Emergency Contact
+          </h3>
+          <div className="grid gap-4 sm:grid-cols-2">
             <Input
               label="Full Name*"
               type="text"
@@ -162,7 +169,7 @@ export default function PatientProfileSettingsForm({
             {ResponsibleRelationshipOptions}
           </Select>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-3">
           {isDirty && (
             <Button
               type="button"
@@ -186,6 +193,6 @@ export default function PatientProfileSettingsForm({
           </Button>
         </div>
       </form>
-    </div>
+    </DashboardCard>
   );
 }

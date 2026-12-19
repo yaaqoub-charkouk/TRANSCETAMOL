@@ -7,6 +7,7 @@ interface AvatarUploadProps {
   src?: string;
   alt?: string;
   className?: string;
+  inputRef?: React.RefObject<HTMLInputElement | null>;
   maxSizeMB?: number;
   onChange?: (file: File) => void;
 }
@@ -17,10 +18,12 @@ export default function AvatarUpload({
   src,
   alt,
   className,
+  inputRef,
   maxSizeMB = 5,
   onChange,
 }: AvatarUploadProps) {
-  const fileRef = useRef<HTMLInputElement>(null);
+  const internalRef = useRef<HTMLInputElement>(null);
+  const fileRef = inputRef ?? internalRef;
   const [preview, setPreview] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
 

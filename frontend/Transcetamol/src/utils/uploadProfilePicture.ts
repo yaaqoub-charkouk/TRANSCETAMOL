@@ -1,6 +1,5 @@
 import { secureFetch } from "../services/api";
 
-
 export async function uploadProfilePicture(file: File) {
   const formData = new FormData();
   formData.append("file", file);

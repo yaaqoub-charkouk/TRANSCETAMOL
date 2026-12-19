@@ -110,7 +110,9 @@ function DoctorResults({
           <Button
             type="button"
             variant="secondary"
-            onClick={() => setVisibleCount((count) => count + DOCTORS_PER_BATCH)}
+            onClick={() =>
+              setVisibleCount((count) => count + DOCTORS_PER_BATCH)
+            }
           >
             Load more doctors
           </Button>

@@ -44,7 +44,10 @@ export default function SentRequestCard({
           className="gap-2"
           disabled={updateFriend.isPending}
           onClick={() =>
-            updateFriend.mutate({ doctorUserId: request.userId, action: "cancel" })
+            updateFriend.mutate({
+              doctorUserId: request.userId,
+              action: "cancel",
+            })
           }
         >
           <X size={16} aria-hidden="true" />

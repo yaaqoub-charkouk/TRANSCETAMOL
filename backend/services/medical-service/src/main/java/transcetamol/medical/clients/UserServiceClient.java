@@ -35,6 +35,12 @@ public interface UserServiceClient {
             @PathVariable UUID patientId
     );
 
+    @GetExchange("/internal/family/parents/{parentId}/children/{childId}/approved")
+    Boolean isApprovedParent(
+            @PathVariable("parentId") UUID parentId,
+            @PathVariable("childId") UUID childId
+    );
+
 
     // create a doctor-patient relationship
     @PostExchange("/api/user/doctors/{doctorId}/patients/{patientId}")

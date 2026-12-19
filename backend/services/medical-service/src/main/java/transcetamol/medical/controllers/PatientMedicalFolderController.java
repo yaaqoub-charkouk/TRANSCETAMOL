@@ -3,6 +3,7 @@ package transcetamol.medical.controllers;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,7 +34,7 @@ import java.util.UUID;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/medical/patients/{patientId}/folder")
-public class DoctorMedicalFolderController {
+public class PatientMedicalFolderController { // it was : doctor medical folder controller
 
     private final MedicalFolderService              medicalFolderService;
     private final ConsultationAuthorizationService  authorizationService;
@@ -125,14 +126,28 @@ public class DoctorMedicalFolderController {
         return medicalFolderService.getPatientMedicalReports(patientId, pageable);
     }
 
-    private void authorizeAccess(Jwt jwt, UUID patientId) {
+    private void authorizeAccess(
+            Jwt jwt,
+            UUID patientId
+    ) {
         var role = jwtRoleExtractor.extractRole(jwt);
-        UUID doctorId = UUID.fromString(jwt.getSubject());
-
-        authorizationService.authorizeDoctorPatientDataAccess(
-                doctorId,
-                patientId,
-                role
+        UUID callerId = UUID.fromString(
+                jwt.getSubject()
         );
+
+        switch (role) {
+            case DOCTOR -> authorizationService.authorizeDoctorPatientDataAccess(
+                    callerId,
+                    patientId,
+                    role
+            );
+            case PATIENT -> authorizationService.authorizeParentRead(
+                    callerId,
+                    patientId
+            );
+            default -> throw new AccessDeniedException(
+                    "Access denied"
+            );
+        }
     }
 }

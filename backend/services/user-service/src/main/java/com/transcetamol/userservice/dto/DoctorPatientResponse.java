@@ -21,8 +21,8 @@ public class DoctorPatientResponse {
 
     private UUID doctorId;
     private UUID patientId;
-    private String patientFirstname;
-    private String patientLastname;
+    private String patientFirstName;
+    private String patientLastName;
     private Boolean primaryDoctor;
     private DoctorPatientStatus status;
     private LocalDateTime assignedAt;

@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
+import com.transcetamol.userservice.models.MedicalFolderProvisioning;
+import com.transcetamol.userservice.repository.MedicalFolderProvisioningRepository;
+import com.transcetamol.userservice.repository.UserRepository;
 
 /** here controle profile patient */
 @Service
@@ -16,7 +19,13 @@ public class PatientProfileService {
 
     private final PatientProfileRepository patientProfileRepository;
 
-    public PatientProfileService(PatientProfileRepository patientProfileRepository) {
+    private final MedicalFolderProvisioningRepository tasks;
+    private final UserRepository users;
+
+    public PatientProfileService(PatientProfileRepository patientProfileRepository,
+                                 MedicalFolderProvisioningRepository tasks, UserRepository users) {
+        this.tasks = tasks;
+        this.users = users;
         this.patientProfileRepository = patientProfileRepository;
     }
 
@@ -28,11 +37,17 @@ public class PatientProfileService {
 
     @Transactional
     public PatientProfileResponse updatePatientProfile(UUID userId, UpdatePatientProfileRequest request) {
+        users.findForUpdate(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + userId));
         PatientProfile patientProfile = patientProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new UserNotFoundException("Patient profile not found for user id: " + userId));
 
         if (request.getBloodType() != null) {
             patientProfile.setBloodType(request.getBloodType());
+            MedicalFolderProvisioning task = tasks.findForUpdate(userId)
+                    .orElseGet(() -> new MedicalFolderProvisioning(userId));
+            task.queueBloodType(request.getBloodType());
+            tasks.save(task);
         }
         if (request.getEmergencyContactName() != null) {
             patientProfile.setEmergencyContactName(request.getEmergencyContactName());

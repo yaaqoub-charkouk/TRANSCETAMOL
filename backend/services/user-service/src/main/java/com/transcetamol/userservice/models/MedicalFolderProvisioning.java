@@ -25,5 +25,12 @@ public class MedicalFolderProvisioning {
     @Enumerated(EnumType.STRING)
     private BloodType bloodType;
 
+    public void queueBloodType(BloodType bloodType) {
+        this.bloodType = bloodType;
+        this.completedAt = null;
+        this.attempts = 0;
+        this.nextAttemptAt = Instant.now();
+    }
+
     public MedicalFolderProvisioning(UUID userId) { this.userId = userId; }
 }

@@ -37,7 +37,22 @@ spring:
             - id: medical-service
               uri: ${MEDICAL_SERVICE_URI}
               predicates:
-                - Path=/api/medical/**
+                - Path=/api/medical/folders/me/**,/api/medical/patients/*/folder/**,/api/medical/consultations/**,/api/medical/allergies/*,/api/medical/prescriptions/*,/api/medical/treatments/*,/api/medical/vaccinations/*,/api/medical/reports/*
+
+            - id: administration-service
+              uri: ${ADMINISTRATION_SERVICE_URI}
+              predicates:
+                - Path=/api/administration/family/**
+
+            - id: appointment-service
+              uri: ${APPOINTMENT_SERVICE_URI}
+              predicates:
+                - Path=/api/appointment/**
+
+            - id: doctor-verification-service
+              uri: ${DOCTOR_VERIFICATION_SERVICE_URI}
+              predicates:
+                - Path=/api/doctor-verifications/**
 
             - id: communication-chat
               uri: ${COMMUNICATION_SERVICE_URI}

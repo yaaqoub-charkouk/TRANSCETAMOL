@@ -1,4 +1,5 @@
 import { mockTreatmentOverview } from "./Treatments.mock";
+import Pending from "../../components/ui/Pending";
 import { mockMedicalFolder } from "./MedicalFolder.mock";
 import { useAuth } from "../../context/AuthContext";
 import { formatLabel } from "../../utils/formatDisplay";
@@ -86,7 +87,9 @@ export default function PatientMedicalFolder() {
             </Button>
           </div>
         ) : folderQuery.isPending ? (
-          <p role="status">Loading your medical folder…</p>
+          <DashboardCard>
+            <Pending rows={3} label="Loading your medical folder" />
+          </DashboardCard>
         ) : (
           <p>Medical folder unavailable.</p>
         )}
@@ -155,7 +158,9 @@ export default function PatientMedicalFolder() {
           </Button>
         </DashboardCard>
       ) : overviewQuery.isPending ? (
-        <p role="status">Loading your overview…</p>
+        <DashboardCard>
+          <Pending rows={3} label="Loading your overview" />
+        </DashboardCard>
       ) : (
         <p>Overview unavailable.</p>
       ),

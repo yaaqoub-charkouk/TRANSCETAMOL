@@ -214,3 +214,53 @@ export interface FriendResponse extends DoctorIdentity {
   userId: string;
   friendshipStatus: "PENDING" | "ACCEPTED";
 }
+
+// Doctor Chat
+
+export interface ChatParticipant extends DoctorIdentity {
+  userId: string;
+  role: "DOCTOR" | "PATIENT";
+  joinedAt: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  conversationId: string;
+  senderId: string | null;
+  senderType: "USER" | "AI";
+  content: string;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface DoctorChatConversation {
+  id: string;
+  type: "DOCTOR_PATIENT";
+  participants: ChatParticipant[];
+  createdAt: string;
+  updatedAt: string;
+  lastMessage: ChatMessage | null;
+  totalUnreadMessages: number;
+}
+
+export interface DoctorChatListResponse {
+  conversations: DoctorChatConversation[];
+  totalUnreadMessages: number;
+}
+
+export interface ChatReadResponse {
+  updatedMessages: number;
+  readAt: string;
+}
+
+export interface ChatReadReceipt {
+  conversationId: string;
+  readerId: string;
+  messageIds: string[];
+  readAt: string;
+}
+
+export interface ChatContactResponse extends DoctorIdentity {
+  userId: string;
+  relationship: "CARE_TEAM" | "FRIEND";
+}

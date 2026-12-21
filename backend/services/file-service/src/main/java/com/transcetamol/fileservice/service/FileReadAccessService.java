@@ -23,6 +23,7 @@ public class FileReadAccessService {
         UUID caller = UUID.fromString(authentication.getToken().getSubject());
         var file = files.findById(fileId).orElseThrow(this::notFound);
         if (caller.equals(file.getUploadedBy())) return caller;
+        if (file.getCategory() == com.transcetamol.fileservice.models.FileCategory.FAMILY_PROOF) throw notFound();
         boolean doctor = authentication.getAuthorities().stream()
                 .anyMatch(authority -> "ROLE_DOCTOR".equals(authority.getAuthority()));
         if (!doctor || file.getStatus() != FileStatus.ACTIVE) throw notFound();

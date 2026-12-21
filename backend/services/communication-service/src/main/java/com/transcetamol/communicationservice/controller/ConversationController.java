@@ -1,6 +1,7 @@
 package com.transcetamol.communicationservice.controller;
 
 import com.transcetamol.communicationservice.dto.ChatDtos.ConversationResponse;
+import com.transcetamol.communicationservice.dto.ChatDtos.ConversationListResponse;
 import com.transcetamol.communicationservice.dto.ChatDtos.MessageResponse;
 import com.transcetamol.communicationservice.dto.ChatDtos.PageResponse;
 import com.transcetamol.communicationservice.dto.ChatDtos.ReadRequest;
@@ -19,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.security.Principal;
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -58,8 +58,8 @@ public class ConversationController {
     }
 
     @GetMapping("/doctor-patient")
-    public List<ConversationResponse> listDoctorPatient(Principal principal) {
-        return conversations.listDoctorPatient(ChatActor.from(principal));
+    public ConversationListResponse listDoctorPatient(Principal principal) {
+        return conversations.doctorPatientSummary(ChatActor.from(principal));
     }
 
     @GetMapping("/{conversationId}/messages")

@@ -22,6 +22,7 @@ import {
   type MedicalFolderItems,
 } from "../../hooks/usePagination";
 import { useAuth } from "../../context/AuthContext";
+import { ApiError } from "../../services/api";
 
 import { mockConsultations } from "./Consultations.mock";
 import { mockPrescriptions } from "./Prescriptions.mock";
@@ -40,6 +41,7 @@ export function AllSection({
   activeAllergiesCount,
   activeAllergies,
   latestConsultation,
+  consultationFromPath,
 }: {
   onViewTreatments: () => void;
   onViewAllergies: () => void;
@@ -51,6 +53,7 @@ export function AllSection({
   activeAllergiesCount: number;
   activeAllergies: AllergyOverviewResponse[];
   latestConsultation: ConsultationResponse | null;
+  consultationFromPath?: string;
 }) {
   return (
     <>
@@ -138,6 +141,7 @@ export function AllSection({
             <ConsultationCard
               consultation={latestConsultation}
               fromTab="overview"
+              fromPath={consultationFromPath}
             />
           ) : (
             <p className="text-sm text-gray-500">No consultations recorded.</p>
@@ -160,24 +164,39 @@ export function AllSection({
 function PaginatedSection<Tab extends keyof MedicalFolderItems>({
   tab,
   mockItems,
+  patientId,
   children,
 }: {
   tab: Tab;
   mockItems: MedicalFolderItems[Tab][];
+  patientId?: string;
   children: (items: MedicalFolderItems[Tab][]) => ReactNode;
 }) {
   const [page, setPage] = useState(0);
   const size = 10;
   const { user, isMockAuth, isAuthenticated } = useAuth();
-  const query = useMedicalFolderPagination(tab, page, size);
+  const query = useMedicalFolderPagination(
+    tab,
+    page,
+    size,
+    undefined,
+    patientId,
+  );
   const label = tab === "reports" ? "medical reports" : tab;
   if (!isMockAuth && (!isAuthenticated || !user?.id)) {
     return <p>Sign in to view your {label}.</p>;
   }
   if (!isMockAuth && query.isError) {
+    if (query.error instanceof ApiError && query.error.status === 403) {
+      return (
+        <p role="alert" className="text-status-severe-text text-sm font-medium">
+          You don&apos;t have access to view these {label}.
+        </p>
+      );
+    }
     return (
       <div className="space-y-2">
-        <p role="alert">Couldn&apos;t load your {label}.</p>
+        <p role="alert">Couldn&apos;t load {label}.</p>
         <Button
           type="button"
           size="sm"
@@ -190,9 +209,10 @@ function PaginatedSection<Tab extends keyof MedicalFolderItems>({
       </div>
     );
   }
-  const items = isMockAuth
-    ? mockItems.slice(page * size, (page + 1) * size)
-    : query.data?.content;
+  const items =
+    !patientId && isMockAuth
+      ? mockItems.slice(page * size, (page + 1) * size)
+      : query.data?.content;
   if (!items) {
     return (
       <Pending
@@ -202,9 +222,10 @@ function PaginatedSection<Tab extends keyof MedicalFolderItems>({
       />
     );
   }
-  const totalPages = isMockAuth
-    ? Math.ceil(mockItems.length / size)
-    : query.data!.totalPages;
+  const totalPages =
+    !patientId && isMockAuth
+      ? Math.ceil(mockItems.length / size)
+      : query.data!.totalPages;
   return (
     <>
       {children(items)}
@@ -240,11 +261,15 @@ function PaginatedSection<Tab extends keyof MedicalFolderItems>({
   );
 }
 
-export function TreatmentsSection() {
+export function TreatmentsSection({ patientId }: { patientId?: string }) {
   return (
     <DashboardCard>
       <h3 className="font-heading mb-3 text-lg">Treatment history</h3>
-      <PaginatedSection tab="treatments" mockItems={mockTreatments}>
+      <PaginatedSection
+        tab="treatments"
+        mockItems={mockTreatments}
+        patientId={patientId}
+      >
         {(treatments) =>
           treatments.length === 0 ? (
             <p className="text-sm text-gray-500">No treatments recorded.</p>
@@ -259,11 +284,18 @@ export function TreatmentsSection() {
   );
 }
 
-export function ConsultationsSection() {
+export function ConsultationsSection({ patientId }: { patientId?: string }) {
+  const fromPath = patientId
+    ? `/patient/family/${patientId}/folder`
+    : undefined;
   return (
     <DashboardCard>
       <h3 className="font-heading mb-3 text-lg">Consultations</h3>
-      <PaginatedSection tab="consultations" mockItems={mockConsultations}>
+      <PaginatedSection
+        tab="consultations"
+        mockItems={mockConsultations}
+        patientId={patientId}
+      >
         {(consultations) =>
           consultations.length === 0 ? (
             <p className="py-3 text-sm text-gray-500">
@@ -275,6 +307,7 @@ export function ConsultationsSection() {
                 <ConsultationCard
                   key={consultation.id}
                   consultation={consultation}
+                  fromPath={fromPath}
                 />
               ))}
             </div>
@@ -285,11 +318,15 @@ export function ConsultationsSection() {
   );
 }
 
-export function PrescriptionsSection() {
+export function PrescriptionsSection({ patientId }: { patientId?: string }) {
   return (
     <DashboardCard>
       <h3 className="font-heading mb-3 text-lg">Prescriptions</h3>
-      <PaginatedSection tab="prescriptions" mockItems={mockPrescriptions}>
+      <PaginatedSection
+        tab="prescriptions"
+        mockItems={mockPrescriptions}
+        patientId={patientId}
+      >
         {(prescriptions) =>
           prescriptions.length === 0 ? (
             <p className="py-3 text-sm text-gray-500">
@@ -309,11 +346,15 @@ export function PrescriptionsSection() {
   );
 }
 
-export function AllergiesSection() {
+export function AllergiesSection({ patientId }: { patientId?: string }) {
   return (
     <section className="space-y-3">
       <h3 className="font-heading text-lg">Allergies</h3>
-      <PaginatedSection tab="allergies" mockItems={mockAllergies}>
+      <PaginatedSection
+        tab="allergies"
+        mockItems={mockAllergies}
+        patientId={patientId}
+      >
         {(allergies) =>
           allergies.length === 0 ? (
             <DashboardCard>No allergies recorded.</DashboardCard>
@@ -330,11 +371,15 @@ export function AllergiesSection() {
   );
 }
 
-export function VaccinationsSection() {
+export function VaccinationsSection({ patientId }: { patientId?: string }) {
   return (
     <DashboardCard>
       <h3 className="font-heading text-lg">Vaccinations</h3>
-      <PaginatedSection tab="vaccinations" mockItems={mockVaccinations}>
+      <PaginatedSection
+        tab="vaccinations"
+        mockItems={mockVaccinations}
+        patientId={patientId}
+      >
         {(vaccinations) =>
           vaccinations.length === 0 ? (
             <p className="py-3 text-sm text-gray-500">
@@ -355,11 +400,15 @@ export function VaccinationsSection() {
   );
 }
 
-export function MedicalReportsSection() {
+export function MedicalReportsSection({ patientId }: { patientId?: string }) {
   return (
     <DashboardCard>
       <h3 className="font-heading text-lg">Medical Reports</h3>
-      <PaginatedSection tab="reports" mockItems={mockMedicalReports}>
+      <PaginatedSection
+        tab="reports"
+        mockItems={mockMedicalReports}
+        patientId={patientId}
+      >
         {(reports) =>
           reports.length === 0 ? (
             <p className="py-3 text-sm text-gray-500">

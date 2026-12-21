@@ -7,14 +7,18 @@ import type { AiSource } from "../types/medical";
 import { useMedicalSourceDetail } from "../hooks/useMedicalSourceDetail";
 import AiSourceDetailDrawer from "../components/features/ai/AiSourceDetailDrawer";
 
-export default function AiAssistantPage() {
-  const conversation = useAiConversation();
+export default function AiAssistantPage({
+  patientId,
+}: {
+  patientId?: string;
+}) {
+  const conversation = useAiConversation(patientId);
   const conversationId = conversation.data?.id;
   const history = useChatMessages(conversationId ?? "");
   const stream = useAiChatStream(conversationId);
 
   const [selectedSource, setSelectedSource] = useState<AiSource | null>(null);
-  const sourceDetail = useMedicalSourceDetail(selectedSource);
+  const sourceDetail = useMedicalSourceDetail(selectedSource, patientId);
 
   const messages = (() => {
     if (!history.data) return [];

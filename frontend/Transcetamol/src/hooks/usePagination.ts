@@ -45,6 +45,7 @@ export function useMedicalFolderPagination<
     field: string;
     direction: "asc" | "desc";
   },
+  patientId?: string,
 ) {
   const { user, isMockAuth, isAuthenticated } = useAuth();
   const params = new URLSearchParams({
@@ -54,10 +55,14 @@ export function useMedicalFolderPagination<
       sort: `${sort.field},${sort.direction}`,
     }),
   });
+  const scopeKey = patientId ?? user?.id;
+  const basePath = patientId
+    ? `/medical/patients/${patientId}/folder`
+    : "/medical/folders/me";
   return useQuery({
-    queryKey: ["medical-folder", tab, user?.id, page, size, sort],
+    queryKey: ["medical-folder", tab, scopeKey, page, size, sort],
     queryFn: () =>
-      secureFetch(`/medical/folders/me/${tab}?${params}`) as Promise<
+      secureFetch(`${basePath}/${tab}?${params}`) as Promise<
         Page<MedicalFolderItems[Tab]>
       >,
     enabled: isAuthenticated && !isMockAuth && !!user?.id,

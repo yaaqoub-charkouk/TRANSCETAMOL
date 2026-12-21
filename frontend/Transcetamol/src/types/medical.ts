@@ -294,3 +294,13 @@ export interface AiChatConversation extends Omit<
 > {
   type: "AI_CHAT";
 }
+
+export interface DoctorPatientResponse {
+  doctorId: string;
+  patientId: string;
+  patientFirstName: string;
+  patientLastName: string;
+  primaryDoctor: boolean;
+  status: DoctorPatientStatus;
+  assignedAt: string;
+}

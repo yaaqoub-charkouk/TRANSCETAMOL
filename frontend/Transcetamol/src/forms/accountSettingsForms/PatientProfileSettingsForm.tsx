@@ -42,7 +42,7 @@ export default function PatientProfileSettingsForm({
     mutate: updatePatient,
     isPending: isUpdatingPatient,
     error: updatePatientError,
-  } = useUpdatePatient(patient?.id ?? "");
+  } = useUpdatePatient();
 
   const onSubmit = (data: PatientProfileInput) => {
     const payload: Partial<PatientProfileInput> = {};

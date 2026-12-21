@@ -29,6 +29,8 @@ export default function ConsultationDetails() {
     origin === "overview" || origin === "prescriptions"
       ? origin
       : "consultations";
+  const fromPath =
+    typeof state?.fromPath === "string" ? state.fromPath : "/patient/folder";
 
   return (
     <section className="space-y-6">
@@ -38,7 +40,7 @@ export default function ConsultationDetails() {
           variant="outline"
           size="sm"
           className="gap-2"
-          onClick={() => navigate(`/patient/folder?tab=${fromTab}`)}
+          onClick={() => navigate(`${fromPath}?tab=${fromTab}`)}
         >
           <ArrowLeft size={16} aria-hidden="true" /> Back to {fromTab}
         </Button>

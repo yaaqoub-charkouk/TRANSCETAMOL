@@ -9,30 +9,38 @@ import {
 
 async function getMedicalFolder(
   signal: AbortSignal,
+  patientId?: string,
 ): Promise<PatientMedicalFolderResponse | null> {
+  const endpoint = patientId
+    ? `/medical/patients/${patientId}/folder`
+    : "/medical/folders/me";
   try {
-    return await secureFetch("/medical/folders/me", { signal });
+    return await secureFetch(endpoint, { signal });
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
   }
 }
 
-export function useMedicalFolder() {
+export function useMedicalFolder(patientId?: string) {
   const { user, isAuthenticated, isMockAuth } = useAuth();
+  const scopeKey = patientId ?? user?.id;
   return useQuery({
-    queryKey: ["medical-folder", user?.id, "header"],
-    queryFn: ({ signal }) => getMedicalFolder(signal),
+    queryKey: ["medical-folder", scopeKey, "header"],
+    queryFn: ({ signal }) => getMedicalFolder(signal, patientId),
     enabled: isAuthenticated && !isMockAuth && !!user?.id,
   });
 }
 
-export function useMedicalFolderOverview(enabled: boolean) {
+export function useMedicalFolderOverview(enabled: boolean, patientId?: string) {
   const { user, isAuthenticated, isMockAuth } = useAuth();
+  const scopeKey = patientId ?? user?.id;
+  const endpoint = patientId
+    ? `/medical/patients/${patientId}/folder/overview`
+    : "/medical/folders/me/overview";
   return useQuery<MedicalFolderOverviewResponse | null>({
-    queryKey: ["medical-folder", user?.id, "overview"],
-    queryFn: ({ signal }) =>
-      secureFetch("/medical/folders/me/overview", { signal }),
+    queryKey: ["medical-folder", scopeKey, "overview"],
+    queryFn: ({ signal }) => secureFetch(endpoint, { signal }),
     enabled: enabled && isAuthenticated && !isMockAuth && !!user?.id,
   });
 }

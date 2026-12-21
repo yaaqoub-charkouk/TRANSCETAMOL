@@ -14,9 +14,11 @@ const statusStyles = {
 export default function ConsultationCard({
   consultation,
   fromTab = "consultations",
+  fromPath,
 }: {
   consultation: ConsultationResponse;
   fromTab?: "overview" | "consultations";
+  fromPath?: string;
 }) {
   const navigate = useNavigate();
   const { doctor, status, mode, startedAt, chiefComplaint } = consultation;
@@ -57,7 +59,7 @@ export default function ConsultationCard({
         className="gap-2 self-start"
         onClick={() =>
           navigate(`/patient/medical-folder/consultations/${consultation.id}`, {
-            state: { fromTab },
+            state: { fromTab, fromPath },
           })
         }
       >

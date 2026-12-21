@@ -11,7 +11,7 @@ spring:
             add-to-simple-url-handler-mapping: true
             cors-configurations:
               '[/**]':
-                allowedOrigins: ["http://localhost:5173"]
+                allowedOrigins: ["${GATEWAY_ALLOWED_ORIGIN}"]
                 allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
                 allowedHeaders: ["*"]
           default-filters:
@@ -33,6 +33,12 @@ spring:
               uri: ${USER_SERVICE_URI}
               predicates:
                 - Path=/api/user/**
+
+            - id: patient-dashboard
+              uri: ${BFF_SERVICE_URI}
+              predicates:
+                - Path=/api/bff/patient/dashboard
+                - Method=GET
 
             - id: medical-service
               uri: ${MEDICAL_SERVICE_URI}

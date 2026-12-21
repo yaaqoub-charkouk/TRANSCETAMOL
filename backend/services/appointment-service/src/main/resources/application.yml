@@ -1,5 +1,5 @@
 server:
-  port: 9091
+  port: ${APPOINTMENT_SERVICE_PORT}
 
 spring:
   application:

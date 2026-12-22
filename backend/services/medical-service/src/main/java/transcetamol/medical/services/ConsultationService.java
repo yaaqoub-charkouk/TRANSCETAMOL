@@ -539,6 +539,74 @@ public class ConsultationService {
     }
 
 
+    private Prescription getEditablePrescription(
+            UUID consultationId,
+            UUID doctorId,
+            Role role
+    ) {
+        Consultation consultation =
+                consultationRepository.findById(consultationId)
+                        .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        Prescription prescription =
+                prescriptionRepository.findByConsultation_Id(consultationId)
+                        .orElseThrow(PrescriptionNotFoundException::new);
+
+        if (prescription.getStatus() != PrescriptionStatus.DRAFT) {
+            throw new PrescriptionNotEditableException();
+        }
+
+        return prescription;
+    }
+
+    @Transactional
+    public CreatePrescriptionResponse updatePrescription(
+            UUID consultationId,
+            UpdatePrescriptionRequest request,
+            UUID doctorId,
+            Role role
+    ) {
+        Prescription prescription =
+                getEditablePrescription(consultationId, doctorId, role);
+
+        if (request.isInstructionsProvided()) {
+            prescription.setGeneralInstructions(request.getGeneralInstructions());
+        }
+        if (request.isValidUntilProvided()) {
+            prescription.setValidUntil(request.getValidUntil());
+        }
+
+        prescription.setUpdatedAt(LocalDateTime.now());
+
+        return new CreatePrescriptionResponse(
+                prescription.getId(),
+                prescription.getStatus(),
+                prescription.getGeneralInstructions(),
+                prescription.getValidUntil(),
+                prescription.getCreatedAt()
+        );
+    }
+
+    @Transactional
+    public void deletePrescription(
+            UUID consultationId,
+            UUID doctorId,
+            Role role
+    ) {
+        Prescription prescription =
+                getEditablePrescription(consultationId, doctorId, role);
+
+        prescriptionItemRepository.deleteAll(prescription.getItems());
+        prescriptionRepository.delete(prescription);
+    }
+
+
     @Transactional
     public CreatePrescriptionItemResponse createPrescriptionItem(
             UUID consultationId,

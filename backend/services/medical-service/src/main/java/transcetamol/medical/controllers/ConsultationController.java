@@ -84,7 +84,8 @@ public class ConsultationController {
                 consultationService.startConsultation(
                         request,
                         userId,
-                        role
+                        role,
+                        "Bearer " + jwt.getTokenValue()
                 );
         return ResponseEntity
                 .status(HttpStatus.CREATED)

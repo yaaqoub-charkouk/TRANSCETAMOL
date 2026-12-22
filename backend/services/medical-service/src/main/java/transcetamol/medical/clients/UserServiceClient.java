@@ -3,6 +3,7 @@ package transcetamol.medical.clients;
 
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.annotation.HttpExchange;
 import org.springframework.web.service.annotation.PostExchange;
@@ -43,9 +44,9 @@ public interface UserServiceClient {
 
 
     // create a doctor-patient relationship
-    @PostExchange("/api/user/doctors/{doctorId}/patients/{patientId}")
+    @PostExchange("/api/user/doctors/me/patients/{patientId}")
     void assignPatientToDoctor(
-            @PathVariable UUID doctorId,
+            @RequestHeader("Authorization") String authorization,
             @PathVariable UUID patientId
     );
 

@@ -1,7 +1,18 @@
 spring:
   application:
-    name: bff-service
+    name: ${BFF_SERVICE_HOST}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9090/realms/ft_transcetamol
+          jwk-set-uri: http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/certs
 
+server:
+  port: ${BFF_SERVICE_PORT}
 
-  server:
-    port: 8090
+services:
+  appointment: ${APPOINTMENT_SERVICE_URI}
+  medical: ${MEDICAL_SERVICE_URI}
+  communication: ${COMMUNICATION_SERVICE_URI}
+  user: ${USER_SERVICE_URI}

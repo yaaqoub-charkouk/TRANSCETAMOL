@@ -2,11 +2,13 @@ package transcetamol.bffservice.dto.dashboard;
 
 
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
 
 @AllArgsConstructor
+@Getter
 @Setter
 public class PatientDashboardResponse {
 
@@ -19,8 +21,6 @@ public class PatientDashboardResponse {
     private DashboardSectionResponse<DashboardQueueResponse> queue;
 
     private DashboardSectionResponse<DashboardRemindersResponse> reminders;
-
-    private DashboardSectionResponse<DashboardNotificationsResponse> notifications;
 
     private DashboardSectionResponse<DashboardMessagesResponse> messages;
 

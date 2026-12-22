@@ -241,6 +241,36 @@ public class ConsultationController {
                 .body(response);
     }
 
+    @PatchMapping("/{consultationId}/prescription")
+    public ResponseEntity<CreatePrescriptionResponse> updatePrescription(
+            @PathVariable UUID consultationId,
+            @RequestBody UpdatePrescriptionRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        UUID doctorId = UUID.fromString(jwt.getSubject());
+        Role role = jwtRoleExtractor.extractRole(jwt);
+
+        CreatePrescriptionResponse response =
+                consultationService.updatePrescription(
+                        consultationId, request, doctorId, role
+                );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{consultationId}/prescription")
+    public ResponseEntity<Void> deletePrescription(
+            @PathVariable UUID consultationId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        UUID doctorId = UUID.fromString(jwt.getSubject());
+        Role role = jwtRoleExtractor.extractRole(jwt);
+
+        consultationService.deletePrescription(consultationId, doctorId, role);
+
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/{consultationId}/prescription/items")
     public ResponseEntity<CreatePrescriptionItemResponse> createPrescriptionItem( // tested : it works
             @PathVariable UUID consultationId,

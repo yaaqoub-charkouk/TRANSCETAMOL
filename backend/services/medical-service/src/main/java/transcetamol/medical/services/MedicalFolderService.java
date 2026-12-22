@@ -19,7 +19,12 @@ import transcetamol.medical.dto.treatment.TreatmentOverviewResponse;
 import transcetamol.medical.dto.treatment.TreatmentResponse;
 import transcetamol.medical.dto.vaccination.VaccinationOverviewResponse;
 import transcetamol.medical.dto.vaccination.VaccinationResponse;
+import transcetamol.medical.dto.vaccination.UpsertVaccinationRequest;
+import transcetamol.medical.dto.vaccination.DashboardRemindersResponse;
+import transcetamol.medical.dto.vaccination.DashboardReminderItemResponse;
 import transcetamol.medical.enums.AllergyClinicalStatus;
+import transcetamol.medical.enums.DashboardReminderState;
+import transcetamol.medical.enums.VaccinationStatus;
 import transcetamol.medical.enums.TreatmentStatus;
 import transcetamol.medical.enums.ConsultationStatus;
 import transcetamol.medical.exceptions.MedicalFolderNotFoundException;
@@ -28,6 +33,7 @@ import transcetamol.medical.repositories.*;
 import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -232,6 +238,110 @@ public class MedicalFolderService {
 
     }
 
+    public VaccinationResponse createVaccination(
+            UUID patientId,
+            UpsertVaccinationRequest request
+    ) {
+        MedicalFolder medicalFolder = medicalFolderRepository
+                .findByPatientId(patientId)
+                .orElseThrow(MedicalFolderNotFoundException::new);
+
+        Vaccination vaccination = new Vaccination();
+        vaccination.setMedicalFolder(medicalFolder);
+        applyVaccinationRequest(vaccination, request);
+        vaccination.setCreatedAt(LocalDateTime.now());
+
+        return toVaccinationResponse(vaccinationRepository.save(vaccination));
+    }
+
+    public VaccinationResponse updateVaccination(
+            UUID patientId,
+            UUID vaccinationId,
+            UpsertVaccinationRequest request
+    ) {
+        Vaccination vaccination = vaccinationRepository.findById(vaccinationId)
+                .filter(record -> record.getMedicalFolder().getPatientId().equals(patientId))
+                .orElseThrow(() -> new MedicalFolderNotFoundException());
+
+        applyVaccinationRequest(vaccination, request);
+
+        return toVaccinationResponse(vaccinationRepository.save(vaccination));
+    }
+
+
+    public DashboardRemindersResponse getDashboardReminders(
+            UUID patientId
+    ) {
+
+        LocalDate today = LocalDate.now();
+
+        List<Vaccination> reminders = vaccinationRepository
+                .findOutstandingReminders(
+                        patientId,
+                        List.of(VaccinationStatus.SCHEDULED, VaccinationStatus.OVERDUE)
+                );
+
+        List<DashboardReminderItemResponse> items = reminders.stream()
+                .map(vaccination -> new DashboardReminderItemResponse(
+                        vaccination.getId(),
+                        vaccination.getVaccineName(),
+                        vaccination.getNextDueDate(),
+                        reminderState(vaccination.getNextDueDate(), today)
+                ))
+                .toList();
+
+        long overdueCount = items.stream()
+                .filter(item -> item.getState() == DashboardReminderState.OVERDUE)
+                .count();
+
+        return new DashboardRemindersResponse(
+                items.size(),
+                overdueCount,
+                items
+        );
+    }
+
+
+    private DashboardReminderState reminderState(
+            LocalDate dueDate,
+            LocalDate today
+    ) {
+
+        if (dueDate.isBefore(today)) {
+            return DashboardReminderState.OVERDUE;
+        }
+
+        return dueDate.equals(today)
+                ? DashboardReminderState.DUE_TODAY
+                : DashboardReminderState.UPCOMING;
+    }
+
+
+    private void applyVaccinationRequest(
+            Vaccination vaccination,
+            UpsertVaccinationRequest request
+    ) {
+        vaccination.setVaccineName(request.getVaccineName().trim());
+        vaccination.setDoseNumber(request.getDoseNumber());
+        vaccination.setAdministrationDate(request.getAdministrationDate());
+        vaccination.setNextDueDate(request.getNextDueDate());
+        vaccination.setStatus(request.getStatus());
+        vaccination.setNotes(request.getNotes());
+        vaccination.setUpdatedAt(LocalDateTime.now());
+    }
+
+    private VaccinationResponse toVaccinationResponse(Vaccination vaccination) {
+        return new VaccinationResponse(
+                vaccination.getId(),
+                vaccination.getVaccineName(),
+                vaccination.getDoseNumber(),
+                vaccination.getAdministrationDate(),
+                vaccination.getNextDueDate(),
+                vaccination.getStatus(),
+                vaccination.getNotes()
+        );
+    }
+
 
     public Page<MedicalReportResponse>    getPatientMedicalReports(
             UUID        patientId,
@@ -433,21 +543,3 @@ public class MedicalFolderService {
     }
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

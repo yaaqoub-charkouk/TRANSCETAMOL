@@ -37,8 +37,7 @@ public class UserServiceClient {
             List<DoctorSecretaryResponse> doctors =
                     restClient.get()
                             .uri(
-                                    "/api/user/secretaries/{id}/doctors",
-                                    secretaryId
+                                    "/api/user/secretaries/me/doctors"
                             )
                             .headers(headers ->
                                     headers.setBearerAuth(accessToken)

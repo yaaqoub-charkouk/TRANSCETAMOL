@@ -5,6 +5,7 @@ import com.transcetamol.userservice.service.DoctorProfileService;
 import com.transcetamol.userservice.service.ProfileCompletionService;
 import com.transcetamol.userservice.dto.*;
 import com.transcetamol.userservice.service.DoctorPatientService;
+import com.transcetamol.userservice.models.enums.DoctorPatientStatus;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -89,8 +90,15 @@ public class DoctorController {
     }
 
     @GetMapping("/me/patients")
-    public ResponseEntity<List<DoctorPatientResponse>> getDoctorPatients(@AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID doctorId) {
-        return ResponseEntity.ok(doctorPatientService.getDoctorPatients(doctorId));
+    public ResponseEntity<DoctorPatientsPageResponse> getDoctorPatients(
+            @AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID doctorId,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) DoctorPatientStatus status,
+            @RequestParam(required = false) Boolean primaryDoctor,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(doctorPatientService.getDoctorPatients(
+                doctorId, search, status, primaryDoctor, page, size));
     }
 
     // Doctor-Secretary relationships

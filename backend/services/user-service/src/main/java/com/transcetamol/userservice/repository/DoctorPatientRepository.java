@@ -4,6 +4,8 @@ import com.transcetamol.userservice.dto.ChatContactResponse;
 import com.transcetamol.userservice.models.DoctorPatient;
 import com.transcetamol.userservice.models.DoctorPatientId;
 import com.transcetamol.userservice.models.enums.DoctorPatientStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,7 +26,30 @@ public interface DoctorPatientRepository extends JpaRepository<DoctorPatient, Do
     List<ChatContactResponse> findPatientChatContacts(@Param("patientId") UUID patientId);
 
     List<DoctorPatient> findByDoctorId(UUID doctorId);
-    List<DoctorPatient> findByDoctorIdAndStatusIsNotNull(UUID doctorId);
+    @Query(value = """
+            select dp from DoctorPatient dp join User u on u.id = dp.patientId
+            where dp.doctorId = :doctorId and dp.status is not null
+              and (:search = '' or lower(u.firstName) like concat('%', :search, '%')
+                   or lower(u.lastName) like concat('%', :search, '%'))
+              and (:filterStatus = false or dp.status = :status)
+              and (:filterPrimaryDoctor = false or dp.primaryDoctor = :primaryDoctor)
+            order by dp.assignedAt desc, dp.patientId
+            """, countQuery = """
+            select count(dp) from DoctorPatient dp join User u on u.id = dp.patientId
+            where dp.doctorId = :doctorId and dp.status is not null
+              and (:search = '' or lower(u.firstName) like concat('%', :search, '%')
+                   or lower(u.lastName) like concat('%', :search, '%'))
+              and (:filterStatus = false or dp.status = :status)
+              and (:filterPrimaryDoctor = false or dp.primaryDoctor = :primaryDoctor)
+            """)
+    Page<DoctorPatient> findDoctorPatients(
+            @Param("doctorId") UUID doctorId,
+            @Param("search") String search,
+            @Param("filterStatus") boolean filterStatus,
+            @Param("status") DoctorPatientStatus status,
+            @Param("filterPrimaryDoctor") boolean filterPrimaryDoctor,
+            @Param("primaryDoctor") Boolean primaryDoctor,
+            Pageable pageable);
     List<DoctorPatient> findByPatientIdAndStatusIsNotNull(UUID patientId);
     List<DoctorPatient> findByPatientIdAndStatus(UUID patientId, DoctorPatientStatus status);
     List<DoctorPatient> findByDoctorIdAndFriendshipStatus(UUID doctorId, com.transcetamol.userservice.models.enums.FriendshipStatus status);

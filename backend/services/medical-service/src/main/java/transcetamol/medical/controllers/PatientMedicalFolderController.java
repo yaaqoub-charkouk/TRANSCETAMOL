@@ -10,6 +10,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import transcetamol.medical.authorization.ConsultationAuthorizationService;
 import transcetamol.medical.dto.allergy.AllergyResponse;
@@ -20,6 +26,8 @@ import transcetamol.medical.dto.medicalReport.MedicalReportResponse;
 import transcetamol.medical.dto.prescription.PrescriptionResponse;
 import transcetamol.medical.dto.treatment.TreatmentResponse;
 import transcetamol.medical.dto.vaccination.VaccinationResponse;
+import transcetamol.medical.dto.vaccination.UpsertVaccinationRequest;
+import transcetamol.medical.enums.external.auth_service.Role;
 import transcetamol.medical.security.JwtRoleExtractor;
 import transcetamol.medical.services.MedicalFolderService;
 
@@ -55,9 +63,9 @@ public class PatientMedicalFolderController { // it was : doctor medical folder 
             @PathVariable("patientId") UUID patientId,
             @AuthenticationPrincipal Jwt jwt
     ) {
-        authorizeAccess(jwt, patientId);
+        UUID doctorId = authorizeAccess(jwt, patientId);
 
-        return medicalFolderService.getPatientMedicalFolderOverview(patientId);
+        return medicalFolderService.getPatientMedicalFolderOverview(patientId, doctorId);
     }
 
     @GetMapping("/allergies")
@@ -77,9 +85,9 @@ public class PatientMedicalFolderController { // it was : doctor medical folder 
             @AuthenticationPrincipal Jwt jwt,
             Pageable pageable
     ) {
-        authorizeAccess(jwt, patientId);
+        UUID doctorId = authorizeAccess(jwt, patientId);
 
-        return medicalFolderService.getPatientConsultations(patientId, null, pageable);
+        return medicalFolderService.getPatientConsultations(patientId, doctorId, null, pageable);
     }
 
     @GetMapping("/prescriptions")
@@ -88,9 +96,9 @@ public class PatientMedicalFolderController { // it was : doctor medical folder 
             @AuthenticationPrincipal Jwt jwt,
             Pageable pageable
     ) {
-        authorizeAccess(jwt, patientId);
+        UUID doctorId = authorizeAccess(jwt, patientId);
 
-        return medicalFolderService.getPatientPrescriptions(patientId, pageable);
+        return medicalFolderService.getPatientPrescriptions(patientId, doctorId, pageable);
     }
 
     @GetMapping("/treatments")
@@ -115,6 +123,46 @@ public class PatientMedicalFolderController { // it was : doctor medical folder 
         return medicalFolderService.getPatientVaccinations(patientId, pageable);
     }
 
+    @PostMapping("/vaccinations")
+    public ResponseEntity<VaccinationResponse> createVaccination(
+            @PathVariable("patientId") UUID patientId,
+            @Valid @RequestBody UpsertVaccinationRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        authorizeDoctor(jwt, patientId);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(medicalFolderService.createVaccination(patientId, request));
+    }
+
+    @PutMapping("/vaccinations/{vaccinationId}")
+    public ResponseEntity<VaccinationResponse> updateVaccination(
+            @PathVariable("patientId") UUID patientId,
+            @PathVariable("vaccinationId") UUID vaccinationId,
+            @Valid @RequestBody UpsertVaccinationRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        authorizeDoctor(jwt, patientId);
+
+        return ResponseEntity.ok(
+                medicalFolderService.updateVaccination(patientId, vaccinationId, request)
+        );
+    }
+
+    private void authorizeDoctor(
+            Jwt jwt,
+            UUID patientId
+    ) {
+        UUID doctorId = UUID.fromString(jwt.getSubject());
+        var role = jwtRoleExtractor.extractRole(jwt);
+
+        authorizationService.authorizeDoctorPatientDataAccess(
+                doctorId,
+                patientId,
+                role
+        );
+    }
+
     @GetMapping("/reports")
     public Page<MedicalReportResponse> getPatientReports(
             @PathVariable("patientId") UUID patientId,
@@ -126,7 +174,7 @@ public class PatientMedicalFolderController { // it was : doctor medical folder 
         return medicalFolderService.getPatientMedicalReports(patientId, pageable);
     }
 
-    private void authorizeAccess(
+    private UUID authorizeAccess(
             Jwt jwt,
             UUID patientId
     ) {
@@ -149,5 +197,6 @@ public class PatientMedicalFolderController { // it was : doctor medical folder 
                     "Access denied"
             );
         }
+        return role == Role.DOCTOR ? callerId : null;
     }
 }

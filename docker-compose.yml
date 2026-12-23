@@ -14,19 +14,22 @@ services:
       - user-service
       - registration-service
       - medical-service
+      - bff-service
     networks:
       - transcetamol
 
     environment:
       GATEWAY_PORT: ${GATEWAY_PORT}
+      GATEWAY_ALLOWED_ORIGIN: ${VITE_APP_URL}
+      BFF_SERVICE_URI: ${BFF_SERVICE_URI}
       FILE_SERVICE_URI: "http://${FILE_SERVICE_HOST}:${FILE_SERVICE_PORT}"
       REGISTRATION_SERVICE_URI: "http://${REGISTRATION_SERVICE_HOST}:${REGISTRATION_SERVICE_PORT}"
-      USER_SERVICE_URI: "http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}"
-      MEDICAL_SERVICE_URI: "http://${MEDICAL_SERVICE_HOST}:${MEDICAL_SERVICE_PORT}"
+      USER_SERVICE_URI: ${USER_SERVICE_URI}
+      MEDICAL_SERVICE_URI: ${MEDICAL_SERVICE_URI}
       ADMINISTRATION_SERVICE_URI: "http://${ADMINISTRATION_SERVICE_HOST}:${ADMINISTRATION_SERVICE_PORT}"
-      APPOINTMENT_SERVICE_URI: "http://${APPOINTMENT_SERVICE_HOST}:${APPOINTMENT_SERVICE_PORT}"
+      APPOINTMENT_SERVICE_URI: ${APPOINTMENT_SERVICE_URI}
       DOCTOR_VERIFICATION_SERVICE_URI: "http://${DOCTOR_VERIFICATION_SERVICE_HOST}:${DOCTOR_VERIFICATION_SERVICE_PORT}"
-      COMMUNICATION_SERVICE_URI: "http://${COMMUNICATION_SERVICE_HOST}:${COMMUNICATION_SERVICE_PORT}"
+      COMMUNICATION_SERVICE_URI: ${COMMUNICATION_SERVICE_URI}
       COMMUNICATION_WS_URI: "ws://${COMMUNICATION_SERVICE_HOST}:${COMMUNICATION_SERVICE_PORT}"
 
   # Front
@@ -47,6 +50,25 @@ services:
       - gateway
     networks:
       - transcetamol
+
+  bff-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_PATH: backend/services/bff-service
+        SERVICE_PORT: ${BFF_SERVICE_PORT}
+    environment:
+      BFF_SERVICE_HOST: ${BFF_SERVICE_HOST}
+      BFF_SERVICE_PORT: ${BFF_SERVICE_PORT}
+      APPOINTMENT_SERVICE_URI: ${APPOINTMENT_SERVICE_URI}
+      MEDICAL_SERVICE_URI: ${MEDICAL_SERVICE_URI}
+      USER_SERVICE_URI: ${USER_SERVICE_URI}
+      COMMUNICATION_SERVICE_URI: ${COMMUNICATION_SERVICE_URI}
+    networks:
+      transcetamol:
+        aliases:
+          - ${BFF_SERVICE_HOST}
 
   medical-service:
     build:
@@ -223,7 +245,9 @@ services:
       user-db:
         condition: service_healthy
     networks:
-      - transcetamol
+      transcetamol:
+        aliases:
+          - ${USER_SERVICE_HOST}
 
   user-db:
     image: postgres:16-alpine
@@ -267,7 +291,7 @@ services:
       VERIFICATION_FILE_CLIENT_ID: ${DOCTOR_VERIFICATION_SERVICE_CLIENT_ID}
       VERIFICATION_FILE_CLIENT_SECRET: ${DOCTOR_VERIFICATION_SERVICE_CLIENT_SECRET}
       VERIFICATION_NOTIFICATION_PRODUCER_ID: ${VERIFICATION_NOTIFICATION_PRODUCER_ID:-doctor_verification_service}
-      COMMUNICATION_SERVICE_URI: "http://${COMMUNICATION_SERVICE_HOST}:${COMMUNICATION_SERVICE_PORT}"
+      COMMUNICATION_SERVICE_URI: ${COMMUNICATION_SERVICE_URI}
     depends_on:
       doctor-verification-db:
         condition: service_healthy
@@ -311,7 +335,7 @@ services:
       COMMUNICATION_DB_NAME: ${COMMUNICATION_DB_NAME:-communication_db}
       COMMUNICATION_DB_USER: ${COMMUNICATION_DB_USER:-transcetamol}
       COMMUNICATION_DB_PASSWORD: ${COMMUNICATION_DB_PASSWORD:-changeme_in_production}
-      USER_SERVICE_URI: http://user-service:8082
+      USER_SERVICE_URI: ${USER_SERVICE_URI}
       USER_SERVICE_TOKEN: ${USER_SERVICE_TOKEN:-}
       COMMUNICATION_JWT_ISSUER: ${COMMUNICATION_JWT_ISSUER:-http://keycloak:9090/realms/ft_transcetamol}
       COMMUNICATION_JWK_SET_URI: ${COMMUNICATION_JWK_SET_URI:-http://keycloak:9090/realms/ft_transcetamol/protocol/openid-connect/certs}
@@ -324,7 +348,9 @@ services:
       communication-db:
         condition: service_healthy
     networks:
-      - transcetamol
+      transcetamol:
+        aliases:
+          - ${COMMUNICATION_SERVICE_HOST}
 
   communication-db:
     image: postgres:16-alpine
@@ -417,13 +443,14 @@ services:
       args:
         SERVICE_PATH: backend/services/appointment-service
         SERVICE_PORT: ${APPOINTMENT_SERVICE_PORT}
-    container_name: appointment-service
+    container_name: ${APPOINTMENT_SERVICE_HOST}
     restart: always
     ports:
-      - "${APPOINTMENT_SERVICE_PORT}:9091"
+      - "${APPOINTMENT_SERVICE_PORT}:${APPOINTMENT_SERVICE_PORT}"
     networks:
       - transcetamol
     environment:
+      APPOINTMENT_SERVICE_PORT: ${APPOINTMENT_SERVICE_PORT}
       KEYCLOAK_SERVICE_EXTERNAL_HOST: ${KEYCLOAK_SERVICE_EXTERNAL_HOST}
       KEYCLOAK_SERVICE_INTERNAL_HOST: ${KEYCLOAK_SERVICE_INTERNAL_HOST}
       KEYCLOAK_SERVICE_PORT: ${KEYCLOAK_SERVICE_PORT}
@@ -513,6 +540,9 @@ services:
       DOCTOR_VERIFICATION_SERVICE_CLIENT_SECRET: ${DOCTOR_VERIFICATION_SERVICE_CLIENT_SECRET}
       REGISTRATION_SERVICE_ACCOUNT_ID: ${REGISTRATION_SERVICE_ACCOUNT_ID}
       DOCTOR_VERIFICATION_SERVICE_ACCOUNT_ID: ${DOCTOR_VERIFICATION_SERVICE_ACCOUNT_ID}
+    # google oauth
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
 
     depends_on:
       - keycloak_db

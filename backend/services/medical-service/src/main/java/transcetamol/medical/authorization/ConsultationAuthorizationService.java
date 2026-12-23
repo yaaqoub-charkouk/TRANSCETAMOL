@@ -9,9 +9,11 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 import transcetamol.medical.clients.UserServiceClient;
 import transcetamol.medical.enums.ConsultationStatus;
+import transcetamol.medical.enums.PrescriptionStatus;
 import transcetamol.medical.enums.external.auth_service.Role;
 import transcetamol.medical.exceptions.ConsultationClosedException;
 import transcetamol.medical.models.Consultation;
+import transcetamol.medical.models.Prescription;
 
 import java.util.UUID;
 
@@ -83,6 +85,11 @@ public class ConsultationAuthorizationService {
             UUID userId,
             Role role
     ) {
+        if (consultation.getStatus() == ConsultationStatus.OPEN
+                && (role != Role.DOCTOR || !userId.equals(consultation.getDoctorId()))) {
+            throw new AccessDeniedException("Access denied");
+        }
+
         switch (role) {
 
             case PATIENT -> authorizePatient(
@@ -98,6 +105,22 @@ public class ConsultationAuthorizationService {
             default ->
                     throw new AccessDeniedException("Access denied");
         }
+    }
+
+    // Called after checking access to the consultation or medical folder.
+    public boolean canReadPrescription(
+            Prescription prescription,
+            UUID userId,
+            Role role
+    ) {
+        Consultation consultation = prescription.getConsultation();
+
+        if (consultation.getStatus() == ConsultationStatus.OPEN
+                || prescription.getStatus() == PrescriptionStatus.DRAFT) {
+            return role == Role.DOCTOR && userId.equals(consultation.getDoctorId());
+        }
+
+        return true;
     }
 
     // the patient must own the consultation

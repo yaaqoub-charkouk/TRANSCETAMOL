@@ -59,6 +59,17 @@ class PatientMedicalFolderControllerTest {
     }
 
     @Test
+    void assignmentUsesAuthenticatedDoctorEndpoint() {
+        server.expect(requestTo(baseUrl + "/api/user/doctors/me/patients/" + child))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(header("Authorization", "Bearer doctor-token"))
+                .andRespond(withSuccess());
+
+        users.assignPatientToDoctor("Bearer doctor-token", child);
+        server.verify();
+    }
+
+    @Test
     void patientNeedsCurrentApprovalForTheChildInThePath() {
         server.expect(requestTo(approvalUrl))
                 .andExpect(method(HttpMethod.GET))
@@ -86,7 +97,7 @@ class PatientMedicalFolderControllerTest {
         verify(
                 folders,
                 times(1)
-        ).getPatientMedicalFolderOverview(child);
+        ).getPatientMedicalFolderOverview(child, null);
         server.verify();
     }
 

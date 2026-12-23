@@ -3,6 +3,9 @@ package transcetamol.medical.services;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import transcetamol.medical.clients.UserServiceClient;
 import transcetamol.medical.dto.allergy.AllergyOverviewResponse;
@@ -19,7 +22,12 @@ import transcetamol.medical.dto.treatment.TreatmentOverviewResponse;
 import transcetamol.medical.dto.treatment.TreatmentResponse;
 import transcetamol.medical.dto.vaccination.VaccinationOverviewResponse;
 import transcetamol.medical.dto.vaccination.VaccinationResponse;
+import transcetamol.medical.dto.vaccination.UpsertVaccinationRequest;
+import transcetamol.medical.dto.vaccination.DashboardRemindersResponse;
+import transcetamol.medical.dto.vaccination.DashboardReminderItemResponse;
 import transcetamol.medical.enums.AllergyClinicalStatus;
+import transcetamol.medical.enums.DashboardReminderState;
+import transcetamol.medical.enums.VaccinationStatus;
 import transcetamol.medical.enums.TreatmentStatus;
 import transcetamol.medical.enums.ConsultationStatus;
 import transcetamol.medical.exceptions.MedicalFolderNotFoundException;
@@ -28,6 +36,7 @@ import transcetamol.medical.repositories.*;
 import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -76,14 +85,25 @@ public class MedicalFolderService {
 
     public Page<ConsultationResponse> getPatientConsultations(UUID patientId, ConsultationStatus status, Pageable pageable)
     {
-        // i need to retrieve a page of consultation from database
-        Page<Consultation>  consultations =
-                status == null
-                        ? consultationRepository.findByMedicalFolderPatientId(patientId, pageable)
-                        : consultationRepository.findByMedicalFolderPatientIdAndStatus(patientId, status, pageable);
+        return getPatientConsultations(patientId, null, status, pageable);
+    }
+
+    public Page<ConsultationResponse> getPatientConsultations(
+            UUID patientId,
+            UUID doctorId,
+            ConsultationStatus status,
+            Pageable pageable
+    ) {
+        Page<Consultation> consultations =
+                consultationRepository.findVisibleConsultations(
+                        patientId,
+                        doctorId,
+                        status,
+                        pageable
+                );
 
         if (consultations.isEmpty()) {
-            return Page.empty(pageable);
+            return new PageImpl<>(List.of(), pageable, consultations.getTotalElements());
         }
 
         Set<UUID> doctorIds = consultations.stream()
@@ -232,6 +252,110 @@ public class MedicalFolderService {
 
     }
 
+    public VaccinationResponse createVaccination(
+            UUID patientId,
+            UpsertVaccinationRequest request
+    ) {
+        MedicalFolder medicalFolder = medicalFolderRepository
+                .findByPatientId(patientId)
+                .orElseThrow(MedicalFolderNotFoundException::new);
+
+        Vaccination vaccination = new Vaccination();
+        vaccination.setMedicalFolder(medicalFolder);
+        applyVaccinationRequest(vaccination, request);
+        vaccination.setCreatedAt(LocalDateTime.now());
+
+        return toVaccinationResponse(vaccinationRepository.save(vaccination));
+    }
+
+    public VaccinationResponse updateVaccination(
+            UUID patientId,
+            UUID vaccinationId,
+            UpsertVaccinationRequest request
+    ) {
+        Vaccination vaccination = vaccinationRepository.findById(vaccinationId)
+                .filter(record -> record.getMedicalFolder().getPatientId().equals(patientId))
+                .orElseThrow(() -> new MedicalFolderNotFoundException());
+
+        applyVaccinationRequest(vaccination, request);
+
+        return toVaccinationResponse(vaccinationRepository.save(vaccination));
+    }
+
+
+    public DashboardRemindersResponse getDashboardReminders(
+            UUID patientId
+    ) {
+
+        LocalDate today = LocalDate.now();
+
+        List<Vaccination> reminders = vaccinationRepository
+                .findOutstandingReminders(
+                        patientId,
+                        List.of(VaccinationStatus.SCHEDULED, VaccinationStatus.OVERDUE)
+                );
+
+        List<DashboardReminderItemResponse> items = reminders.stream()
+                .map(vaccination -> new DashboardReminderItemResponse(
+                        vaccination.getId(),
+                        vaccination.getVaccineName(),
+                        vaccination.getNextDueDate(),
+                        reminderState(vaccination.getNextDueDate(), today)
+                ))
+                .toList();
+
+        long overdueCount = items.stream()
+                .filter(item -> item.getState() == DashboardReminderState.OVERDUE)
+                .count();
+
+        return new DashboardRemindersResponse(
+                items.size(),
+                overdueCount,
+                items
+        );
+    }
+
+
+    private DashboardReminderState reminderState(
+            LocalDate dueDate,
+            LocalDate today
+    ) {
+
+        if (dueDate.isBefore(today)) {
+            return DashboardReminderState.OVERDUE;
+        }
+
+        return dueDate.equals(today)
+                ? DashboardReminderState.DUE_TODAY
+                : DashboardReminderState.UPCOMING;
+    }
+
+
+    private void applyVaccinationRequest(
+            Vaccination vaccination,
+            UpsertVaccinationRequest request
+    ) {
+        vaccination.setVaccineName(request.getVaccineName().trim());
+        vaccination.setDoseNumber(request.getDoseNumber());
+        vaccination.setAdministrationDate(request.getAdministrationDate());
+        vaccination.setNextDueDate(request.getNextDueDate());
+        vaccination.setStatus(request.getStatus());
+        vaccination.setNotes(request.getNotes());
+        vaccination.setUpdatedAt(LocalDateTime.now());
+    }
+
+    private VaccinationResponse toVaccinationResponse(Vaccination vaccination) {
+        return new VaccinationResponse(
+                vaccination.getId(),
+                vaccination.getVaccineName(),
+                vaccination.getDoseNumber(),
+                vaccination.getAdministrationDate(),
+                vaccination.getNextDueDate(),
+                vaccination.getStatus(),
+                vaccination.getNotes()
+        );
+    }
+
 
     public Page<MedicalReportResponse>    getPatientMedicalReports(
             UUID        patientId,
@@ -264,14 +388,23 @@ public class MedicalFolderService {
             Pageable    pageable
     )  {
 
-        Page<Prescription>  prescriptions =
-                prescriptionRepository.findByConsultationMedicalFolderPatientId(
+        return getPatientPrescriptions(patientId, null, pageable);
+    }
+
+    public Page<PrescriptionResponse> getPatientPrescriptions(
+            UUID patientId,
+            UUID doctorId,
+            Pageable pageable
+    ) {
+        Page<Prescription> prescriptions =
+                prescriptionRepository.findVisiblePrescriptions(
                         patientId,
+                        doctorId,
                         pageable
                 );
 
         if (prescriptions.isEmpty()) {
-            return Page.empty(pageable);
+            return new PageImpl<>(List.of(), pageable, prescriptions.getTotalElements());
         }
 
         Set<UUID> doctorsIds = new HashSet<UUID>();
@@ -312,6 +445,13 @@ public class MedicalFolderService {
             UUID    patientId
     ) {
 
+        return getPatientMedicalFolderOverview(patientId, null);
+    }
+
+    public MedicalFolderOverviewResponse getPatientMedicalFolderOverview(
+            UUID patientId,
+            UUID doctorId
+    ) {
         // get top3 active treatments
         List<Treatment> treatments =
                 treatmentRepository.findTop3ByMedicalFolderPatientIdAndStatusOrderByStartDateDesc(
@@ -375,10 +515,12 @@ public class MedicalFolderService {
 
         // latest consultation
         Optional<Consultation> latestConsultationOpt =
-                consultationRepository
-                        .findFirstByMedicalFolderPatientIdOrderByStartedAtDesc(
-                                patientId
-                        );
+                consultationRepository.findVisibleConsultations(
+                        patientId,
+                        doctorId,
+                        null,
+                        PageRequest.of(0, 1, Sort.by("startedAt").descending())
+                ).stream().findFirst();
 
         ConsultationResponse latestConsultation = null;
 
@@ -433,21 +575,3 @@ public class MedicalFolderService {
     }
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

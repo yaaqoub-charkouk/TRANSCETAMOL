@@ -43,3 +43,4 @@ build/
 !/src/test/java/transcetamol/medical/controllers/MedicalRecordControllerTest.java
 !/src/test/java/transcetamol/medical/controllers/PatientMedicalFolderControllerTest.java
 !/src/test/java/transcetamol/medical/services/MedicalRecordServiceTest.java
+!/src/test/java/transcetamol/medical/services/ConsultationVisibilityTest.java

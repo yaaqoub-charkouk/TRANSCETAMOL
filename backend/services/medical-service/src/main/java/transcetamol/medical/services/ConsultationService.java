@@ -138,6 +138,14 @@ public class ConsultationService {
         // 5 - prescription
         Prescription    prescription = consultation.getPrescription();
 
+        if (prescription != null && !consultationAuthorizationService.canReadPrescription(
+                prescription,
+                userId,
+                role
+        )) {
+            prescription = null;
+        }
+
         List<PrescriptionItemResponse> prescriptionItemResponses =
                 prescription != null
                         ? prescription.getItems()
@@ -198,7 +206,8 @@ public class ConsultationService {
     public StartConsultationResponse     startConsultation(
             StartConsultationRequest request,
             UUID    doctorId,
-            Role    role
+            Role    role,
+            String  authorization
     )   {
 
         consultationAuthorizationService.authorizeStartConsultation(role); // CHANGE update it when appointement is done .
@@ -236,7 +245,7 @@ public class ConsultationService {
 
         // create a doctor-patient relationship .
         userServiceClient.assignPatientToDoctor(
-                doctorId,
+                authorization,
                 request.getPatientId()
         );
 
@@ -536,6 +545,74 @@ public class ConsultationService {
                 savedPrescription.getValidUntil(),
                 savedPrescription.getCreatedAt()
         );
+    }
+
+
+    private Prescription getEditablePrescription(
+            UUID consultationId,
+            UUID doctorId,
+            Role role
+    ) {
+        Consultation consultation =
+                consultationRepository.findById(consultationId)
+                        .orElseThrow(ConsultationNotFoundException::new);
+
+        consultationAuthorizationService.authorizeModifyConsultation(
+                consultation,
+                doctorId,
+                role
+        );
+
+        Prescription prescription =
+                prescriptionRepository.findByConsultation_Id(consultationId)
+                        .orElseThrow(PrescriptionNotFoundException::new);
+
+        if (prescription.getStatus() != PrescriptionStatus.DRAFT) {
+            throw new PrescriptionNotEditableException();
+        }
+
+        return prescription;
+    }
+
+    @Transactional
+    public CreatePrescriptionResponse updatePrescription(
+            UUID consultationId,
+            UpdatePrescriptionRequest request,
+            UUID doctorId,
+            Role role
+    ) {
+        Prescription prescription =
+                getEditablePrescription(consultationId, doctorId, role);
+
+        if (request.isInstructionsProvided()) {
+            prescription.setGeneralInstructions(request.getGeneralInstructions());
+        }
+        if (request.isValidUntilProvided()) {
+            prescription.setValidUntil(request.getValidUntil());
+        }
+
+        prescription.setUpdatedAt(LocalDateTime.now());
+
+        return new CreatePrescriptionResponse(
+                prescription.getId(),
+                prescription.getStatus(),
+                prescription.getGeneralInstructions(),
+                prescription.getValidUntil(),
+                prescription.getCreatedAt()
+        );
+    }
+
+    @Transactional
+    public void deletePrescription(
+            UUID consultationId,
+            UUID doctorId,
+            Role role
+    ) {
+        Prescription prescription =
+                getEditablePrescription(consultationId, doctorId, role);
+
+        prescriptionItemRepository.deleteAll(prescription.getItems());
+        prescriptionRepository.delete(prescription);
     }
 
 

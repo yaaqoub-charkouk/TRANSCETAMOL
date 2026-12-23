@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import transcetamol.bffservice.enums.AppointmentMode;
 import transcetamol.bffservice.enums.AppointmentStatus;
-import transcetamol.bffservice.enums.AttendanceStatus;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -17,7 +16,7 @@ public class DashboardAppointmentResponse {
 
     private UUID doctorId;
 
-    private DashboardDoctorResponse doctor;// get doctor first
+    private DashboardDoctorResponse doctor;
 
     private LocalDateTime scheduledStart;
 
@@ -25,9 +24,7 @@ public class DashboardAppointmentResponse {
 
     private AppointmentMode mode;
 
-    private AppointmentStatus status; // pending , confirmed
-
-//    private AttendanceStatus attendanceStatus; todo: think about it in appointment
+    private AppointmentStatus status;
 
     private String officeAddress;
 }

@@ -21,6 +21,11 @@ public class FamilyController {
     public List<FamilyRequest> mine(@AuthenticationPrincipal(expression="T(java.util.UUID).fromString(subject)") UUID parentId) {
         return requests.findByParentIdOrderBySubmittedAtDesc(parentId);
     }
+    @GetMapping("/admin/summary")
+    public Summary summary() {
+        return service.summary();
+    }
+
     @GetMapping("/admin/requests")
     public List<FamilyRequest> list(@RequestParam(defaultValue="PENDING") Status status) {
         return requests.findByStatusOrderBySubmittedAtAsc(status);

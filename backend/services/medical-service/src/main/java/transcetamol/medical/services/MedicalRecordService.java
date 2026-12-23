@@ -91,6 +91,10 @@ public class MedicalRecordService {
                 role
         );
 
+        if (!authorization.canReadPrescription(record, userId, role)) {
+            throw new AccessDeniedException("Access denied");
+        }
+
         var items = record.getItems()
                 .stream()
                 .map(item -> new PrescriptionItemResponse(

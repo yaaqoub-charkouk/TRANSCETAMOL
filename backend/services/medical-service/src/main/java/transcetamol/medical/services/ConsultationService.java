@@ -138,6 +138,14 @@ public class ConsultationService {
         // 5 - prescription
         Prescription    prescription = consultation.getPrescription();
 
+        if (prescription != null && !consultationAuthorizationService.canReadPrescription(
+                prescription,
+                userId,
+                role
+        )) {
+            prescription = null;
+        }
+
         List<PrescriptionItemResponse> prescriptionItemResponses =
                 prescription != null
                         ? prescription.getItems()
@@ -198,7 +206,8 @@ public class ConsultationService {
     public StartConsultationResponse     startConsultation(
             StartConsultationRequest request,
             UUID    doctorId,
-            Role    role
+            Role    role,
+            String  authorization
     )   {
 
         consultationAuthorizationService.authorizeStartConsultation(role); // CHANGE update it when appointement is done .
@@ -236,7 +245,7 @@ public class ConsultationService {
 
         // create a doctor-patient relationship .
         userServiceClient.assignPatientToDoctor(
-                doctorId,
+                authorization,
                 request.getPatientId()
         );
 

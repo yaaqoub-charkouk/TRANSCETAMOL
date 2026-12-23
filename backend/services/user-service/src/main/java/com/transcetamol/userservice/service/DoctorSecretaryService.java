@@ -1,6 +1,9 @@
 package com.transcetamol.userservice.service;
 
 import com.transcetamol.userservice.dto.DoctorSecretaryResponse;
+import com.transcetamol.userservice.dto.SecretaryWorkspaceDoctor;
+import com.transcetamol.userservice.dto.SecretaryWorkspaceResponse;
+import com.transcetamol.userservice.models.enums.WorkspaceMode;
 import com.transcetamol.userservice.models.DoctorSecretary;
 import com.transcetamol.userservice.models.User;
 import com.transcetamol.userservice.models.enums.DoctorSecretaryStatus;
@@ -92,24 +95,11 @@ public class DoctorSecretaryService {
                 .collect(Collectors.toList());
     }
 
-    public List<DoctorSecretaryResponse> getSecretaryDoctors(UUID secretaryId) {
-        List<DoctorSecretary> assignments = doctorSecretaryRepository.findBySecretaryId(secretaryId);
-        List<UUID> doctorIds = assignments.stream()
-                .map(DoctorSecretary::getDoctorId)
-                .collect(Collectors.toList());
-        Map<UUID, User> doctorMap = userRepository.findAllById(doctorIds).stream()
-                .collect(Collectors.toMap(User::getId, u -> u));
-
-        return assignments.stream()
-                .map(ds -> {
-                    User doctor = doctorMap.get(ds.getDoctorId());
-                    String firstname = doctor != null ? doctor.getFirstName() : null;
-                    String lastname = doctor != null ? doctor.getLastName() : null;
-                    return new DoctorSecretaryResponse(
-                            ds.getDoctorId(), ds.getSecretaryId(),
-                            firstname, lastname,
-                            ds.getStatus(), ds.getAssignedAt());
-                })
-                .collect(Collectors.toList());
+    @Transactional(readOnly = true)
+    public SecretaryWorkspaceResponse getSecretaryDoctors(UUID secretaryId) {
+        List<SecretaryWorkspaceDoctor> doctors = doctorSecretaryRepository.findActiveWorkspaceDoctors(secretaryId);
+        WorkspaceMode mode = doctors.isEmpty() ? WorkspaceMode.NO_ASSIGNMENT
+                : doctors.size() == 1 ? WorkspaceMode.AUTO_SELECT : WorkspaceMode.SELECTION_REQUIRED;
+        return new SecretaryWorkspaceResponse(mode, doctors);
     }
 }

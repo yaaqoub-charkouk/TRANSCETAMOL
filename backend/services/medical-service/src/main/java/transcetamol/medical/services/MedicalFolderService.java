@@ -3,6 +3,9 @@ package transcetamol.medical.services;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import transcetamol.medical.clients.UserServiceClient;
 import transcetamol.medical.dto.allergy.AllergyOverviewResponse;
@@ -82,14 +85,25 @@ public class MedicalFolderService {
 
     public Page<ConsultationResponse> getPatientConsultations(UUID patientId, ConsultationStatus status, Pageable pageable)
     {
-        // i need to retrieve a page of consultation from database
-        Page<Consultation>  consultations =
-                status == null
-                        ? consultationRepository.findByMedicalFolderPatientId(patientId, pageable)
-                        : consultationRepository.findByMedicalFolderPatientIdAndStatus(patientId, status, pageable);
+        return getPatientConsultations(patientId, null, status, pageable);
+    }
+
+    public Page<ConsultationResponse> getPatientConsultations(
+            UUID patientId,
+            UUID doctorId,
+            ConsultationStatus status,
+            Pageable pageable
+    ) {
+        Page<Consultation> consultations =
+                consultationRepository.findVisibleConsultations(
+                        patientId,
+                        doctorId,
+                        status,
+                        pageable
+                );
 
         if (consultations.isEmpty()) {
-            return Page.empty(pageable);
+            return new PageImpl<>(List.of(), pageable, consultations.getTotalElements());
         }
 
         Set<UUID> doctorIds = consultations.stream()
@@ -374,14 +388,23 @@ public class MedicalFolderService {
             Pageable    pageable
     )  {
 
-        Page<Prescription>  prescriptions =
-                prescriptionRepository.findByConsultationMedicalFolderPatientId(
+        return getPatientPrescriptions(patientId, null, pageable);
+    }
+
+    public Page<PrescriptionResponse> getPatientPrescriptions(
+            UUID patientId,
+            UUID doctorId,
+            Pageable pageable
+    ) {
+        Page<Prescription> prescriptions =
+                prescriptionRepository.findVisiblePrescriptions(
                         patientId,
+                        doctorId,
                         pageable
                 );
 
         if (prescriptions.isEmpty()) {
-            return Page.empty(pageable);
+            return new PageImpl<>(List.of(), pageable, prescriptions.getTotalElements());
         }
 
         Set<UUID> doctorsIds = new HashSet<UUID>();
@@ -422,6 +445,13 @@ public class MedicalFolderService {
             UUID    patientId
     ) {
 
+        return getPatientMedicalFolderOverview(patientId, null);
+    }
+
+    public MedicalFolderOverviewResponse getPatientMedicalFolderOverview(
+            UUID patientId,
+            UUID doctorId
+    ) {
         // get top3 active treatments
         List<Treatment> treatments =
                 treatmentRepository.findTop3ByMedicalFolderPatientIdAndStatusOrderByStartDateDesc(
@@ -485,10 +515,12 @@ public class MedicalFolderService {
 
         // latest consultation
         Optional<Consultation> latestConsultationOpt =
-                consultationRepository
-                        .findFirstByMedicalFolderPatientIdOrderByStartedAtDesc(
-                                patientId
-                        );
+                consultationRepository.findVisibleConsultations(
+                        patientId,
+                        doctorId,
+                        null,
+                        PageRequest.of(0, 1, Sort.by("startedAt").descending())
+                ).stream().findFirst();
 
         ConsultationResponse latestConsultation = null;
 

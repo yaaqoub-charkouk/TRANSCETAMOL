@@ -90,10 +90,7 @@ public class ProfileCompletionService {
         if (patientProfile.getBloodType() != null) {
             MedicalFolderProvisioning task = medicalFolderProvisioningRepository.findForUpdate(userId)
                     .orElseGet(() -> new MedicalFolderProvisioning(userId));
-            task.setBloodType(patientProfile.getBloodType());
-            task.setCompletedAt(null);
-            task.setAttempts(0);
-            task.setNextAttemptAt(java.time.Instant.now());
+            task.queueBloodType(patientProfile.getBloodType());
             medicalFolderProvisioningRepository.save(task);
         }
     }

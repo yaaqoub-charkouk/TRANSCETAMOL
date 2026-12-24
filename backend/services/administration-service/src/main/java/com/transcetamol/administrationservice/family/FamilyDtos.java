@@ -30,6 +30,10 @@ public final class FamilyDtos {
 
     public record Reject(@NotBlank @Size(max=2000) String reason) {}
 
+    public record Summary(long pendingRequestsCount, java.util.List<RecentRequest> recentRequests) {}
+
+    public record RecentRequest(UUID requestId, Type type, Status status, Instant submittedAt) {}
+
     public record Created(UUID requestId, Status status) {}
 
     public record Candidate(UUID childId, String firstName, String lastName, LocalDate dateOfBirth) {}

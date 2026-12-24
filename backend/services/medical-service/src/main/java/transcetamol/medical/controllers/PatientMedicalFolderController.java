@@ -27,6 +27,7 @@ import transcetamol.medical.dto.prescription.PrescriptionResponse;
 import transcetamol.medical.dto.treatment.TreatmentResponse;
 import transcetamol.medical.dto.vaccination.VaccinationResponse;
 import transcetamol.medical.dto.vaccination.UpsertVaccinationRequest;
+import transcetamol.medical.enums.external.auth_service.Role;
 import transcetamol.medical.security.JwtRoleExtractor;
 import transcetamol.medical.services.MedicalFolderService;
 
@@ -62,9 +63,9 @@ public class PatientMedicalFolderController { // it was : doctor medical folder 
             @PathVariable("patientId") UUID patientId,
             @AuthenticationPrincipal Jwt jwt
     ) {
-        authorizeAccess(jwt, patientId);
+        UUID doctorId = authorizeAccess(jwt, patientId);
 
-        return medicalFolderService.getPatientMedicalFolderOverview(patientId);
+        return medicalFolderService.getPatientMedicalFolderOverview(patientId, doctorId);
     }
 
     @GetMapping("/allergies")
@@ -84,9 +85,9 @@ public class PatientMedicalFolderController { // it was : doctor medical folder 
             @AuthenticationPrincipal Jwt jwt,
             Pageable pageable
     ) {
-        authorizeAccess(jwt, patientId);
+        UUID doctorId = authorizeAccess(jwt, patientId);
 
-        return medicalFolderService.getPatientConsultations(patientId, null, pageable);
+        return medicalFolderService.getPatientConsultations(patientId, doctorId, null, pageable);
     }
 
     @GetMapping("/prescriptions")
@@ -95,9 +96,9 @@ public class PatientMedicalFolderController { // it was : doctor medical folder 
             @AuthenticationPrincipal Jwt jwt,
             Pageable pageable
     ) {
-        authorizeAccess(jwt, patientId);
+        UUID doctorId = authorizeAccess(jwt, patientId);
 
-        return medicalFolderService.getPatientPrescriptions(patientId, pageable);
+        return medicalFolderService.getPatientPrescriptions(patientId, doctorId, pageable);
     }
 
     @GetMapping("/treatments")
@@ -173,7 +174,7 @@ public class PatientMedicalFolderController { // it was : doctor medical folder 
         return medicalFolderService.getPatientMedicalReports(patientId, pageable);
     }
 
-    private void authorizeAccess(
+    private UUID authorizeAccess(
             Jwt jwt,
             UUID patientId
     ) {
@@ -196,5 +197,6 @@ public class PatientMedicalFolderController { // it was : doctor medical folder 
                     "Access denied"
             );
         }
+        return role == Role.DOCTOR ? callerId : null;
     }
 }

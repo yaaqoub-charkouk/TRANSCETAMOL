@@ -115,8 +115,13 @@ public class MedicalContextController {
             @RequestParam(name = "status", required = false) ConsultationStatus status,
             @RequestParam(name = "limit", required = false) Integer limit
     ) {
-        authorizeAccess(jwt, patientId);
-        return medicalFolderService.getPatientConsultations(patientId, status, contextPage(limit, "startedAt")).getContent();
+        UUID doctorId = authorizeAccess(jwt, patientId);
+        return medicalFolderService.getPatientConsultations(
+                patientId,
+                doctorId,
+                status,
+                contextPage(limit, "startedAt")
+        ).getContent();
     }
 
     @GetMapping("/me/prescriptions")
@@ -134,8 +139,12 @@ public class MedicalContextController {
             @PathVariable("patientId") UUID patientId,
             @RequestParam(name = "limit", required = false) Integer limit
     ) {
-        authorizeAccess(jwt, patientId);
-        return medicalFolderService.getPatientPrescriptions(patientId, contextPage(limit, "createdAt")).getContent();
+        UUID doctorId = authorizeAccess(jwt, patientId);
+        return medicalFolderService.getPatientPrescriptions(
+                patientId,
+                doctorId,
+                contextPage(limit, "createdAt")
+        ).getContent();
     }
 
     @GetMapping("/me/treatments")
@@ -227,8 +236,8 @@ public class MedicalContextController {
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable("patientId") UUID patientId
     ) {
-        authorizeAccess(jwt, patientId);
-        return medicalFolderService.getPatientMedicalFolderOverview(patientId);
+        UUID doctorId = authorizeAccess(jwt, patientId);
+        return medicalFolderService.getPatientMedicalFolderOverview(patientId, doctorId);
     }
 
     private Pageable contextPage(Integer limit, String dateField) {
@@ -239,7 +248,7 @@ public class MedicalContextController {
         return limit == null ? Pageable.unpaged(sort) : PageRequest.of(0, limit, sort);
     }
 
-    private void authorizeAccess(Jwt jwt, UUID patientId) {
+    private UUID authorizeAccess(Jwt jwt, UUID patientId) {
         var role = jwtRoleExtractor.extractRole(jwt);
         UUID doctorId = UUID.fromString(jwt.getSubject());
 
@@ -248,5 +257,6 @@ public class MedicalContextController {
                 patientId,
                 role
         );
+        return doctorId;
     }
 }

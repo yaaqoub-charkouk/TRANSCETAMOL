@@ -13,6 +13,9 @@ import java.util.UUID;
 
 @Repository
 public interface DoctorSecretaryRepository extends JpaRepository<DoctorSecretary, DoctorSecretaryId> {
+    @Query("select ds.secretaryId from DoctorSecretary ds where ds.doctorId = :doctorId and ds.status = ACTIVE order by ds.secretaryId")
+    List<UUID> findActiveSecretaryIds(@Param("doctorId") UUID doctorId);
+
     List<DoctorSecretary> findByDoctorId(UUID doctorId);
     List<DoctorSecretary> findBySecretaryId(UUID secretaryId);
     @Query("""

@@ -7,11 +7,7 @@ import type { AiSource } from "../types/medical";
 import { useMedicalSourceDetail } from "../hooks/useMedicalSourceDetail";
 import AiSourceDetailDrawer from "../components/features/ai/AiSourceDetailDrawer";
 
-export default function AiAssistantPage({
-  patientId,
-}: {
-  patientId?: string;
-}) {
+export default function AiAssistantPage({ patientId }: { patientId?: string }) {
   const conversation = useAiConversation(patientId);
   const conversationId = conversation.data?.id;
   const history = useChatMessages(conversationId ?? "");

@@ -1,4 +1,4 @@
-import type { ConsultationMode } from ".";
+import type { ConsultationMode, Gender } from ".";
 
 export interface DoctorIdentity {
   firstName: string;
@@ -300,6 +300,9 @@ export interface DoctorPatientResponse {
   patientId: string;
   patientFirstName: string;
   patientLastName: string;
+  patientProfilePictureId: string | null;
+  patientAge: number | null;
+  patientGender: Gender | null;
   primaryDoctor: boolean;
   status: DoctorPatientStatus;
   assignedAt: string;

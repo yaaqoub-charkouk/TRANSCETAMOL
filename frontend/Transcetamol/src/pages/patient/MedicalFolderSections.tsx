@@ -284,10 +284,16 @@ export function TreatmentsSection({ patientId }: { patientId?: string }) {
   );
 }
 
-export function ConsultationsSection({ patientId }: { patientId?: string }) {
-  const fromPath = patientId
-    ? `/patient/family/${patientId}/folder`
-    : undefined;
+export function ConsultationsSection({
+  patientId,
+  consultationFromPath,
+}: {
+  patientId?: string;
+  consultationFromPath?: string;
+}) {
+  const fromPath =
+    consultationFromPath ??
+    (patientId ? `/patient/family/${patientId}/folder` : undefined);
   return (
     <DashboardCard>
       <h3 className="font-heading mb-3 text-lg">Consultations</h3>

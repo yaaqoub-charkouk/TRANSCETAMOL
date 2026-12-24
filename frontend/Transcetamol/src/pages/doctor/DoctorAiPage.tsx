@@ -1,5 +1,6 @@
 import { AlertCircle, Bot, Users } from "lucide-react";
 import { useState } from "react";
+import { useLocation } from "react-router";
 import Button from "../../components/ui/Button";
 import Pending from "../../components/ui/Pending";
 import Select from "../../components/ui/Select";
@@ -7,12 +8,19 @@ import { useDoctorPatients } from "../../hooks/useDoctorPatients";
 import AiAssistantPage from "../AiAssistantPage";
 
 export default function DoctorAiPage() {
-  const patientsQuery = useDoctorPatients();
-  const [selectedPatientId, setSelectedPatientId] = useState("");
+  const patientsQuery = useDoctorPatients({
+    status: "ACTIVE",
+    page: 0,
+    size: 100,
+  });
+  const location = useLocation();
+  const initialPatientId =
+    typeof location.state?.patientId === "string"
+      ? location.state.patientId
+      : "";
+  const [selectedPatientId, setSelectedPatientId] = useState(initialPatientId);
 
-  const activePatients = (patientsQuery.data ?? []).filter(
-    (patient) => patient.status === "ACTIVE",
-  );
+  const activePatients = patientsQuery.data?.content ?? [];
   const effectivePatientId = activePatients.some(
     (patient) => patient.patientId === selectedPatientId,
   )

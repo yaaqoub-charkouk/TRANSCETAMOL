@@ -66,12 +66,18 @@ export interface PatientMedicalFolderProps {
   patientId?: string;
   title?: string;
   backTo?: { to: string; label: string };
+  consultationFromPath?: string;
+  headerMeta?: React.ReactNode;
+  headerActions?: React.ReactNode;
 }
 
 export default function PatientMedicalFolder({
   patientId,
   title = "My Medical Folder",
   backTo,
+  consultationFromPath: consultationFromPathProp,
+  headerMeta,
+  headerActions,
 }: PatientMedicalFolderProps) {
   const [params, setParams] = useSearchParams();
   const { isMockAuth } = useAuth();
@@ -177,9 +183,9 @@ export default function PatientMedicalFolder({
       }
     : overviewQuery.data;
 
-  const consultationFromPath = patientId
-    ? `/patient/family/${patientId}/folder`
-    : undefined;
+  const consultationFromPath =
+    consultationFromPathProp ??
+    (patientId ? `/patient/family/${patientId}/folder` : undefined);
 
   const tabs: {
     id: Tab;
@@ -222,7 +228,12 @@ export default function PatientMedicalFolder({
       id: "consultations",
       label: "Consultations",
       icon: CalendarDays,
-      component: <ConsultationsSection patientId={patientId} />,
+      component: (
+        <ConsultationsSection
+          patientId={patientId}
+          consultationFromPath={consultationFromPath}
+        />
+      ),
     },
     {
       id: "treatments",
@@ -262,17 +273,29 @@ export default function PatientMedicalFolder({
   return (
     <section className="space-y-6">
       <header className="space-y-4">
-        <div className="space-y-2">
-          {backTo && (
-            <Link
-              to={backTo.to}
-              className="text-ink/60 hover:text-ink inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
-            >
-              <ArrowLeft size={16} aria-hidden="true" />
-              {backTo.label}
-            </Link>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-2">
+            {backTo && (
+              <Link
+                to={backTo.to}
+                className="text-ink/60 hover:text-ink inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
+              >
+                <ArrowLeft size={16} aria-hidden="true" />
+                {backTo.label}
+              </Link>
+            )}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-ink font-heading text-3xl font-bold">
+                {title}
+              </h2>
+              {headerMeta}
+            </div>
+          </div>
+          {headerActions && (
+            <div className="flex flex-wrap items-center gap-2">
+              {headerActions}
+            </div>
           )}
-          <h2 className="text-ink font-heading text-3xl font-bold">{title}</h2>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           {folderFields.map(({ label, value, icon: Icon }) => (

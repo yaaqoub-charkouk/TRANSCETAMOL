@@ -22,6 +22,9 @@ export default function ConsultationCard({
 }) {
   const navigate = useNavigate();
   const { doctor, status, mode, startedAt, chiefComplaint } = consultation;
+  const detailBasePath = fromPath?.startsWith("/doctor")
+    ? "/doctor/consultations"
+    : "/patient/medical-folder/consultations";
 
   return (
     <article className="flex min-w-0 flex-col gap-4 rounded-2xl border border-stone-200 p-4">
@@ -58,7 +61,7 @@ export default function ConsultationCard({
         size="sm"
         className="gap-2 self-start"
         onClick={() =>
-          navigate(`/patient/medical-folder/consultations/${consultation.id}`, {
+          navigate(`${detailBasePath}/${consultation.id}`, {
             state: { fromTab, fromPath },
           })
         }

@@ -117,79 +117,79 @@ export default function RequestRemovalDialog({
       preventClose={isSubmitting}
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
-          <div>
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <label
-                htmlFor={reasonId}
-                className="text-ink/70 text-xs font-semibold"
-              >
-                Reason
-              </label>
-              <span className="text-ink/45 text-xs">
-                {reasonValue.length} / {MAX_REASON_LENGTH}
-              </span>
-            </div>
-
-            <textarea
-              id={reasonId}
-              rows={4}
-              maxLength={MAX_REASON_LENGTH}
-              disabled={isSubmitting}
-              aria-invalid={Boolean(errors.reason)}
-              aria-describedby={errors.reason ? `${reasonId}-error` : undefined}
-              placeholder="For example: child has reached adulthood or custody has changed..."
-              className={`text-ink w-full resize-none rounded-xl border bg-white px-4 py-3 text-sm transition-colors outline-none ${
-                errors.reason
-                  ? "border-red-500 focus:border-red-500"
-                  : "border-border hover:border-primary focus:border-primary"
-              }`}
-              {...register("reason")}
-            />
-
-            {errors.reason?.message && (
-              <span
-                id={`${reasonId}-error`}
-                className="mt-1.5 block text-xs font-medium text-red-500"
-              >
-                {errors.reason.message}
-              </span>
-            )}
+        <div>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <label
+              htmlFor={reasonId}
+              className="text-ink/70 text-xs font-semibold"
+            >
+              Reason
+            </label>
+            <span className="text-ink/45 text-xs">
+              {reasonValue.length} / {MAX_REASON_LENGTH}
+            </span>
           </div>
 
-          {mutation.isError && (
-            <div
-              role="alert"
-              className="bg-status-severe-bg text-status-severe-text flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-xs font-medium"
+          <textarea
+            id={reasonId}
+            rows={4}
+            maxLength={MAX_REASON_LENGTH}
+            disabled={isSubmitting}
+            aria-invalid={Boolean(errors.reason)}
+            aria-describedby={errors.reason ? `${reasonId}-error` : undefined}
+            placeholder="For example: child has reached adulthood or custody has changed..."
+            className={`text-ink w-full resize-none rounded-xl border bg-white px-4 py-3 text-sm transition-colors outline-none ${
+              errors.reason
+                ? "border-red-500 focus:border-red-500"
+                : "border-border hover:border-primary focus:border-primary"
+            }`}
+            {...register("reason")}
+          />
+
+          {errors.reason?.message && (
+            <span
+              id={`${reasonId}-error`}
+              className="mt-1.5 block text-xs font-medium text-red-500"
             >
-              <AlertCircle
-                size={15}
-                aria-hidden="true"
-                className="mt-0.5 shrink-0"
-              />
-              <span>{getRemovalErrorMessage(mutation.error)}</span>
-            </div>
+              {errors.reason.message}
+            </span>
           )}
+        </div>
 
-          <div className="border-border flex items-center justify-end gap-3 border-t pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              size="md"
-              disabled={isSubmitting}
-              onClick={handleClose}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? "Submitting..." : "Submit removal request"}
-            </Button>
+        {mutation.isError && (
+          <div
+            role="alert"
+            className="bg-status-severe-bg text-status-severe-text flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-xs font-medium"
+          >
+            <AlertCircle
+              size={15}
+              aria-hidden="true"
+              className="mt-0.5 shrink-0"
+            />
+            <span>{getRemovalErrorMessage(mutation.error)}</span>
           </div>
-        </form>
+        )}
+
+        <div className="border-border flex items-center justify-end gap-3 border-t pt-4">
+          <Button
+            type="button"
+            variant="outline"
+            size="md"
+            disabled={isSubmitting}
+            onClick={handleClose}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            size="md"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Submitting..." : "Submit removal request"}
+          </Button>
+        </div>
+      </form>
     </Dialog>
   );
 }

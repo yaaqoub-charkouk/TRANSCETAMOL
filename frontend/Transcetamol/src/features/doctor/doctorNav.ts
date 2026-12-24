@@ -20,7 +20,6 @@ export const doctorSidebarSections: NavSection[] = [
         label: "My Patients",
         href: "/doctor/patients",
         icon: Users,
-        badge: 12,
       },
       {
         label: "Appointments",

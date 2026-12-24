@@ -25,6 +25,9 @@ import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
 import ChatPage from "./pages/ChatPage.tsx";
 import AiAssistantPage from "./pages/AiAssistantPage.tsx";
 import DoctorAiPage from "./pages/doctor/DoctorAiPage.tsx";
+import DoctorPatientFolderPage from "./pages/doctor/DoctorPatientFolderPage.tsx";
+import DoctorRecordsPage from "./pages/doctor/DoctorRecordsPage.tsx";
+import MyPatientsPage from "./pages/doctor/MyPatientsPage.tsx";
 import FamilyPage from "./pages/patient/FamilyPage.tsx";
 import ChildMedicalFolderPage from "./pages/patient/ChildMedicalFolderPage.tsx";
 
@@ -153,7 +156,15 @@ const router = createBrowserRouter([
           },
           {
             path: "patients",
-            element: <></>,
+            element: <MyPatientsPage />,
+          },
+          {
+            path: "patients/:patientId/folder",
+            element: <DoctorPatientFolderPage />,
+          },
+          {
+            path: "consultations/:consultationId",
+            element: <ConsultationDetails />,
           },
           {
             path: "appointments",
@@ -161,7 +172,7 @@ const router = createBrowserRouter([
           },
           {
             path: "records",
-            element: <></>,
+            element: <DoctorRecordsPage />,
           },
           {
             path: "prescriptions",

@@ -1,19 +1,12 @@
 export type FamilyRelationship = "FATHER" | "MOTHER" | "GUARDIAN";
 
 export type ResponsibleRelationship =
-  | FamilyRelationship
-  | "SPOUSE"
-  | "SIBLING"
-  | "CHILD"
-  | "OTHER";
+  FamilyRelationship | "SPOUSE" | "SIBLING" | "CHILD" | "OTHER";
 
 export type FamilyRequestType = "ADD_CHILD" | "REMOVE_LINK";
 
 export type FamilyRequestStatus =
-  | "PENDING"
-  | "APPROVING"
-  | "APPROVED"
-  | "REJECTED";
+  "PENDING" | "APPROVING" | "APPROVED" | "REJECTED";
 
 export type FamilyRequestAction = "CREATE" | "LINK" | "REVOKE";
 
@@ -64,8 +57,7 @@ export interface SubmitRemoveLinkPayload {
 }
 
 export type SubmitFamilyRequestPayload =
-  | SubmitAddChildPayload
-  | SubmitRemoveLinkPayload;
+  SubmitAddChildPayload | SubmitRemoveLinkPayload;
 
 export interface FamilyRequestCreated {
   requestId: string;

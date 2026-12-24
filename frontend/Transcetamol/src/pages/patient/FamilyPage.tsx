@@ -31,8 +31,7 @@ export default function FamilyPage() {
   const requests = requestsQuery.data ?? [];
   const childrenCount = children.length;
   const pendingRequests = requests.filter(
-    (request) =>
-      request.status === "PENDING" || request.status === "APPROVING",
+    (request) => request.status === "PENDING" || request.status === "APPROVING",
   );
   const pendingRequestsCount = pendingRequests.length;
   const pendingAddRequests = pendingRequests.filter(
@@ -142,7 +141,10 @@ export default function FamilyPage() {
               <div className="bg-status-severe-bg text-status-severe-text flex h-11 w-11 items-center justify-center rounded-2xl">
                 <AlertCircle size={20} aria-hidden="true" />
               </div>
-              <p role="alert" className="font-heading text-ink text-sm font-bold">
+              <p
+                role="alert"
+                className="font-heading text-ink text-sm font-bold"
+              >
                 Couldn&apos;t load your children.
               </p>
               <Button
@@ -208,7 +210,10 @@ export default function FamilyPage() {
               <div className="bg-status-severe-bg text-status-severe-text flex h-11 w-11 items-center justify-center rounded-2xl">
                 <AlertCircle size={20} aria-hidden="true" />
               </div>
-              <p role="alert" className="font-heading text-ink text-sm font-bold">
+              <p
+                role="alert"
+                className="font-heading text-ink text-sm font-bold"
+              >
                 Couldn&apos;t load your requests.
               </p>
               <Button

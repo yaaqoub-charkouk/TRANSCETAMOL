@@ -1,6 +1,7 @@
 package com.transcetamol.userservice.dto;
 
 import com.transcetamol.userservice.models.enums.DoctorPatientStatus;
+import com.transcetamol.userservice.models.enums.Gender;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -23,6 +24,9 @@ public class DoctorPatientResponse {
     private UUID patientId;
     private String patientFirstName;
     private String patientLastName;
+    private UUID patientProfilePictureId;
+    private Integer patientAge;
+    private Gender patientGender;
     private Boolean primaryDoctor;
     private DoctorPatientStatus status;
     private LocalDateTime assignedAt;

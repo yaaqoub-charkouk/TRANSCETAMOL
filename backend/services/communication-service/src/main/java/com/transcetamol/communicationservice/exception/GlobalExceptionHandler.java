@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -15,14 +16,19 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
+    @ExceptionHandler(NotificationException.class)
+    public ResponseEntity<ProblemDetail> notification(NotificationException e) {
+        return problem(e.getStatus(), e.getCode(), e.getMessage());
+    }
+
     @ExceptionHandler(ChatException.class)
     public ResponseEntity<ProblemDetail> chat(ChatException e) {
         return problem(e.getStatus(), e.getCode(), e.getMessage());
     }
 
-    @ExceptionHandler({MethodArgumentNotValidException.class, MethodArgumentTypeMismatchException.class, HttpMessageNotReadableException.class})
+    @ExceptionHandler({MissingRequestHeaderException.class, MethodArgumentNotValidException.class, MethodArgumentTypeMismatchException.class, HttpMessageNotReadableException.class})
     public ResponseEntity<ProblemDetail> invalid(Exception e) {
-        return problem(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Invalid request parameters or body");
+        return problem(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Invalid request headers, parameters or body");
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

@@ -21,7 +21,7 @@ public class KeycloakAuthorities implements Converter<Jwt, Collection<GrantedAut
         return roles.stream()
                 .filter(String.class::isInstance)
                 .map(String.class::cast)
-                .filter(role -> role.equals("DOCTOR") || role.equals("PATIENT"))
+                .filter(role -> role.equals("DOCTOR") || role.equals("PATIENT") || role.equals("SECRETARY"))
                 .map(role -> (GrantedAuthority) new SimpleGrantedAuthority("ROLE_" + role))
                 .toList();
     }

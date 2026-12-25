@@ -12,6 +12,14 @@ import java.util.UUID;
 
 public record ChatActor(UUID userId, Set<ParticipantRole> roles) {
     public static ChatActor from(Principal principal) {
+        return parse(principal, false);
+    }
+
+    public static UUID deliveryUserId(Principal principal) {
+        return parse(principal, true).userId();
+    }
+
+    private static ChatActor parse(Principal principal, boolean allowSecretary) {
         if (!(principal instanceof JwtAuthenticationToken auth) || !auth.isAuthenticated()) {
             throw ChatException.forbidden();
         }
@@ -37,7 +45,8 @@ public record ChatActor(UUID userId, Set<ParticipantRole> roles) {
                     }
                 }
             }
-            if (roles.isEmpty()) {
+            boolean secretary = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_SECRETARY"));
+            if (roles.isEmpty() && !(allowSecretary && secretary)) {
                 throw ChatException.forbidden();
             }
             return new ChatActor(id, Set.copyOf(roles));

@@ -32,7 +32,7 @@ public class SecretaryController {
     }
 
     @GetMapping("/me/doctors")
-    public ResponseEntity<List<DoctorSecretaryResponse>> getSecretaryDoctors(@AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id) {
+    public ResponseEntity<SecretaryWorkspaceResponse> getSecretaryDoctors(@AuthenticationPrincipal(expression = "T(java.util.UUID).fromString(subject)") UUID id) {
         return ResponseEntity.ok(doctorSecretaryService.getSecretaryDoctors(id));
     }
 }

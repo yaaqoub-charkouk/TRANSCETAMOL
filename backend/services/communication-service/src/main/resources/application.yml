@@ -35,6 +35,21 @@ management:
         include: health
 
 app:
+  notifications:
+    producers:
+      "[appointment_service]":
+        client-id: ${APPOINTMENT_SERVICE_CLIENT_ID:appointment_service}
+        types: [APPOINTMENT_REQUESTED, YOUR_TURN]
+      "[doctor_verification_service]":
+        client-id: ${DOCTOR_VERIFICATION_SERVICE_CLIENT_ID:doctor-verification-service}
+        types:
+          - VERIFICATION_APPLICATION_SUBMITTED
+          - VERIFICATION_CHANGES_REQUESTED
+          - DOCTOR_VERIFICATION_APPROVED
+          - DOCTOR_VERIFICATION_REJECTED
+          - DOCTOR_VERIFICATION_SUSPENDED
+          - DOCTOR_VERIFICATION_REINSTATED
+          - DOCTOR_VERIFICATION_REVOKED
   chat:
     user-service-uri: ${USER_SERVICE_URI:http://localhost:8082}
     ai-service-uri: ${AI_SERVICE_URI:}

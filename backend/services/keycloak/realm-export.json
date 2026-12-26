@@ -58,6 +58,13 @@
 
     },
     {
+      "clientId": "${COMMUNICATION_PRESENCE_CLIENT_ID}",
+      "enabled": true,
+      "secret": "${COMMUNICATION_PRESENCE_CLIENT_SECRET}",
+      "publicClient": false
+
+    },
+    {
       "clientId": "${FAMILY_ADMIN_SERVICE_CLIENT_ID}",
       "enabled": true,
       "secret": "${FAMILY_ADMIN_SERVICE_CLIENT_SECRET}",

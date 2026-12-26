@@ -16,6 +16,14 @@ public class FamilyRequestService {
     private final FamilyBackendClient backend;
     private final FamilyDecisionStore decisions;
 
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public Summary summary() {
+        var recent = requests.findTop5ByOrderBySubmittedAtDescIdAsc().stream()
+                .map(r -> new RecentRequest(r.getId(), r.getType(), r.getStatus(), r.getSubmittedAt()))
+                .toList();
+        return new Summary(requests.countByStatus(Status.PENDING), recent);
+    }
+
     public Created submit(UUID parentId, Submit input) {
         if (input.type() == Type.ADD_CHILD) {
             if (blank(input.firstName()) || blank(input.lastName()) || input.dateOfBirth() == null

@@ -6,6 +6,9 @@ import java.util.*;
 public interface FamilyRequestRepository extends JpaRepository<FamilyRequest, UUID> {
     List<FamilyRequest> findByParentIdOrderBySubmittedAtDesc(UUID parentId);
     List<FamilyRequest> findByStatusOrderBySubmittedAtAsc(FamilyDtos.Status status);
+    long countByStatus(FamilyDtos.Status status);
+    List<FamilyRequest> findTop5ByOrderBySubmittedAtDescIdAsc();
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from FamilyRequest r where r.id = :id")
     Optional<FamilyRequest> findForUpdate(@Param("id") UUID id);

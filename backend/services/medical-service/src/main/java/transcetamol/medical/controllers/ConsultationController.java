@@ -84,7 +84,8 @@ public class ConsultationController {
                 consultationService.startConsultation(
                         request,
                         userId,
-                        role
+                        role,
+                        "Bearer " + jwt.getTokenValue()
                 );
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -239,6 +240,36 @@ public class ConsultationController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @PatchMapping("/{consultationId}/prescription")
+    public ResponseEntity<CreatePrescriptionResponse> updatePrescription(
+            @PathVariable UUID consultationId,
+            @RequestBody UpdatePrescriptionRequest request,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        UUID doctorId = UUID.fromString(jwt.getSubject());
+        Role role = jwtRoleExtractor.extractRole(jwt);
+
+        CreatePrescriptionResponse response =
+                consultationService.updatePrescription(
+                        consultationId, request, doctorId, role
+                );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{consultationId}/prescription")
+    public ResponseEntity<Void> deletePrescription(
+            @PathVariable UUID consultationId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        UUID doctorId = UUID.fromString(jwt.getSubject());
+        Role role = jwtRoleExtractor.extractRole(jwt);
+
+        consultationService.deletePrescription(consultationId, doctorId, role);
+
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{consultationId}/prescription/items")

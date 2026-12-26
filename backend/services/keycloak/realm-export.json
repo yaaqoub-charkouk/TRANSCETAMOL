@@ -56,6 +56,13 @@
       "secret": "${USER_SERVICE_CLIENT_SECRET}",
       "publicClient": false
 
+    },
+    {
+      "clientId": "${FAMILY_ADMIN_SERVICE_CLIENT_ID}",
+      "enabled": true,
+      "secret": "${FAMILY_ADMIN_SERVICE_CLIENT_SECRET}",
+      "publicClient": false
+
     }
 
   ],

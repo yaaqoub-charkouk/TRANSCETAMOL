@@ -755,8 +755,20 @@ public class ConsultationService {
                         prescription.getId()
                 ).orElseThrow(PrescriptionItemNotFoundException::new);
 
-        if (request.getType() != null)
+        if (request.getType() != null
+                && request.getType() != item.getType()) {
+
             item.setType(request.getType());
+            item.setDetails(null);
+            item.setDosage(null);
+            item.setDosageUnit(null);
+            item.setFrequency(null);
+            item.setDuration(null);
+            item.setRoute(null);
+            item.setQuantity(null);
+            item.setInstructions(null);
+            item.setPriority(null);
+        }
 
         if (request.getLabel() != null)
             item.setLabel(request.getLabel().trim());

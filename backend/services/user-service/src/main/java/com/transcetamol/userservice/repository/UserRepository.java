@@ -2,6 +2,8 @@ package com.transcetamol.userservice.repository;
 
 import com.transcetamol.userservice.models.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
@@ -26,4 +28,17 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     boolean existsByEmail(String email);
     List<User> findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrCityContainingIgnoreCase(
         String firstname, String lastname, String city);
+
+    @Query("""
+        select u from User u
+        where (lower(u.firstName) like lower(concat('%', :query, '%'))
+            or lower(u.lastName) like lower(concat('%', :query, '%'))
+            or lower(u.city) like lower(concat('%', :query, '%')))
+        and ((:role = 'DOCTOR' and exists (select d.id from DoctorProfile d where d.userId = u.id))
+            or (:role = 'PATIENT' and exists (select p.id from PatientProfile p where p.userId = u.id))
+            or (:role = 'RESPONSIBLE' and exists (select r.id from ResponsibleProfile r where r.userId = u.id))
+            or (:role = 'SECRETARY' and exists (select s.id from SecretaryProfile s where s.userId = u.id))
+            or (:role = 'ADMIN' and exists (select a.id from AdminProfile a where a.userId = u.id)))
+        """)
+    List<User> searchByNameAndRole(@Param("query") String query, @Param("role") String role);
 }

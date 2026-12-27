@@ -7,13 +7,22 @@ import type { AiSource } from "../types/medical";
 import { useMedicalSourceDetail } from "../hooks/useMedicalSourceDetail";
 import AiSourceDetailDrawer from "../components/features/ai/AiSourceDetailDrawer";
 
-export default function AiAssistantPage({ patientId }: { patientId?: string }) {
+export default function AiAssistantPage({
+  patientId,
+  variant = "page",
+  onBeforeSend,
+}: {
+  patientId?: string;
+  variant?: "page" | "card";
+  onBeforeSend?: () => Promise<boolean>;
+}) {
   const conversation = useAiConversation(patientId);
   const conversationId = conversation.data?.id;
   const history = useChatMessages(conversationId ?? "");
   const stream = useAiChatStream(conversationId);
 
   const [selectedSource, setSelectedSource] = useState<AiSource | null>(null);
+  const [beforeSendError, setBeforeSendError] = useState<string | null>(null);
   const sourceDetail = useMedicalSourceDetail(selectedSource, patientId);
 
   const messages = (() => {
@@ -33,10 +42,31 @@ export default function AiAssistantPage({ patientId }: { patientId?: string }) {
     sender: message.senderType === "USER" ? ("user" as const) : ("ai" as const),
     text: message.content,
   }));
+  const handleSend = async (prompt: string) => {
+    setBeforeSendError(null);
+    if (onBeforeSend) {
+      const saved = await onBeforeSend().catch(() => false);
+      if (!saved) {
+        setBeforeSendError(
+          "Couldn't save your latest consultation changes. Please retry saving before asking the AI.",
+        );
+        return false;
+      }
+    }
+    stream.sendPrompt(prompt);
+    return true;
+  };
+
   return (
-    <section className="flex min-h-96 flex-col md:min-h-144 xl:min-h-176">
+    <section
+      className={
+        variant === "card"
+          ? "flex h-full min-h-0 flex-col"
+          : "flex min-h-96 flex-col md:min-h-144 xl:min-h-176"
+      }
+    >
       <AiChatWidget
-        variant="page"
+        variant={variant}
         messages={widgetMessages}
         isConnected={stream.isConnected}
         isLoadingHistory={
@@ -56,12 +86,12 @@ export default function AiAssistantPage({ patientId }: { patientId?: string }) {
         isStreaming={stream.isStreaming}
         streamingText={stream.streamingText}
         isIncomplete={stream.isIncomplete}
-        error={stream.error}
+        error={beforeSendError ?? stream.error}
         liveSources={stream.liveSources}
-        onSend={stream.sendPrompt}
+        onSend={handleSend}
         onCancel={stream.cancel}
         onSelectSource={setSelectedSource}
-        className="flex-1"
+        className={variant === "card" ? "min-h-0 flex-1" : "flex-1"}
       />
       <AiSourceDetailDrawer
         source={selectedSource}

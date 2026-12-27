@@ -20,6 +20,7 @@ import { mockTreatments } from "./Treatments.mock";
 import {
   useMedicalFolderPagination,
   type MedicalFolderItems,
+  type SortOption,
 } from "../../hooks/usePagination";
 import { useAuth } from "../../context/AuthContext";
 import { ApiError } from "../../services/api";
@@ -42,6 +43,7 @@ export function AllSection({
   activeAllergies,
   latestConsultation,
   consultationFromPath,
+  onSelectConsultation,
 }: {
   onViewTreatments: () => void;
   onViewAllergies: () => void;
@@ -54,6 +56,7 @@ export function AllSection({
   activeAllergies: AllergyOverviewResponse[];
   latestConsultation: ConsultationResponse | null;
   consultationFromPath?: string;
+  onSelectConsultation?: (consultationId: string) => void;
 }) {
   return (
     <>
@@ -142,6 +145,7 @@ export function AllSection({
               consultation={latestConsultation}
               fromTab="overview"
               fromPath={consultationFromPath}
+              onSelectConsultation={onSelectConsultation}
             />
           ) : (
             <p className="text-sm text-gray-500">No consultations recorded.</p>
@@ -165,23 +169,19 @@ function PaginatedSection<Tab extends keyof MedicalFolderItems>({
   tab,
   mockItems,
   patientId,
+  sort,
   children,
 }: {
   tab: Tab;
   mockItems: MedicalFolderItems[Tab][];
   patientId?: string;
+  sort?: SortOption | SortOption[];
   children: (items: MedicalFolderItems[Tab][]) => ReactNode;
 }) {
   const [page, setPage] = useState(0);
   const size = 10;
   const { user, isMockAuth, isAuthenticated } = useAuth();
-  const query = useMedicalFolderPagination(
-    tab,
-    page,
-    size,
-    undefined,
-    patientId,
-  );
+  const query = useMedicalFolderPagination(tab, page, size, sort, patientId);
   const label = tab === "reports" ? "medical reports" : tab;
   if (!isMockAuth && (!isAuthenticated || !user?.id)) {
     return <p>Sign in to view your {label}.</p>;
@@ -284,12 +284,19 @@ export function TreatmentsSection({ patientId }: { patientId?: string }) {
   );
 }
 
+const CONSULTATIONS_SORT: SortOption[] = [
+  { field: "status", direction: "desc" },
+  { field: "startedAt", direction: "desc" },
+];
+
 export function ConsultationsSection({
   patientId,
   consultationFromPath,
+  onSelectConsultation,
 }: {
   patientId?: string;
   consultationFromPath?: string;
+  onSelectConsultation?: (consultationId: string) => void;
 }) {
   const fromPath =
     consultationFromPath ??
@@ -301,6 +308,7 @@ export function ConsultationsSection({
         tab="consultations"
         mockItems={mockConsultations}
         patientId={patientId}
+        sort={CONSULTATIONS_SORT}
       >
         {(consultations) =>
           consultations.length === 0 ? (
@@ -314,6 +322,7 @@ export function ConsultationsSection({
                   key={consultation.id}
                   consultation={consultation}
                   fromPath={fromPath}
+                  onSelectConsultation={onSelectConsultation}
                 />
               ))}
             </div>

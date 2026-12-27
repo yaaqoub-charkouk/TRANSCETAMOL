@@ -242,7 +242,7 @@ def main():
         if args.chat_only:
             print('Preview: open patient_1 conversations with doctor_1 and doctor_2 and seed 45 messages each. Use --apply to run.')
             return
-        print(f'Preview: 3 patients, {len(DOCTOR_PRACTICES)} doctors; rich + small + empty folders; 17 consultations,')
+        print(f'Preview: 3 patients, {len(DOCTOR_PRACTICES)} doctors; rich + small + empty folders; 18 consultations,')
         print('Complete all patient and doctor profiles.')
         print('12 prescriptions, 7 allergies, 9 treatments, 11 vaccinations, 8 uploaded report PDFs.')
         print('No requests or database changes. Read README.md, configure environment, then use --apply.')

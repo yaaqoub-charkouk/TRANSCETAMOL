@@ -15,10 +15,12 @@ export default function ConsultationCard({
   consultation,
   fromTab = "consultations",
   fromPath,
+  onSelectConsultation,
 }: {
   consultation: ConsultationResponse;
   fromTab?: "overview" | "consultations";
   fromPath?: string;
+  onSelectConsultation?: (consultationId: string) => void;
 }) {
   const navigate = useNavigate();
   const { doctor, status, mode, startedAt, chiefComplaint } = consultation;
@@ -60,11 +62,15 @@ export default function ConsultationCard({
         variant="secondary"
         size="sm"
         className="gap-2 self-start"
-        onClick={() =>
+        onClick={() => {
+          if (onSelectConsultation) {
+            onSelectConsultation(consultation.id);
+            return;
+          }
           navigate(`${detailBasePath}/${consultation.id}`, {
             state: { fromTab, fromPath },
-          })
-        }
+          });
+        }}
       >
         View details <ArrowRight size={16} aria-hidden="true" />
       </Button>

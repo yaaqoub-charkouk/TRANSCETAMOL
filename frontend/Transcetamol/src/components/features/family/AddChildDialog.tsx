@@ -98,6 +98,8 @@ export default function AddChildDialog({
   onClose,
   onSuccess,
 }: AddChildDialogProps) {
+  "use no memo";
+
   const fileInputId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
 

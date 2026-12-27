@@ -84,9 +84,9 @@ function DoctorFriendCard({
         <Button
           type="button"
           size="sm"
-          variant="outline"
+          variant="dangerOutline"
           onClick={() => onRemoveClick(friend)}
-          className="text-status-severe-text hover:bg-status-severe-bg/40 gap-1.5"
+          className="gap-1.5"
         >
           <UserMinus size={14} aria-hidden="true" />
           Remove friend
@@ -237,11 +237,10 @@ export default function DoctorFriendsTab({
             </Button>
             <Button
               type="button"
-              variant="primary"
+              variant="danger"
               size="md"
               disabled={removeMutation.isPending}
               onClick={handleConfirmRemove}
-              className="bg-red-600 hover:bg-red-700"
             >
               {removeMutation.isPending ? "Removing..." : "Remove friend"}
             </Button>

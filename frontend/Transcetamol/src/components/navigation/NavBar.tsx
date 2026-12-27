@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from "react-router";
 import logo from "../../assets/svg/logo.svg";
 import menuIcon from "../../assets/svg/menu.svg";
 import closeIcon from "../../assets/svg/close.svg";
-import { BellIcon } from "lucide-react";
+import { BellIcon, LogOut } from "lucide-react";
 import { SearchBar } from "../ui/SearchBar.tsx";
 import SearchAutocomplete from "../ui/SearchAutocomplete.tsx";
 import DoctorAvatar from "../cards/DoctorAvatar.tsx";
@@ -49,13 +49,14 @@ function ProfileMenuLinks({
           </li>
         ))}
       </ul>
-      <div className="border-t border-gray-100 pt-2">
+      <div className="gap-2 border-t border-gray-100 pt-2">
         <Button
           variant="ghost"
           className="text-ink w-full justify-start text-sm font-semibold transition-colors hover:bg-red-50 hover:text-red-600"
           size="sm"
           onClick={onLogout}
         >
+          <LogOut size={15} aria-hidden="true" />
           Logout
         </Button>
       </div>

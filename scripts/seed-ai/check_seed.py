@@ -38,13 +38,32 @@ for table, columns in schema.items():
     db.execute(f'CREATE TABLE {table} ({", ".join(defs)})')
 db.commit()
 portable = '\n'.join(line for line in sql.splitlines() if not line.startswith(('SET LOCAL','SELECT pg_advisory')))
-expected = dict(consultation=17,clinical_assessment=17,diagnosis=17,doctor_notes=17,
+expected = dict(consultation=18,clinical_assessment=17,diagnosis=17,doctor_notes=17,
                 prescription=12,prescription_item=12,allergy=7,treatment=9,vaccination=11,medical_report=8)
 for _ in range(2):
     db.executescript(portable)
     for table, count in expected.items():
         assert db.execute(f'SELECT count(*) FROM {table}').fetchone()[0] == count, table
 assert db.execute("SELECT count(*) FROM consultation WHERE status='OPEN'").fetchone()[0] == 2
+visit = db.execute("""
+    SELECT id, chief_complaint, closed_at
+    FROM consultation
+    WHERE medical_folder_id = ? AND status = 'OPEN'
+""", (folders['patient_rich'],)).fetchone()
+
+assert visit is not None
+assert visit[1:] == (None, None)
+
+for table in (
+    'clinical_assessment',
+    'diagnosis',
+    'doctor_notes',
+    'prescription',
+):
+    assert db.execute(
+        f'SELECT COUNT(*) FROM {table} WHERE consultation_id = ?',
+        (visit[0],)
+    ).fetchone()[0] == 0
 assert db.execute('SELECT count(*) FROM allergy WHERE medical_folder_id=?',
                   (folders['patient_empty'],)).fetchone()[0] == 0
 assert db.execute("SELECT allergen FROM allergy WHERE medical_folder_id=? AND clinical_status='ACTIVE' ORDER BY allergen",

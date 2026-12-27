@@ -47,6 +47,8 @@ export default function RequestRemovalDialog({
   child,
   onClose,
 }: RequestRemovalDialogProps) {
+  "use no memo";
+
   const reasonId = useId();
   const queryClient = useQueryClient();
   const mutation = useSubmitFamilyRequest();

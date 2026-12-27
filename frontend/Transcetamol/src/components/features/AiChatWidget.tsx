@@ -57,7 +57,7 @@ export interface AiChatWidgetProps {
   error?: string | null;
   liveSources?: AiSource[];
   onSelectSource?: (source: AiSource) => void;
-  onSend?: (content: string) => void;
+  onSend?: (content: string) => void | boolean | Promise<void | boolean>;
   onCancel?: () => void;
 }
 
@@ -230,7 +230,7 @@ export default function AiChatWidget({
     handleSubmit,
     reset,
     watch,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<AiPromptInput>({
     resolver: zodResolver(AiPromptSchema),
     defaultValues: { content: "" },
@@ -257,10 +257,12 @@ export default function AiChatWidget({
       ? "Thinking..."
       : "Online";
 
-  const onSubmit = ({ content }: AiPromptInput) => {
+  const onSubmit = async ({ content }: AiPromptInput) => {
     if (!isInteractive || !isConnected || isStreaming) return;
-    onSend?.(content);
-    reset();
+    const sent = await onSend?.(content);
+    if (sent !== false) {
+      reset();
+    }
   };
 
   return (
@@ -586,6 +588,7 @@ export default function AiChatWidget({
                 disabled={
                   readOnly ||
                   !isConnected ||
+                  isSubmitting ||
                   (isInteractive && contentValue.trim().length === 0)
                 }
                 className="h-10 w-10 shrink-0 px-0 py-0"
@@ -637,6 +640,7 @@ export default function AiChatWidget({
                 disabled={
                   readOnly ||
                   !isConnected ||
+                  isSubmitting ||
                   (isInteractive && contentValue.trim().length === 0)
                 }
                 className="h-12 w-12 shrink-0 px-0 py-0"

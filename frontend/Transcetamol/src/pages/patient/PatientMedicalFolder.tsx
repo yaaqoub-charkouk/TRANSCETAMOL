@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { mockTreatmentOverview } from "./Treatments.mock";
 import Pending from "../../components/ui/Pending";
 import { mockMedicalFolder } from "./MedicalFolder.mock";
@@ -67,8 +68,10 @@ export interface PatientMedicalFolderProps {
   title?: string;
   backTo?: { to: string; label: string };
   consultationFromPath?: string;
+  onSelectConsultation?: (consultationId: string) => void;
   headerMeta?: React.ReactNode;
   headerActions?: React.ReactNode;
+  useLocalTab?: boolean;
 }
 
 export default function PatientMedicalFolder({
@@ -76,13 +79,16 @@ export default function PatientMedicalFolder({
   title = "My Medical Folder",
   backTo,
   consultationFromPath: consultationFromPathProp,
+  onSelectConsultation,
   headerMeta,
   headerActions,
+  useLocalTab = false,
 }: PatientMedicalFolderProps) {
   const [params, setParams] = useSearchParams();
+  const [localTab, setLocalTab] = useState<Tab>("overview");
   const { isMockAuth } = useAuth();
   const folderQuery = useMedicalFolder(patientId);
-  const activeTab = params.get("tab") ?? "overview";
+  const activeTab = useLocalTab ? localTab : (params.get("tab") ?? "overview");
   const overviewQuery = useMedicalFolderOverview(
     activeTab === "overview",
     patientId,
@@ -169,7 +175,8 @@ export default function PatientMedicalFolder({
       icon: FolderHeart,
     },
   ];
-  const setActiveTab = (tab: Tab) => setParams({ tab });
+  const setActiveTab = (tab: Tab) =>
+    useLocalTab ? setLocalTab(tab) : setParams({ tab });
   const getTabClass = ({ isActive }: { isActive: boolean }) =>
     `inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 cursor-pointer transition-all duration-300
     ${isActive ? "border-b-2 border-primary text-primary font-semibold" : "text-ink/60 hover:scale-105 hover:text-ink"}`;
@@ -201,6 +208,7 @@ export default function PatientMedicalFolder({
         <AllSection
           {...overview}
           consultationFromPath={consultationFromPath}
+          onSelectConsultation={onSelectConsultation}
           onViewVaccinations={() => setActiveTab("vaccinations")}
           onViewReports={() => setActiveTab("documents")}
           onViewTreatments={() => setActiveTab("treatments")}
@@ -232,6 +240,7 @@ export default function PatientMedicalFolder({
         <ConsultationsSection
           patientId={patientId}
           consultationFromPath={consultationFromPath}
+          onSelectConsultation={onSelectConsultation}
         />
       ),
     },

@@ -24,6 +24,26 @@ public class FileServiceClient {
         this.tokens = tokens;
     }
 
+    public void streamEvidence(UUID fileId, UUID ownerId, String checksum, jakarta.servlet.http.HttpServletResponse output) {
+        restClient.get()
+                .uri("/internal/files/{id}/verification-content?ownerId={ownerId}&checksum={checksum}",
+                        fileId, ownerId, checksum)
+                .headers(headers -> headers.setBearerAuth(tokens.accessToken()))
+                .exchange((request, response) -> {
+                    if (response.getStatusCode().value() == 404) {
+                        throw new com.transcetamol.doctorverificationservice.exception.VerificationNotFoundException("Evidence unavailable");
+                    }
+                    if (!response.getStatusCode().is2xxSuccessful()) {
+                        throw new DependencyUnavailableException("Could not retrieve verification evidence");
+                    }
+                    output.setContentType(response.getHeaders().getFirst("Content-Type"));
+                    output.setHeader("Content-Disposition", "attachment");
+                    output.setHeader("Cache-Control", "no-store");
+                    response.getBody().transferTo(output.getOutputStream());
+                    return null;
+                });
+    }
+
     /**
      * Fetch file metadata as seen by the owner. Returns null when the file does not
      * exist or is not owned by the given user (File Service returns 404).

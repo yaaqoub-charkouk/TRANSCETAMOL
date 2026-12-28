@@ -53,8 +53,15 @@ public class DoctorSecretaryService {
         DoctorSecretary existing = doctorSecretaryRepository
                 .findByDoctorIdAndSecretaryId(doctorId, secretaryId).orElse(null);
         if (existing != null) {
-            throw new DuplicateResourceException(
-                    "Secretary " + secretaryId + " is already assigned to doctor " + doctorId);
+            if (existing.getStatus() == DoctorSecretaryStatus.ACTIVE) {
+                throw new DuplicateResourceException(
+                        "Secretary " + secretaryId + " is already assigned to doctor " + doctorId);
+            }
+            existing.setStatus(DoctorSecretaryStatus.ACTIVE);
+            existing.setAssignedAt(LocalDateTime.now());
+            existing.setEndedAt(null);
+            doctorSecretaryRepository.save(existing);
+            return;
         }
 
         DoctorSecretary doctorSecretary = new DoctorSecretary(doctorId, secretaryId,

@@ -36,6 +36,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import com.transcetamol.doctorverificationservice.dto.response.VerificationDashboard;
+import java.util.EnumMap;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -79,6 +81,38 @@ public class VerificationQueryService {
         this.rules = rules;
         this.documentPolicy = documentPolicy;
         this.doctorStatusService = doctorStatusService;
+    }
+
+    @Transactional(readOnly = true)
+    public VerificationDashboard dashboard() {
+        var counts = new EnumMap<VerificationApplicationStatus, Long>(VerificationApplicationStatus.class);
+        for (var row : applicationRepository.countByApplicationStatus()) {
+            counts.put(row.getStatus(), row.getTotal());
+        }
+        var pendingRows = applicationRepository.findTop5ByStatusOrderBySubmittedAtAscIdAsc(VerificationApplicationStatus.SUBMITTED);
+        var reviewRows = reviewRepository.findTop5ByOrderByReviewedAtDescIdAsc();
+        var failed = DoctorAccessSyncStatus.FAILED;
+        var failedRows = doctorVerificationRepository.findTop5ByAccessSyncStatusOrderByUpdatedAtDescIdAsc(failed);
+        var owners = new LinkedHashMap<UUID, UUID>();
+        pendingRows.forEach(a -> owners.put(a.getId(), requireCase(a.getCaseId()).getDoctorUserId()));
+        applicationRepository.findAllById(reviewRows.stream().map(VerificationReview::getApplicationId).toList())
+                .forEach(a -> owners.put(a.getId(), requireCase(a.getCaseId()).getDoctorUserId()));
+        var ids = new LinkedHashSet<>(owners.values());
+        failedRows.forEach(d -> ids.add(d.getDoctorUserId()));
+        var names = userServiceClient.names(ids);
+        var pending = pendingRows.stream().map(a -> new VerificationDashboard.PendingApplication(
+                a.getId(), a.getProfessionalCategory(), a.getStatus(), a.getSubmittedAt(), names.get(owners.get(a.getId())), owners.get(a.getId()))).toList();
+        var decisions = reviewRows.stream().map(r -> new VerificationDashboard.RecentDecision(
+                r.getApplicationId(), r.getDecision(), r.getReviewedAt(), names.get(owners.get(r.getApplicationId())))).toList();
+        var failures = failedRows.stream().map(d -> new VerificationDashboard.SyncFailure(
+                d.getDoctorUserId(), d.getAccessSyncStatus(), d.getUpdatedAt(), names.get(d.getDoctorUserId()))).toList();
+        return new VerificationDashboard(Instant.now(),
+                counts.getOrDefault(VerificationApplicationStatus.SUBMITTED, 0L),
+                counts.getOrDefault(VerificationApplicationStatus.UNDER_REVIEW, 0L),
+                counts.getOrDefault(VerificationApplicationStatus.CHANGES_REQUESTED, 0L),
+                counts.getOrDefault(VerificationApplicationStatus.APPROVED, 0L),
+                counts.getOrDefault(VerificationApplicationStatus.REJECTED, 0L),
+                doctorVerificationRepository.countByAccessSyncStatus(failed), pending, decisions, failures);
     }
 
     @Transactional(readOnly = true)
@@ -210,12 +244,17 @@ public class VerificationQueryService {
     public DoctorVerificationResponse toDoctorVerificationResponse(DoctorVerification dv) {
         List<VerificationStatusHistory> history =
                 statusHistoryRepository.findByDoctorVerificationIdOrderByCreatedAtDesc(dv.getId());
+        var ids = new LinkedHashSet<UUID>();
+        ids.add(dv.getDoctorUserId());
+        history.forEach(h -> { if (h.getActorUserId() != null) ids.add(h.getActorUserId()); });
+        var names = userServiceClient.names(ids);
         List<DoctorVerificationResponse.HistoryEntry> entries = history.stream()
                 .map(h -> DoctorVerificationResponse.HistoryEntry.builder()
                         .previousStatus(h.getPreviousStatus())
                         .newStatus(h.getNewStatus())
                         .actorType(h.getActorType() == null ? null : h.getActorType().name())
                         .actorUserId(h.getActorUserId())
+                        .reviewerName(names.get(h.getActorUserId()))
                         .reason(h.getReason())
                         .sourceApplicationId(h.getSourceApplicationId())
                         .createdAt(h.getCreatedAt())
@@ -223,6 +262,7 @@ public class VerificationQueryService {
                 .toList();
         return DoctorVerificationResponse.builder()
                 .doctorUserId(dv.getDoctorUserId())
+                .doctorName(names.get(dv.getDoctorUserId()))
                 .status(dv.getStatus())
                 .approvedApplicationId(dv.getApprovedApplicationId())
                 .doctorAccessDesired(Boolean.TRUE.equals(dv.getDoctorAccessDesired()))
@@ -295,11 +335,20 @@ public class VerificationQueryService {
 
         VerificationApplicationDetailResponse.ReviewSnapshot review = null;
         VerificationReview finalReview = reviewRepository.findByApplicationId(application.getId()).orElse(null);
+        var reviewerIds = new LinkedHashSet<UUID>();
+        if (adminView) {
+            if (application.getAssignedReviewerUserId() != null) reviewerIds.add(application.getAssignedReviewerUserId());
+            if (finalReview != null) reviewerIds.add(finalReview.getReviewedByUserId());
+            documents.forEach(doc -> { if (doc.getReviewedByUserId() != null) reviewerIds.add(doc.getReviewedByUserId()); });
+        }
+        var reviewerNames = userServiceClient.names(reviewerIds);
+        documents.forEach(doc -> doc.setReviewerName(reviewerNames.get(doc.getReviewedByUserId())));
         if (finalReview != null) {
             review = VerificationApplicationDetailResponse.ReviewSnapshot.builder()
                     .decision(finalReview.getDecision().name())
                     .reason(finalReview.getReason())
                     .reviewedByUserId(finalReview.getReviewedByUserId())
+                    .reviewerName(reviewerNames.get(finalReview.getReviewedByUserId()))
                     .reviewedAt(finalReview.getReviewedAt())
                     .build();
         }
@@ -324,6 +373,7 @@ public class VerificationQueryService {
                 .summary(summary)
                 .professionalSnapshot(professional)
                 .applicantNote(application.getApplicantNote())
+                .reviewerName(reviewerNames.get(application.getAssignedReviewerUserId()))
                 .documents(documents)
                 .finalReview(review)
                 .allowedActions(allowedActions)

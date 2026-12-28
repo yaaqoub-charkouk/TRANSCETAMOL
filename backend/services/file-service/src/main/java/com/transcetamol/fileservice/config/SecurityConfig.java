@@ -61,7 +61,7 @@ public class SecurityConfig {
                 .cors(cors -> cors.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                    .requestMatchers(HttpMethod.GET, "/internal/files/{id}/content").access((authentication, context) -> {
+                    .requestMatchers(HttpMethod.GET, "/internal/files/{id}/content", "/internal/files/{id}/proof-name").access((authentication, context) -> {
                         var principal = authentication.get();
                         boolean permitted = principal instanceof JwtAuthenticationToken jwt
                                 && principal.isAuthenticated()
@@ -69,6 +69,17 @@ public class SecurityConfig {
                                 && ("service-account-" + properties.getAdministrationClientId()).equals(
                                         jwt.getToken().getClaimAsString("preferred_username"));
                         return new AuthorizationDecision(permitted);
+                    })
+                    .requestMatchers(HttpMethod.GET, "/internal/files/{id}/verification-content").access((authentication, context) -> {
+                        var principal = authentication.get();
+                        String client = properties.getVerificationClientId();
+                        String account = properties.getVerificationServiceAccount();
+                        if (account == null || account.isBlank()) account = "service-account-" + client;
+                        return new AuthorizationDecision(principal instanceof JwtAuthenticationToken jwt
+                                && principal.isAuthenticated()
+                                && client.equals(jwt.getToken().getClaimAsString("azp"))
+                                && account.equals(jwt.getToken().getClaimAsString("preferred_username"))
+                                && hasMetadataPermission(jwt, properties.getMetadataRoleClientId()));
                     })
                     .requestMatchers(HttpMethod.GET, "/internal/files/{id}/metadata").access((authentication, context) -> {
                         var principal = authentication.get();
@@ -78,6 +89,7 @@ public class SecurityConfig {
                                 && hasMetadataPermission(jwt, properties.getMetadataRoleClientId());
                         return new AuthorizationDecision(permitted);
                     })
+                    .requestMatchers(HttpMethod.GET, "/api/files/admin/users/*/profile-picture").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.DELETE, "/api/files/{id}/admin").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.POST, "/api/files/upload").hasAnyRole(USER_ROLES)
                     .requestMatchers(HttpMethod.GET, "/api/files/{id}/content", "/api/files/{id}/metadata").hasAnyRole(USER_ROLES)

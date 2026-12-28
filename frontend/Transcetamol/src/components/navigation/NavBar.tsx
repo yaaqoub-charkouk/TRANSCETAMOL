@@ -89,11 +89,14 @@ export default function NavBar({
   const profileContent: ProfileContent[] = [
     {
       id: "Profile",
-      label: "Profile",
-      url: `/${authRole?.toLowerCase()}/profile`,
+      label: authRole === ROLES.ADMIN ? "Dashboard" : "Profile",
+      url:
+        authRole === ROLES.ADMIN
+          ? "/admin/dashboard"
+          : `/${authRole?.toLowerCase()}/profile`,
     },
   ];
-  const switchMockRole = (nextRole: "PATIENT" | "DOCTOR") => {
+  const switchMockRole = (nextRole: Role) => {
     setMockRole?.(nextRole);
     navigate(`/${nextRole.toLowerCase()}/dashboard`);
   };
@@ -112,7 +115,7 @@ export default function NavBar({
       placeHolder = "Search for patients, prescriptions, etc...";
       break;
     case "ADMIN":
-      placeHolder = "Search for users, doctors, etc...";
+      placeHolder = "Search users...";
       break;
   }
   const { data: pictureSrc } = useProfilePicture(user?.profilePictureId);
@@ -193,6 +196,13 @@ export default function NavBar({
                 className={`rounded-md px-2 py-1 ${authRole === ROLES.DOCTOR ? "text-primary bg-white shadow-sm" : "text-gray-500"}`}
               >
                 Doctor
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMockRole(ROLES.ADMIN)}
+                className={`rounded-md px-2 py-1 ${authRole === ROLES.ADMIN ? "text-primary bg-white shadow-sm" : "text-gray-500"}`}
+              >
+                Admin
               </button>
             </div>
           )}
@@ -297,6 +307,13 @@ export default function NavBar({
                       onClick={() => switchMockRole(ROLES.DOCTOR)}
                     >
                       Doctor view
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      className="flex-1"
+                      onClick={() => switchMockRole(ROLES.ADMIN)}
+                    >
+                      Admin view
                     </Button>
                   </div>
                 )}

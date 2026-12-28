@@ -17,6 +17,7 @@ public class ProfileSecurityConfig {
         return http.csrf(c -> c.disable()).cors(c -> {})
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/user/doctors/*/profile-picture").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/user/responsibles/me/patients").denyAll()
                         .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/user/responsibles/me/patients/*").denyAll()
                         .requestMatchers("/internal/doctors/*/secretaries/active", "/internal/family/**", "/internal/care/**", "/internal/patients/family-candidates").authenticated()

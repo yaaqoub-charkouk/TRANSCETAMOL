@@ -15,6 +15,7 @@ public class VerificationApplicationDetailResponse {
     private String specialistFrom; // reserved
     private ProfessionalSnapshot professionalSnapshot;
     private String applicantNote;
+    private String reviewerName;
     private List<VerificationDocumentResponse> documents;
     private ReviewSnapshot finalReview;
     private List<String> allowedActions;
@@ -36,6 +37,7 @@ public class VerificationApplicationDetailResponse {
         private String decision;
         private String reason;
         private UUID reviewedByUserId;
+        private String reviewerName;
         private Instant reviewedAt;
     }
 }

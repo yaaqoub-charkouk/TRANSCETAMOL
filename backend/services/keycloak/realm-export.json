@@ -68,8 +68,8 @@
       "clientId": "${FAMILY_ADMIN_CLIENT_ID}",
       "enabled": true,
       "secret": "${FAMILY_ADMIN_CLIENT_SECRET}",
-      "publicClient": false
-
+      "publicClient": false,
+      "serviceAccountsEnabled": true
     }
 
   ],

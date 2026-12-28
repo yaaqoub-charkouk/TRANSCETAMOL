@@ -28,7 +28,11 @@ public class FamilyController {
 
     @GetMapping("/admin/requests")
     public List<FamilyRequest> list(@RequestParam(defaultValue="PENDING") Status status) {
-        return requests.findByStatusOrderBySubmittedAtAsc(status);
+        return service.list(status);
+    }
+    @GetMapping("/admin/activity")
+    public ActivityPage activity(@RequestParam(defaultValue="0") int page) {
+        return service.activity(page);
     }
     @GetMapping("/admin/requests/{id}") public Detail detail(@PathVariable UUID id) { return service.detail(id); }
     @GetMapping("/admin/requests/{id}/candidates") public List<Candidate> candidates(@PathVariable UUID id) { return service.candidates(id); }

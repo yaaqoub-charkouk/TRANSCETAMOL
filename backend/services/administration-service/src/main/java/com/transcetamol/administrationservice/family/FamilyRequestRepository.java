@@ -8,6 +8,8 @@ public interface FamilyRequestRepository extends JpaRepository<FamilyRequest, UU
     List<FamilyRequest> findByStatusOrderBySubmittedAtAsc(FamilyDtos.Status status);
     long countByStatus(FamilyDtos.Status status);
     List<FamilyRequest> findTop5ByOrderBySubmittedAtDescIdAsc();
+    org.springframework.data.domain.Slice<FamilyRequest> findByDecidedAtIsNotNullOrderByDecidedAtDescIdDesc(
+            org.springframework.data.domain.Pageable page);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from FamilyRequest r where r.id = :id")

@@ -33,6 +33,7 @@ public class RestClientConfig {
 
     @Bean
     public RestClient outboundRestClient() {
-        return RestClient.builder().build();
+        return RestClient.builder().requestFactory(fileRequestFactory()).build();
     }
+
 }

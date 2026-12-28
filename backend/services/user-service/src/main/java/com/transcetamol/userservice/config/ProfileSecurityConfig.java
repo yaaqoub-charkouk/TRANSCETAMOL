@@ -20,6 +20,7 @@ public class ProfileSecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/user/responsibles/me/patients").denyAll()
                         .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/user/responsibles/me/patients/*").denyAll()
                         .requestMatchers("/internal/doctors/*/secretaries/active", "/internal/family/**", "/internal/care/**", "/internal/patients/family-candidates").authenticated()
+                        .requestMatchers("/api/user/admin/**").authenticated()
                         .requestMatchers("/internal/users/*/phone-verification").denyAll()
                         .requestMatchers("/internal/friendships/**").authenticated()
                         .requestMatchers("/api/user/*/me", "/api/user/*/me/**").authenticated()

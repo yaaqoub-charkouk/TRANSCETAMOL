@@ -15,6 +15,7 @@ import java.util.UUID;
 public class DoctorVerificationResponse {
 
     private UUID doctorUserId;
+    private String doctorName;
     private DoctorVerificationStatus status;
     private UUID approvedApplicationId;
     private boolean doctorAccessDesired;
@@ -33,6 +34,7 @@ public class DoctorVerificationResponse {
         private DoctorVerificationStatus newStatus;
         private String actorType;
         private UUID actorUserId;
+        private String reviewerName;
         private String reason;
         private UUID sourceApplicationId;
         private Instant createdAt;

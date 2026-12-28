@@ -8,6 +8,8 @@ import java.util.UUID;
 
 public interface VerificationReviewRepository extends JpaRepository<VerificationReview, UUID> {
 
+    java.util.List<VerificationReview> findTop5ByOrderByReviewedAtDescIdAsc();
+
     Optional<VerificationReview> findByApplicationId(UUID applicationId);
 
     boolean existsByApplicationId(UUID applicationId);

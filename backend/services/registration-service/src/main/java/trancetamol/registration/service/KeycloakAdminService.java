@@ -1,8 +1,6 @@
 package trancetamol.registration.service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
@@ -553,6 +551,138 @@ public class KeycloakAdminService {
        }
     return ResponseEntity.status(HttpStatus.OK).body(Map.of("message", "password has been changed successfully"));
    }
+
+
+    public void                  adminUpdateUser(
+            String userId,
+            AdminUpdateUserRequest request
+    ) {
+        UUID id = UUID.fromString(userId);
+        ServiceToken token = getServiceToken();
+
+        Map<?, ?> existing = restClient.get()
+                .uri(
+                        keycloakAdminProperties.serverUrl()
+                                + "/admin/realms/{realm}/users/{userId}",
+                        keycloakAdminProperties.realm(),
+                        id
+                )
+                .headers(h -> h.setBearerAuth(token.accessToken()))
+                .retrieve()
+                .body(Map.class);
+
+        if (existing == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Invalid Keycloak response"
+            );
+        }
+
+        Map<String, Object> changes = new HashMap<>();
+
+        if (request.firstName() != null) {
+            if (request.firstName().isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "firstName cannot be blank"
+                );
+            }
+            changes.put("firstName", request.firstName());
+        }
+
+        if (request.lastName() != null) {
+            if (request.lastName().isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "lastName cannot be blank"
+                );
+            }
+            changes.put("lastName", request.lastName());
+        }
+
+        if (request.email() != null) {
+            if (request.email().isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "email cannot be blank"
+                );
+            }
+
+            changes.put("email", request.email());
+
+            if (!request.email().equalsIgnoreCase(
+                    Objects.toString(existing.get("email"), "")
+            )) {
+                changes.put("emailVerified", false);
+            }
+        }
+
+        if (changes.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "No fields to update"
+            );
+        }
+
+        restClient.put()
+                .uri(
+                        keycloakAdminProperties.serverUrl()
+                                + "/admin/realms/{realm}/users/{userId}",
+                        keycloakAdminProperties.realm(),
+                        id
+                )
+                .headers(h -> h.setBearerAuth(token.accessToken()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(changes)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+
+    public void                  adminChangeAccess(
+            String userId,
+            AdminAccessRequest request,
+            String adminId
+    ) {
+        UUID targetId = UUID.fromString(userId);
+        UUID callerId = UUID.fromString(adminId);
+
+        if (targetId.equals(callerId) && !request.enabled()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You cannot disable your own account"
+            );
+        }
+
+        ServiceToken token = getServiceToken();
+
+        // Verify the target user exists.
+        restClient.get()
+                .uri(
+                        keycloakAdminProperties.serverUrl()
+                                + "/admin/realms/{realm}/users/{userId}",
+                        keycloakAdminProperties.realm(),
+                        targetId
+                )
+                .headers(h -> h.setBearerAuth(token.accessToken()))
+                .retrieve()
+                .toBodilessEntity();
+
+        restClient.put()
+                .uri(
+                        keycloakAdminProperties.serverUrl()
+                                + "/admin/realms/{realm}/users/{userId}",
+                        keycloakAdminProperties.realm(),
+                        targetId
+                )
+                .headers(h -> h.setBearerAuth(token.accessToken()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("enabled", request.enabled()))
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+
 
 }
 

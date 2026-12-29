@@ -2,6 +2,12 @@ server:
   port: 8083
 
 spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${VERIFICATION_JWT_ISSUER:http://localhost:9090/realms/ft_transcetamol}
+          jwk-set-uri: ${VERIFICATION_JWK_SET_URI:${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/certs}
   application:
     name: doctor-verification-service
 
@@ -25,6 +31,7 @@ spring:
 
 app:
   integration:
+    notification-producer-id: ${VERIFICATION_NOTIFICATION_PRODUCER_ID:doctor_verification_service}
     user-service-uri: ${USER_SERVICE_URI:http://localhost:8082}
     file-service-uri: ${FILE_SERVICE_URI:http://localhost:8081}
     file-token-uri: ${VERIFICATION_FILE_TOKEN_URI:http://localhost:9090/realms/ft_transcetamol/protocol/openid-connect/token}
@@ -32,9 +39,6 @@ app:
     file-client-secret: ${VERIFICATION_FILE_CLIENT_SECRET:}
     auth-access-endpoint: ${AUTH_SERVICE_URI:http://localhost:8087}/internal/auth/doctor-access
     communication-events-endpoint: ${COMMUNICATION_SERVICE_URI:http://localhost:8084}/internal/notifications
-    notification-token-uri: ${VERIFICATION_NOTIFICATION_TOKEN_URI:${VERIFICATION_FILE_TOKEN_URI:http://localhost:9090/realms/ft_transcetamol/protocol/openid-connect/token}}
-    notification-client-id: ${VERIFICATION_NOTIFICATION_CLIENT_ID:${DOCTOR_VERIFICATION_SERVICE_CLIENT_ID:doctor_verification_service}}
-    notification-client-secret: ${VERIFICATION_NOTIFICATION_CLIENT_SECRET:${DOCTOR_VERIFICATION_SERVICE_CLIENT_SECRET:}}
   rules:
     declaration-version: 1
     max-documents-per-application: 20

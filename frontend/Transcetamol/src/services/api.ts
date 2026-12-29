@@ -9,7 +9,10 @@ export class ApiError extends Error {
   }
 }
 
-export async function secureFetch(endpoint: string, options: RequestInit = {}) {
+export async function secureResponse(
+  endpoint: string,
+  options: RequestInit = {},
+) {
   try {
     await keycloak.updateToken(30);
   } catch (err) {
@@ -38,7 +41,11 @@ export async function secureFetch(endpoint: string, options: RequestInit = {}) {
     throw new ApiError(response);
   }
 
-  // return response.json();
+  return response;
+}
+
+export async function secureFetch(endpoint: string, options: RequestInit = {}) {
+  const response = await secureResponse(endpoint, options);
   const body = await response.text();
   return body ? JSON.parse(body) : undefined;
 }

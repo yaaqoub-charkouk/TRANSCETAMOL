@@ -17,6 +17,9 @@ public class ChatProperties {
     private Duration aiMaxDuration = Duration.ofSeconds(330);
     private int aiMaxAnswerCharacters = 100000;
     private String userServiceToken = "";
+    private String presenceClientId = "communication_service";
+    private String presenceClientSecret = "";
+    private String presenceTokenUri = "http://localhost:9090/realms/ft_transcetamol/protocol/openid-connect/token";
     private List<String> allowedOrigins = List.of("http://localhost:5173");
     private Duration connectTimeout = Duration.ofSeconds(2);
     private Duration readTimeout = Duration.ofSeconds(10);

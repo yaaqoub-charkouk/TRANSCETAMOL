@@ -25,6 +25,11 @@ public interface DoctorPatientRepository extends JpaRepository<DoctorPatient, Do
             """)
     List<ChatContactResponse> findPatientChatContacts(@Param("patientId") UUID patientId);
 
+    @Query("select dp.patientId from DoctorPatient dp where dp.doctorId = :id and dp.friendshipStatus = ACCEPTED")
+    List<UUID> findAcceptedPatientIds(@Param("id") UUID doctorId);
+    @Query("select dp.doctorId from DoctorPatient dp where dp.patientId = :id and dp.friendshipStatus = ACCEPTED")
+    List<UUID> findAcceptedDoctorIds(@Param("id") UUID patientId);
+
     List<DoctorPatient> findByDoctorId(UUID doctorId);
     @Query(value = """
             select dp from DoctorPatient dp join User u on u.id = dp.patientId

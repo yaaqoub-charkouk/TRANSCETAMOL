@@ -13,6 +13,18 @@ import java.util.UUID;
 
 public interface VerificationApplicationRepository extends JpaRepository<VerificationApplication, UUID> {
 
+    interface StatusCount {
+        VerificationApplicationStatus getStatus();
+        long getTotal();
+    }
+
+    @org.springframework.data.jpa.repository.Query("""
+            select a.status as status, count(a) as total from VerificationApplication a group by a.status
+            """)
+    List<StatusCount> countByApplicationStatus();
+
+    List<VerificationApplication> findTop5ByStatusOrderBySubmittedAtAscIdAsc(VerificationApplicationStatus status);
+
     Optional<VerificationApplication> findByIdAndCaseId(UUID id, UUID caseId);
 
     Optional<VerificationApplication> findByCaseIdAndRevisionNumber(UUID caseId, Integer revisionNumber);
@@ -23,12 +35,10 @@ public interface VerificationApplicationRepository extends JpaRepository<Verific
 
     boolean existsByCaseIdAndRevisionNumber(UUID caseId, Integer revisionNumber);
 
-    Page<VerificationApplication> findAllByOrderBySubmittedAtAsc(Pageable pageable);
+    Page<VerificationApplication> findByStatus(VerificationApplicationStatus status, Pageable pageable);
 
-    Page<VerificationApplication> findByStatusOrderBySubmittedAtAsc(VerificationApplicationStatus status, Pageable pageable);
+    Page<VerificationApplication> findByProfessionalCategory(ProfessionalCategory category, Pageable pageable);
 
-    Page<VerificationApplication> findByProfessionalCategoryOrderBySubmittedAtAsc(ProfessionalCategory category, Pageable pageable);
-
-    Page<VerificationApplication> findByStatusAndProfessionalCategoryOrderBySubmittedAtAsc(
+    Page<VerificationApplication> findByStatusAndProfessionalCategory(
             VerificationApplicationStatus status, ProfessionalCategory category, Pageable pageable);
 }

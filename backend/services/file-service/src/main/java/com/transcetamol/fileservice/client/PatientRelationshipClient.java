@@ -34,4 +34,16 @@ public class PatientRelationshipClient {
             throw new RelationshipUnavailableException();
         }
     }
+
+    public UUID profilePicture(UUID userId) {
+        try {
+            var profile = client.get().uri("/internal/users/{id}/summary", userId)
+                    .retrieve().body(ProfilePicture.class);
+            return profile == null ? null : profile.profilePictureId();
+        } catch (RestClientException ex) {
+            throw new RelationshipUnavailableException();
+        }
+    }
+
+    private record ProfilePicture(UUID profilePictureId) {}
 }

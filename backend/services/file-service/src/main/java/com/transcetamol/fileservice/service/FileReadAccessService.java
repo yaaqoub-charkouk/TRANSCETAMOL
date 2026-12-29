@@ -34,4 +34,14 @@ public class FileReadAccessService {
     private FileNotFoundException notFound() {
         return new FileNotFoundException("File not found or you don't have permission to access it");
     }
+
+    public UUID adminProfilePicture(UUID userId) {
+        UUID id = relationships.profilePicture(userId);
+        if (id == null) throw notFound();
+        var file = files.findById(id).orElseThrow(this::notFound);
+        if (!userId.equals(file.getUploadedBy()) || file.getStatus() != FileStatus.ACTIVE
+                || !java.util.List.of("image/jpeg", "image/png", "image/webp", "image/gif").contains(file.getMimeType())
+                || file.getCategory() == com.transcetamol.fileservice.models.FileCategory.FAMILY_PROOF) throw notFound();
+        return id;
+    }
 }

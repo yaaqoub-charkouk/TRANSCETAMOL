@@ -15,5 +15,6 @@ public class ServiceIntegrationProperties {
     private String fileClientId = "doctor-verification-service";
     private String fileClientSecret = "";
     private String authAccessEndpoint = "http://localhost:8087/internal/auth/doctor-access";
-    private String communicationEventsEndpoint = "http://localhost:8084/internal/notifications/verification-events";
+    private String communicationEventsEndpoint = "http://localhost:8084/internal/notifications";
+    private String notificationProducerId = "doctor_verification_service";
 }

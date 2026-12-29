@@ -61,15 +61,15 @@
       "clientId": "${COMMUNICATION_PRESENCE_CLIENT_ID}",
       "enabled": true,
       "secret": "${COMMUNICATION_PRESENCE_CLIENT_SECRET}",
-      "publicClient": false
-
+      "publicClient": false,
+      "serviceAccountsEnabled": true
     },
     {
       "clientId": "${FAMILY_ADMIN_CLIENT_ID}",
       "enabled": true,
       "secret": "${FAMILY_ADMIN_CLIENT_SECRET}",
-      "publicClient": false
-
+      "publicClient": false,
+      "serviceAccountsEnabled": true
     }
 
   ],

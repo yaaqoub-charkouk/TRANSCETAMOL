@@ -39,6 +39,22 @@ public class FamilyBackendClient {
                 .headers(h -> h.setBearerAuth(token())).retrieve().body(UserSummary.class);
     }
 
+    public Map<UUID, UserSummary> summaries(Set<UUID> ids) {
+        if (ids.isEmpty()) return Map.of();
+        var result = new HashMap<UUID, UserSummary>();
+        var users = http.get().uri(config.getUserUrl()+"/internal/users/batch?ids={ids}",
+                String.join(",", ids.stream().map(UUID::toString).toList()))
+                .headers(h -> h.setBearerAuth(token())).retrieve().body(new ParameterizedTypeReference<List<UserSummary>>() {});
+        if (users != null) users.forEach(user -> result.put(user.id(), user));
+        return result;
+    }
+
+    public String proofName(UUID id, UUID ownerId) {
+        var result = http.get().uri(config.getFileUrl()+"/internal/files/{id}/proof-name?ownerId={owner}", id, ownerId)
+                .headers(h -> h.setBearerAuth(token())).retrieve().body(ProofName.class);
+        return result == null ? null : result.fileName();
+    }
+
     public Link link(UUID parentId, UUID childId) {
         return http.get().uri(config.getUserUrl()+"/internal/family/parents/{parentId}/children/{childId}/review", parentId, childId)
                 .headers(h -> h.setBearerAuth(token())).retrieve().body(Link.class);

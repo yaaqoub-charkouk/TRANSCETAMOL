@@ -1,6 +1,6 @@
 package com.transcetamol.doctorverificationservice.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.transcetamol.doctorverificationservice.client.FileServiceTokenProvider;
 import com.transcetamol.doctorverificationservice.config.OutboxProperties;
 import com.transcetamol.doctorverificationservice.config.ServiceIntegrationProperties;
 import com.transcetamol.doctorverificationservice.models.DoctorVerification;
@@ -38,7 +38,8 @@ public class OutboxPublisher {
     private final DoctorVerificationRepository doctorVerificationRepository;
     private final ServiceIntegrationProperties integrationProperties;
     private final OutboxProperties outboxProperties;
-    private final ObjectMapper objectMapper;
+    private final VerificationNotificationMapper notificationMapper;
+    private final FileServiceTokenProvider tokens;
     private final RestClient outboundRestClient;
     private final TransactionTemplate transactionTemplate;
 
@@ -46,14 +47,16 @@ public class OutboxPublisher {
                            DoctorVerificationRepository doctorVerificationRepository,
                            ServiceIntegrationProperties integrationProperties,
                            OutboxProperties outboxProperties,
-                           ObjectMapper objectMapper,
+                           VerificationNotificationMapper notificationMapper,
                            @Qualifier("outboundRestClient") RestClient outboundRestClient,
+                           FileServiceTokenProvider tokens,
                            PlatformTransactionManager transactionManager) {
         this.outboxEventRepository = outboxEventRepository;
         this.doctorVerificationRepository = doctorVerificationRepository;
         this.integrationProperties = integrationProperties;
         this.outboxProperties = outboxProperties;
-        this.objectMapper = objectMapper;
+        this.tokens = tokens;
+        this.notificationMapper = notificationMapper;
         this.outboundRestClient = outboundRestClient;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
@@ -119,9 +122,6 @@ public class OutboxPublisher {
                 event.setStatus(OutboxEventStatus.PUBLISHED);
                 event.setPublishedAt(Instant.now());
                 event.setNextRetryAt(null);
-                if (eventType == OutboxEventType.DOCTOR_ACCESS_CHANGE_REQUESTED) {
-                    markAccessSynced(event.getAggregateId());
-                }
             } else {
                 event.setStatus(OutboxEventStatus.FAILED);
                 if (result == DeliveryResult.PERMANENT || event.getAttempts() >= outboxProperties.getMaxAttempts()) {
@@ -130,17 +130,27 @@ public class OutboxPublisher {
                     event.setNextRetryAt(Instant.now().plus(backoff(event.getAttempts())));
                 }
             }
+            if (eventType == OutboxEventType.DOCTOR_ACCESS_CHANGE_REQUESTED && event.getNextRetryAt() == null) {
+                updateAccessStatus(event, result == DeliveryResult.SUCCESS
+                        ? DoctorAccessSyncStatus.SYNCED : DoctorAccessSyncStatus.FAILED);
+            }
             outboxEventRepository.save(event);
         });
     }
 
-    private void markAccessSynced(UUID doctorUserId) {
-        DoctorVerification dv = doctorVerificationRepository.findByDoctorUserId(doctorUserId).orElse(null);
-        if (dv == null) {
-            log.warn("Access-sync confirmed for unknown doctor {}", doctorUserId);
+    private void updateAccessStatus(OutboxEvent event, DoctorAccessSyncStatus status) {
+        UUID doctorUserId = event.getAggregateId();
+        var latest = outboxEventRepository.findTopByAggregateIdAndEventTypeOrderByCreatedAtDescIdDesc(
+                doctorUserId, event.getEventType());
+        if (latest.isEmpty() || !event.getId().equals(latest.get().getId())) {
             return;
         }
-        dv.setAccessSyncStatus(DoctorAccessSyncStatus.SYNCED);
+        DoctorVerification dv = doctorVerificationRepository.findByDoctorUserId(doctorUserId).orElse(null);
+        if (dv == null) {
+            log.warn("Access-sync result for unknown doctor {}", doctorUserId);
+            return;
+        }
+        dv.setAccessSyncStatus(status);
         doctorVerificationRepository.save(dv);
     }
 
@@ -150,27 +160,41 @@ public class OutboxPublisher {
             log.warn("No delivery endpoint configured for {}; marking partly unpublished", event.getEventType());
             return DeliveryResult.PERMANENT;
         }
+        boolean notification = event.getEventType() != OutboxEventType.DOCTOR_ACCESS_CHANGE_REQUESTED;
         try {
             Map<String, Object> body = buildBody(event);
-            HttpStatusCode status = outboundRestClient.post()
+            var request = outboundRestClient.post()
                     .uri(endpoint)
                     .header("Content-Type", "application/json")
-                    .header("Idempotency-Key", event.getId().toString())
-                    .body(body)
+                    .header("Idempotency-Key", event.getId().toString());
+            if (notification) {
+                request.headers(headers -> headers.setBearerAuth(tokens.accessToken()));
+                request.header("X-Notification-Producer", integrationProperties.getNotificationProducerId());
+            }
+            HttpStatusCode status = request.body(body)
                     .retrieve()
                     .toBodilessEntity()
                     .getStatusCode();
+            if (notification && status.value() != 200 && status.value() != 201) {
+                return DeliveryResult.RETRYABLE;
+            }
             log.info("Delivered outbox event {} -> {} ({})", event.getId(), event.getEventType(), status.value());
             return DeliveryResult.SUCCESS;
         } catch (HttpClientErrorException e) {
+            if (e.getStatusCode().value() == 429 || e.getStatusCode().value() == 408) {
+                return DeliveryResult.RETRYABLE;
+            }
             log.warn("Outbox event {} permanently rejected by {}: {}", event.getId(), endpoint, e.getStatusCode().value());
             return DeliveryResult.PERMANENT;
         } catch (HttpServerErrorException | ResourceAccessException e) {
             log.warn("Outbox event {} temporarily failed ({})",
                     event.getId(), e.getClass().getSimpleName());
             return DeliveryResult.RETRYABLE;
+        } catch (IllegalArgumentException e) {
+            log.warn("Outbox event {} has an invalid delivery payload or configuration", event.getId());
+            return DeliveryResult.PERMANENT;
         } catch (Exception e) {
-            log.warn("Outbox event {} delivery error", event.getId(), e);
+            log.warn("Outbox event {} delivery error ({})", event.getId(), e.getClass().getSimpleName());
             return DeliveryResult.RETRYABLE;
         }
     }
@@ -183,6 +207,9 @@ public class OutboxPublisher {
     }
 
     private Map<String, Object> buildBody(OutboxEvent event) {
+        if (event.getEventType() != OutboxEventType.DOCTOR_ACCESS_CHANGE_REQUESTED) {
+            return notificationMapper.request(event);
+        }
         return Map.of(
                 "eventId", event.getId().toString(),
                 "eventType", event.getEventType().name(),

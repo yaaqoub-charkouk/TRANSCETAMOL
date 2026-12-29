@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -24,13 +25,16 @@ public class OutboxService {
     private final OutboxEventRepository outboxEventRepository;
     private final DoctorVerificationRepository doctorVerificationRepository;
     private final ObjectMapper objectMapper;
+    private final VerificationNotificationMapper notificationMapper;
 
     public OutboxService(OutboxEventRepository outboxEventRepository,
                          DoctorVerificationRepository doctorVerificationRepository,
-                         ObjectMapper objectMapper) {
+                         ObjectMapper objectMapper,
+                         VerificationNotificationMapper notificationMapper) {
         this.outboxEventRepository = outboxEventRepository;
         this.doctorVerificationRepository = doctorVerificationRepository;
         this.objectMapper = objectMapper;
+        this.notificationMapper = notificationMapper;
     }
 
     public OutboxEvent enqueue(UUID aggregateId, String aggregateType, OutboxEventType eventType,
@@ -41,7 +45,11 @@ public class OutboxService {
         event.setEventType(eventType);
         event.setStatus(OutboxEventStatus.PENDING);
         event.setAttempts(0);
-        event.setPayload(toJson(payload));
+        var storedPayload = new HashMap<>(payload);
+        if (eventType != OutboxEventType.DOCTOR_ACCESS_CHANGE_REQUESTED) {
+            storedPayload.put("notification", notificationMapper.snapshot(eventType, payload));
+        }
+        event.setPayload(toJson(storedPayload));
         return outboxEventRepository.save(event);
     }
 
@@ -56,7 +64,7 @@ public class OutboxService {
             return;
         }
         OutboxEvent pending = outboxEventRepository
-                .findTopByAggregateIdAndEventTypeOrderByCreatedAtDesc(
+                .findTopByAggregateIdAndEventTypeOrderByCreatedAtDescIdDesc(
                         doctorUserId, OutboxEventType.DOCTOR_ACCESS_CHANGE_REQUESTED)
                 .orElse(null);
         if (pending != null && pending.getStatus() != OutboxEventStatus.PUBLISHED) {

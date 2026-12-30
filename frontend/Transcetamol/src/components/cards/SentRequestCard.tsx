@@ -51,12 +51,12 @@ export default function SentRequestCard({
           }
         >
           <X size={16} aria-hidden="true" />
-          {updateFriend.isPending ? "Cancelling…" : "Cancel request"}
+          {updateFriend.isPending ? "Cancelling..." : "Cancel request"}
         </Button>
       </div>
       {updateFriend.isError && (
         <p role="alert" className="text-sm text-red-700">
-          Couldn’t cancel this request. Please try again.
+          Couldn't cancel this request. Please try again.
         </p>
       )}
     </DashboardCard>

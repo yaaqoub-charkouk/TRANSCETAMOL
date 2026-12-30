@@ -155,7 +155,7 @@ export default function PrescriptionSection({
       description: deleteItemTarget
         ? `Remove "${deleteItemTarget.label}" from this draft prescription?`
         : undefined,
-      confirmLabel: deleteItem.isPending ? "Removing…" : "Remove",
+      confirmLabel: deleteItem.isPending ? "Removing..." : "Remove",
       cancelLabel: "Cancel",
       variant: "danger" as const,
       error: deleteItem.error?.message ?? null,
@@ -165,7 +165,7 @@ export default function PrescriptionSection({
       description:
         "This permanently deletes the draft prescription and all its items.",
       confirmLabel: deletePrescription.isPending
-        ? "Discarding…"
+        ? "Discarding..."
         : "Discard draft",
       cancelLabel: "Keep draft",
       variant: "danger" as const,
@@ -175,7 +175,9 @@ export default function PrescriptionSection({
       title: "Finalize prescription",
       description:
         "Once finalized, this prescription can no longer be edited or discarded.",
-      confirmLabel: finalizePrescription.isPending ? "Finalizing…" : "Finalize",
+      confirmLabel: finalizePrescription.isPending
+        ? "Finalizing..."
+        : "Finalize",
       cancelLabel: "Cancel",
       variant: "primary" as const,
       error: finalizeFlushError ?? finalizePrescription.error?.message ?? null,
@@ -211,7 +213,7 @@ export default function PrescriptionSection({
             </div>
             <p className="text-ink/55 text-xs">
               {!prescription
-                ? "Optional — create a prescription if medications or orders are needed."
+                ? "Optional: create a prescription if medications or orders are needed."
                 : isDraft
                   ? "Draft prescriptions must be finalized or discarded before ending the consultation."
                   : "Finalized prescriptions are immutable."}
@@ -229,7 +231,9 @@ export default function PrescriptionSection({
             className="gap-1.5"
           >
             <Plus size={15} aria-hidden="true" />
-            {createPrescription.isPending ? "Creating…" : "Create prescription"}
+            {createPrescription.isPending
+              ? "Creating..."
+              : "Create prescription"}
           </Button>
         ) : (
           <div className="flex flex-wrap items-center gap-2">

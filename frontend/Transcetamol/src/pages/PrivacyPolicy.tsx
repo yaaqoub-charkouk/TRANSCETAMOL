@@ -91,7 +91,7 @@ const sections: LegalSection[] = [
         </p>
         <p>
           The My Doctors page shows the signed-in patient their care-team
-          assignments. The Medical Folder displays that patient’s consultations,
+          assignments. The Medical Folder displays that patient's consultations,
           allergies, treatments, prescriptions and reports. Sign-in and
           registration use Keycloak, and verification messages pass through the
           configured email service. Submitted records and files are handled by

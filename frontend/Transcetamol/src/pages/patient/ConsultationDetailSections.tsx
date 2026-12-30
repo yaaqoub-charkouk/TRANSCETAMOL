@@ -104,7 +104,7 @@ export function DiagnosesCard({
                   d.code,
                 ]
                   .filter(Boolean)
-                  .join(" · ")}
+                  .join(", ")}
               </p>
               {d.description && (
                 <p className="text-sm wrap-break-word whitespace-pre-line">
@@ -135,7 +135,7 @@ export function ConsultationPrescriptionCard({
             <p>
               {formatLabel(prescription.status)}
               {prescription.validUntil &&
-                " · Valid until " + formatDate(prescription.validUntil)}
+                " - Valid until " + formatDate(prescription.validUntil)}
             </p>
             {prescription.generalInstructions && (
               <p className="text-sm wrap-break-word whitespace-pre-line">

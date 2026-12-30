@@ -141,7 +141,7 @@ export default function ConsultationWorkspacePage({
                   disabled={isRefreshing}
                   onClick={onRetryRefresh}
                 >
-                  {isRefreshing ? "Retrying…" : "Retry"}
+                  {isRefreshing ? "Retrying..." : "Retry"}
                 </Button>
               </div>
             )}

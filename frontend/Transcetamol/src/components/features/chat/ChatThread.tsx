@@ -123,7 +123,7 @@ export default function ChatThread({
           <AlertCircle size={20} aria-hidden="true" />
         </div>
         <p role="alert" className="font-heading text-ink text-sm font-bold">
-          Couldn’t load this conversation.
+          Couldn't load this conversation.
         </p>
         <Button
           size="sm"

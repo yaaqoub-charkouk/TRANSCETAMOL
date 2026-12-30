@@ -314,7 +314,7 @@ export default function PrescriptionItemForm({
           Cancel
         </Button>
         <Button type="submit" variant="primary" size="sm" disabled={isSaving}>
-          {isSaving ? "Saving…" : initialItem ? "Save item" : "Add item"}
+          {isSaving ? "Saving..." : initialItem ? "Save item" : "Add item"}
         </Button>
       </div>
     </form>

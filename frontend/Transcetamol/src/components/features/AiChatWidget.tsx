@@ -173,7 +173,7 @@ function SourcePills({
       )}
     >
       <p className="text-ink/55 text-xs font-medium">
-        Sources · {sources.length}
+        Sources ({sources.length})
       </p>
       <div className="flex flex-wrap gap-2">
         {sources.map((source) => (

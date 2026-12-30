@@ -141,8 +141,8 @@ export default function ChildRow({
         <div className="bg-status-pending-bg text-status-pending-text flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-medium">
           <Clock size={14} aria-hidden="true" className="shrink-0" />
           <span>
-            Removal request pending review · submitted{" "}
-            {formatDashboardDate(pendingRemoval.submittedAt)}
+            Removal request pending review (submitted{" "}
+            {formatDashboardDate(pendingRemoval.submittedAt)})
           </span>
         </div>
       )}

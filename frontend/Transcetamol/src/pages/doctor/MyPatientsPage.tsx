@@ -74,7 +74,7 @@ function formatPatientMeta(patient: DoctorPatientResponse): string | null {
   if (patient.patientAge !== null && patient.patientAge !== undefined) {
     parts.push(`${patient.patientAge} yrs`);
   }
-  return parts.length > 0 ? parts.join(" · ") : null;
+  return parts.length > 0 ? parts.join(", ") : null;
 }
 
 function PatientAvatar({
@@ -330,7 +330,7 @@ export default function MyPatientsPage() {
                 <div>
                   <p className="text-ink/55 text-xs font-medium">{label}</p>
                   <p className="font-heading text-ink text-2xl font-extrabold">
-                    {value !== undefined ? value : "—"}
+                    {value !== undefined ? value : "-"}
                   </p>
                 </div>
               </DashboardCard>
@@ -514,7 +514,7 @@ export default function MyPatientsPage() {
                                 Primary doctor
                               </span>
                             ) : (
-                              <span className="text-ink/40 text-sm">—</span>
+                              <span className="text-ink/40 text-sm">-</span>
                             )}
                           </td>
 

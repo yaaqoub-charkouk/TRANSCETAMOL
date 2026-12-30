@@ -27,7 +27,7 @@ export default function SectionSaveIndicator({
       {status === "saving" && (
         <span className="text-ink/60 inline-flex items-center gap-1">
           <Loader2 size={13} className="animate-spin" aria-hidden="true" />
-          Saving…
+          Saving...
         </span>
       )}
       {status === "saved" && (

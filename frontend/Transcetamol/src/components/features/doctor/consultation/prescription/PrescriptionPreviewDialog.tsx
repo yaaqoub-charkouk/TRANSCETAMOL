@@ -26,7 +26,7 @@ export default function PrescriptionPreviewDialog({
       open={open}
       onClose={onClose}
       title="Prescription preview"
-      description={`${formatLabel(prescription.status)} · ${patientName}`}
+      description={`${formatLabel(prescription.status)} - ${patientName}`}
       size="2xl"
     >
       <div className="space-y-5">

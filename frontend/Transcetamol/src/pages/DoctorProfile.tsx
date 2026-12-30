@@ -23,7 +23,7 @@ function ProfileFriendButton({ doctorUserId }: { doctorUserId: string }) {
   if (accepted.isError || pending.isError) {
     return (
       <div>
-        <p role="alert">Couldn’t load friendship status.</p>
+        <p role="alert">Couldn't load friendship status.</p>
         <Button
           type="button"
           size="sm"
@@ -40,7 +40,7 @@ function ProfileFriendButton({ doctorUserId }: { doctorUserId: string }) {
     );
   }
   if (!accepted.data || !pending.data) {
-    return <p role="status">Loading friendship status…</p>;
+    return <p role="status">Loading friendship status...</p>;
   }
 
   const isFriend = accepted.data.some(
@@ -67,15 +67,15 @@ function ProfileFriendButton({ doctorUserId }: { doctorUserId: string }) {
         disabled={updateFriend.isPending}
         onClick={() => updateFriend.mutate({ doctorUserId, action })}
       >
-        {updateFriend.isPending ? "Updating…" : retry ? "Retry" : label}
+        {updateFriend.isPending ? "Updating..." : retry ? "Retry" : label}
       </Button>
       {retry && (
         <p role="alert" className="text-sm text-red-700">
           {
             {
-              send: "Couldn’t send the friend request.",
-              cancel: "Couldn’t cancel the friend request.",
-              remove: "Couldn’t remove this friend.",
+              send: "Couldn't send the friend request.",
+              cancel: "Couldn't cancel the friend request.",
+              remove: "Couldn't remove this friend.",
             }[action]
           }
         </p>
@@ -194,7 +194,7 @@ export default function DoctorProfile() {
               <h1 role="alert" className="font-heading text-xl font-semibold">
                 {missing
                   ? "Doctor profile not found"
-                  : "Couldn’t load this doctor’s profile."}
+                  : "Couldn't load this doctor's profile."}
               </h1>
               {!missing && (
                 <Button

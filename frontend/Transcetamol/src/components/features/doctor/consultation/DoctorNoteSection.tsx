@@ -42,7 +42,7 @@ export default function DoctorNoteSection({
               Doctor notes
             </h2>
             <p className="text-ink/55 text-xs">
-              Private clinical notes — not shared with the patient.
+              Private clinical notes, not shared with the patient.
             </p>
           </div>
         </div>

@@ -57,7 +57,7 @@ export default function DoctorCard({
               <BriefcaseMedical className="text-primary h-3.5 w-3.5" />
               {yearsExperience} yrs
             </span>
-            <span>· {formatLabel(consultationMode)}</span>
+            <span>- {formatLabel(consultationMode)}</span>
           </div>
         </div>
       </div>

@@ -26,9 +26,9 @@ const statusLabels: Record<DashboardAppointmentRequest["status"], string> = {
 function RequestSlot({ slot }: { slot: DashboardSlot }) {
   return (
     <p className="text-ink/70 text-sm">
-      {formatDashboardDate(slot.startsAt)} ·{" "}
-      {formatTimeRange(slot.startsAt, slot.endsAt)} ·{" "}
-      {slot.mode === "ONLINE" ? "Online" : "In person"}
+      {formatDashboardDate(slot.startsAt)},{" "}
+      {formatTimeRange(slot.startsAt, slot.endsAt)} (
+      {slot.mode === "ONLINE" ? "Online" : "In person"})
     </p>
   );
 }
@@ -74,7 +74,7 @@ export default function PendingRequestsCard({
                     </p>
                   )}
                   <p className="text-ink/70 text-xs">
-                    {formatDashboardDate(requestedSlot.startsAt)} ·{" "}
+                    {formatDashboardDate(requestedSlot.startsAt)},{" "}
                     {formatTime(requestedSlot.startsAt)}
                   </p>
                   <span className="bg-status-pending-bg text-status-pending-text inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium">

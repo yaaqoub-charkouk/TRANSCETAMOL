@@ -69,7 +69,7 @@ export default function ConsultationDetails() {
                   {formatDate(consultation.startedAt)}
                 </time>
                 <p className="flex flex-wrap items-center gap-1">
-                  <ConsultationModeLabel mode={consultation.mode} /> ·{" "}
+                  <ConsultationModeLabel mode={consultation.mode} /> -{" "}
                   {consultation.status}
                 </p>
               </div>

@@ -42,7 +42,7 @@ export default function PrescriptionItemRow({
 
         {metaParts.length > 0 && (
           <p className="text-ink/75 text-xs font-medium">
-            {metaParts.join(" · ")}
+            {metaParts.join(", ")}
           </p>
         )}
 

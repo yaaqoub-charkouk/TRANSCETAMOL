@@ -67,7 +67,7 @@ export default function QueueEntry({ entry }: { entry: DashboardQueueEntry }) {
           {doctor
             ? `Dr. ${doctor.firstName} ${doctor.lastName}`
             : "Doctor details unavailable"}
-          {doctor?.specialtyName && ` · ${doctor.specialtyName}`}
+          {doctor?.specialtyName && ` - ${doctor.specialtyName}`}
         </p>
       </div>
       <div className="border-primary/20 space-y-1 border-t pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
@@ -78,7 +78,7 @@ export default function QueueEntry({ entry }: { entry: DashboardQueueEntry }) {
           {showEstimate && (
             <>
               <span>{entryLabels[queueStatus]}</span>
-              <span>·</span>
+              <span>-</span>
               <span>Estimated time {estimatedWindow}</span>
             </>
           )}

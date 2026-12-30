@@ -33,7 +33,7 @@ export default function PreviousConsultationModal({
       title="Consultation details"
       description={
         consultation
-          ? `${formatDashboardDate(consultation.startedAt)} · ${formatLabel(consultation.status)}`
+          ? `${formatDashboardDate(consultation.startedAt)} (${formatLabel(consultation.status)})`
           : undefined
       }
       size="2xl"

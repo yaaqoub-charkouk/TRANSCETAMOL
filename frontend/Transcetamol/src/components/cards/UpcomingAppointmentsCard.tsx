@@ -77,7 +77,7 @@ export default function UpcomingAppointmentsCard({
                     </p>
                     <div className="text-ink/60 flex flex-wrap items-center gap-1.5 text-xs">
                       {doctor?.specialtyName && (
-                        <span>{doctor.specialtyName} ·</span>
+                        <span>{doctor.specialtyName} -</span>
                       )}
                       {mode === "ONLINE" ? (
                         <>

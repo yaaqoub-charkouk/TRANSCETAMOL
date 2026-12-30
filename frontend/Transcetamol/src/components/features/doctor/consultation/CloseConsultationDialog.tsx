@@ -66,14 +66,14 @@ export default function CloseConsultationDialog({
 
   const isQueueFailed = completion.status === "queueFailed";
   const title = isQueueFailed
-    ? "Consultation closed — finish queue"
+    ? "Consultation closed: finish queue"
     : completion.isClosed
-      ? "Finishing consultation…"
+      ? "Finishing consultation..."
       : "End consultation";
   const description = isQueueFailed
     ? "The consultation is closed, but completing the queue entry failed. You can retry or return to your dashboard."
     : completion.isClosed
-      ? "The consultation is closed. Updating the appointment queue…"
+      ? "The consultation is closed. Updating the appointment queue..."
       : "Once closed, this consultation becomes read-only and can no longer be edited.";
 
   return (
@@ -156,7 +156,7 @@ export default function CloseConsultationDialog({
                 onClick={() => void completion.retryQueueCompletion()}
               >
                 {completion.status === "completingQueue"
-                  ? "Retrying…"
+                  ? "Retrying..."
                   : "Retry queue completion"}
               </Button>
             </>
@@ -178,7 +178,7 @@ export default function CloseConsultationDialog({
                 disabled={!allReady || completion.isBusy}
                 onClick={onConfirmEnd}
               >
-                {completion.isBusy ? "Ending…" : "End consultation"}
+                {completion.isBusy ? "Ending..." : "End consultation"}
               </Button>
             </>
           )}

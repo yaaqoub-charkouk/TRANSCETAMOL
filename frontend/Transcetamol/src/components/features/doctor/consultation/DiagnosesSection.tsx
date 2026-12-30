@@ -193,7 +193,7 @@ export default function DiagnosesSection({
               disabled={deleteDiagnosis.isPending}
               onClick={handleConfirmDelete}
             >
-              {deleteDiagnosis.isPending ? "Deleting…" : "Delete"}
+              {deleteDiagnosis.isPending ? "Deleting..." : "Delete"}
             </Button>
           </div>
         </div>

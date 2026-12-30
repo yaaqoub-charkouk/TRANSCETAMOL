@@ -28,6 +28,6 @@ export function formatTime(value: string): string {
 export function formatTimeRange(start: string, end: string): string {
   const sameDay = start.slice(0, 10) === end.slice(0, 10);
   return sameDay
-    ? `${formatTime(start)} – ${formatTime(end)}`
-    : `${formatTime(start)} – ${formatDashboardDate(end)}, ${formatTime(end)}`;
+    ? `${formatTime(start)} - ${formatTime(end)}`
+    : `${formatTime(start)} - ${formatDashboardDate(end)}, ${formatTime(end)}`;
 }

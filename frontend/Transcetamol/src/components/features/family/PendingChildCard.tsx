@@ -17,7 +17,7 @@ export default function PendingChildCard({
     request.relationship ? formatLabel(request.relationship) : null,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 
   return (
     <div className="border-border/90 flex flex-col gap-2 rounded-3xl border border-dashed bg-white/70 p-5 sm:flex-row sm:items-center sm:justify-between">

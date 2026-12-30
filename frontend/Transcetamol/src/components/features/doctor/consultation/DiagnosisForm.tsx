@@ -184,7 +184,7 @@ export default function DiagnosisForm({
         </Button>
         <Button type="submit" variant="primary" size="sm" disabled={isSaving}>
           {isSaving
-            ? "Saving…"
+            ? "Saving..."
             : initialDiagnosis
               ? "Save changes"
               : "Add diagnosis"}

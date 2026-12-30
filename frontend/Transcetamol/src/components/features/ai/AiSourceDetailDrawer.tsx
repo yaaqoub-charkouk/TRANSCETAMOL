@@ -73,7 +73,7 @@ function DetailBody({ detail }: { detail: AiSourceDetail }) {
         <div className="space-y-4">
           <div className="border-border bg-canvas/60 rounded-2xl border p-4">
             <p className="text-ink/60 text-xs font-medium">
-              Metadata only — the AI assistant referenced this report&apos;s
+              Metadata only: the AI assistant referenced this report&apos;s
               metadata.
             </p>
           </div>
@@ -126,7 +126,7 @@ function DetailBody({ detail }: { detail: AiSourceDetail }) {
                         item.duration,
                       ]
                         .filter(Boolean)
-                        .join(" · ") || formatLabel(item.type)}
+                        .join(", ") || formatLabel(item.type)}
                     </p>
                     {item.instructions && (
                       <p className="text-ink/75 mt-1.5 text-xs">
@@ -179,7 +179,7 @@ function DetailBody({ detail }: { detail: AiSourceDetail }) {
                     <p className="text-ink font-semibold">{d.label}</p>
                     <p className="text-ink/60 text-xs">
                       {formatLabel(d.status)}
-                      {d.severity ? ` · ${formatLabel(d.severity)}` : ""}
+                      {d.severity ? `, ${formatLabel(d.severity)}` : ""}
                     </p>
                   </li>
                 ))}

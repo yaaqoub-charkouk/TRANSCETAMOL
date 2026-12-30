@@ -34,7 +34,7 @@ export default function AiAssistantSection() {
           </h2>
           <p className="text-ink/70 mb-10 text-lg leading-relaxed">
             Our AI assistant reviews your history before every visit, flags
-            potential issues, and helps you prepare — so you get the most out of
+            potential issues, and helps you prepare, so you get the most out of
             your time with a doctor.
           </p>
           <ul className="space-y-5">

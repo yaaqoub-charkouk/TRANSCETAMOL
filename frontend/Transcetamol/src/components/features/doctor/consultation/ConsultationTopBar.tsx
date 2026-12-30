@@ -65,7 +65,7 @@ export default function ConsultationTopBar({
           {saveStatus === "saving" && (
             <span className="text-ink/60 inline-flex items-center gap-1.5">
               <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-              Saving…
+              Saving...
             </span>
           )}
           {saveStatus === "dirty" && (
@@ -86,7 +86,7 @@ export default function ConsultationTopBar({
               className="gap-1.5 py-1"
             >
               <AlertCircle size={14} aria-hidden="true" />
-              Save failed · Retry
+              Save failed - Retry
             </Button>
           )}
         </div>

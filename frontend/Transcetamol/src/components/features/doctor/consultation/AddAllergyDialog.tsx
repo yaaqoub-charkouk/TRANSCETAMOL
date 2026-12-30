@@ -234,7 +234,7 @@ export default function AddAllergyDialog({
             size="sm"
             disabled={createAllergy.isPending}
           >
-            {createAllergy.isPending ? "Adding…" : "Add allergy"}
+            {createAllergy.isPending ? "Adding..." : "Add allergy"}
           </Button>
         </div>
       </form>

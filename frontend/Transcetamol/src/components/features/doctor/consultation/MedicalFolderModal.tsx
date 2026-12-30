@@ -20,7 +20,7 @@ export default function MedicalFolderModal({
     <Dialog
       open={open}
       onClose={onClose}
-      title={`${patientName} — Medical Folder`}
+      title={`${patientName} - Medical Folder`}
       description="Read-only view during active consultation."
       size="full"
     >

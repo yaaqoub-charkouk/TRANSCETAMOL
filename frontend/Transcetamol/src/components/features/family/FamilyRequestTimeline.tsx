@@ -48,7 +48,7 @@ function getRequestTitle(
     ? childrenById.get(request.childId)
     : undefined;
   if (matchedChild) {
-    return `Remove link · ${formatChildName(
+    return `Remove link: ${formatChildName(
       matchedChild.patientFirstName,
       matchedChild.patientLastName,
     )}`;
@@ -107,7 +107,7 @@ export default function FamilyRequestTimeline({
           const title = getRequestTitle(request, childrenById);
           const isLast = index === requests.length - 1;
           const dateText = request.decidedAt
-            ? `Submitted ${formatDashboardDate(request.submittedAt)} · Decided ${formatDashboardDate(request.decidedAt)}`
+            ? `Submitted ${formatDashboardDate(request.submittedAt)}, Decided ${formatDashboardDate(request.decidedAt)}`
             : `Submitted ${formatDashboardDate(request.submittedAt)}`;
 
           return (
@@ -151,7 +151,7 @@ export default function FamilyRequestTimeline({
                 <p className="text-ink/55 text-xs">
                   {dateText}
                   {request.type === "ADD_CHILD" && request.relationship
-                    ? ` · ${formatLabel(request.relationship)}`
+                    ? ` (${formatLabel(request.relationship)})`
                     : ""}
                 </p>
 

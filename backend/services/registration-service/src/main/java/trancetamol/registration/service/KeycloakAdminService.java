@@ -684,6 +684,146 @@ public class KeycloakAdminService {
 
 
 
+    public ResponseEntity<Object> changeDoctorAccess(
+            UUID userId,
+            boolean desiredAccess
+    ) {
+        ServiceToken serviceToken = getServiceToken();
+        String token = serviceToken.accessToken();
+
+        String baseUrl = keycloakAdminProperties.serverUrl()
+                + "/admin/realms/"
+                + keycloakAdminProperties.realm();
+
+        // Verify the target user exists.
+        restClient.get()
+                .uri(baseUrl + "/users/{userId}", userId)
+                .headers(h -> h.setBearerAuth(token))
+                .retrieve()
+                .toBodilessEntity();
+
+        String targetRole = desiredAccess
+                ? "DOCTOR"
+                : "DOCTOR_APPLICANT";
+
+        String previousRole = desiredAccess
+                ? "DOCTOR_APPLICANT"
+                : "DOCTOR";
+
+        // Retrieve both role representations from Keycloak.
+        RealmRole target = getRealmRole(
+                baseUrl, targetRole, token
+        );
+
+        RealmRole previous = getRealmRole(
+                baseUrl, previousRole, token
+        );
+
+        String mappingUrl = baseUrl
+                + "/users/{userId}/role-mappings/realm";
+
+        // Read directly assigned realm roles.
+        List<RealmRole> assignedRoles = restClient.get()
+                .uri(mappingUrl, userId)
+                .headers(h -> h.setBearerAuth(token))
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<RealmRole>>() {});
+
+        if (assignedRoles == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Unable to retrieve user roles"
+            );
+        }
+
+        boolean hasTarget = assignedRoles.stream()
+                .anyMatch(role -> targetRole.equals(role.name()));
+
+        boolean hasPrevious = assignedRoles.stream()
+                .anyMatch(role -> previousRole.equals(role.name()));
+
+        // Do not modify accounts outside the doctor workflow.
+        if (!hasTarget && !hasPrevious) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "User has no doctor-related role"
+            );
+        }
+
+        // Revocation: remove DOCTOR first.
+        if (!desiredAccess && hasPrevious) {
+            removeRealmRole(baseUrl, userId, previous, token);
+        }
+
+        // Add the desired role if it is missing.
+        if (!hasTarget) {
+            restClient.post()
+                    .uri(mappingUrl, userId)
+                    .headers(h -> h.setBearerAuth(token))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(List.of(target))
+                    .retrieve()
+                    .toBodilessEntity();
+        }
+
+        // Grant: remove DOCTOR_APPLICANT after adding DOCTOR.
+        // Revocation: remove any leftover opposite role.
+        if (desiredAccess && hasPrevious) {
+            removeRealmRole(baseUrl, userId, previous, token);
+        }
+
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "userId", userId,
+                "desiredAccess", desiredAccess,
+                "role", targetRole,
+                "message", desiredAccess
+                        ? "Doctor access granted"
+                        : "Doctor access revoked"
+        ));
+    }
+
+    private RealmRole getRealmRole(
+            String baseUrl,
+            String roleName,
+            String token
+    ) {
+        RealmRole role = restClient.get()
+                .uri(baseUrl + "/roles/{roleName}", roleName)
+                .headers(h -> h.setBearerAuth(token))
+                .retrieve()
+                .body(RealmRole.class);
+
+        if (role == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Cannot retrieve realm role: " + roleName
+            );
+        }
+
+        return role;
+    }
+
+    private void removeRealmRole(
+            String baseUrl,
+            UUID userId,
+            RealmRole role,
+            String token
+    ) {
+        restClient.method(HttpMethod.DELETE)
+                .uri(
+                        baseUrl + "/users/{userId}/role-mappings/realm",
+                        userId
+                )
+                .headers(h -> h.setBearerAuth(token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(List.of(role))
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+
+
 }
 
 //ADTODO: THE RIGHT STATUS CODE SHOULD BE RETURNED 200, 201...

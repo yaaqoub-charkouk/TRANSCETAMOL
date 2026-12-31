@@ -4,6 +4,8 @@ package transcetamol.medical.services;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cglib.core.Local;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,8 @@ import transcetamol.medical.dto.external.user_service.DoctorSummaryResponse;
 import transcetamol.medical.dto.external.user_service.UserSummaryResponse;
 import transcetamol.medical.dto.prescription.PrescriptionDetailsResponse;
 import transcetamol.medical.dto.prescription.PrescriptionItemResponse;
+import transcetamol.medical.enums.ConsultationMode;
+import transcetamol.medical.dto.consultation.DoctorConsultationResponse.Patient;
 import transcetamol.medical.enums.ConsultationStatus;
 import transcetamol.medical.enums.PrescriptionStatus;
 import transcetamol.medical.enums.external.auth_service.Role;
@@ -24,6 +28,9 @@ import transcetamol.medical.models.*;
 import transcetamol.medical.repositories.*;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.List;
 import java.util.UUID;
 import transcetamol.medical.dto.allergy.AllergyResponse;
@@ -47,6 +54,59 @@ public class ConsultationService {
     private final PrescriptionItemRepository        prescriptionItemRepository;
     private final DoctorNoteRepository              doctorNoteRepository;
     private final AllergyRepository                 allergyRepository;
+
+    public Page<DoctorConsultationResponse> getDoctorConsultations(
+            UUID doctorId,
+            String search,
+            ConsultationStatus status,
+            ConsultationMode mode,
+            LocalDateTime from,
+            LocalDateTime to,
+            Pageable pageable
+    ) {
+        boolean searching = search != null && !search.isBlank();
+        Map<UUID, Patient> matches = new HashMap<>();
+        if (searching) {
+            matches = getPatients(consultationRepository.findPatientIdsByDoctorId(doctorId));
+            String name = search.trim().toLowerCase(Locale.ROOT);
+            matches.values().removeIf(patient ->
+                    !(patient.firstName() + " " + patient.lastName()).toLowerCase(Locale.ROOT).contains(name)
+            );
+            if (matches.isEmpty()) {
+                return Page.empty(pageable);
+            }
+        }
+
+        var consultations = consultationRepository.findDoctorConsultations(
+                doctorId, status, mode, from, to, searching, List.copyOf(matches.keySet()), pageable
+        );
+
+        Map<UUID, Patient> patients = searching ? matches : getPatients(consultations.stream()
+                .map(ConsultationRepository.DoctorVisit::getPatientId)
+                .distinct()
+                .toList());
+
+        return consultations.map(c -> {
+            UUID patientId = c.getPatientId();
+            Patient patient = patients.computeIfAbsent(patientId, id -> new Patient(id, null, null, null));
+            return new DoctorConsultationResponse(
+                    c.getId(), patient, c.getStatus(), c.getMode(), c.getStartedAt(), c.getClosedAt()
+            );
+        });
+    }
+
+    private Map<UUID, Patient> getPatients(List<UUID> ids) {
+        Map<UUID, Patient> patients = new HashMap<>();
+        for (int start = 0; start < ids.size(); start += 100) {
+            List<UUID> batch = ids.subList(start, Math.min(start + 100, ids.size()));
+            for (UserSummaryResponse user : userServiceClient.getUsersBatch(batch)) {
+                patients.put(user.getId(), new Patient(
+                        user.getId(), user.getFirstName(), user.getLastName(), user.getProfilePictureId()
+                ));
+            }
+        }
+        return patients;
+    }
 
     @Transactional
     public ConsultationDetailsResponse  getConsultationDetails(

@@ -35,6 +35,21 @@ management:
         include: health
 
 app:
+  notifications:
+    producers:
+      "[appointment_service]":
+        client-id: ${APPOINTMENT_SERVICE_CLIENT_ID:appointment_service}
+        types: [APPOINTMENT_REQUESTED, YOUR_TURN]
+      "[doctor_verification_service]":
+        client-id: ${DOCTOR_VERIFICATION_SERVICE_CLIENT_ID:doctor-verification-service}
+        types:
+          - VERIFICATION_APPLICATION_SUBMITTED
+          - VERIFICATION_CHANGES_REQUESTED
+          - DOCTOR_VERIFICATION_APPROVED
+          - DOCTOR_VERIFICATION_REJECTED
+          - DOCTOR_VERIFICATION_SUSPENDED
+          - DOCTOR_VERIFICATION_REINSTATED
+          - DOCTOR_VERIFICATION_REVOKED
   chat:
     user-service-uri: ${USER_SERVICE_URI:http://localhost:8082}
     ai-service-uri: ${AI_SERVICE_URI:}
@@ -42,6 +57,9 @@ app:
     ai-max-duration: ${AI_CHAT_MAX_DURATION:330s}
     ai-max-answer-characters: ${AI_CHAT_MAX_ANSWER_CHARACTERS:100000}
     user-service-token: ${USER_SERVICE_TOKEN:}
+    presence-client-id: ${COMMUNICATION_PRESENCE_CLIENT_ID:communication_service}
+    presence-client-secret: ${COMMUNICATION_PRESENCE_CLIENT_SECRET:}
+    presence-token-uri: ${COMMUNICATION_PRESENCE_TOKEN_URI:http://localhost:9090/realms/ft_transcetamol/protocol/openid-connect/token}
     allowed-origins: ${CHAT_ALLOWED_ORIGINS:http://localhost:5173}
     connect-timeout: 2s
     read-timeout: 10s

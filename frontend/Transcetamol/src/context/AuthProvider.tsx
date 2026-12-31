@@ -58,9 +58,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
   const [mockRole, setMockRole] = useState<Role>(() => {
     if (!mockAuthEnabled) return ROLES.PATIENT;
-    return localStorage.getItem(mockRoleKey) === "DOCTOR"
-      ? ROLES.DOCTOR
-      : ROLES.PATIENT;
+    const savedRole = localStorage.getItem(mockRoleKey);
+    if (savedRole === ROLES.ADMIN) return ROLES.ADMIN;
+    return savedRole === ROLES.DOCTOR ? ROLES.DOCTOR : ROLES.PATIENT;
   });
 
   useEffect(() => {

@@ -44,6 +44,28 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
             @Param("conversationIds") List<UUID> conversationIds,
             @Param("reader") UUID reader);
 
+    @Query("""
+        select count(m)
+        from Message m
+        where m.readAt is null
+          and m.senderType = com.transcetamol.communicationservice.models.SenderType.USER
+          and m.senderId <> :patientId
+          and m.conversation.type = com.transcetamol.communicationservice.models.ConversationType.DOCTOR_PATIENT
+          and exists (
+              select p.userId from ConversationParticipant p
+              where p.conversationId = m.conversationId
+                and p.userId = :patientId
+                and p.role = com.transcetamol.communicationservice.models.ParticipantRole.PATIENT
+          )
+          and exists (
+              select d.userId from ConversationParticipant d
+              where d.conversationId = m.conversationId
+                and d.userId = m.senderId
+                and d.role = com.transcetamol.communicationservice.models.ParticipantRole.DOCTOR
+          )
+        """)
+    long countUnreadDoctorMessagesForPatient(@Param("patientId") UUID patientId);
+
     Page<Message> findByConversationId(UUID conversationId, Pageable pageable);
 
     Optional<Message> findByIdAndConversationId(UUID id, UUID conversationId);

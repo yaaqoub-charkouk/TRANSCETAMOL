@@ -27,7 +27,7 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEvent, UUID> 
     List<OutboxEvent> findDueEvents(@Param("statuses") Collection<OutboxEventStatus> statuses,
                                     @Param("now") Instant now, Pageable pageable);
 
-    Optional<OutboxEvent> findTopByAggregateIdAndEventTypeOrderByCreatedAtDesc(
+    Optional<OutboxEvent> findTopByAggregateIdAndEventTypeOrderByCreatedAtDescIdDesc(
             UUID aggregateId, OutboxEventType eventType);
 
     List<OutboxEvent> findByAggregateIdAndStatusInOrderByCreatedAtAsc(

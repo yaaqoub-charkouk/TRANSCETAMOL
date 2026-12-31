@@ -29,4 +29,6 @@ public class FamilyRequest {
     private Instant decidedAt;
     @Enumerated(EnumType.STRING) private Action decision;
     @Column(length=2000) private String rejectionReason;
+    @Transient private String reviewerName;
+    @Transient private String proofFileName;
 }

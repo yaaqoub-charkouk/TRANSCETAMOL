@@ -16,10 +16,35 @@ public class InternalFileController {
     @GetMapping("/{id}/content")
     public org.springframework.http.ResponseEntity<org.springframework.core.io.Resource> proof(
             @PathVariable UUID id, @RequestParam UUID ownerId) {
+        var metadata = familyProof(id, ownerId);
+        return org.springframework.http.ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.parseMediaType(metadata.getMimeType()))
+                .header("Content-Disposition", "attachment")
+                .body(files.download(id, ownerId));
+    }
+
+    @GetMapping("/{id}/proof-name")
+    public java.util.Map<String, String> proofName(@PathVariable UUID id, @RequestParam UUID ownerId) {
+        return java.util.Map.of("fileName", familyProof(id, ownerId).getOriginalFilename());
+    }
+
+    private FileMetadataResponse familyProof(UUID id, UUID ownerId) {
         var metadata = files.getMetadata(id, ownerId);
         if (metadata.getCategory() != com.transcetamol.fileservice.models.FileCategory.FAMILY_PROOF
                 || metadata.getStatus() != com.transcetamol.fileservice.models.FileStatus.ACTIVE) {
             throw new com.transcetamol.fileservice.exception.FileNotFoundException("Active family proof not found");
+        }
+        return metadata;
+    }
+
+    @GetMapping("/{id}/verification-content")
+    public org.springframework.http.ResponseEntity<org.springframework.core.io.Resource> verificationContent(
+            @PathVariable UUID id, @RequestParam UUID ownerId, @RequestParam String checksum) {
+        var metadata = files.getMetadata(id, ownerId);
+        if (metadata.getCategory() == com.transcetamol.fileservice.models.FileCategory.FAMILY_PROOF
+                || metadata.getStatus() != com.transcetamol.fileservice.models.FileStatus.ACTIVE
+                || !checksum.equals(metadata.getChecksum())) {
+            throw new com.transcetamol.fileservice.exception.FileNotFoundException("Verification document unavailable");
         }
         return org.springframework.http.ResponseEntity.ok()
                 .contentType(org.springframework.http.MediaType.parseMediaType(metadata.getMimeType()))

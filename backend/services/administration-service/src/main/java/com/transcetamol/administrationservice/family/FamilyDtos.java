@@ -32,7 +32,14 @@ public final class FamilyDtos {
 
     public record Summary(long pendingRequestsCount, java.util.List<RecentRequest> recentRequests) {}
 
-    public record RecentRequest(UUID requestId, Type type, Status status, Instant submittedAt) {}
+    public record RecentRequest(UUID requestId, Type type, Status status, Instant submittedAt,
+                                String parentName, String childName, UUID parentId, UUID childId) {}
+
+    public record Activity(UUID id, Instant at, String reviewer, String subject, String action,
+                           String reason, Status status, UUID reviewerId, UUID parentId, UUID childId) {}
+    public record ActivityPage(java.util.List<Activity> content, boolean last) {}
+
+    public record ProofName(String fileName) {}
 
     public record Created(UUID requestId, Status status) {}
 

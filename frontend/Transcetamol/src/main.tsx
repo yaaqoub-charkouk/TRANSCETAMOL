@@ -4,6 +4,11 @@ import { createBrowserRouter, RouterProvider, Navigate } from "react-router";
 import "./index.css";
 import App from "./App.tsx";
 import HomePage from "./pages/Home.tsx";
+import AdminView from "./features/admin/AdminView";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
+import FamilyRequests from "./pages/admin/FamilyRequests";
+import DoctorVerification from "./pages/admin/DoctorVerification";
 import DoctorView from "./features/doctor/DoctorView.tsx";
 import PatientView from "./features/patient/PatientView.tsx";
 import PatientDashboard from "./pages/patient/PatientDashboard.tsx";
@@ -120,6 +125,25 @@ const router = createBrowserRouter([
           {
             path: "ai",
             element: <></>,
+          },
+        ],
+      },
+      {
+        path: "admin",
+        element: (
+          <ProtectedRoute allowedRole="ADMIN" requireProfileCompleted={false}>
+            <AdminView />
+          </ProtectedRoute>
+        ),
+        children: [
+          { index: true, element: <Navigate to="dashboard" replace /> },
+          { path: "dashboard", element: <AdminDashboard /> },
+          { path: "users/:id?", element: <AdminUsers /> },
+          { path: "family/:id?", element: <FamilyRequests /> },
+          { path: "verification/:id?", element: <DoctorVerification /> },
+          {
+            path: "verification/doctors/:doctorId",
+            element: <DoctorVerification />,
           },
         ],
       },

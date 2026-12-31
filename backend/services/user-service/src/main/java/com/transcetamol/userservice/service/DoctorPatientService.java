@@ -1,6 +1,7 @@
 package com.transcetamol.userservice.service;
 
 import com.transcetamol.userservice.dto.DoctorPatientResponse;
+import com.transcetamol.userservice.dto.DoctorPatientsPageResponse;
 import com.transcetamol.userservice.dto.PatientDoctorResponse;
 import com.transcetamol.userservice.exception.UserNotFoundException;
 import com.transcetamol.userservice.models.DoctorPatient;
@@ -12,9 +13,15 @@ import com.transcetamol.userservice.repository.DoctorProfileRepository;
 import com.transcetamol.userservice.repository.PatientProfileRepository;
 import com.transcetamol.userservice.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -84,15 +91,25 @@ public class DoctorPatientService {
         doctorPatientRepository.save(doctorPatient);
     }
 
-    public List<DoctorPatientResponse> getDoctorPatients(UUID doctorId) {
-        List<DoctorPatient> assignments = doctorPatientRepository.findByDoctorIdAndStatusIsNotNull(doctorId);
-        List<UUID> patientIds = assignments.stream()
+    @Transactional(readOnly = true)
+    public DoctorPatientsPageResponse getDoctorPatients(UUID doctorId, String search,
+            DoctorPatientStatus status, Boolean primaryDoctor, int page, int size) {
+        if (page < 0 || size < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page must be at least 0 and size at least 1");
+        }
+        String normalizedSearch = search == null ? "" : search.trim().toLowerCase(java.util.Locale.ROOT);
+        Page<DoctorPatient> assignments = doctorPatientRepository.findDoctorPatients(
+                doctorId, normalizedSearch, status != null,
+                status == null ? DoctorPatientStatus.ACTIVE : status,
+                primaryDoctor != null, primaryDoctor == null ? false : primaryDoctor,
+                PageRequest.of(page, size));
+        List<UUID> patientIds = assignments.getContent().stream()
                 .map(DoctorPatient::getPatientId)
                 .collect(Collectors.toList());
         Map<UUID, User> patientMap = userRepository.findAllById(patientIds).stream()
                 .collect(Collectors.toMap(User::getId, u -> u));
 
-        return assignments.stream()
+        List<DoctorPatientResponse> content = assignments.getContent().stream()
                 .map(dp -> {
                     User patient = patientMap.get(dp.getPatientId());
                     String firstname = patient != null ? patient.getFirstName() : null;
@@ -100,9 +117,15 @@ public class DoctorPatientService {
                     return new DoctorPatientResponse(
                             dp.getDoctorId(), dp.getPatientId(),
                             firstname, lastname,
+                            patient != null ? patient.getProfilePictureId() : null,
+                            patient != null && patient.getDateOfBirth() != null
+                                    ? Period.between(patient.getDateOfBirth(), LocalDate.now()).getYears() : null,
+                            patient != null ? patient.getGender() : null,
                             dp.getPrimaryDoctor(), dp.getStatus(), dp.getAssignedAt());
                 })
                 .collect(Collectors.toList());
+        return new DoctorPatientsPageResponse(content, assignments.getNumber(), assignments.getSize(),
+                assignments.getTotalElements(), assignments.getTotalPages());
     }
 
     @Transactional(readOnly = true)

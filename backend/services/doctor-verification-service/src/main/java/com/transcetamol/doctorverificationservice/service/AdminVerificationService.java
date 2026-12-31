@@ -1,5 +1,6 @@
 package com.transcetamol.doctorverificationservice.service;
 
+import com.transcetamol.doctorverificationservice.client.FileServiceClient;
 import com.transcetamol.doctorverificationservice.dto.external.DoctorProfileSnapshot;
 import com.transcetamol.doctorverificationservice.dto.request.ApproveVerificationApplicationRequest;
 import com.transcetamol.doctorverificationservice.dto.request.ForceReleaseReviewRequest;
@@ -63,6 +64,7 @@ public class AdminVerificationService {
     private final DoctorStatusService doctorStatusService;
     private final OutboxService outboxService;
     private final VerificationQueryService queryService;
+    private final FileServiceClient files;
 
     public AdminVerificationService(VerificationCaseRepository caseRepository,
                                     VerificationApplicationRepository applicationRepository,
@@ -73,7 +75,7 @@ public class AdminVerificationService {
                                     VerificationAuditService auditService,
                                     DoctorStatusService doctorStatusService,
                                     OutboxService outboxService,
-                                    VerificationQueryService queryService) {
+                                    VerificationQueryService queryService, FileServiceClient files) {
         this.caseRepository = caseRepository;
         this.applicationRepository = applicationRepository;
         this.documentRepository = documentRepository;
@@ -84,6 +86,7 @@ public class AdminVerificationService {
         this.doctorStatusService = doctorStatusService;
         this.outboxService = outboxService;
         this.queryService = queryService;
+        this.files = files;
     }
 
     @Transactional(readOnly = true)
@@ -95,15 +98,15 @@ public class AdminVerificationService {
         Sort sortBy = buildSort(sort, dir);
         Pageable pageable = PageRequest.of(safePage, safeSize, sortBy);
         if (status != null && category != null) {
-            return applicationRepository.findByStatusAndProfessionalCategoryOrderBySubmittedAtAsc(status, category, pageable);
+            return applicationRepository.findByStatusAndProfessionalCategory(status, category, pageable);
         }
         if (status != null) {
-            return applicationRepository.findByStatusOrderBySubmittedAtAsc(status, pageable);
+            return applicationRepository.findByStatus(status, pageable);
         }
         if (category != null) {
-            return applicationRepository.findByProfessionalCategoryOrderBySubmittedAtAsc(category, pageable);
+            return applicationRepository.findByProfessionalCategory(category, pageable);
         }
-        return applicationRepository.findAllByOrderBySubmittedAtAsc(pageable);
+        return applicationRepository.findAll(pageable);
     }
 
     @Transactional
@@ -142,6 +145,15 @@ public class AdminVerificationService {
         audit(applicationId, adminUserId, "REVIEW_FORCE_RELEASED", request.getReason());
     }
 
+    public void streamEvidence(UUID applicationId, UUID documentId, jakarta.servlet.http.HttpServletResponse response) {
+        var application = requireApplication(applicationId);
+        var document = documentRepository.findByIdAndApplicationId(documentId, applicationId)
+                .orElseThrow(() -> new VerificationNotFoundException("Document not found in this application"));
+        var owner = caseRepository.findById(application.getCaseId())
+                .orElseThrow(() -> new VerificationNotFoundException("Verification case not found"));
+        files.streamEvidence(document.getFileId(), owner.getDoctorUserId(), document.getChecksum(), response);
+    }
+
     @Transactional
     public void reviewDocument(UUID applicationId, UUID documentId, UUID adminUserId,
                                ReviewVerificationDocumentRequest request) {
@@ -165,7 +177,7 @@ public class AdminVerificationService {
         document.setReviewedByUserId(adminUserId);
         document.setReviewedAt(Instant.now());
         documentRepository.save(document);
-        audit(applicationId, adminUserId, "DOCUMENT_REVIEWED", null,
+        audit(applicationId, adminUserId, "DOCUMENT_REVIEWED", request.getComment(),
                 Map.of("documentId", documentId.toString(), "verdict", request.getStatus().name()));
     }
 
@@ -456,7 +468,7 @@ public class AdminVerificationService {
         if (sort != null && List.of("submittedAt", "revisionNumber").contains(sort)) {
             field = sort;
         }
-        Sort.Direction direction = "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
-        return Sort.by(direction, field);
+        Sort.Direction direction = dir == null || "asc".equalsIgnoreCase(dir) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        return Sort.by(direction, field).and(Sort.by("id"));
     }
 }

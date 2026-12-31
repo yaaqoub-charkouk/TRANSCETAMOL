@@ -57,6 +57,16 @@ public class UserServiceClient {
         }
     }
 
+    public java.util.Map<UUID, String> names(Collection<UUID> ids) {
+        var result = new java.util.HashMap<UUID, String>();
+        try {
+            for (var user : getUserSummaries(ids)) result.put(user.getId(), user.fullName());
+        } catch (DependencyUnavailableException unavailable) {
+            // Keep the review and its history available when names cannot be loaded.
+        }
+        return result;
+    }
+
     public List<UserSummarySnapshot> getUserSummaries(Collection<UUID> userIds) {
         if (userIds == null || userIds.isEmpty()) {
             return List.of();

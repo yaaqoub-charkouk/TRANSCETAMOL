@@ -39,6 +39,15 @@ public class FileController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/admin/users/{id}/profile-picture")
+    public ResponseEntity<Resource> adminProfilePicture(@PathVariable UUID id) {
+        UUID file = readAccess.adminProfilePicture(id);
+        var metadata = fileService.getMetadata(file, id);
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(metadata.getMimeType()))
+                .header("Cache-Control", "no-store")
+                .body(fileService.download(file, id));
+    }
+
     @GetMapping("/{id}/content")
     public ResponseEntity<Resource> download(
             @PathVariable UUID id,

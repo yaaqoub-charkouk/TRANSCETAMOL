@@ -16,8 +16,15 @@ import java.util.UUID;
 public class UserSummarySnapshot {
 
     private UUID id;
+    @com.fasterxml.jackson.annotation.JsonAlias("firstName")
     private String firstname;
+    @com.fasterxml.jackson.annotation.JsonAlias("lastName")
     private String lastname;
     private String email;
     private UUID profilePictureId;
+
+    public String fullName() {
+        String name = (java.util.Objects.toString(firstname, "") + " " + java.util.Objects.toString(lastname, "")).trim();
+        return name.isEmpty() ? null : name;
+    }
 }

@@ -57,6 +57,9 @@ app:
     ai-max-duration: ${AI_CHAT_MAX_DURATION:330s}
     ai-max-answer-characters: ${AI_CHAT_MAX_ANSWER_CHARACTERS:100000}
     user-service-token: ${USER_SERVICE_TOKEN:}
+    presence-client-id: ${COMMUNICATION_PRESENCE_CLIENT_ID:communication_service}
+    presence-client-secret: ${COMMUNICATION_PRESENCE_CLIENT_SECRET:}
+    presence-token-uri: ${COMMUNICATION_PRESENCE_TOKEN_URI:http://localhost:9090/realms/ft_transcetamol/protocol/openid-connect/token}
     allowed-origins: ${CHAT_ALLOWED_ORIGINS:http://localhost:5173}
     connect-timeout: 2s
     read-timeout: 10s

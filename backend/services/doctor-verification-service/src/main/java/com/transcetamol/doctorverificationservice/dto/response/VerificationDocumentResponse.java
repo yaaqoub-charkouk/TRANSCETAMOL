@@ -28,5 +28,6 @@ public class VerificationDocumentResponse {
     private DocumentReviewStatus reviewStatus;
     private String reviewComment;
     private UUID reviewedByUserId;
+    @lombok.Setter private String reviewerName;
     private Instant reviewedAt;
 }

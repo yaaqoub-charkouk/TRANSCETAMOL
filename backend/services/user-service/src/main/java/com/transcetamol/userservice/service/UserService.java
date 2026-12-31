@@ -12,6 +12,7 @@ import com.transcetamol.userservice.models.ResponsibleProfile;
 import com.transcetamol.userservice.models.SecretaryProfile;
 import com.transcetamol.userservice.models.User;
 import com.transcetamol.userservice.models.enums.RegistrationStatus;
+import com.transcetamol.userservice.models.enums.Role;
 import com.transcetamol.userservice.exception.DuplicateResourceException;
 import com.transcetamol.userservice.exception.UserNotFoundException;
 import com.transcetamol.userservice.exception.UserValidationException;
@@ -229,13 +230,28 @@ public class UserService {
     }
 
     public List<UserResponse> searchUsers(String query) {
+        return searchUsers(query, null);
+    }
+
+    public List<UserResponse> searchUsers(String query, String role) {
         if (query == null || query.isBlank()) {
             throw new UserValidationException("Search query is required");
         }
         String q = query.trim();
-        List<User> users = userRepository
-                .findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrCityContainingIgnoreCase(
-                        q, q, q);
+        List<User> users;
+        if (role == null) {
+            users = userRepository
+                    .findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrCityContainingIgnoreCase(
+                            q, q, q);
+        } else {
+            Role selectedRole;
+            try {
+                selectedRole = Role.fromValue(role);
+            } catch (IllegalArgumentException exception) {
+                throw new UserValidationException(exception.getMessage());
+            }
+            users = userRepository.searchByNameAndRole(q, selectedRole.name());
+        }
         return users.stream()
                 .map(this::mapToUserResponse)
                 .collect(Collectors.toList());

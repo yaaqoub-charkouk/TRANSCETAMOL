@@ -18,10 +18,54 @@ public class FamilyRequestService {
 
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public Summary summary() {
-        var recent = requests.findTop5ByOrderBySubmittedAtDescIdAsc().stream()
-                .map(r -> new RecentRequest(r.getId(), r.getType(), r.getStatus(), r.getSubmittedAt()))
+        var recent = withNames(requests.findTop5ByOrderBySubmittedAtDescIdAsc()).stream()
+                .map(r -> new RecentRequest(r.getId(), r.getType(), r.getStatus(), r.getSubmittedAt(),
+                        name(r.getParentFirstName(), r.getParentLastName()), name(r.getFirstName(), r.getLastName()), r.getParentId(), r.getChildId()))
                 .toList();
         return new Summary(requests.countByStatus(Status.PENDING), recent);
+    }
+
+    public List<FamilyRequest> list(Status status) {
+        return withNames(requests.findByStatusOrderBySubmittedAtAsc(status));
+    }
+
+    public ActivityPage activity(int page) {
+        var result = requests.findByDecidedAtIsNotNullOrderByDecidedAtDescIdDesc(
+                org.springframework.data.domain.PageRequest.of(Math.max(page, 0), 20));
+        withNames(result.getContent());
+        var items = result.map(r -> new Activity(r.getId(), r.getDecidedAt(), r.getReviewerName(),
+                name(r.getParentFirstName(), r.getParentLastName()) + " · " + name(r.getFirstName(), r.getLastName()),
+                r.getDecision() == null ? "REJECT" : r.getDecision().name(), r.getRejectionReason(), r.getStatus(), r.getAdminId(), r.getParentId(), r.getChildId()));
+        return new ActivityPage(items.getContent(), result.isLast());
+    }
+
+    private List<FamilyRequest> withNames(List<FamilyRequest> rows) {
+        var ids = new HashSet<UUID>();
+        for (var row : rows) {
+            if (row.getType() == Type.REMOVE_LINK && row.getChildId() != null) ids.add(row.getChildId());
+            if (row.getAdminId() != null) ids.add(row.getAdminId());
+        }
+        Map<UUID, UserSummary> users;
+        try {
+            users = backend.summaries(ids);
+        } catch (org.springframework.web.client.RestClientException unavailable) {
+            return rows;
+        }
+        for (var row : rows) {
+            var reviewer = row.getAdminId() == null ? null : users.get(row.getAdminId());
+            if (reviewer != null) row.setReviewerName(name(reviewer.firstName(), reviewer.lastName()));
+            var child = row.getChildId() == null ? null : users.get(row.getChildId());
+            if (row.getType() == Type.REMOVE_LINK && child != null) {
+                row.setFirstName(child.firstName());
+                row.setLastName(child.lastName());
+            }
+        }
+        return rows;
+    }
+
+    private String name(String first, String last) {
+        var value = (Objects.toString(first, "") + " " + Objects.toString(last, "")).trim();
+        return value.isEmpty() ? "Name unavailable" : value;
     }
 
     public Created submit(UUID parentId, Submit input) {
@@ -56,6 +100,14 @@ public class FamilyRequestService {
 
     public Detail detail(UUID id) {
         var request = get(id);
+        withNames(List.of(request));
+        if (request.getProofFileId() != null) {
+            try {
+                request.setProofFileName(backend.proofName(request.getProofFileId(), request.getParentId()));
+            } catch (org.springframework.web.client.RestClientException unavailable) {
+                // An archived proof must not prevent reading the decision.
+            }
+        }
         Link link = request.getType() == Type.REMOVE_LINK ? backend.link(request.getParentId(), request.getChildId()) : null;
         return new Detail(request, link, link != null && link.approved() && !link.anotherResponsibleRemains());
     }

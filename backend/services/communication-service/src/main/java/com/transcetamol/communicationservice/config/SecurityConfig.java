@@ -2,6 +2,8 @@ package com.transcetamol.communicationservice.config;
 
 import com.transcetamol.communicationservice.security.KeycloakAuthorities;
 import org.springframework.http.HttpMethod;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -26,6 +28,7 @@ public class SecurityConfig {
     }
 
     @Bean
+    @Order(2)
     SecurityFilterChain chatSecurity(HttpSecurity http, JwtAuthenticationConverter converter) throws Exception {
         // REST uses bearer JWTs. The /ws transport authenticates separately on STOMP CONNECT.
         return http.csrf(csrf -> csrf.disable())
@@ -35,6 +38,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/internal/notifications", "/internal/events/batch").authenticated()
                 .requestMatchers("/actuator/health", "/ws").permitAll()
                 .requestMatchers("/api/chat/**").hasAnyRole("DOCTOR", "PATIENT")
+                .requestMatchers(HttpMethod.GET, "/internal/dashboard/patient").hasRole("PATIENT")
                 .requestMatchers(HttpMethod.GET, "/api/notifications").hasAnyRole("DOCTOR", "PATIENT", "SECRETARY")
                 .requestMatchers(HttpMethod.PUT, "/api/notifications/*/read").hasAnyRole("DOCTOR", "PATIENT", "SECRETARY")
                 .anyRequest().denyAll())

@@ -19,6 +19,7 @@ import transcetamol.medical.controllers.internal.MedicalContextController;
 import transcetamol.medical.dto.consultation.StartConsultationRequest;
 import transcetamol.medical.dto.consultation.UpdateChiefComplaintRequest;
 import transcetamol.medical.dto.external.user_service.DoctorPublicResponse;
+import transcetamol.medical.dto.external.user_service.UserSummaryResponse;
 import transcetamol.medical.enums.ConsultationMode;
 import transcetamol.medical.enums.ConsultationStatus;
 import transcetamol.medical.enums.PrescriptionStatus;
@@ -88,6 +89,78 @@ class ConsultationVisibilityTest {
         prescription.setStatus(prescriptionStatus);
         entityManager.persist(prescription);
         return prescription;
+    }
+
+    private UserSummaryResponse summary(UUID id, String firstName, String lastName) {
+        var user = mock(UserSummaryResponse.class);
+        when(user.getId()).thenReturn(id);
+        when(user.getFirstName()).thenReturn(firstName);
+        when(user.getLastName()).thenReturn(lastName);
+        return user;
+    }
+
+    @Test
+    void doctorHistoryIncludesFormerPatientsAndExcludesOtherDoctors() {
+        var closed = visit(ConsultationStatus.CLOSED, PrescriptionStatus.FINAL).getConsultation();
+        visit(ConsultationStatus.OPEN, PrescriptionStatus.DRAFT).getConsultation().setDoctorId(other);
+        when(users.hasActiveDoctorPatientRelationship(doctor, patient)).thenReturn(false);
+        var salma = summary(patient, "Salma", "Bennani");
+        when(users.getUsersBatch(List.of(patient))).thenReturn(List.of(salma));
+
+        var controller = new ConsultationController(consultations, roles);
+        var page = controller.getMyConsultations(token(doctor, Role.DOCTOR),
+                null, null, null, null, null, PageRequest.of(0, 10));
+
+        assertEquals(1, page.getTotalElements());
+        var item = page.getContent().getFirst();
+        assertEquals(closed.getId(), item.id());
+        assertEquals(patient, item.patient().id());
+        assertEquals("Salma", item.patient().firstName());
+        assertNull(item.patient().profilePictureId());
+        verify(users, never()).hasActiveDoctorPatientRelationship(any(), any());
+        assertThrows(AccessDeniedException.class, () -> controller.getMyConsultations(
+                token(patient, Role.PATIENT), null, null, null, null, null, PageRequest.of(0, 10)));
+    }
+
+    @Test
+    void doctorFiltersApplyBeforePagingWithExclusiveEnd() {
+        LocalDateTime start = LocalDateTime.of(2026, 12, 31, 10, 0);
+        var first = visit(ConsultationStatus.CLOSED, PrescriptionStatus.FINAL).getConsultation();
+        first.setStartedAt(start);
+        visit(ConsultationStatus.CLOSED, PrescriptionStatus.FINAL).getConsultation().setStartedAt(start.plusHours(1));
+        visit(ConsultationStatus.CLOSED, PrescriptionStatus.FINAL).getConsultation().setStartedAt(start.minusMinutes(1));
+        visit(ConsultationStatus.OPEN, PrescriptionStatus.DRAFT).getConsultation().setStartedAt(start);
+        var online = visit(ConsultationStatus.CLOSED, PrescriptionStatus.FINAL).getConsultation();
+        online.setStartedAt(start);
+        online.setMode(ConsultationMode.ONLINE);
+
+        var page = consultations.getDoctorConsultations(doctor, null, ConsultationStatus.CLOSED,
+                ConsultationMode.IN_PERSON, start, start.plusHours(1), PageRequest.of(0, 1));
+
+        assertEquals(1, page.getTotalElements());
+        assertEquals(first.getId(), page.getContent().getFirst().id());
+    }
+
+    @Test
+    void patientSearchMatchesAcrossPagesBeforeSortingAndPaging() {
+        var oldest = visit(ConsultationStatus.CLOSED, PrescriptionStatus.FINAL).getConsultation();
+        var newer = visit(ConsultationStatus.CLOSED, PrescriptionStatus.FINAL).getConsultation();
+        newer.setStartedAt(oldest.getStartedAt().plusHours(1));
+        MedicalFolder another = new MedicalFolder();
+        another.setPatientId(UUID.randomUUID());
+        entityManager.persist(another);
+        visit(ConsultationStatus.OPEN, PrescriptionStatus.DRAFT).getConsultation().setMedicalFolder(another);
+        var salma = summary(patient, "Salma", "Bennani");
+        var ali = summary(another.getPatientId(), "Ali", "Smith");
+        when(users.getUsersBatch(anyList())).thenReturn(List.of(salma, ali));
+
+        var page = consultations.getDoctorConsultations(doctor, "  MA bEN ", null, null, null, null,
+                PageRequest.of(1, 1, Sort.by("startedAt").descending()));
+
+        assertEquals(2, page.getTotalElements());
+        assertEquals(oldest.getId(), page.getContent().getFirst().id());
+        assertEquals("Bennani", page.getContent().getFirst().patient().lastName());
+        verify(users).getUsersBatch(argThat(ids -> ids.size() == 2 && ids.containsAll(List.of(patient, another.getPatientId()))));
     }
 
     @Test

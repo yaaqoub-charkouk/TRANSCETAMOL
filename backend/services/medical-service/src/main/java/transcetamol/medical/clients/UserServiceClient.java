@@ -4,6 +4,7 @@ package transcetamol.medical.clients;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.annotation.HttpExchange;
 import org.springframework.web.service.annotation.PostExchange;
@@ -50,6 +51,9 @@ public interface UserServiceClient {
             @PathVariable UUID patientId
     );
 
+
+    @GetExchange("/internal/users/batch")
+    List<UserSummaryResponse> getUsersBatch(@RequestParam("ids") List<UUID> ids);
 
     @GetExchange("/internal/users/{id}/summary") // just added
     UserSummaryResponse getUserSummary(

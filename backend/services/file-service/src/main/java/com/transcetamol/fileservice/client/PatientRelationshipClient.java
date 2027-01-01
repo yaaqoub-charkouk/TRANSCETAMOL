@@ -45,5 +45,17 @@ public class PatientRelationshipClient {
         }
     }
 
+    public UUID doctorProfilePicture(UUID doctorId) {
+        try {
+            var profile = client.get().uri("/api/user/doctors/{id}/public", doctorId)
+                    .retrieve().body(ProfilePicture.class);
+            return profile == null ? null : profile.profilePictureId();
+        } catch (org.springframework.web.client.HttpClientErrorException.NotFound ex) {
+            throw new com.transcetamol.fileservice.exception.FileNotFoundException("Doctor photo not found");
+        } catch (RestClientException ex) {
+            throw new RelationshipUnavailableException();
+        }
+    }
+
     private record ProfilePicture(UUID profilePictureId) {}
 }

@@ -1,6 +1,8 @@
 package com.transcetamol.doctorverificationservice.service;
 
 import com.transcetamol.doctorverificationservice.client.FileServiceTokenProvider;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.transcetamol.doctorverificationservice.config.OutboxProperties;
 import com.transcetamol.doctorverificationservice.config.ServiceIntegrationProperties;
 import com.transcetamol.doctorverificationservice.models.DoctorVerification;
@@ -39,6 +41,7 @@ public class OutboxPublisher {
     private final ServiceIntegrationProperties integrationProperties;
     private final OutboxProperties outboxProperties;
     private final VerificationNotificationMapper notificationMapper;
+    private final ObjectMapper objectMapper;
     private final FileServiceTokenProvider tokens;
     private final RestClient outboundRestClient;
     private final TransactionTemplate transactionTemplate;
@@ -50,12 +53,14 @@ public class OutboxPublisher {
                            VerificationNotificationMapper notificationMapper,
                            @Qualifier("outboundRestClient") RestClient outboundRestClient,
                            FileServiceTokenProvider tokens,
+                           ObjectMapper objectMapper,
                            PlatformTransactionManager transactionManager) {
         this.outboxEventRepository = outboxEventRepository;
         this.doctorVerificationRepository = doctorVerificationRepository;
         this.integrationProperties = integrationProperties;
         this.outboxProperties = outboxProperties;
         this.tokens = tokens;
+        this.objectMapper = objectMapper;
         this.notificationMapper = notificationMapper;
         this.outboundRestClient = outboundRestClient;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
@@ -163,13 +168,26 @@ public class OutboxPublisher {
         boolean notification = event.getEventType() != OutboxEventType.DOCTOR_ACCESS_CHANGE_REQUESTED;
         try {
             Map<String, Object> body = buildBody(event);
-            var request = outboundRestClient.post()
-                    .uri(endpoint)
+            var request = (notification ? outboundRestClient.post() : outboundRestClient.put())
+                    .uri(notification ? endpoint : endpoint.replaceAll("/+$", "") + "/" + event.getAggregateId())
                     .header("Content-Type", "application/json")
                     .header("Idempotency-Key", event.getId().toString());
             if (notification) {
                 request.headers(headers -> headers.setBearerAuth(tokens.accessToken()));
                 request.header("X-Notification-Producer", integrationProperties.getNotificationProducerId());
+            }
+            if (!notification) {
+                var response = request.body(body).retrieve().toEntity(DoctorAccessResponse.class);
+                var result = response.getBody();
+                boolean confirmed = response.getStatusCode().is2xxSuccessful() && result != null
+                        && Boolean.TRUE.equals(result.success())
+                        && event.getAggregateId().equals(result.userId())
+                        && body.get("desiredAccess").equals(result.desiredAccess());
+                if (!confirmed) {
+                    log.warn("Doctor access update was not confirmed for event {}", event.getId());
+                    return DeliveryResult.RETRYABLE;
+                }
+                return DeliveryResult.SUCCESS;
             }
             HttpStatusCode status = request.body(body)
                     .retrieve()
@@ -210,15 +228,19 @@ public class OutboxPublisher {
         if (event.getEventType() != OutboxEventType.DOCTOR_ACCESS_CHANGE_REQUESTED) {
             return notificationMapper.request(event);
         }
-        return Map.of(
-                "eventId", event.getId().toString(),
-                "eventType", event.getEventType().name(),
-                "aggregateType", event.getAggregateType(),
-                "aggregateId", event.getAggregateId().toString(),
-                "occurredAt", event.getCreatedAt().toString(),
-                "payload", event.getPayload()
-        );
+        try {
+            var desiredAccess = objectMapper.readTree(event.getPayload()).get("desiredAccess");
+            if (desiredAccess == null || !desiredAccess.isBoolean()) {
+                throw new IllegalArgumentException("Access event must contain a boolean desiredAccess");
+            }
+            return Map.of("desiredAccess", desiredAccess.booleanValue());
+        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+            throw new IllegalArgumentException("Invalid access event payload", ex);
+        }
     }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private record DoctorAccessResponse(Boolean success, UUID userId, Boolean desiredAccess) {}
 
     private Duration backoff(int attempts) {
         long seconds = Math.min(3600L, 15L * (1L << Math.min(attempts - 1, 8)));

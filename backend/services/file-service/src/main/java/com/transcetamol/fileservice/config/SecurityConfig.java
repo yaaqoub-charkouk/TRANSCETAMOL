@@ -61,6 +61,7 @@ public class SecurityConfig {
                 .cors(cors -> cors.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                    .requestMatchers(HttpMethod.GET, "/internal/files/doctors/*/profile-picture").permitAll()
                     .requestMatchers(HttpMethod.GET, "/internal/files/{id}/content", "/internal/files/{id}/proof-name").access((authentication, context) -> {
                         var principal = authentication.get();
                         boolean permitted = principal instanceof JwtAuthenticationToken jwt

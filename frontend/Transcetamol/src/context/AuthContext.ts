@@ -12,6 +12,7 @@ interface AuthContextType {
   login: (options?: Parameters<typeof keycloak.login>[0]) => void;
   register: (options?: Parameters<typeof keycloak.register>[0]) => void;
   logout: (options?: Parameters<typeof keycloak.logout>[0]) => void;
+  refreshSession?: () => Promise<Role | null>;
   setMockRole?: (role: Role) => void;
 }
 

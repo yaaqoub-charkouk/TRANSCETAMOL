@@ -26,6 +26,38 @@ export async function fetchFile(fileId: string): Promise<Blob> {
   return blob;
 }
 
+export async function fetchPublicDoctorPicture(
+  doctorId: string,
+  signal?: AbortSignal,
+): Promise<Blob | null> {
+  const response = await fetch(
+    `${import.meta.env.VITE_API_GATEWAY_URL}/api/user/doctors/${doctorId}/profile-picture`,
+    { method: "GET", signal },
+  );
+
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error("Failed to fetch public doctor profile picture");
+  }
+
+  return response.blob();
+}
+
+export function usePublicDoctorPicture(
+  doctorId: string | undefined | null,
+  profilePictureId: string | undefined | null,
+) {
+  return useQuery<string | undefined>({
+    queryKey: ["publicDoctorPicture", doctorId, profilePictureId],
+    queryFn: async ({ signal }) => {
+      const blob = await fetchPublicDoctorPicture(doctorId!, signal);
+      return blob ? URL.createObjectURL(blob) : undefined;
+    },
+    enabled: Boolean(doctorId && profilePictureId),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
 export function useProfilePicture(fileId: string | undefined | null) {
   return useQuery({
     queryKey: ["profilePicture", fileId],

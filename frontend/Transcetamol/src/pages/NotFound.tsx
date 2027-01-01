@@ -24,7 +24,9 @@ export default function NotFound() {
       ? patientSidebarSections
       : role === ROLES.DOCTOR
         ? doctorSidebarSections
-        : demo;
+        : role === ROLES.DOCTOR_APPLICANT
+          ? undefined
+          : demo;
   //   : role === ROLES.SECRETARY ? secretarySidebarSections : adminSidebarSection; //TODO: uncomment when the admin and secretary are implemented
   return (
     <>

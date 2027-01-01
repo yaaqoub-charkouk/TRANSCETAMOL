@@ -129,9 +129,17 @@ export interface Patient extends User {
 
 export const ROLES = {
   DOCTOR: "DOCTOR",
+  DOCTOR_APPLICANT: "DOCTOR_APPLICANT",
   PATIENT: "PATIENT",
   SECRETARY: "SECRETARY",
   ADMIN: "ADMIN",
 } as const;
 
 export type Role = (typeof ROLES)[keyof typeof ROLES];
+
+export function getRoleHomePath(role: Role): string {
+  if (role === ROLES.DOCTOR_APPLICANT) {
+    return "/doctor/verify";
+  }
+  return `/${role.toLowerCase()}/dashboard`;
+}

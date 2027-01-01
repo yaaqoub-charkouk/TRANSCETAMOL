@@ -11,12 +11,13 @@ import CtaSection from "../components/homepage/CtaSection.tsx";
 import Footer from "../components/navigation/Footer.tsx";
 import { useAuth } from "../context/AuthContext.ts";
 import { Navigate } from "react-router";
+import { getRoleHomePath } from "../types/index.ts";
 
 export default function HomePage() {
   const { isAuthenticated, role } = useAuth();
 
   if (isAuthenticated && role) {
-    return <Navigate to={`/${role.toLowerCase()}/dashboard`} replace />;
+    return <Navigate to={getRoleHomePath(role)} replace />;
   }
 
   return (

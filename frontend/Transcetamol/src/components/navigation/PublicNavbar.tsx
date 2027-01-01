@@ -5,7 +5,7 @@ import menuIcon from "../../assets/svg/menu.svg";
 import closeIcon from "../../assets/svg/close.svg";
 import Button from "../ui/Button.tsx";
 import { useAuth } from "../../context/AuthContext.ts";
-import { ROLES } from "../../types/index.ts";
+import { getRoleHomePath, ROLES } from "../../types/index.ts";
 
 //TODO: maybe change the about from features to an about page.
 export default function PublicNavbar(): React.ReactElement {
@@ -95,9 +95,11 @@ export default function PublicNavbar(): React.ReactElement {
                 </div>
               )}
               {role && (
-                <Link to={`/${role.toLowerCase()}/dashboard`}>
+                <Link to={getRoleHomePath(role)}>
                   <Button variant="primary" size="sm">
-                    Dashboard
+                    {role === ROLES.DOCTOR_APPLICANT
+                      ? "Verification"
+                      : "Dashboard"}
                   </Button>
                 </Link>
               )}
@@ -231,16 +233,15 @@ export default function PublicNavbar(): React.ReactElement {
                         </div>
                       )}
                       {role && (
-                        <Link
-                          to={`/${role.toLowerCase()}/dashboard`}
-                          onClick={setFalse}
-                        >
+                        <Link to={getRoleHomePath(role)} onClick={setFalse}>
                           <Button
                             variant="primary"
                             size="lg"
                             className="w-full justify-center"
                           >
-                            Go to Dashboard
+                            {role === ROLES.DOCTOR_APPLICANT
+                              ? "Go to Verification"
+                              : "Go to Dashboard"}
                           </Button>
                         </Link>
                       )}

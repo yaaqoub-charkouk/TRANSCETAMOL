@@ -3,11 +3,13 @@ import {
   ClipboardList,
   FileText,
   Stethoscope,
+  StickyNote,
   type LucideIcon,
 } from "lucide-react";
 import DashboardCard from "../../components/cards/DashboardCard";
 import type {
   ClinicalAssessmentResponse,
+  ConsultationDetailsResponse,
   DiagnosisResponse,
   PrescriptionDetailsResponse,
 } from "../../types/medical";
@@ -180,5 +182,22 @@ export function ConsultationPrescriptionCard({
         )}
       </DashboardCard>
     </section>
+  );
+}
+
+export function DoctorNoteCard({
+  note,
+}: {
+  note: ConsultationDetailsResponse["doctorNote"];
+}) {
+  if (!note?.content) return null;
+
+  return (
+    <DashboardCard className="space-y-3">
+      <SectionHeading icon={StickyNote} title="Doctor note" />
+      <p className="text-ink/75 text-sm wrap-break-word whitespace-pre-line">
+        {note.content}
+      </p>
+    </DashboardCard>
   );
 }

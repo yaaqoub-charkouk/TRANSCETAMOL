@@ -9,7 +9,7 @@ import {
   Stethoscope,
   Users,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import DashboardCard from "../../components/cards/DashboardCard";
 import DoctorFriendRequestsTab from "../../components/features/doctor/DoctorFriendRequestsTab";
@@ -18,6 +18,7 @@ import Avatar from "../../components/ui/Avatar";
 import Button from "../../components/ui/Button";
 import Pending from "../../components/ui/Pending";
 import { SearchBar } from "../../components/ui/SearchBar";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import {
   useDoctorFriends,
   useDoctorPatients,
@@ -25,7 +26,11 @@ import {
 import { useOpenConversation } from "../../hooks/useOpenConversation";
 import { useProfilePicture } from "../../hooks/useProfilePicture";
 import type { DoctorPatientResponse } from "../../types/medical";
-import { formatDashboardDate, formatLabel } from "../../utils/formatDisplay";
+import {
+  formatDashboardDate,
+  formatFullName,
+  formatLabel,
+} from "../../utils/formatDisplay";
 
 type PageTab = "patients" | "friends" | "requests";
 type StatusFilter = "ALL" | DoctorPatientResponse["status"];
@@ -59,12 +64,6 @@ const statusStyles: Record<
     dotClass: "bg-ink/35",
   },
 };
-
-function getPatientName(patient: DoctorPatientResponse): string {
-  const full =
-    `${patient.patientFirstName ?? ""} ${patient.patientLastName ?? ""}`.trim();
-  return full || "Unnamed patient";
-}
 
 function formatPatientMeta(patient: DoctorPatientResponse): string | null {
   const parts: string[] = [];
@@ -124,20 +123,21 @@ export default function MyPatientsPage() {
   const tabParam = searchParams.get("tab");
   const activeTab: PageTab =
     tabParam === "friends" || tabParam === "requests" ? tabParam : "patients";
+  const urlSearch = searchParams.get("search") ?? "";
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
+  const [searchQuery, setSearchQuery] = useState(urlSearch);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ACTIVE");
   const [primaryOnly, setPrimaryOnly] = useState(false);
   const [page, setPage] = useState(0);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedSearch(searchQuery);
-      setPage(0);
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [searchQuery]);
+  if (urlSearch !== prevUrlSearch) {
+    setPrevUrlSearch(urlSearch);
+    setSearchQuery(urlSearch);
+    setPage(0);
+  }
+
+  const debouncedSearch = useDebouncedValue(searchQuery.trim(), 300);
 
   const patientsQuery = useDoctorPatients({
     search: debouncedSearch,
@@ -185,10 +185,12 @@ export default function MyPatientsPage() {
 
   const handleClearFilters = () => {
     setSearchQuery("");
-    setDebouncedSearch("");
     setStatusFilter("ALL");
     setPrimaryOnly(false);
     setPage(0);
+    if (searchParams.has("search")) {
+      setSearchParams(activeTab === "patients" ? {} : { tab: activeTab });
+    }
   };
 
   const handleOpenChat = (patientId: string) => {
@@ -341,7 +343,10 @@ export default function MyPatientsPage() {
             <div className="w-full lg:max-w-sm">
               <SearchBar
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setPage(0);
+                }}
                 placeholder="Search patients by name..."
               />
             </div>
@@ -473,7 +478,11 @@ export default function MyPatientsPage() {
                   </thead>
                   <tbody className="divide-border divide-y">
                     {patients.map((patient) => {
-                      const name = getPatientName(patient);
+                      const name = formatFullName(
+                        patient.patientFirstName,
+                        patient.patientLastName,
+                        "Unnamed patient",
+                      );
                       const meta = formatPatientMeta(patient);
                       const isActive = patient.status === "ACTIVE";
                       const canChat =
@@ -602,7 +611,11 @@ export default function MyPatientsPage() {
                 )}
               >
                 {patients.map((patient) => {
-                  const name = getPatientName(patient);
+                  const name = formatFullName(
+                    patient.patientFirstName,
+                    patient.patientLastName,
+                    "Unnamed patient",
+                  );
                   const meta = formatPatientMeta(patient);
                   const isActive = patient.status === "ACTIVE";
                   const canChat =

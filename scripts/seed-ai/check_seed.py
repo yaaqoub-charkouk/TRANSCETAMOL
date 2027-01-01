@@ -3,6 +3,9 @@ import datetime as dt
 import sqlite3
 import seed
 
+assert ('admin_main', 'ADMIN', 'Yassine') in seed.ACCOUNTS
+assert sum(role == 'ADMIN' for _, role, _ in seed.ACCOUNTS) == 1
+
 accounts = {label: {'id': seed.uid(label)} for label, _, _ in seed.ACCOUNTS}
 folders = {label: seed.uid(label+'/folder') for label in accounts if label.startswith('patient')}
 reports = {'patient_rich': [seed.uid('file/'+str(i)) for i in range(8)]}

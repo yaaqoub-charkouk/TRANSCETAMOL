@@ -9,7 +9,7 @@ import Button from "../components/ui/Button";
 import { useNavigate } from "react-router";
 import PatientProfileSettingsForm from "../forms/accountSettingsForms/PatientProfileSettingsForm";
 import { secureFetch } from "../services/api";
-import type { Doctor, Patient } from "../types";
+import { getRoleHomePath, ROLES, type Doctor, type Patient } from "../types";
 import DoctorProfileSettingsForm from "../forms/accountSettingsForms/DoctorProfileSettingsForm";
 import { useQuery } from "@tanstack/react-query";
 
@@ -39,13 +39,16 @@ export default function ProfilePage() {
         }
       : null;
 
+  const roleProfileSegment =
+    role === ROLES.DOCTOR_APPLICANT ? "doctor" : role?.toLowerCase();
+
   const { data: roleProfile, isLoading: isRoleProfileLoading } = useQuery({
     queryKey: ["roleProfile", role, profile?.id],
     queryFn: () =>
-      secureFetch(`/user/${role?.toLowerCase()}s/me`) as Promise<
+      secureFetch(`/user/${roleProfileSegment}s/me`) as Promise<
         Patient | Doctor
       >,
-    enabled: !isMockAuth && !!profile?.id && !!role,
+    enabled: !isMockAuth && !!profile?.id && !!roleProfileSegment,
   });
 
   const resolvedRoleProfile: Patient | Doctor | null = isMockAuth
@@ -71,9 +74,11 @@ export default function ProfilePage() {
           <Button
             variant="secondary"
             size="lg"
-            onClick={() => navigate(`/${role?.toLowerCase()}/dashboard`)}
+            onClick={() => navigate(role ? getRoleHomePath(role) : "/")}
           >
-            Go to Dashboard
+            {role === ROLES.DOCTOR_APPLICANT
+              ? "Go to Verification"
+              : "Go to Dashboard"}
           </Button>
         </div>
       </div>
@@ -94,7 +99,8 @@ export default function ProfilePage() {
           />
         );
         break;
-      case "DOCTOR":
+      case ROLES.DOCTOR:
+      case ROLES.DOCTOR_APPLICANT:
         roleContent = (
           <DoctorProfileSettingsForm
             profile={resolvedRoleProfile as Doctor | null}

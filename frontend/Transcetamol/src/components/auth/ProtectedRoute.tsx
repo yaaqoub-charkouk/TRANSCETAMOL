@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import { Navigate } from "react-router";
-import type { Role } from "../../types";
+import { getRoleHomePath, type Role } from "../../types";
 import { useAuth } from "../../context/AuthContext";
 import { useCurrentUser } from "../../hooks/useUser";
 import { Loader } from "lucide-react";
@@ -78,7 +78,7 @@ export default function ProtectedRoute({
     (allowedRoles && (!role || !allowedRoles.includes(role)))
   ) {
     if (role) {
-      return <Navigate to={`/${role.toLowerCase()}/dashboard`} replace />;
+      return <Navigate to={getRoleHomePath(role)} replace />;
     }
     return <Navigate to="/" replace />;
   }

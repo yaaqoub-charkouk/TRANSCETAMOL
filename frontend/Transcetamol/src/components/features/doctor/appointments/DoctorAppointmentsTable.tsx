@@ -5,6 +5,7 @@ import {
   formatAppointmentDate,
   formatAppointmentTimeRange,
 } from "../../../../utils/appointmentTime";
+import { formatFullName } from "../../../../utils/formatDisplay";
 import ConsultationModeLabel from "../../../cards/ConsultationModeLabel";
 import DashboardCard from "../../../cards/DashboardCard";
 import Button from "../../../ui/Button";
@@ -20,14 +21,6 @@ export interface DoctorAppointmentsTableProps {
   onViewDetails: (appointment: DoctorAppointmentItem) => void;
   onReschedule?: (appointment: DoctorAppointmentItem) => void;
   onCancel?: (appointment: DoctorAppointmentItem) => void;
-}
-
-function getPatientName(item: DoctorAppointmentItem): string {
-  const full = [item.patientFirstName, item.patientLastName]
-    .filter(Boolean)
-    .join(" ")
-    .trim();
-  return full || "Unnamed patient";
 }
 
 export default function DoctorAppointmentsTable({
@@ -61,7 +54,11 @@ export default function DoctorAppointmentsTable({
           </thead>
           <tbody className="divide-border divide-y">
             {appointments.map((appointment) => {
-              const name = getPatientName(appointment);
+              const name = formatFullName(
+                appointment.patientFirstName,
+                appointment.patientLastName,
+                "Unnamed patient",
+              );
               const dateLabel = formatAppointmentDate(
                 appointment.startsAt,
                 timeZone,
@@ -169,7 +166,11 @@ export default function DoctorAppointmentsTable({
 
       <div className={clsx("space-y-3 lg:hidden", isBusy && "opacity-70")}>
         {appointments.map((appointment) => {
-          const name = getPatientName(appointment);
+          const name = formatFullName(
+            appointment.patientFirstName,
+            appointment.patientLastName,
+            "Unnamed patient",
+          );
           const dateLabel = formatAppointmentDate(
             appointment.startsAt,
             timeZone,

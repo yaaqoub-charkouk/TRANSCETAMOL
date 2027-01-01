@@ -6,6 +6,7 @@ import DoctorAppointmentsTab from "../../components/features/doctor/appointments
 import DoctorHistoryTab from "../../components/features/doctor/appointments/DoctorHistoryTab";
 import DoctorRequestsTab from "../../components/features/doctor/appointments/DoctorRequestsTab";
 import { SearchBar } from "../../components/ui/SearchBar";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useDoctorPendingRequestsCount } from "../../hooks/useDoctorAppointments";
 import { useDoctorSchedule } from "../../hooks/useDoctorSchedule";
 import { resolveSafeTimeZone } from "../../utils/appointmentTime";
@@ -22,16 +23,9 @@ export default function DoctorAppointmentsPage() {
   const activeTab = parseTab(searchParams.get("tab"));
 
   const [searchInput, setSearchInput] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(searchInput.trim(), 300);
   const [page, setPage] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedSearch(searchInput.trim());
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [searchInput]);
 
   useEffect(() => {
     const interval = window.setInterval(() => {

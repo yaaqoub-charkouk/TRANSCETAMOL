@@ -21,6 +21,28 @@ const mockUser: User = {
   profileCompleted: true,
 };
 
+const ROLE_PRIORITY: Role[] = [
+  ROLES.ADMIN,
+  ROLES.DOCTOR,
+  ROLES.DOCTOR_APPLICANT,
+  ROLES.SECRETARY,
+  ROLES.PATIENT,
+];
+
+function resolveRole(roles: string[]): Role | null {
+  return ROLE_PRIORITY.find((candidate) => roles.includes(candidate)) ?? null;
+}
+
+function readKeycloakSession(): {
+  token: string | undefined;
+  role: Role | null;
+} {
+  return {
+    token: keycloak.token,
+    role: resolveRole(keycloak.realmAccess?.roles ?? []),
+  };
+}
+
 export function WebSocketProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, user, isMockAuth } = useAuth();
   const [connectedClient, setConnectedClient] = useState<Client | null>(null);
@@ -56,6 +78,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(
     mockAuthEnabled ? mockUser : null,
   );
+  const [session, setSession] = useState<{
+    //trigger re-render when we refresh token
+    token: string | undefined;
+    role: Role | null;
+  }>({
+    token: undefined,
+    role: null,
+  });
   const [mockRole, setMockRole] = useState<Role>(() => {
     if (!mockAuthEnabled) return ROLES.PATIENT;
     const savedRole = localStorage.getItem(mockRoleKey);
@@ -77,6 +107,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .then((authenticated) => {
         setIsAuthenticated(authenticated);
         if (authenticated && keycloak.tokenParsed) {
+          setSession(readKeycloakSession());
           setUser({
             id: keycloak.tokenParsed.sub!,
             email: keycloak.tokenParsed.email,
@@ -84,6 +115,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             lastName: keycloak.tokenParsed.family_name,
             username: keycloak.tokenParsed.preferred_username,
           });
+        } else {
+          setSession({ token: undefined, role: null });
         }
       })
       .catch((err) => {
@@ -93,23 +126,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setIsInitialized(true);
       });
     keycloak.onTokenExpired = () => {
-      keycloak.updateToken(30).catch(() => {
-        console.error("Failed to refresh token");
-        keycloak.logout();
-      });
+      keycloak
+        .updateToken(30)
+        .then(() => {
+          setSession(readKeycloakSession());
+        })
+        .catch(() => {
+          console.error("Failed to refresh token");
+          keycloak.logout();
+        });
     };
   }, []);
 
   if (!isInitialized) {
     return <Loader />;
   }
-  const userRoles = keycloak.realmAccess?.roles || [];
-  const validRoles = Object.values(ROLES) as Role[];
-  const role = (
-    mockAuthEnabled
-      ? mockRole
-      : userRoles.find((r) => validRoles.includes(r as Role))
-  ) as Role | null;
+
+  const role: Role | null = mockAuthEnabled ? mockRole : session.role;
+  const token = mockAuthEnabled ? "mock-token" : session.token;
+
+  const refreshSession = async (): Promise<Role | null> => {
+    if (mockAuthEnabled) return mockRole;
+    try {
+      await keycloak.updateToken(-1);
+      const nextSession = readKeycloakSession();
+      setSession(nextSession);
+      return nextSession.role;
+    } catch (err) {
+      console.error("Failed to refresh token", err);
+      return null;
+    }
+  };
+
   const selectMockRole = (nextRole: Role) => {
     setMockRole(nextRole);
     localStorage.setItem(mockRoleKey, nextRole);
@@ -119,7 +167,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         isAuthenticated,
         isMockAuth: mockAuthEnabled,
-        token: mockAuthEnabled ? "mock-token" : keycloak.token,
+        token,
         role,
         isLoading: !isInitialized,
         user: user,
@@ -131,6 +179,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             ? setIsAuthenticated(false)
             : keycloak.logout(options),
         ...(mockAuthEnabled ? { setMockRole: selectMockRole } : {}),
+        refreshSession,
       }}
     >
       <WebSocketProvider>

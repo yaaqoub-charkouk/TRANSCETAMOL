@@ -18,8 +18,16 @@ import textwrap
 from clinical_data import DOCTOR_PRACTICES, PROFILES, build_dataset, report_lines
 
 NAMESPACE = uuid.UUID('28e5b207-07bd-48be-8103-94675c36c962')
-ACCOUNTS = [(label, 'DOCTOR' if label.startswith('doctor') else 'PATIENT', profile[1])
-            for label, profile in PROFILES.items()]
+ROLES = {
+    'doctor': 'DOCTOR',
+    'patient': 'PATIENT',
+    'admin': 'ADMIN',
+}
+
+ACCOUNTS = [
+    (label, ROLES[label.split('_')[0]], profile[1])
+    for label, profile in PROFILES.items()
+]
 
 
 class SeedError(Exception):
@@ -242,7 +250,7 @@ def main():
         if args.chat_only:
             print('Preview: open patient_1 conversations with doctor_1 and doctor_2 and seed 45 messages each. Use --apply to run.')
             return
-        print(f'Preview: 3 patients, {len(DOCTOR_PRACTICES)} doctors; rich + small + empty folders; 18 consultations,')
+        print(f'Preview: 1 admin, 3 patients, {len(DOCTOR_PRACTICES)} doctors; rich + small + empty folders; 18 consultations,')
         print('Complete all patient and doctor profiles.')
         print('12 prescriptions, 7 allergies, 9 treatments, 11 vaccinations, 8 uploaded report PDFs.')
         print('No requests or database changes. Read README.md, configure environment, then use --apply.')
@@ -285,9 +293,21 @@ def main():
         username = PROFILES[label][0]
         known = state['accounts'].get(label)
         if not known:
+            registration_token = None
+            if role == 'ADMIN':
+                fields = urllib.parse.urlencode({
+                    'grant_type': 'client_credentials',
+                    'client_id': os.environ['REGISTRATION_SERVICE_CLIENT_ID'],
+                    'client_secret': os.environ['REGISTRATION_SERVICE_CLIENT_SECRET'],
+                }).encode()
+                registration_token = request(
+                    bases['TOKEN'], 'POST', fields,
+                    content_type='application/x-www-form-urlencoded',
+                )['access_token']
             response = request(bases['REGISTRATION']+'/api/registration/register', 'POST', dict(
                 username=username, email=username+('@gmail.com' if role == 'PATIENT' else '@example.test'), password=password,
-                firstName=first, lastName=PROFILES[label][2], role=role, termsAccepted=True))
+                firstName=first, lastName=PROFILES[label][2], role=role, termsAccepted=True),
+                token=registration_token)
             known = {'id': str(uuid.UUID(response['userId'])), 'username': username, 'role': role}
             state['accounts'][label] = known
             save(state_path, state)  # Keep the ID even if login fails afterwards.
@@ -296,6 +316,10 @@ def main():
         if identity['sub'] != known['id'] or role not in identity.get('realm_access',{}).get('roles',[]):
             raise SeedError(f'Unexpected identity/role for {username}; stopping.')
         tokens[label] = token
+        if role == 'ADMIN':
+            request(gateway + '/api/administration/family/admin/summary', token=token)
+            print(f'Ready: {username} ({role})')
+            continue
         # A successful login alone does not prove registration created a service profile.
         plural = 'patients' if role == 'PATIENT' else 'doctors'
         request(bases['USER']+f'/api/user/{plural}/me', token=token)

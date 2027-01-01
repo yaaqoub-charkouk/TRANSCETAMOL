@@ -2,6 +2,7 @@
 import datetime as dt
 
 PROFILES = {
+    'admin_main': ('admin_1', 'Yassine', 'Alaoui', None, None),
     'doctor_main': ('doctor_1', 'Yaaqoub', 'CHARKOUK', '1988-03-12', 'MALE'),
     'doctor_other': ('doctor_2', 'Yassine', 'Benali', '1986-07-21', 'MALE'),
     'patient_rich': ('patient_1', 'Adnane', 'Mansouri', '1994-04-18', 'MALE'),

@@ -13,17 +13,12 @@ import {
 import { useFriendPresence } from "../../../hooks/usePatient";
 import { useProfilePicture } from "../../../hooks/useProfilePicture";
 import type { FriendResponse } from "../../../types/medical";
+import { formatFullName } from "../../../utils/formatDisplay";
 import DashboardCard from "../../cards/DashboardCard";
 import Avatar from "../../ui/Avatar";
 import Button from "../../ui/Button";
 import Dialog from "../../ui/Dialog";
 import Pending from "../../ui/Pending";
-
-function getFriendName(friend: FriendResponse): string {
-  return (
-    `${friend.firstName ?? ""} ${friend.lastName ?? ""}`.trim() || "Patient"
-  );
-}
 
 function DoctorFriendCard({
   friend,
@@ -39,7 +34,7 @@ function DoctorFriendCard({
   onRemoveClick: (friend: FriendResponse) => void;
 }) {
   const { data: pictureSrc } = useProfilePicture(friend.profilePictureId);
-  const name = getFriendName(friend);
+  const name = formatFullName(friend.firstName, friend.lastName, "Patient");
 
   return (
     <DashboardCard className="border-border flex flex-col gap-4 border">
@@ -175,7 +170,9 @@ export default function DoctorFriendsTab({
     );
   }
 
-  const targetName = removeTarget ? getFriendName(removeTarget) : "";
+  const targetName = removeTarget
+    ? formatFullName(removeTarget.firstName, removeTarget.lastName, "Patient")
+    : "";
 
   return (
     <>

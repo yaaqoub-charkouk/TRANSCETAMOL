@@ -51,7 +51,7 @@ export default function ProfilePictureUpload({
         <p className="text-ink/60 text-sm wrap-anywhere">{profile.email}</p>
         {role && (
           <span className="bg-primary/10 text-primary inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize">
-            {role.toLowerCase()}
+            {role.replaceAll("_", " ").toLowerCase()}
           </span>
         )}
         {isPictureLoading && (

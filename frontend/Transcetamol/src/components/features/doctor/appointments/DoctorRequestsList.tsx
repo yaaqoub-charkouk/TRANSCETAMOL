@@ -6,6 +6,7 @@ import {
   formatAppointmentDateTime,
   formatAppointmentTimeRange,
 } from "../../../../utils/appointmentTime";
+import { formatFullName } from "../../../../utils/formatDisplay";
 import ConsultationModeLabel from "../../../cards/ConsultationModeLabel";
 import DashboardCard from "../../../cards/DashboardCard";
 import Button from "../../../ui/Button";
@@ -24,14 +25,6 @@ export interface DoctorRequestsListProps {
   isBusy?: boolean;
   onApprove: (request: PendingAppointmentRequestItem) => void;
   onReject: (request: PendingAppointmentRequestItem) => void;
-}
-
-function getPatientName(item: PendingAppointmentRequestItem): string {
-  const full = [item.patientFirstName, item.patientLastName]
-    .filter(Boolean)
-    .join(" ")
-    .trim();
-  return full || "Unnamed patient";
 }
 
 export default function DoctorRequestsList({
@@ -65,7 +58,11 @@ export default function DoctorRequestsList({
           </thead>
           <tbody className="divide-border divide-y">
             {requests.map((request) => {
-              const name = getPatientName(request);
+              const name = formatFullName(
+                request.patientFirstName,
+                request.patientLastName,
+                "Unnamed patient",
+              );
               const dateLabel = formatAppointmentDate(
                 request.requestedStart,
                 timeZone,
@@ -196,7 +193,11 @@ export default function DoctorRequestsList({
 
       <div className={clsx("space-y-3 lg:hidden", isBusy && "opacity-70")}>
         {requests.map((request) => {
-          const name = getPatientName(request);
+          const name = formatFullName(
+            request.patientFirstName,
+            request.patientLastName,
+            "Unnamed patient",
+          );
           const dateLabel = formatAppointmentDate(
             request.requestedStart,
             timeZone,

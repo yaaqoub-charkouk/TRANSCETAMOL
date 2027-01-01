@@ -92,7 +92,7 @@ export function useAutosave<T>(options: {
       timerRef.current = setTimeout(() => {
         timerRef.current = null;
         void runSave();
-      }, options.delayMs ?? 3000); //Wait 3 seconds to save the data
+      }, options.delayMs ?? 2000); //Wait 2 seconds to save the data
       if (!inFlightRequestRef.current) {
         setStatus("dirty");
       }

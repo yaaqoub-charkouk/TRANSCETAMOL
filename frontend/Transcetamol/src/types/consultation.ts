@@ -1,5 +1,6 @@
 import type {
   AllergyResponse,
+  ConsultationResponse,
   DiagnosisResponse,
   PrescriptionItemResponse,
   PrescriptionResponse,
@@ -102,4 +103,32 @@ export interface CreateAllergyPayload {
   verificationStatus: AllergyResponse["verificationStatus"];
   discoveredAt?: string | null;
   notes?: string | null;
+}
+
+// Doctor consultation listing
+
+export interface DoctorConsultationPatient {
+  id: string;
+  firstName: string | null;
+  lastName: string | null;
+  profilePictureId: string | null;
+}
+
+export interface DoctorConsultationItem {
+  id: string;
+  patient: DoctorConsultationPatient;
+  status: ConsultationResponse["status"];
+  mode: ConsultationResponse["mode"];
+  startedAt: string;
+  closedAt: string | null;
+}
+
+export interface DoctorConsultationsParams {
+  search?: string;
+  status?: ConsultationResponse["status"];
+  mode?: ConsultationResponse["mode"];
+  from?: string;
+  to?: string;
+  page?: number;
+  size?: number;
 }

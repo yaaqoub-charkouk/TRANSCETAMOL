@@ -1,11 +1,11 @@
 import { ApiError } from "../../../../services/api";
+import { formatFullName } from "../../../../utils/formatDisplay";
 
 export function getPatientName(
   firstName: string | null | undefined,
   lastName: string | null | undefined,
 ): string {
-  const full = [firstName, lastName].filter(Boolean).join(" ").trim();
-  return full || "Unnamed patient";
+  return formatFullName(firstName, lastName, "Unnamed patient");
 }
 
 export function getAppointmentActionError(

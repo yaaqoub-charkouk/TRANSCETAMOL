@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { ApiError, secureFetch } from "../../services/api";
 import Button from "./Button";
 import { SearchBar } from "./SearchBar";
@@ -21,6 +22,7 @@ interface SearchAutocompleteProps<T> {
   inputClassName?: string;
   maxSuggestions?: number;
   className?: string;
+  extractItems?: (data: unknown) => T[];
   getOptionKey: (item: T) => string;
   renderOption: (item: T) => ReactNode;
   onSelect: (item: T) => void;
@@ -37,6 +39,7 @@ export default function SearchAutocomplete<T>({
   inputClassName = "",
   maxSuggestions = 5,
   className = "",
+  extractItems,
   getOptionKey,
   renderOption,
   onSelect,
@@ -47,16 +50,9 @@ export default function SearchAutocomplete<T>({
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(query.trim(), 250);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedQuery(query.trim());
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [query]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -72,7 +68,7 @@ export default function SearchAutocomplete<T>({
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, [isOpen]);
 
-  const { data, isPending, isError } = useQuery<T[]>({
+  const { data, isPending, isError } = useQuery<unknown>({
     queryKey: [
       "search-autocomplete",
       endpoint,
@@ -96,7 +92,12 @@ export default function SearchAutocomplete<T>({
     },
   });
 
-  const suggestions = (data ?? []).slice(0, maxSuggestions);
+  const items = extractItems
+    ? extractItems(data)
+    : Array.isArray(data)
+      ? (data as T[])
+      : [];
+  const suggestions = items.slice(0, maxSuggestions);
   const showDropdown = isOpen && debouncedQuery.length > 0;
   const clampedActiveIndex =
     activeIndex >= suggestions.length ? -1 : activeIndex;

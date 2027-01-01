@@ -6,22 +6,17 @@ import {
 } from "../../../hooks/useDoctorPatients";
 import { useProfilePicture } from "../../../hooks/useProfilePicture";
 import type { FriendResponse } from "../../../types/medical";
+import { formatFullName } from "../../../utils/formatDisplay";
 import DashboardCard from "../../cards/DashboardCard";
 import Avatar from "../../ui/Avatar";
 import Button from "../../ui/Button";
 import Pending from "../../ui/Pending";
 
-function getRequestName(request: FriendResponse): string {
-  return (
-    `${request.firstName ?? ""} ${request.lastName ?? ""}`.trim() || "Patient"
-  );
-}
-
 function DoctorFriendRequestCard({ request }: { request: FriendResponse }) {
   const { data: pictureSrc } = useProfilePicture(request.profilePictureId);
   const acceptMutation = useAcceptDoctorFriend();
   const declineMutation = useRemoveDoctorFriend();
-  const name = getRequestName(request);
+  const name = formatFullName(request.firstName, request.lastName, "Patient");
   const isBusy = acceptMutation.isPending || declineMutation.isPending;
 
   return (

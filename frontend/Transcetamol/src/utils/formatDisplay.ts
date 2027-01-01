@@ -1,8 +1,19 @@
+import { addDaysIso } from "./appointmentTime";
+
 export function formatLabel(value: string): string {
   return (
     value.charAt(0).toUpperCase() +
     value.slice(1).toLowerCase().replaceAll("_", " ")
   );
+}
+
+export function formatFullName(
+  firstName?: string | null,
+  lastName?: string | null,
+  fallback = "Unnamed",
+): string {
+  const full = [firstName?.trim(), lastName?.trim()].filter(Boolean).join(" ");
+  return full || fallback;
 }
 
 export function formatDate(value: string): string {
@@ -30,4 +41,19 @@ export function formatTimeRange(start: string, end: string): string {
   return sameDay
     ? `${formatTime(start)} - ${formatTime(end)}`
     : `${formatTime(start)} - ${formatDashboardDate(end)}, ${formatTime(end)}`;
+}
+
+export function toLocalDateRangeBounds(
+  fromDate?: string,
+  toDate?: string,
+): { from?: string; to?: string } {
+  const isIsoDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const from =
+    fromDate && isIsoDate(fromDate) ? `${fromDate}T00:00:00` : undefined;
+  const to =
+    toDate && isIsoDate(toDate)
+      ? `${addDaysIso(toDate, 1)}T00:00:00`
+      : undefined;
+
+  return { from, to };
 }

@@ -339,6 +339,9 @@ export function useCloseConsultation(
     void queryClient.invalidateQueries({
       queryKey: ["medical-folder", "consultations", patientId],
     });
+    void queryClient.invalidateQueries({
+      queryKey: ["doctor", "consultations"],
+    });
   };
 
   const mutation = useMutation<void, Error, void>({

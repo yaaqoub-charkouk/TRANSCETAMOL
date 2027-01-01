@@ -19,9 +19,6 @@ public class InternalDoctorAccessController {
 
     private final KeycloakAdminService keycloakAdminService;
 
-    @PreAuthorize(
-            "authentication.principal.claims['azp'] == 'doctor-verification-service'"
-    )
     @PutMapping("/doctor-access/{userId}")
     public ResponseEntity<Object> changeDoctorAccess(
             @PathVariable UUID userId,

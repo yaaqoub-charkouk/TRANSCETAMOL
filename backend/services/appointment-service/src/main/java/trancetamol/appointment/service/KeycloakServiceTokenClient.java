@@ -22,9 +22,7 @@ public class KeycloakServiceTokenClient {
             @Value("${care-access.client-id}") String clientId,
             @Value("${care-access.client-secret}") String clientSecret
     ) {
-        this.restClient = RestClient.builder()
-                .baseUrl(keycloakUrl)
-                .build();
+        this.restClient = ServiceHttpClientFactory.create(keycloakUrl);
 
         this.tokenPath =
                 "/realms/" + realm + "/protocol/openid-connect/token";

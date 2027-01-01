@@ -15,7 +15,7 @@ public record DoctorScheduleRequest(
         @NotEmpty(message = "At least one weekly availability is required")
         List<@NotNull @Valid WeeklyAvailabilityRequest> weeklyAvailability,
 
-        @NotEmpty(message = "At least one availability exception is required")
+        @NotNull(message = "Availability exceptions are required")
         List<@NotNull @Valid AvailabilityExceptionsRequest> availabilityExceptions
 
 ) {}

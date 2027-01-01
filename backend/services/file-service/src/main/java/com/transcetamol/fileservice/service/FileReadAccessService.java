@@ -36,7 +36,14 @@ public class FileReadAccessService {
     }
 
     public UUID adminProfilePicture(UUID userId) {
-        UUID id = relationships.profilePicture(userId);
+        return activeProfilePicture(userId, relationships.profilePicture(userId));
+    }
+
+    public UUID publicDoctorProfilePicture(UUID doctorId) {
+        return activeProfilePicture(doctorId, relationships.doctorProfilePicture(doctorId));
+    }
+
+    private UUID activeProfilePicture(UUID userId, UUID id) {
         if (id == null) throw notFound();
         var file = files.findById(id).orElseThrow(this::notFound);
         if (!userId.equals(file.getUploadedBy()) || file.getStatus() != FileStatus.ACTIVE

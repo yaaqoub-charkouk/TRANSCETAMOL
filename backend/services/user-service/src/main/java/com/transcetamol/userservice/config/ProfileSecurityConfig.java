@@ -7,6 +7,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.core.*;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.cors.*;
 import java.util.*;
 
@@ -17,6 +19,17 @@ public class ProfileSecurityConfig {
         return http.csrf(c -> c.disable()).cors(c -> {})
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/user/doctors/me")
+                        .access((authentication, context) -> {
+                            var principal = authentication.get();
+                            if (!(principal instanceof JwtAuthenticationToken token) || !token.isAuthenticated()) {
+                                return new AuthorizationDecision(false);
+                            }
+                            Map<String, Object> realm = token.getToken().getClaimAsMap("realm_access");
+                            boolean allowed = realm != null && realm.get("roles") instanceof Collection<?> roles
+                                    && (roles.contains("DOCTOR") || roles.contains("DOCTOR_APPLICANT"));
+                            return new AuthorizationDecision(allowed);
+                        })
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/user/doctors/*/profile-picture").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/user/responsibles/me/patients").denyAll()
                         .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/user/responsibles/me/patients/*").denyAll()

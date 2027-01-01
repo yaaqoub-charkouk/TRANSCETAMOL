@@ -12,6 +12,20 @@ import java.util.UUID;
 @RequestMapping("/internal/files")
 public class InternalFileController {
     private final FileService files;
+    private final com.transcetamol.fileservice.service.FileReadAccessService readAccess;
+
+    // This route exposes only the current photo of an existing doctor.
+    @GetMapping("/doctors/{doctorId}/profile-picture")
+    public org.springframework.http.ResponseEntity<org.springframework.core.io.Resource> doctorProfilePicture(
+            @PathVariable UUID doctorId) {
+        UUID fileId = readAccess.publicDoctorProfilePicture(doctorId);
+        var metadata = files.getMetadata(fileId, doctorId);
+        return org.springframework.http.ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.parseMediaType(metadata.getMimeType()))
+                .header("Cache-Control", "no-store")
+                .body(files.download(fileId, doctorId));
+    }
+
 
     @GetMapping("/{id}/content")
     public org.springframework.http.ResponseEntity<org.springframework.core.io.Resource> proof(

@@ -27,7 +27,7 @@ public class UserServiceClient {
     }
 
     public boolean isSecretaryAssignedToDoctor(
-            UUID secretaryId,
+//            UUID secretaryId,
             UUID doctorId,
             String accessToken
     ) {

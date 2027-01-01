@@ -70,7 +70,7 @@ public class AppointmentSecurity {
 
         if (hasRole(authentication, "SECRETARY")) {
             return userServiceClient.isSecretaryAssignedToDoctor(
-                    callerId,
+//                    callerId,
                     doctorId,
                     jwt.getTokenValue()
             );
@@ -156,7 +156,7 @@ public class AppointmentSecurity {
 
         if (hasRole(authentication, "SECRETARY")
                 && userServiceClient.isSecretaryAssignedToDoctor(
-                callerId,
+//                callerId,
                 appointment.getDoctorId(),
                 jwt.getTokenValue()
         )) {

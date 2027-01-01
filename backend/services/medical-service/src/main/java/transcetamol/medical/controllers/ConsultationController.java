@@ -2,6 +2,11 @@ package transcetamol.medical.controllers;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -12,11 +17,14 @@ import org.springframework.web.bind.annotation.*;
 import transcetamol.medical.dto.allergy.AllergyResponse;
 import transcetamol.medical.dto.consultation.*;
 import transcetamol.medical.dto.diagnosis.DiagnosisResponse;
+import transcetamol.medical.enums.ConsultationMode;
+import transcetamol.medical.enums.ConsultationStatus;
 import transcetamol.medical.enums.external.auth_service.Role;
 import transcetamol.medical.models.Diagnosis;
 import transcetamol.medical.security.JwtRoleExtractor;
 import transcetamol.medical.services.ConsultationService;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 //This is a sensible UI sequence. The backend does not enforce every step in this order. Once the consultation exists, assessment, diagnoses, complaint, and note can be saved independently.
@@ -35,6 +43,27 @@ public class ConsultationController {
 
     private final ConsultationService   consultationService;
     private final JwtRoleExtractor      jwtRoleExtractor;
+
+    @GetMapping("/me")
+    public Page<DoctorConsultationResponse> getMyConsultations(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) ConsultationStatus status,
+            @RequestParam(required = false) ConsultationMode mode,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
+            @PageableDefault(size = 10, sort = {"startedAt", "id"}, direction = Sort.Direction.DESC)
+            Pageable pageable
+    ) {
+        if (jwtRoleExtractor.extractRole(jwt) != Role.DOCTOR) {
+            throw new AccessDeniedException("Doctor role required");
+        }
+
+        UUID doctorId = UUID.fromString(jwt.getSubject());
+        return consultationService.getDoctorConsultations(
+                doctorId, search, status, mode, from, to, pageable
+        );
+    }
 
     // GET /{consultationId}
     @GetMapping("/{consultationId}")

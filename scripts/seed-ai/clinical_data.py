@@ -2,6 +2,7 @@
 import datetime as dt
 
 PROFILES = {
+    'admin_main': ('admin_1', 'Yassine', 'Alaoui', None, None),
     'doctor_main': ('doctor_1', 'Yaaqoub', 'CHARKOUK', '1988-03-12', 'MALE'),
     'doctor_other': ('doctor_2', 'Yassine', 'Benali', '1986-07-21', 'MALE'),
     'patient_rich': ('patient_1', 'Adnane', 'Mansouri', '1994-04-18', 'MALE'),
@@ -117,7 +118,11 @@ def build_dataset(accounts, folders, report_ids, anchor, uid, insert):
         def stamp(i):
             return f'{day(i)} 09:00:00'
         for i, (complaint, diagnosis, subjective, objective, plan) in enumerate(visits):
-            closed = None if i == len(visits)-1 else f'{day(i)} 09:30:00'
+            closed = (
+                None
+                if patient == 'patient_small' and i == len(visits) - 1
+                else f'{day(i)} 09:30:00'
+            )
             rows.append(insert('consultation', id=key('consultation',i), medical_folder_id=folder,
                 doctor_id=doctor, status='OPEN' if closed is None else 'CLOSED', mode='IN_PERSON',
                 chief_complaint=complaint, started_at=stamp(i), closed_at=closed, created_at=stamp(i), updated_at=stamp(i)))
@@ -143,6 +148,38 @@ def build_dataset(accounts, folders, report_ids, anchor, uid, insert):
                     route='Oral' if medication else None, quantity=14 if medication else None,
                     instructions='May cause drowsiness; do not drive if affected.' if medication else plan,
                     priority=1, created_at=stamp(i)))
+        if patient == 'patient_rich':
+            previous_id = key('consultation', len(visits) - 1)
+            consultation_id = key('consultation', 'workspace')
+
+            rows.append(f"""
+                UPDATE consultation
+                SET status = 'CLOSED',
+                    closed_at = CURRENT_TIMESTAMP,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = '{previous_id}'
+                  AND medical_folder_id = '{folder}'
+                  AND doctor_id = '{doctor}'
+                  AND status = 'OPEN';
+            """)
+
+            rows.append(f"""
+                INSERT INTO consultation (
+                    id, medical_folder_id, doctor_id, status, mode,
+                    chief_complaint, started_at, closed_at,
+                    created_at, updated_at
+                )
+                SELECT
+                    '{consultation_id}', '{folder}', '{doctor}',
+                    'OPEN', 'IN_PERSON', NULL, CURRENT_TIMESTAMP,
+                    NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM consultation
+                    WHERE medical_folder_id = '{folder}'
+                      AND status = 'OPEN'
+                )
+                ON CONFLICT (id) DO NOTHING;
+            """)
         allergies = ALLERGIES if patient == 'patient_rich' else [
             ('Strawberries','FOOD','Reported itchy mouth after ingestion','MILD','ACTIVE','SUSPECTED',
              'Patient-reported reaction; no specialist confirmation documented.')]

@@ -14,12 +14,19 @@ const statusStyles = {
 export default function ConsultationCard({
   consultation,
   fromTab = "consultations",
+  fromPath,
+  onSelectConsultation,
 }: {
   consultation: ConsultationResponse;
   fromTab?: "overview" | "consultations";
+  fromPath?: string;
+  onSelectConsultation?: (consultationId: string) => void;
 }) {
   const navigate = useNavigate();
   const { doctor, status, mode, startedAt, chiefComplaint } = consultation;
+  const detailBasePath = fromPath?.startsWith("/doctor")
+    ? "/doctor/consultations"
+    : "/patient/medical-folder/consultations";
 
   return (
     <article className="flex min-w-0 flex-col gap-4 rounded-2xl border border-stone-200 p-4">
@@ -39,9 +46,7 @@ export default function ConsultationCard({
       )}
       <div className="mt-auto flex items-center justify-between gap-3">
         <div className="text-sm text-gray-500">
-          <time dateTime={startedAt}>
-            {formatDate(startedAt)}
-          </time>
+          <time dateTime={startedAt}>{formatDate(startedAt)}</time>
           <p>
             <ConsultationModeLabel mode={mode} />
           </p>
@@ -57,11 +62,15 @@ export default function ConsultationCard({
         variant="secondary"
         size="sm"
         className="gap-2 self-start"
-        onClick={() =>
-          navigate(`/patient/medical-folder/consultations/${consultation.id}`, {
-            state: { fromTab },
-          })
-        }
+        onClick={() => {
+          if (onSelectConsultation) {
+            onSelectConsultation(consultation.id);
+            return;
+          }
+          navigate(`${detailBasePath}/${consultation.id}`, {
+            state: { fromTab, fromPath },
+          });
+        }}
       >
         View details <ArrowRight size={16} aria-hidden="true" />
       </Button>

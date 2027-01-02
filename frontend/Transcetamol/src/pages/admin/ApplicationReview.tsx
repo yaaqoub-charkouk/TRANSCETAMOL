@@ -7,18 +7,10 @@ import {
   Fields,
   ReviewFile,
   ReviewState,
-  useReview,
-  verificationPath,
 } from "./ReviewControls";
-import type { Application, ApplicationDetail, Evidence } from "./ReviewTypes";
+import { doctorName, useReview, verificationPath } from "./adminReviewApi";
+import type { ApplicationDetail, Evidence } from "./ReviewTypes";
 import DoctorAccess from "./DoctorAccess";
-
-export function doctorName(application: Application) {
-  const name = [application.doctorFirstName, application.doctorLastName]
-    .filter(Boolean)
-    .join(" ");
-  return name ? `Dr. ${name}` : "Doctor name unavailable";
-}
 
 function DocumentRow({
   document,
@@ -35,15 +27,15 @@ function DocumentRow({
   const title = formatLabel(document.documentType);
   return (
     <li className="border-border space-y-3 rounded-xl border p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-sm">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="text-ink text-sm font-semibold">
           {title}{" "}
           {required && (
-            <span className="font-normal text-gray-500">· Required</span>
+            <span className="font-normal text-gray-500">(Required)</span>
           )}
         </h4>
         <Badge status={document.reviewStatus} />
-      </div>
+      </header>
       <p className="text-xs wrap-break-word text-gray-500">
         {document.fileName}
       </p>
@@ -60,7 +52,7 @@ function DocumentRow({
           Reviewed: document.reviewedAt && formatDate(document.reviewedAt),
         }}
       />
-      <div className="flex flex-wrap gap-2">
+      <footer className="flex flex-wrap gap-2">
         <ReviewFile
           title={document.fileName || title}
           path={`${base}/content`}
@@ -89,7 +81,7 @@ function DocumentRow({
             Explain what is wrong with this document.
           </Decision>
         )}
-      </div>
+      </footer>
     </li>
   );
 }
@@ -124,18 +116,18 @@ export default function ApplicationReview({ id }: { id: string }) {
   const can = (action: string) => allowedActions.includes(action);
 
   return (
-    <div className="min-w-0 space-y-6">
+    <section className="min-w-0 space-y-6">
       <DashboardCard className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="flex items-center gap-3 text-lg wrap-break-word">
+        <header className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-heading text-ink flex items-center gap-3 text-lg font-bold wrap-break-word">
             <AdminAvatar
               userId={summary.doctorUserId}
               name={doctorName(summary)}
             />
             {doctorName(summary)}
-          </h3>
+          </h2>
           <Badge status={summary.status} />
-        </div>
+        </header>
         <Fields
           people={{ "Assigned reviewer": summary.assignedReviewerUserId }}
           fields={{
@@ -165,12 +157,12 @@ export default function ApplicationReview({ id }: { id: string }) {
           </Decision>
         )}
         {can("FORCE_RELEASE_REVIEW") && (
-          <div className="space-y-3">
+          <section className="space-y-3">
             <p className="text-sm text-gray-500">
               Another reviewer holds this application.
             </p>
             <Decision
-              label="Release another reviewer’s claim"
+              label="Release another reviewer's claim"
               danger
               path={`${path}/force-release-review`}
               field="reason"
@@ -180,17 +172,17 @@ export default function ApplicationReview({ id }: { id: string }) {
               Return this application to the queue and remove its current
               reviewer.
             </Decision>
-          </div>
+          </section>
         )}
-        <div className="border-border border-t pt-4">
-          <h3 className="mb-3 text-base">
-            Documents · {required.length - missing.length} of {required.length}{" "}
-            required accepted
+        <section className="border-border border-t pt-4">
+          <h3 className="font-heading text-ink mb-3 text-base font-bold">
+            Documents ({required.length - missing.length} of {required.length}{" "}
+            required accepted)
           </h3>
           {can("REVIEW_DOCUMENTS") && (
             <p className="bg-canvas mb-4 rounded-xl p-4 text-sm">
-              Open each file and compare it with the doctor’s details. Accept
-              valid documents or explain why a document needs correction.
+              Open each file and compare it with the doctor&apos;s details.
+              Accept valid documents or explain why a document needs correction.
             </p>
           )}
           {documents.length === 0 && (
@@ -207,10 +199,12 @@ export default function ApplicationReview({ id }: { id: string }) {
               />
             ))}
           </ul>
-        </div>
+        </section>
         {finalReview && (
-          <div className="border-border space-y-3 border-t pt-4">
-            <h3>Final review</h3>
+          <section className="border-border space-y-3 border-t pt-4">
+            <h3 className="font-heading text-ink text-base font-bold">
+              Final review
+            </h3>
             <Fields
               people={{ Reviewer: finalReview.reviewedByUserId }}
               fields={{
@@ -225,7 +219,7 @@ export default function ApplicationReview({ id }: { id: string }) {
                 Reviewed: formatDate(finalReview.reviewedAt),
               }}
             />
-          </div>
+          </section>
         )}
         {can("APPROVE") && missing.length === 0 && (
           <p className="bg-status-active-bg text-status-active-text rounded-xl p-3 text-sm">
@@ -239,7 +233,7 @@ export default function ApplicationReview({ id }: { id: string }) {
             {missing.map(formatLabel).join(", ")}.
           </p>
         )}
-        <div className="flex flex-wrap gap-2">
+        <footer className="flex flex-wrap gap-2">
           {can("RELEASE_REVIEW") && (
             <Decision label="Release review" path={`${path}/release-review`}>
               Return this application to the queue. Document reviews will be
@@ -280,9 +274,9 @@ export default function ApplicationReview({ id }: { id: string }) {
               {doctorName(summary)}?
             </Decision>
           )}
-        </div>
+        </footer>
       </DashboardCard>
       <DoctorAccess doctorId={summary.doctorUserId} />
-    </div>
+    </section>
   );
 }

@@ -3,11 +3,13 @@ import {
   ClipboardList,
   FileText,
   Stethoscope,
+  StickyNote,
   type LucideIcon,
 } from "lucide-react";
 import DashboardCard from "../../components/cards/DashboardCard";
 import type {
   ClinicalAssessmentResponse,
+  ConsultationDetailsResponse,
   DiagnosisResponse,
   PrescriptionDetailsResponse,
 } from "../../types/medical";
@@ -28,7 +30,6 @@ function SectionHeading({
     </h3>
   );
 }
-
 
 function Field({
   label,
@@ -105,7 +106,7 @@ export function DiagnosesCard({
                   d.code,
                 ]
                   .filter(Boolean)
-                  .join(" · ")}
+                  .join(", ")}
               </p>
               {d.description && (
                 <p className="text-sm wrap-break-word whitespace-pre-line">
@@ -136,8 +137,7 @@ export function ConsultationPrescriptionCard({
             <p>
               {formatLabel(prescription.status)}
               {prescription.validUntil &&
-                " · Valid until " +
-                  formatDate(prescription.validUntil)}
+                " - Valid until " + formatDate(prescription.validUntil)}
             </p>
             {prescription.generalInstructions && (
               <p className="text-sm wrap-break-word whitespace-pre-line">
@@ -152,7 +152,9 @@ export function ConsultationPrescriptionCard({
                     className="space-y-2 border-t border-stone-200 py-3"
                   >
                     <h4 className="font-semibold">{item.label}</h4>
-                    <p className="text-ink/70 text-sm">{formatLabel(item.type)}</p>
+                    <p className="text-ink/70 text-sm">
+                      {formatLabel(item.type)}
+                    </p>
                     <dl className="space-y-2">
                       <Field label="Details" value={item.details} />
                       <Field
@@ -180,5 +182,22 @@ export function ConsultationPrescriptionCard({
         )}
       </DashboardCard>
     </section>
+  );
+}
+
+export function DoctorNoteCard({
+  note,
+}: {
+  note: ConsultationDetailsResponse["doctorNote"];
+}) {
+  if (!note?.content) return null;
+
+  return (
+    <DashboardCard className="space-y-3">
+      <SectionHeading icon={StickyNote} title="Doctor note" />
+      <p className="text-ink/75 text-sm wrap-break-word whitespace-pre-line">
+        {note.content}
+      </p>
+    </DashboardCard>
   );
 }

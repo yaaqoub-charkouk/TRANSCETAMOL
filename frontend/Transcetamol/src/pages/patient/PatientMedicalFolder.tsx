@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { mockTreatmentOverview } from "./Treatments.mock";
 import Pending from "../../components/ui/Pending";
 import { mockMedicalFolder } from "./MedicalFolder.mock";
@@ -8,6 +9,7 @@ import { mockAllergyOverview } from "./Allergies.mock";
 import { mockConsultations } from "./Consultations.mock";
 import { mockNextVaccination } from "./Vaccinations.mock";
 import {
+  ArrowLeft,
   CircleHelp,
   CircleMinus,
   CirclePlus,
@@ -28,7 +30,8 @@ import {
   useMedicalFolderOverview,
 } from "../../hooks/useMedicalFolder";
 import DashboardCard from "../../components/cards/DashboardCard";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
+import { ApiError } from "../../services/api";
 import {
   AllergiesSection,
   AllSection,
@@ -60,22 +63,79 @@ type Tab =
   | "allergies"
   | "vaccinations"
   | "documents";
-export default function PatientMedicalFolder() {
+export interface PatientMedicalFolderProps {
+  patientId?: string;
+  title?: string;
+  backTo?: { to: string; label: string };
+  consultationFromPath?: string;
+  onSelectConsultation?: (consultationId: string) => void;
+  headerMeta?: React.ReactNode;
+  headerActions?: React.ReactNode;
+  useLocalTab?: boolean;
+}
+
+export default function PatientMedicalFolder({
+  patientId,
+  title = "My Medical Folder",
+  backTo,
+  consultationFromPath: consultationFromPathProp,
+  onSelectConsultation,
+  headerMeta,
+  headerActions,
+  useLocalTab = false,
+}: PatientMedicalFolderProps) {
   const [params, setParams] = useSearchParams();
+  const [localTab, setLocalTab] = useState<Tab>("overview");
   const { isMockAuth } = useAuth();
-  const folderQuery = useMedicalFolder();
-  const activeTab = params.get("tab") ?? "overview";
-  const overviewQuery = useMedicalFolderOverview(activeTab === "overview");
-  const folder = isMockAuth ? mockMedicalFolder : folderQuery.data;
-  if (!folder || (!isMockAuth && folderQuery.isError)) {
+  const folderQuery = useMedicalFolder(patientId);
+  const activeTab = useLocalTab ? localTab : (params.get("tab") ?? "overview");
+  const overviewQuery = useMedicalFolderOverview(
+    activeTab === "overview",
+    patientId,
+  );
+  const useMock = !patientId && isMockAuth;
+  const folder = useMock ? mockMedicalFolder : folderQuery.data;
+  const isForbidden =
+    folderQuery.isError &&
+    folderQuery.error instanceof ApiError &&
+    folderQuery.error.status === 403;
+
+  if (!folder || (!useMock && folderQuery.isError)) {
     return (
       <section className="space-y-6">
-        <h2 className="text-ink font-heading text-3xl font-bold">
-          My Medical Folder
-        </h2>
-        {folderQuery.isError ? (
+        <div className="space-y-2">
+          {backTo && (
+            <Link
+              to={backTo.to}
+              className="text-ink/60 hover:text-ink inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              {backTo.label}
+            </Link>
+          )}
+          <h2 className="text-ink font-heading text-3xl font-bold">{title}</h2>
+        </div>
+        {isForbidden ? (
+          <DashboardCard className="space-y-3">
+            <p
+              role="alert"
+              className="text-status-severe-text text-sm font-semibold"
+            >
+              You don&apos;t have access to this medical folder.
+            </p>
+            {backTo && (
+              <Link
+                to={backTo.to}
+                className="text-primary inline-flex items-center gap-1.5 text-sm font-semibold hover:underline"
+              >
+                <ArrowLeft size={15} aria-hidden="true" />
+                {backTo.label}
+              </Link>
+            )}
+          </DashboardCard>
+        ) : folderQuery.isError ? (
           <div className="space-y-3">
-            <p role="alert">Couldn&apos;t load your medical folder.</p>
+            <p role="alert">Couldn&apos;t load the medical folder.</p>
             <Button
               type="button"
               variant="outline"
@@ -88,7 +148,7 @@ export default function PatientMedicalFolder() {
           </div>
         ) : folderQuery.isPending ? (
           <DashboardCard>
-            <Pending rows={3} label="Loading your medical folder" />
+            <Pending rows={3} label="Loading medical folder" />
           </DashboardCard>
         ) : (
           <p>Medical folder unavailable.</p>
@@ -115,12 +175,13 @@ export default function PatientMedicalFolder() {
       icon: FolderHeart,
     },
   ];
-  const setActiveTab = (tab: Tab) => setParams({ tab });
+  const setActiveTab = (tab: Tab) =>
+    useLocalTab ? setLocalTab(tab) : setParams({ tab });
   const getTabClass = ({ isActive }: { isActive: boolean }) =>
     `inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 cursor-pointer transition-all duration-300
     ${isActive ? "border-b-2 border-primary text-primary font-semibold" : "text-ink/60 hover:scale-105 hover:text-ink"}`;
 
-  const overview = isMockAuth
+  const overview = useMock
     ? {
         ...mockTreatmentOverview,
         ...mockAllergyOverview,
@@ -128,6 +189,10 @@ export default function PatientMedicalFolder() {
         latestConsultation,
       }
     : overviewQuery.data;
+
+  const consultationFromPath =
+    consultationFromPathProp ??
+    (patientId ? `/patient/family/${patientId}/folder` : undefined);
 
   const tabs: {
     id: Tab;
@@ -142,6 +207,8 @@ export default function PatientMedicalFolder() {
       component: overview ? (
         <AllSection
           {...overview}
+          consultationFromPath={consultationFromPath}
+          onSelectConsultation={onSelectConsultation}
           onViewVaccinations={() => setActiveTab("vaccinations")}
           onViewReports={() => setActiveTab("documents")}
           onViewTreatments={() => setActiveTab("treatments")}
@@ -149,7 +216,7 @@ export default function PatientMedicalFolder() {
         />
       ) : overviewQuery.isError ? (
         <DashboardCard>
-          <p role="alert">Couldn&apos;t load your overview.</p>
+          <p role="alert">Couldn&apos;t load the overview.</p>
           <Button
             onClick={() => overviewQuery.refetch()}
             disabled={overviewQuery.isFetching}
@@ -159,7 +226,7 @@ export default function PatientMedicalFolder() {
         </DashboardCard>
       ) : overviewQuery.isPending ? (
         <DashboardCard>
-          <Pending rows={3} label="Loading your overview" />
+          <Pending rows={3} label="Loading overview" />
         </DashboardCard>
       ) : (
         <p>Overview unavailable.</p>
@@ -169,37 +236,43 @@ export default function PatientMedicalFolder() {
       id: "consultations",
       label: "Consultations",
       icon: CalendarDays,
-      component: <ConsultationsSection />,
+      component: (
+        <ConsultationsSection
+          patientId={patientId}
+          consultationFromPath={consultationFromPath}
+          onSelectConsultation={onSelectConsultation}
+        />
+      ),
     },
     {
       id: "treatments",
       label: "Treatments",
       icon: Pill,
-      component: <TreatmentsSection />,
+      component: <TreatmentsSection patientId={patientId} />,
     },
     {
       id: "prescriptions",
       label: "Prescriptions",
       icon: FileText,
-      component: <PrescriptionsSection />,
+      component: <PrescriptionsSection patientId={patientId} />,
     },
     {
       id: "allergies",
       label: "Allergies",
       icon: ShieldAlert,
-      component: <AllergiesSection />,
+      component: <AllergiesSection patientId={patientId} />,
     },
     {
       id: "vaccinations",
       label: "Vaccinations",
       icon: SyringeIcon,
-      component: <VaccinationsSection />,
+      component: <VaccinationsSection patientId={patientId} />,
     },
     {
       id: "documents",
       label: "Medical Reports",
       icon: Files,
-      component: <MedicalReportsSection />,
+      component: <MedicalReportsSection patientId={patientId} />,
     },
   ];
 
@@ -209,9 +282,30 @@ export default function PatientMedicalFolder() {
   return (
     <section className="space-y-6">
       <header className="space-y-4">
-        <h2 className="text-ink font-heading text-3xl font-bold">
-          My Medical Folder
-        </h2>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-2">
+            {backTo && (
+              <Link
+                to={backTo.to}
+                className="text-ink/60 hover:text-ink inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
+              >
+                <ArrowLeft size={16} aria-hidden="true" />
+                {backTo.label}
+              </Link>
+            )}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-ink font-heading text-3xl font-bold">
+                {title}
+              </h2>
+              {headerMeta}
+            </div>
+          </div>
+          {headerActions && (
+            <div className="flex flex-wrap items-center gap-2">
+              {headerActions}
+            </div>
+          )}
+        </div>
         <div className="grid gap-4 sm:grid-cols-3">
           {folderFields.map(({ label, value, icon: Icon }) => (
             <DashboardCard key={label} className="flex items-center gap-3">
@@ -241,7 +335,7 @@ export default function PatientMedicalFolder() {
           </li>
         ))}
       </ul>
-      {isMockAuth || selectedTab.id !== "overview" ? (
+      {useMock || selectedTab.id !== "overview" ? (
         selectedTab.component
       ) : (
         <DashboardCard>{selectedTab.component}</DashboardCard>

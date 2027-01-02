@@ -1,3 +1,5 @@
+import { Stethoscope } from "lucide-react";
+import DashboardCard from "../../components/cards/DashboardCard";
 import { useForm } from "react-hook-form";
 import type { Doctor } from "../../types";
 import {
@@ -96,14 +98,17 @@ export default function DoctorProfileSettingsForm({
     );
 
   return (
-    <div className="w-full space-y-6">
-      <h2 className="font-heading text-primary/80 text-2xl font-bold">
-        Doctor Profile
-      </h2>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="mb-6 flex w-full flex-col flex-wrap items-center gap-6"
-      >
+    <DashboardCard className="border-border space-y-6 border">
+      <div className="flex items-center gap-3">
+        <div className="bg-primary/10 text-primary rounded-xl p-2.5">
+          <Stethoscope size={22} />
+        </div>
+
+        <h2 className="font-heading text-ink text-xl font-bold">
+          Doctor Profile
+        </h2>
+      </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <Select
           label="Specialty*"
           disabled={isLoading || !!specialtiesError}
@@ -134,7 +139,7 @@ export default function DoctorProfileSettingsForm({
             </>
           )}
         </Select>
-        <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+        <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Input
             label="Office Address*"
             type="text"
@@ -217,7 +222,7 @@ export default function DoctorProfileSettingsForm({
             <p className="text-sm text-red-600">{errors.biography.message}</p>
           )}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-3">
           {isDirty && (
             <Button
               type="button"
@@ -241,6 +246,6 @@ export default function DoctorProfileSettingsForm({
           </Button>
         </div>
       </form>
-    </div>
+    </DashboardCard>
   );
 }

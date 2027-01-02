@@ -62,7 +62,7 @@ export default function MedicalReportRow({
         <div className="min-w-0">
           <h4 className="font-semibold wrap-break-word">{report.title}</h4>
           <p className="mt-1 text-sm text-gray-500">
-            {formatLabel(report.documentType)} ·{" "}
+            {formatLabel(report.documentType)} -{" "}
             <time dateTime={report.createdAt}>
               {formatDate(report.createdAt)}
             </time>

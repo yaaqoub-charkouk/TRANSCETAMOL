@@ -107,7 +107,7 @@ function FriendsTab() {
   if (friends.error) {
     return (
       <DashboardCard>
-        <p role="alert">Couldn’t load your friends.</p>
+        <p role="alert">Couldn't load your friends.</p>
         <Button
           type="button"
           size="sm"
@@ -132,7 +132,7 @@ function FriendsTab() {
   if (friends.data?.length === 0) {
     return (
       <DashboardCard className="flex flex-col gap-4">
-        <p className="text-lg font-semibold">You don’t have any friends yet.</p>
+        <p className="text-lg font-semibold">You don't have any friends yet.</p>
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"

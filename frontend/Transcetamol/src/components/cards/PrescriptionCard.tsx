@@ -11,7 +11,6 @@ const statusStyles = {
   CANCELLED: "bg-red-50 text-red-600",
 } satisfies Record<PrescriptionResponse["status"], string>;
 
-
 export default function PrescriptionCard({
   prescription,
 }: {

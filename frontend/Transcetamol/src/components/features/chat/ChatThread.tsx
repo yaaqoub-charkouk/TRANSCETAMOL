@@ -67,7 +67,7 @@ export default function ChatThread({
   })();
 
   let latestUnreadIncomingId: string | null = null;
-  for (let i = messages.length - 1; i >= 0; i -= 1) {
+  for (let i = messages.length - 1; i >= 0; i--) {
     const message = messages[i];
     if (message.senderId !== currentUserId && !message.readAt) {
       latestUnreadIncomingId = message.id;
@@ -123,7 +123,7 @@ export default function ChatThread({
           <AlertCircle size={20} aria-hidden="true" />
         </div>
         <p role="alert" className="font-heading text-ink text-sm font-bold">
-          Couldn’t load this conversation.
+          Couldn't load this conversation.
         </p>
         <Button
           size="sm"

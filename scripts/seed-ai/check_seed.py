@@ -3,6 +3,9 @@ import datetime as dt
 import sqlite3
 import seed
 
+assert ('admin_main', 'ADMIN', 'Yassine') in seed.ACCOUNTS
+assert sum(role == 'ADMIN' for _, role, _ in seed.ACCOUNTS) == 1
+
 accounts = {label: {'id': seed.uid(label)} for label, _, _ in seed.ACCOUNTS}
 folders = {label: seed.uid(label+'/folder') for label in accounts if label.startswith('patient')}
 reports = {'patient_rich': [seed.uid('file/'+str(i)) for i in range(8)]}
@@ -38,13 +41,32 @@ for table, columns in schema.items():
     db.execute(f'CREATE TABLE {table} ({", ".join(defs)})')
 db.commit()
 portable = '\n'.join(line for line in sql.splitlines() if not line.startswith(('SET LOCAL','SELECT pg_advisory')))
-expected = dict(consultation=17,clinical_assessment=17,diagnosis=17,doctor_notes=17,
+expected = dict(consultation=18,clinical_assessment=17,diagnosis=17,doctor_notes=17,
                 prescription=12,prescription_item=12,allergy=7,treatment=9,vaccination=11,medical_report=8)
 for _ in range(2):
     db.executescript(portable)
     for table, count in expected.items():
         assert db.execute(f'SELECT count(*) FROM {table}').fetchone()[0] == count, table
 assert db.execute("SELECT count(*) FROM consultation WHERE status='OPEN'").fetchone()[0] == 2
+visit = db.execute("""
+    SELECT id, chief_complaint, closed_at
+    FROM consultation
+    WHERE medical_folder_id = ? AND status = 'OPEN'
+""", (folders['patient_rich'],)).fetchone()
+
+assert visit is not None
+assert visit[1:] == (None, None)
+
+for table in (
+    'clinical_assessment',
+    'diagnosis',
+    'doctor_notes',
+    'prescription',
+):
+    assert db.execute(
+        f'SELECT COUNT(*) FROM {table} WHERE consultation_id = ?',
+        (visit[0],)
+    ).fetchone()[0] == 0
 assert db.execute('SELECT count(*) FROM allergy WHERE medical_folder_id=?',
                   (folders['patient_empty'],)).fetchone()[0] == 0
 assert db.execute("SELECT allergen FROM allergy WHERE medical_folder_id=? AND clinical_status='ACTIVE' ORDER BY allergen",
@@ -75,3 +97,20 @@ for profile in seed.PROFILES.values():
     assert re.fullmatch(r'[a-zA-Z_]{1,100}', first), first
     assert re.fullmatch(r'[a-zA-Z_]{1,100}', last), last
 print('PASS: all fixture names satisfy RegistrationForm validation.')
+
+from collections import Counter
+from admin_data import FAMILY_REQUESTS, VERIFICATION_STATUSES, VERIFICATION_DOCUMENTS
+
+assert Counter(row[4] for row in FAMILY_REQUESTS) == {
+    'PENDING': 8, 'APPROVED': 4, 'REJECTED': 2,
+}
+assert Counter(VERIFICATION_STATUSES) == {
+    'SUBMITTED': 6, 'UNDER_REVIEW': 3, 'CHANGES_REQUESTED': 2,
+    'APPROVED': 2, 'REJECTED': 2,
+}
+assert len({row[:3] for row in FAMILY_REQUESTS}) == len(FAMILY_REQUESTS)
+assert dict(VERIFICATION_DOCUMENTS) == {
+    'IDENTITY_DOCUMENT': 'IDENTIFICATION', 'MEDICAL_DEGREE': 'OTHER',
+    'MEDICAL_LICENSE': 'OTHER',
+}
+print('PASS: admin review counts, distinct children and required document types.')

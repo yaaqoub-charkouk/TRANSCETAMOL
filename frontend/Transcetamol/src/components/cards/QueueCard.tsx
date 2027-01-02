@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
 import type {
   DashboardQueueData,
   DashboardSection,
@@ -23,47 +23,49 @@ export default function QueueCard({ section }: QueueCardProps) {
   }, [index, count]);
 
   return (
-    <DashboardCard className="bg-primary! p-3! sm:px-4!">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="font-heading text-xl font-bold text-white">Queue</h3>
+    <DashboardCard className="border-primary/20 bg-primary/10! border">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          <div className="bg-primary/15 text-primary shrink-0 rounded-full p-3">
+            <Clock3 size={24} />
+          </div>
+          {section.status === "UNAVAILABLE" ? (
+            <p className="text-ink/60 text-sm">
+              We couldn&apos;t load your queue. Please try again later.
+            </p>
+          ) : count === 0 ? (
+            <p className="text-ink/60 text-sm">
+              You have no queue entries to show.
+            </p>
+          ) : (
+            <QueueEntry entry={entries[index]} />
+          )}
+        </div>
         {count > 1 && (
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center justify-end gap-2">
             <Button
+              type="button"
               variant="secondary"
               size="sm"
-              type="button"
-              className="h-10 w-10 border border-white/75 bg-white p-0 text-teal-900 shadow-sm hover:bg-teal-100 disabled:border-white/40 disabled:bg-transparent disabled:text-white"
+              className="border-border text-primary h-10 w-10 rounded-full border bg-white p-0!"
               aria-label="Previous queue entry"
               disabled={index === 0}
               onClick={() => setActiveIndex(index - 1)}
             >
-              <ArrowLeft className="h-4 w-4 shrink-0" />
+              <ChevronLeft size={24} strokeWidth={2.5} className="shrink-0" />
             </Button>
             <Button
+              type="button"
               variant="secondary"
               size="sm"
-              type="button"
-              className="h-10 w-10 border border-white/75 bg-white p-0 text-teal-900 shadow-sm hover:bg-teal-100 disabled:border-white/40 disabled:bg-transparent disabled:text-white"
+              className="border-border text-primary h-10 w-10 rounded-full border bg-white p-0!"
               aria-label="Next queue entry"
               disabled={index === count - 1}
               onClick={() => setActiveIndex(index + 1)}
             >
-              <ArrowRight className="h-4 w-4 shrink-0" />
+              <ChevronRight size={24} strokeWidth={2.5} className="shrink-0" />
             </Button>
           </div>
-        )}
-      </div>
-      <div className="mt-2">
-        {section.status === "UNAVAILABLE" ? (
-          <p className="text-sm text-white/80">
-            We couldn&apos;t load your queue. Please try again later.
-          </p>
-        ) : count === 0 ? (
-          <p className="text-sm text-white/80">
-            You have no queue entries to show.
-          </p>
-        ) : (
-          <QueueEntry entry={entries[index]} />
         )}
       </div>
     </DashboardCard>

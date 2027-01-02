@@ -3,7 +3,8 @@ import type { MedicalReportResponse } from "../../types/medical";
 export const mockMedicalReports: MedicalReportResponse[] = [
   {
     id: "38ab4fea-f0e6-4386-9938-d6487b6a1b34",
-    originalFileName: "laboratory-results-follow-up-consultation-november-2026.pdf",
+    originalFileName:
+      "laboratory-results-follow-up-consultation-november-2026.pdf",
     contentType: "application/pdf",
     documentType: "LAB_RESULT",
     title: "Laboratory results",

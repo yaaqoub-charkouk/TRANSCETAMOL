@@ -9,6 +9,8 @@ import clsx from "clsx";
 import { secureFetch } from "../services/api";
 import { useSpecialties } from "../hooks/useSpecialties";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "../context/AuthContext";
+import { getRoleHomePath } from "../types";
 import {
   ConsultationModeOptions,
   DoctorProfileSchema,
@@ -59,6 +61,7 @@ export default function DoctorProfileForm({
 }: DoctorProfileFormProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { role } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const {
     register,
@@ -123,7 +126,7 @@ export default function DoctorProfileForm({
         body: JSON.stringify(finalPayLoad),
       });
       await queryClient.invalidateQueries({ queryKey: ["currentUser"] });
-      navigate("/doctor/dashboard");
+      navigate(role ? getRoleHomePath(role) : "/doctor/verify");
     } catch (error: unknown) {
       if (error instanceof Error) {
         setError(error.message);

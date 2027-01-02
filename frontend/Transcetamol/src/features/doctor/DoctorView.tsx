@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import { doctorSidebarSections } from "./doctorNav";
 import Dashboard from "../../pages/Dashboard";
 import { ROLES } from "../../types/index";
 import { useDoctorPatientConversation } from "../../hooks/useDoctorPatientConversation";
 
-export default function DoctorView() {
+export default function DoctorView({ children }: { children?: ReactNode }) {
   const { data } = useDoctorPatientConversation();
   const unreadChatCount = data?.totalUnreadMessages ?? 0;
 
@@ -16,5 +17,9 @@ export default function DoctorView() {
     ),
   }));
 
-  return <Dashboard sections={sections} role={ROLES.DOCTOR} />;
+  return (
+    <Dashboard sections={sections} role={ROLES.DOCTOR}>
+      {children}
+    </Dashboard>
+  );
 }

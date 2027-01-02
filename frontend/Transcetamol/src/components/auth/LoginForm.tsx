@@ -52,7 +52,10 @@ export default function LoginForm({ kcContext }: LoginFormProps) {
             errors.username?.message ||
             messagesPerField.getFirstError("username", "password")
           }
-          aria-invalid={!!errors.username || !!messagesPerField.getFirstError("username", "password")}
+          aria-invalid={
+            !!errors.username ||
+            !!messagesPerField.getFirstError("username", "password")
+          }
           aria-describedby={
             errors.username?.message
               ? `${errors.username?.message}`
@@ -69,7 +72,10 @@ export default function LoginForm({ kcContext }: LoginFormProps) {
             errors.password?.message ||
             messagesPerField.getFirstError("username", "password")
           }
-          aria-invalid={!!errors.password || !!messagesPerField.getFirstError("username", "password")}
+          aria-invalid={
+            !!errors.password ||
+            !!messagesPerField.getFirstError("username", "password")
+          }
           aria-describedby={
             errors.password?.message
               ? `${errors.password?.message}`

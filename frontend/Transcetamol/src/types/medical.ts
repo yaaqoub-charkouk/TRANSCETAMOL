@@ -1,4 +1,4 @@
-import type { ConsultationMode } from ".";
+import type { ConsultationMode, Gender } from ".";
 
 export interface DoctorIdentity {
   firstName: string;
@@ -263,4 +263,47 @@ export interface ChatReadReceipt {
 export interface ChatContactResponse extends DoctorIdentity {
   userId: string;
   relationship: "CARE_TEAM" | "FRIEND";
+}
+
+// Ai Chat
+
+export type AiSourceCategory =
+  | "ALLERGIES"
+  | "CONSULTATIONS"
+  | "PRESCRIPTIONS"
+  | "TREATMENTS"
+  | "VACCINATIONS"
+  | "REPORTS"
+  | "OVERVIEW";
+
+export interface AiSource {
+  category: AiSourceCategory;
+  id: string;
+  label: string;
+}
+
+export interface AiStreamEvent {
+  type: "chunk" | "sources" | "done" | "error";
+  text?: string;
+  code?: string;
+}
+
+export interface AiChatConversation extends Omit<
+  DoctorChatConversation,
+  "type"
+> {
+  type: "AI_CHAT";
+}
+
+export interface DoctorPatientResponse {
+  doctorId: string;
+  patientId: string;
+  patientFirstName: string;
+  patientLastName: string;
+  patientProfilePictureId: string | null;
+  patientAge: number | null;
+  patientGender: Gender | null;
+  primaryDoctor: boolean;
+  status: DoctorPatientStatus;
+  assignedAt: string;
 }

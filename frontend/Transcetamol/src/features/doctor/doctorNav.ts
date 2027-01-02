@@ -2,11 +2,9 @@ import type { NavSection } from "../../types/nav";
 import {
   Users,
   CalendarHeart,
-  FolderHeart,
-  Pill,
+  Stethoscope,
   Brain,
   MessagesSquare,
-  ShieldCheck,
   Settings,
   CircleGauge,
 } from "lucide-react";
@@ -20,15 +18,17 @@ export const doctorSidebarSections: NavSection[] = [
         label: "My Patients",
         href: "/doctor/patients",
         icon: Users,
-        badge: 12,
       },
       {
         label: "Appointments",
         href: "/doctor/appointments",
         icon: CalendarHeart,
       },
-      { label: "Medical Records", href: "/doctor/records", icon: FolderHeart },
-      { label: "Prescriptions", href: "/doctor/prescriptions", icon: Pill },
+      {
+        label: "Consultations",
+        href: "/doctor/consultations",
+        icon: Stethoscope,
+      },
     ],
   },
   {
@@ -36,7 +36,6 @@ export const doctorSidebarSections: NavSection[] = [
     links: [
       { label: "AI Assistant", href: "/doctor/ai", icon: Brain },
       { label: "Chat", href: "/doctor/chat", icon: MessagesSquare },
-      { label: "Verify Account", href: "/doctor/verify", icon: ShieldCheck },
     ],
   },
   {

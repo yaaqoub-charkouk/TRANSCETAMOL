@@ -87,7 +87,7 @@ function DoctorResults({
             >
               <option value="relevance">Relevance</option>
               <option value="experience">Most experienced</option>
-              <option value="name">Name (A–Z)</option>
+              <option value="name">Name (A-Z)</option>
             </Select>
           </div>
         </div>
@@ -110,7 +110,9 @@ function DoctorResults({
           <Button
             type="button"
             variant="secondary"
-            onClick={() => setVisibleCount((count) => count + DOCTORS_PER_BATCH)}
+            onClick={() =>
+              setVisibleCount((count) => count + DOCTORS_PER_BATCH)
+            }
           >
             Load more doctors
           </Button>
@@ -199,12 +201,12 @@ export default function FindDoctor() {
             onChange={(e) => setFilter("specialty", e.target.value)}
             disabled={specialties.isPending || specialties.isError}
             error={
-              specialties.isError ? "Couldn’t load specialties." : undefined
+              specialties.isError ? "Couldn't load specialties." : undefined
             }
           >
             <option value="">
               {specialties.isPending
-                ? "Loading specialties…"
+                ? "Loading specialties..."
                 : "All specialties"}
             </option>
             {specialties.data?.map((item) => (

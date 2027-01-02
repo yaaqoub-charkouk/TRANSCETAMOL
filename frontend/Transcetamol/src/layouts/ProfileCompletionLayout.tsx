@@ -44,7 +44,8 @@ export default function ProfileCompletionLayout() {
   };
 
   if (isLoading) return <Loader />;
-  const activeRole = role?.toUpperCase() || "DOCTOR";
+  const isDoctorRole = role === ROLES.DOCTOR || role === ROLES.DOCTOR_APPLICANT;
+  const activeRole = isDoctorRole ? "DOCTOR" : role?.toUpperCase() || "DOCTOR";
   // REMOVE IT WHEN THE PROTECTED ROUTE IS READY!
   // if (!user) return <Loader />;
   return (
@@ -84,8 +85,7 @@ export default function ProfileCompletionLayout() {
                   2
                 </div>
                 <span className="text-ink mt-2 text-xs font-medium">
-                  {formatLabel(activeRole)}{" "}
-                  Details
+                  {formatLabel(activeRole)} Details
                 </span>
               </div>
             </div>
@@ -115,7 +115,7 @@ export default function ProfileCompletionLayout() {
                 setIsSubmitting={setIsSubmitting}
               />
             )}
-            {currentStep === 2 && role === ROLES.DOCTOR && (
+            {currentStep === 2 && isDoctorRole && (
               <DoctorProfileForm
                 id="profile-form-step-2"
                 basicData={basicFormData}

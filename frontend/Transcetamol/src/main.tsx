@@ -10,6 +10,7 @@ import AdminUsers from "./pages/admin/AdminUsers";
 import FamilyRequests from "./pages/admin/FamilyRequests";
 import DoctorVerification from "./pages/admin/DoctorVerification";
 import DoctorView from "./features/doctor/DoctorView.tsx";
+import DoctorApplicantView from "./features/doctor/DoctorApplicantView.tsx";
 import PatientView from "./features/patient/PatientView.tsx";
 import PatientDashboard from "./pages/patient/PatientDashboard.tsx";
 import ConsultationDetails from "./pages/patient/ConsultationDetails";
@@ -28,6 +29,17 @@ import ProfilePage from "./pages/ProfilePage.tsx";
 import TermsOfService from "./pages/TermsOfService.tsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
 import ChatPage from "./pages/ChatPage.tsx";
+import AiAssistantPage from "./pages/AiAssistantPage.tsx";
+import DoctorAiPage from "./pages/doctor/DoctorAiPage.tsx";
+import DoctorAppointmentsPage from "./pages/doctor/DoctorAppointmentsPage.tsx";
+import DoctorConsultationRoute from "./pages/doctor/DoctorConsultationRoute.tsx";
+import DoctorConsultationsPage from "./pages/doctor/DoctorConsultationsPage.tsx";
+import DoctorPatientFolderPage from "./pages/doctor/DoctorPatientFolderPage.tsx";
+import DoctorSettingsPage from "./pages/doctor/DoctorSettingsPage.tsx";
+import DoctorVerifyPage from "./pages/doctor/DoctorVerifyPage.tsx";
+import MyPatientsPage from "./pages/doctor/MyPatientsPage.tsx";
+import FamilyPage from "./pages/patient/FamilyPage.tsx";
+import ChildMedicalFolderPage from "./pages/patient/ChildMedicalFolderPage.tsx";
 
 const router = createBrowserRouter([
   {
@@ -67,7 +79,7 @@ const router = createBrowserRouter([
         path: "complete-profile",
         element: (
           <ProtectedRoute
-            allowedRoles={["PATIENT", "DOCTOR"]}
+            allowedRoles={["PATIENT", "DOCTOR", "DOCTOR_APPLICANT"]}
             requireProfileCompleted={false}
           >
             <ProfileCompletionLayout />
@@ -116,7 +128,11 @@ const router = createBrowserRouter([
           },
           {
             path: "family",
-            element: <></>,
+            element: <FamilyPage />,
+          },
+          {
+            path: "family/:childId/folder",
+            element: <ChildMedicalFolderPage />,
           },
           {
             path: "chat",
@@ -124,7 +140,7 @@ const router = createBrowserRouter([
           },
           {
             path: "ai",
-            element: <></>,
+            element: <AiAssistantPage />,
           },
         ],
       },
@@ -169,37 +185,59 @@ const router = createBrowserRouter([
           },
           {
             path: "patients",
-            element: <></>,
+            element: <MyPatientsPage />,
+          },
+          {
+            path: "patients/:patientId/folder",
+            element: <DoctorPatientFolderPage />,
           },
           {
             path: "appointments",
-            element: <></>,
+            element: <DoctorAppointmentsPage />,
           },
           {
-            path: "records",
-            element: <></>,
-          },
-          {
-            path: "prescriptions",
-            element: <></>,
+            path: "consultations",
+            element: <DoctorConsultationsPage />,
           },
           {
             path: "ai",
-            element: <></>,
+            element: <DoctorAiPage />,
           },
           {
             path: "chat",
             element: <ChatPage />,
           },
           {
-            path: "verify",
-            element: <></>,
-          },
-          {
             path: "settings",
-            element: <></>,
+            element: <DoctorSettingsPage />,
           },
         ],
+      },
+      {
+        path: "doctor/verify",
+        element: (
+          <ProtectedRoute allowedRole="DOCTOR_APPLICANT">
+            <DoctorApplicantView />
+          </ProtectedRoute>
+        ),
+        children: [
+          {
+            index: true,
+            element: <DoctorVerifyPage />,
+          },
+          {
+            path: "profile",
+            element: <ProfilePage />,
+          },
+        ],
+      },
+      {
+        path: "doctor/consultations/:consultationId",
+        element: (
+          <ProtectedRoute allowedRole="DOCTOR">
+            <DoctorConsultationRoute />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "*",

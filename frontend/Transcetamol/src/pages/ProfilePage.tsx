@@ -9,7 +9,7 @@ import Button from "../components/ui/Button";
 import { useNavigate } from "react-router";
 import PatientProfileSettingsForm from "../forms/accountSettingsForms/PatientProfileSettingsForm";
 import { secureFetch } from "../services/api";
-import type { Doctor, Patient } from "../types";
+import { getRoleHomePath, ROLES, type Doctor, type Patient } from "../types";
 import DoctorProfileSettingsForm from "../forms/accountSettingsForms/DoctorProfileSettingsForm";
 import { useQuery } from "@tanstack/react-query";
 
@@ -39,19 +39,21 @@ export default function ProfilePage() {
         }
       : null;
 
-  const {
-    data: roleProfile,
-    isLoading: isRoleProfileLoading,
-  } = useQuery({
+  const roleProfileSegment =
+    role === ROLES.DOCTOR_APPLICANT ? "doctor" : role?.toLowerCase();
+
+  const { data: roleProfile, isLoading: isRoleProfileLoading } = useQuery({
     queryKey: ["roleProfile", role, profile?.id],
     queryFn: () =>
-      secureFetch(`/user/${role?.toLowerCase()}s/me`) as Promise<Patient | Doctor>,
-    enabled: !isMockAuth && !!profile?.id && !!role,
+      secureFetch(`/user/${roleProfileSegment}s/me`) as Promise<
+        Patient | Doctor
+      >,
+    enabled: !isMockAuth && !!profile?.id && !!roleProfileSegment,
   });
 
   const resolvedRoleProfile: Patient | Doctor | null = isMockAuth
     ? mockPatient
-    : roleProfile ?? null;
+    : (roleProfile ?? null);
 
   if (isLoading && !isMockAuth) return <Loader />;
 
@@ -72,9 +74,11 @@ export default function ProfilePage() {
           <Button
             variant="secondary"
             size="lg"
-            onClick={() => navigate(`/${role?.toLowerCase()}/dashboard`)}
+            onClick={() => navigate(role ? getRoleHomePath(role) : "/")}
           >
-            Go to Dashboard
+            {role === ROLES.DOCTOR_APPLICANT
+              ? "Go to Verification"
+              : "Go to Dashboard"}
           </Button>
         </div>
       </div>
@@ -95,7 +99,8 @@ export default function ProfilePage() {
           />
         );
         break;
-      case "DOCTOR":
+      case ROLES.DOCTOR:
+      case ROLES.DOCTOR_APPLICANT:
         roleContent = (
           <DoctorProfileSettingsForm
             profile={resolvedRoleProfile as Doctor | null}
@@ -109,16 +114,21 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="flex flex-col gap-8 lg:items-center">
-      <h1 className="font-heading text-primary/80 text-3xl font-bold">
-        My Profile
-      </h1>
+    <section className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <header className="space-y-2">
+        <h1 className="font-heading text-ink text-3xl font-bold md:text-4xl">
+          My Profile
+        </h1>
+        <p className="text-ink/60 text-sm md:text-base">
+          Manage your personal details, account security, and profile.
+        </p>
+      </header>
 
       <UserProfileForm profile={profile} />
 
       <AccountSettingsForm profile={profile} />
 
-      {roleContent && <>{roleContent}</>}
-    </div>
+      {roleContent}
+    </section>
   );
 }

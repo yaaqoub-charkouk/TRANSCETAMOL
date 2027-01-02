@@ -35,29 +35,39 @@ export interface ChatPageResponse<T> extends PageBase<T> {
   page: number;
 }
 
+export interface SortOption {
+  field: string;
+  direction: "asc" | "desc";
+}
+
 export function useMedicalFolderPagination<
   Tab extends keyof MedicalFolderItems,
 >(
   tab: Tab,
   page: number,
   size = 10,
-  sort?: {
-    field: string;
-    direction: "asc" | "desc";
-  },
+  sort?: SortOption | SortOption[],
+  patientId?: string,
 ) {
   const { user, isMockAuth, isAuthenticated } = useAuth();
   const params = new URLSearchParams({
     page: page.toString(),
     size: size.toString(),
-    ...(sort && {
-      sort: `${sort.field},${sort.direction}`,
-    }),
   });
+  if (sort) {
+    const sorts = Array.isArray(sort) ? sort : [sort];
+    for (const { field, direction } of sorts) {
+      params.append("sort", `${field},${direction}`);
+    }
+  }
+  const scopeKey = patientId ?? user?.id;
+  const basePath = patientId
+    ? `/medical/patients/${patientId}/folder`
+    : "/medical/folders/me";
   return useQuery({
-    queryKey: ["medical-folder", tab, user?.id, page, size, sort],
+    queryKey: ["medical-folder", tab, scopeKey, page, size, sort],
     queryFn: () =>
-      secureFetch(`/medical/folders/me/${tab}?${params}`) as Promise<
+      secureFetch(`${basePath}/${tab}?${params}`) as Promise<
         Page<MedicalFolderItems[Tab]>
       >,
     enabled: isAuthenticated && !isMockAuth && !!user?.id,

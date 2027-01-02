@@ -96,7 +96,10 @@ export default function RegisterForm() {
             password: data.password,
             firstName: data.firstName,
             lastName: data.lastName,
-            role: activeRole.toUpperCase(),
+            role:
+              activeRole === "doctor"
+                ? "DOCTOR_APPLICANT"
+                : activeRole.toUpperCase(),
             termsAccepted: data.terms,
           }),
         },

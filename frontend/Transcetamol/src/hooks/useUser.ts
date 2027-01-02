@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "../context/AuthContext";
 import { secureFetch } from "../services/api";
 import type { Doctor, Patient, User } from "../types";
 import type { UserProfileFormValues } from "../forms/UserProfilePageForm";
@@ -30,7 +31,8 @@ export function useUpdateUser() {
   });
 }
 
-export function useUpdatePatient(id: string) {
+export function useUpdatePatient() {
+  const { user } = useAuth();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -41,8 +43,11 @@ export function useUpdatePatient(id: string) {
         body: JSON.stringify(data),
       }) as Promise<Patient>,
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["roleProfile", "PATIENT", id],
+      void queryClient.invalidateQueries({
+        queryKey: ["roleProfile", "PATIENT", user?.id],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["medical-folder", user?.id, "header"],
       });
     },
   });

@@ -5,14 +5,15 @@ import menuIcon from "../../assets/svg/menu.svg";
 import closeIcon from "../../assets/svg/close.svg";
 import Button from "../ui/Button.tsx";
 import { useAuth } from "../../context/AuthContext.ts";
-import { ROLES } from "../../types/index.ts";
+import { getRoleHomePath, ROLES } from "../../types/index.ts";
 
 //TODO: maybe change the about from features to an about page.
 export default function PublicNavbar(): React.ReactElement {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const setFalse = () => setMobileMenuOpen(false);
   const navigate = useNavigate();
-  const { isAuthenticated, isMockAuth, login, logout, role, setMockRole } = useAuth();
+  const { isAuthenticated, isMockAuth, login, logout, role, setMockRole } =
+    useAuth();
 
   const switchMockRole = (nextRole: "PATIENT" | "DOCTOR") => {
     setMockRole?.(nextRole);
@@ -80,23 +81,25 @@ export default function PublicNavbar(): React.ReactElement {
                   <button
                     type="button"
                     onClick={() => switchMockRole(ROLES.PATIENT)}
-                    className={`rounded-md px-2 py-1 ${role === ROLES.PATIENT ? "bg-white text-primary shadow-sm" : "text-gray-500"}`}
+                    className={`rounded-md px-2 py-1 ${role === ROLES.PATIENT ? "text-primary bg-white shadow-sm" : "text-gray-500"}`}
                   >
                     Patient
                   </button>
                   <button
                     type="button"
                     onClick={() => switchMockRole(ROLES.DOCTOR)}
-                    className={`rounded-md px-2 py-1 ${role === ROLES.DOCTOR ? "bg-white text-primary shadow-sm" : "text-gray-500"}`}
+                    className={`rounded-md px-2 py-1 ${role === ROLES.DOCTOR ? "text-primary bg-white shadow-sm" : "text-gray-500"}`}
                   >
                     Doctor
                   </button>
                 </div>
               )}
               {role && (
-                <Link to={`/${role.toLowerCase()}/dashboard`}>
+                <Link to={getRoleHomePath(role)}>
                   <Button variant="primary" size="sm">
-                    Dashboard
+                    {role === ROLES.DOCTOR_APPLICANT
+                      ? "Verification"
+                      : "Dashboard"}
                   </Button>
                 </Link>
               )}
@@ -213,25 +216,32 @@ export default function PublicNavbar(): React.ReactElement {
                     <>
                       {isMockAuth && (
                         <div className="flex gap-2 py-2">
-                          <Button variant="secondary" className="flex-1" onClick={() => switchMockRole(ROLES.PATIENT)}>
+                          <Button
+                            variant="secondary"
+                            className="flex-1"
+                            onClick={() => switchMockRole(ROLES.PATIENT)}
+                          >
                             Patient view
                           </Button>
-                          <Button variant="secondary" className="flex-1" onClick={() => switchMockRole(ROLES.DOCTOR)}>
+                          <Button
+                            variant="secondary"
+                            className="flex-1"
+                            onClick={() => switchMockRole(ROLES.DOCTOR)}
+                          >
                             Doctor view
                           </Button>
                         </div>
                       )}
                       {role && (
-                        <Link
-                          to={`/${role.toLowerCase()}/dashboard`}
-                          onClick={setFalse}
-                        >
+                        <Link to={getRoleHomePath(role)} onClick={setFalse}>
                           <Button
                             variant="primary"
                             size="lg"
                             className="w-full justify-center"
                           >
-                            Go to Dashboard
+                            {role === ROLES.DOCTOR_APPLICANT
+                              ? "Go to Verification"
+                              : "Go to Dashboard"}
                           </Button>
                         </Link>
                       )}

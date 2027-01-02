@@ -1,22 +1,20 @@
-import AdminAvatar from "./AdminAvatar";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
-  type LucideIcon,
   Clock3,
   RefreshCw,
   ShieldCheck,
   Users,
+  type LucideIcon,
 } from "lucide-react";
+import { Link } from "react-router";
 import DashboardCard from "../../components/cards/DashboardCard";
 import Button from "../../components/ui/Button";
-import { useAuth } from "../../context/AuthContext";
 import { useAdminDashboard } from "../../hooks/useAdminDashboard";
-import AdminDashboardSection from "./AdminDashboardSection";
-
 import { formatLabel } from "../../utils/formatDisplay";
-import { Link } from "react-router";
-import { useQueryClient } from "@tanstack/react-query";
 import AdminActivity from "./AdminActivity";
+import AdminAvatar from "./AdminAvatar";
+import AdminDashboardSection from "./AdminDashboardSection";
 
 function DashboardRow({
   userId,
@@ -55,22 +53,22 @@ function DashboardRow({
         className="hover:bg-canvas flex flex-wrap items-center gap-3 rounded-xl py-4"
       >
         {userId || name ? (
-          <AdminAvatar userId={userId} name={name || title} />
+          <AdminAvatar userId={userId} name={name ?? ""} />
         ) : (
           <span className="bg-primary/10 text-primary rounded-xl p-2.5">
             <Icon aria-hidden="true" className="h-5 w-5" />
           </span>
         )}
-        <div className="min-w-0 flex-1 basis-36">
+        <span className="block min-w-0 flex-1 basis-36">
           <p className="text-sm font-semibold">{title}</p>
-          <div className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-gray-500">
             {date && (
               <time dateTime={date}>
                 {new Date(date).toLocaleString("en-GB", {
                   dateStyle: "medium",
                   timeStyle: "short",
-                })}{" "}
-                ·{" "}
+                })}
+                {" - "}
               </time>
             )}
             <span className="inline-flex items-center gap-2">
@@ -83,8 +81,8 @@ function DashboardRow({
               )}
               {subtitle}
             </span>
-          </div>
-        </div>
+          </p>
+        </span>
         <span
           className={`rounded-full px-3 py-1 text-xs font-semibold ${color}`}
         >
@@ -96,7 +94,6 @@ function DashboardRow({
 }
 
 export default function AdminDashboard() {
-  const { isMockAuth } = useAuth();
   const client = useQueryClient();
   const { family, verification } = useAdminDashboard();
   const doctors = verification.isError ? undefined : verification.data;
@@ -131,15 +128,16 @@ export default function AdminDashboard() {
   return (
     <section className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-2">
-          <h2 className="text-ink font-heading text-2xl font-bold sm:text-3xl">
+        <hgroup className="space-y-2">
+          <h1 className="text-ink font-heading text-2xl font-bold sm:text-3xl">
             Administration overview
-          </h2>
+          </h1>
           <p className="text-sm text-gray-500">
             {new Date().toLocaleDateString("en-GB", { dateStyle: "full" })}
           </p>
-        </div>
+        </hgroup>
         <Button
+          type="button"
           variant="outline"
           size="sm"
           className="gap-2 self-start sm:self-auto"
@@ -155,54 +153,53 @@ export default function AdminDashboard() {
           {refreshing ? "Refreshing..." : "Refresh"}
         </Button>
       </header>
-      {isMockAuth && (
-        <p className="text-status-active-text bg-status-active-bg rounded-xl px-4 py-3 text-sm">
-          Demo mode · Sample data
-        </p>
-      )}
-      <div className="grid gap-6 md:grid-cols-3">
+      <section
+        aria-label="Overview metrics"
+        className="grid gap-6 md:grid-cols-3"
+      >
         {stats.map(({ label, description, icon: Icon, value, query, to }) => (
           <Link key={label} to={to} className="rounded-3xl hover:shadow-md">
             <DashboardCard className="h-full space-y-2">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-ink text-sm font-semibold">{label}</h3>
+              <header className="flex items-center justify-between gap-3">
+                <h2 className="text-ink text-sm font-semibold">{label}</h2>
                 <span className="bg-primary/10 text-primary rounded-xl p-3">
                   <Icon aria-hidden="true" className="h-5 w-5" />
                 </span>
-              </div>
-              <div>
+              </header>
+              <section>
                 <p
                   className="font-heading text-ink text-3xl font-bold"
                   aria-label={`${label}: ${query.isPending ? "loading" : query.isError ? "unavailable" : (value ?? "unavailable")}`}
                 >
                   {query.isPending
-                    ? "…"
+                    ? "..."
                     : query.isError
-                      ? "—"
-                      : (value?.toLocaleString() ?? "—")}
+                      ? "-"
+                      : (value?.toLocaleString() ?? "-")}
                 </p>
                 <p className="mt-1 text-xs text-gray-500">
                   {query.isError ? "Currently unavailable" : description}
                 </p>
-              </div>
+              </section>
             </DashboardCard>
           </Link>
         ))}
-      </div>
+      </section>
       {doctors && doctors.accessSyncFailedCount > 0 && (
         <DashboardCard className="space-y-4">
-          <div role="alert" className="text-status-severe-text">
-            <h3 className="text-lg">
+          <header role="alert" className="text-status-severe-text">
+            <h2 className="font-heading text-lg font-bold">
               Doctor access updates failed ({doctors.accessSyncFailedCount})
-            </h3>
+            </h2>
             <p className="text-sm">
               These accounts may still have their previous access permissions.
             </p>
-          </div>
+          </header>
           <ul className="divide-y divide-stone-200">
             {doctors.accessSynchronizationFailures.map((failure) => (
               <DashboardRow
                 userId={failure.doctorUserId}
+                name={failure.doctorName}
                 key={failure.doctorUserId}
                 to={`/admin/verification/doctors/${failure.doctorUserId}`}
                 icon={AlertTriangle}
@@ -215,10 +212,10 @@ export default function AdminDashboard() {
           </ul>
         </DashboardCard>
       )}
-      <div className="grid gap-6 xl:grid-cols-2">
+      <section className="grid gap-6 xl:grid-cols-2">
         <AdminDashboardSection
           title="Recent family requests"
-          description="Parent and child · newest requests first."
+          description="Parent and child, newest requests first."
           loading={family.isPending}
           error={family.isError}
           fetching={family.isFetching}
@@ -238,7 +235,7 @@ export default function AdminDashboard() {
                   to={`/admin/family/${request.requestId}?status=${request.status}`}
                   icon={Users}
                   title={`Parent: ${request.parentName || "Name unavailable"}`}
-                  subtitle={`Child: ${request.childName || "Name unavailable"} · ${request.type === "ADD_CHILD" ? "Add child" : "Remove access"}`}
+                  subtitle={`Child: ${request.childName || "Name unavailable"} - ${request.type === "ADD_CHILD" ? "Add child" : "Remove access"}`}
                   date={request.submittedAt}
                   status={
                     request.status === "APPROVING"
@@ -284,23 +281,25 @@ export default function AdminDashboard() {
             </ul>
           )}
         </AdminDashboardSection>
-      </div>
+      </section>
       {doctors && (
         <DashboardCard className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-heading text-lg">Application outcomes</h3>
-            <div className="flex flex-wrap gap-2 text-xs font-medium">
-              <span className="bg-status-active-bg text-status-active-text rounded-full px-3 py-1">
+          <header className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-heading text-ink text-lg font-bold">
+              Application outcomes
+            </h2>
+            <ul className="flex flex-wrap gap-2 text-xs font-medium">
+              <li className="bg-status-active-bg text-status-active-text rounded-full px-3 py-1">
                 {doctors.approvedCount} approved
-              </span>
-              <span className="bg-status-pending-bg text-status-pending-text rounded-full px-3 py-1">
+              </li>
+              <li className="bg-status-pending-bg text-status-pending-text rounded-full px-3 py-1">
                 {doctors.changesRequestedCount} changes requested
-              </span>
-              <span className="bg-status-severe-bg text-status-severe-text rounded-full px-3 py-1">
+              </li>
+              <li className="bg-status-severe-bg text-status-severe-text rounded-full px-3 py-1">
                 {doctors.rejectedCount} rejected
-              </span>
-            </div>
-          </div>
+              </li>
+            </ul>
+          </header>
           <Link
             to="/admin/verification?status="
             className="text-status-active-text text-sm font-semibold underline"

@@ -15,6 +15,7 @@ import urllib.parse
 import urllib.request
 import uuid
 import textwrap
+from admin_data import APPLICANTS, VERIFICATION_STATUSES, seed_application, seed_family
 from clinical_data import DOCTOR_PRACTICES, PROFILES, build_dataset, report_lines
 
 NAMESPACE = uuid.UUID('28e5b207-07bd-48be-8103-94675c36c962')
@@ -44,6 +45,12 @@ def request(url, method='GET', data=None, token=None, content_type='application/
     headers = {'Accept': 'application/json'}
     if token:
         headers['Authorization'] = 'Bearer ' + token
+    if token and '/api/doctor-verifications/' in url and '/admin/' not in url:
+        identity = claims(token)
+        if 'DOCTOR_APPLICANT' not in identity['realm_access']['roles']:
+            raise SeedError('Expected an authenticated doctor applicant.')
+        headers['X-User-Id'] = identity['sub']
+        headers['X-User-Role'] = 'DOCTOR_APPLICANT'
     if data is not None:
         headers['Content-Type'] = content_type
         if not isinstance(data, bytes):
@@ -91,6 +98,10 @@ def dataset(accounts, folders, report_ids, anchor):
 def fixture_pdf(number):
     """Single-page fictional consultation summary, matching the medical metadata."""
     lines = [line for paragraph in report_lines(number) for line in textwrap.wrap(paragraph, 82)]
+    return render_pdf(lines)
+
+
+def render_pdf(lines):
     def escape(text):
         return text.replace('\\', '\\\\').replace('(', '\\(').replace(')', '\\)')
     stream = ('BT /F1 11 Tf 40 750 Td 16 TL '+
@@ -236,10 +247,100 @@ def seed_chat(gateway, patient_id, patient_token, doctors):
     print('Verified two doctor conversations with at least 45 messages each for patient_1@gmail.com.')
 
 
+class ReviewApi:
+    def __init__(self, gateway):
+        self.base = gateway + '/api'
+
+    def get(self, path, token):
+        return request(self.base + path, token=token)
+
+    def post(self, path, token, data=None):
+        return request(self.base + path, 'POST', data, token)
+
+    def patch(self, path, token, data):
+        return request(self.base + path, 'PATCH', data, token)
+
+    def upload(self, token, category, filename, lines):
+        boundary = 'SeedBoundary' + uuid.uuid4().hex
+        pdf = render_pdf(['FICTIONAL TEST DOCUMENT - NOT VALID', ''] + lines)
+        body = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{filename}.pdf"\r\n'
+                'Content-Type: application/pdf\r\n\r\n').encode() + pdf + f'\r\n--{boundary}--\r\n'.encode()
+        uploaded = request(self.base + '/files/upload?category=' + category, 'POST', body,
+                           token, 'multipart/form-data; boundary=' + boundary)
+        return str(uuid.UUID(uploaded['id']))
+
+
+def provision_applicant(bases, username, first, last, entry, checkpoint):
+    token_url = bases['TOKEN']
+    fields = urllib.parse.urlencode(dict(grant_type='client_credentials',
+        client_id=os.environ['REGISTRATION_SERVICE_CLIENT_ID'],
+        client_secret=os.environ['REGISTRATION_SERVICE_CLIENT_SECRET'])).encode()
+    service = request(token_url, 'POST', fields,
+                      content_type='application/x-www-form-urlencoded')['access_token']
+    realm = token_url.split('/realms/')[0] + '/admin/realms/ft_transcetamol'
+    users = realm + '/users'
+    email = username + '@example.test'
+    password = os.environ['SEED_PASSWORD']
+    if 'id' not in entry:
+        role = request(realm + '/roles/DOCTOR_APPLICANT', token=service)
+        request(users, 'POST', dict(username=username, email=email, enabled=True,
+            firstName=first, lastName=last, credentials=[
+                dict(type='password', value=password, temporary=False)]), service)
+        matches = request(users + '?exact=true&username=' + username, token=service)
+        if len(matches) != 1 or matches[0]['email'] != email:
+            raise SeedError('Unexpected Keycloak applicant identity.')
+        entry['id'] = str(uuid.UUID(matches[0]['id']))
+        checkpoint()
+    user_id = entry['id']
+    if not entry.get('roleAssigned'):
+        role = request(realm + '/roles/DOCTOR_APPLICANT', token=service)
+        request(users + '/' + user_id + '/role-mappings/realm', 'POST', [role], service)
+        entry['roleAssigned'] = True
+        checkpoint()
+    token = login(token_url, os.environ['SEED_CLIENT_ID'], os.getenv('SEED_CLIENT_SECRET'), username, password)
+    identity = claims(token)
+    if identity['sub'] != user_id or 'DOCTOR_APPLICANT' not in identity['realm_access']['roles']:
+        raise SeedError('Applicant identity or role mismatch.')
+    if not entry.get('profile'):
+        request(bases['USER'] + '/internal/users', 'POST', dict(userId=user_id, role='DOCTOR',
+            firstName=first, lastName=last, email=email), service)
+        entry['profile'] = True
+        checkpoint()
+    if not request(bases['USER'] + '/api/user/users/me', token=token)['profileCompleted']:
+        request(bases['USER'] + '/api/user/doctors/me/complete-profile', 'PUT',
+                dict(dateOfBirth='1987-05-21', gender='FEMALE' if APPLICANTS.index((first,last)) % 2 == 0 else 'MALE',
+                     licenseNumber='SEED-' + user_id, consultationMode='BOTH'), token)
+    return token
+
+
+def seed_reviews(gateway, bases, state, path, tokens):
+    def checkpoint():
+        save(path, state)
+
+    api = ReviewApi(gateway)
+    admin = tokens['admin_main']
+    seed_family(api, tokens['patient_rich'], admin, state.setdefault('familyRequests', {}), checkpoint)
+    print('Family requests ready.')
+    applicants = state.setdefault('applicants', {})
+    for i, ((first, last), target) in enumerate(zip(APPLICANTS, VERIFICATION_STATUSES), 1):
+        username = f'applicant_{i}'
+        entry = applicants.setdefault(username, {})
+        if entry.get('done'):
+            continue
+        applicant = provision_applicant(bases, username, first, last, entry, checkpoint)
+        seed_application(api, applicant, admin, entry, checkpoint, target, username, first + ' ' + last)
+        print(f'Ready: {username} ({target})')
+    for endpoint in ('/administration/family/admin/summary', '/doctor-verifications/admin/dashboard'):
+        summary = api.get(endpoint, admin)
+        print({k: v for k, v in summary.items() if k.endswith('Count')})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true', help='Create local accounts and insert fixtures')
-    parser.add_argument('--chat-only', action='store_true', help='Seed conversations for existing test accounts only')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--admin-data-only', action='store_true', help='Seed admin reviews for existing accounts')
+    modes.add_argument('--chat-only', action='store_true', help='Seed conversations for existing test accounts only')
     parser.add_argument('--anchor-date', type=dt.date.fromisoformat, default=dt.date(2026,11,4))
     parser.add_argument('--prefix', default='seed_ai_v2')
     parser.add_argument('--state-dir', type=Path, default=Path(__file__).resolve().parent / '.state')
@@ -249,6 +350,9 @@ def main():
     if not args.apply:
         if args.chat_only:
             print('Preview: open patient_1 conversations with doctor_1 and doctor_2 and seed 45 messages each. Use --apply to run.')
+            return
+        print('Admin data: 14 child requests, 3 removals and 15 doctor applications.')
+        if args.admin_data_only:
             return
         print(f'Preview: 1 admin, 3 patients, {len(DOCTOR_PRACTICES)} doctors; rich + small + empty folders; 18 consultations,')
         print('Complete all patient and doctor profiles.')
@@ -290,8 +394,12 @@ def main():
         raise SeedError('State belongs to different URLs/dates. Keep the same configuration or use a new prefix.')
     tokens = {}
     for label, role, first in ACCOUNTS:
+        if args.admin_data_only and label not in ('admin_main', 'patient_rich'):
+            continue
         username = PROFILES[label][0]
         known = state['accounts'].get(label)
+        if not known and args.admin_data_only:
+            raise SeedError('Run the full seed first with this state directory.')
         if not known:
             registration_token = None
             if role == 'ADMIN':
@@ -320,6 +428,8 @@ def main():
             request(gateway + '/api/administration/family/admin/summary', token=token)
             print(f'Ready: {username} ({role})')
             continue
+        if args.admin_data_only:
+            continue
         # A successful login alone does not prove registration created a service profile.
         plural = 'patients' if role == 'PATIENT' else 'doctors'
         request(bases['USER']+f'/api/user/{plural}/me', token=token)
@@ -331,6 +441,9 @@ def main():
             state['folders'][label] = str(uuid.UUID(folder['medicalFolderId']))
         save(state_path, state)
         print(f'Ready: {username} ({role})')
+    if args.admin_data_only:
+        seed_reviews(gateway, bases, state, state_path, tokens)
+        return
     doctor = state['accounts']['doctor_main']['id']
     for label in ('patient_rich','patient_small','patient_empty'):
         patient = state['accounts'][label]['id']
@@ -360,6 +473,7 @@ def main():
     subprocess.run(db_cmd, input=sql, text=True, cwd=root, check=True, stdout=subprocess.DEVNULL)
     state['medicalSeedComplete'] = True
     save(state_path, state)
+    seed_reviews(gateway, bases, state, state_path, tokens)
     print('Medical data committed. Re-running preserves existing rows.')
     for label, account in state['accounts'].items():
         print(f'{label}: {account["username"]} | userId={account["id"]}')

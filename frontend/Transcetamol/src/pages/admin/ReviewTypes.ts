@@ -96,6 +96,8 @@ export interface ApplicationDetail {
 
 export interface ApplicationPage {
   content: Application[];
+  page: number;
+  size: number;
   totalPages: number;
   totalElements: number;
 }

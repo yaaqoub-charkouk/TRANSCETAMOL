@@ -3,14 +3,8 @@ import { Link } from "react-router";
 import DashboardCard from "../../components/cards/DashboardCard";
 import { ApiError } from "../../services/api";
 import { formatDate, formatLabel } from "../../utils/formatDisplay";
-import {
-  Badge,
-  Decision,
-  Fields,
-  ReviewState,
-  useReview,
-  verificationPath,
-} from "./ReviewControls";
+import { Badge, Decision, Fields, ReviewState } from "./ReviewControls";
+import { useReview, verificationPath } from "./adminReviewApi";
 import type { DoctorStatus } from "./ReviewTypes";
 
 export default function DoctorAccess({ doctorId }: { doctorId: string }) {
@@ -33,13 +27,13 @@ export default function DoctorAccess({ doctorId }: { doctorId: string }) {
 
   return (
     <DashboardCard className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-3 text-lg">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-heading text-ink flex items-center gap-3 text-lg font-bold">
           <AdminAvatar userId={doctorId} name={doctor.doctorName} />
-          Doctor access {doctor.doctorName && `· ${doctor.doctorName}`}
-        </h3>
+          Doctor access{doctor.doctorName ? ` - ${doctor.doctorName}` : ""}
+        </h2>
         <Badge status={doctor.status} />
-      </div>
+      </header>
       <Fields
         fields={{
           "Status since": formatDate(doctor.currentStatusSince),
@@ -73,7 +67,7 @@ export default function DoctorAccess({ doctorId }: { doctorId: string }) {
           View approved application
         </Link>
       )}
-      <div className="flex flex-wrap gap-2">
+      <footer className="flex flex-wrap gap-2">
         {doctor.status === "VERIFIED" && (
           <Decision
             label="Suspend doctor"
@@ -92,7 +86,7 @@ export default function DoctorAccess({ doctorId }: { doctorId: string }) {
             field="reason"
             minimum={10}
           >
-            Restore this doctor’s verification and request access again.
+            Restore this doctor&apos;s verification and request access again.
           </Decision>
         )}
         {["VERIFIED", "SUSPENDED"].includes(doctor.status) && (
@@ -108,7 +102,7 @@ export default function DoctorAccess({ doctorId }: { doctorId: string }) {
             submit a new application.
           </Decision>
         )}
-      </div>
+      </footer>
       {doctor.history.length > 0 && (
         <details className="border-border border-t pt-4">
           <summary className="cursor-pointer text-sm font-semibold">
@@ -122,11 +116,13 @@ export default function DoctorAccess({ doctorId }: { doctorId: string }) {
               >
                 <p className="font-semibold">
                   {entry.previousStatus &&
-                    `${formatLabel(entry.previousStatus)} → `}
+                    `${formatLabel(entry.previousStatus)} -> `}
                   {formatLabel(entry.newStatus)}
                 </p>
-                <div className="text-xs wrap-break-word text-gray-500">
-                  {formatDate(entry.createdAt)}{" "}
+                <p className="text-xs wrap-break-word text-gray-500">
+                  <time dateTime={entry.createdAt}>
+                    {formatDate(entry.createdAt)}
+                  </time>{" "}
                   {entry.reviewerName && (
                     <span className="mt-2 flex items-center gap-2">
                       <AdminAvatar
@@ -137,7 +133,7 @@ export default function DoctorAccess({ doctorId }: { doctorId: string }) {
                       {entry.reviewerName}
                     </span>
                   )}
-                </div>
+                </p>
                 <p className="wrap-break-word">{entry.reason}</p>
               </li>
             ))}

@@ -9,18 +9,21 @@ import SearchAutocomplete from "../ui/SearchAutocomplete.tsx";
 import DoctorAvatar from "../cards/DoctorAvatar.tsx";
 import PersonAvatar from "../features/appointments/PersonAvatar.tsx";
 import Avatar from "../ui/Avatar.tsx";
-import type { Role } from "../../types/index.ts";
+import AdminAvatar from "../../pages/admin/AdminAvatar.tsx";
+import type { Role, User } from "../../types/index.ts";
 import type { NavSection } from "../../types/nav.ts";
 import type {
   DoctorPatientResponse,
   DoctorPublicResponse,
 } from "../../types/medical.ts";
 import type { DoctorPatientsPage } from "../../hooks/useDoctorPatients.ts";
+import type { Page } from "../../hooks/usePagination.ts";
 import { useCurrentUser } from "../../hooks/useUser.ts";
 import Button from "../ui/Button.tsx";
 import { useAuth } from "../../context/AuthContext.ts";
 import { ROLES } from "../../types/index.ts";
 import { useProfilePicture } from "../../hooks/useProfilePicture.ts";
+import { formatFullName } from "../../utils/formatDisplay.ts";
 
 interface ProfileContent {
   id: string;
@@ -220,6 +223,59 @@ export default function NavBar({
               query
                 ? `/doctor/patients?search=${encodeURIComponent(query)}`
                 : "/doctor/patients",
+            );
+          }}
+        />
+      );
+    }
+    if (role === ROLES.ADMIN) {
+      return (
+        <SearchAutocomplete<User>
+          endpoint="/user/admin/users?size=5"
+          paramName="q"
+          authenticated
+          placeholder={placeHolder}
+          variant="navbar"
+          className="w-full lg:w-72"
+          inputClassName={inputClassName}
+          extractItems={(data) =>
+            (data as Page<User> | undefined)?.content ?? []
+          }
+          getOptionKey={(item) => item.id}
+          renderOption={(item) => {
+            const fullName = formatFullName(
+              item.firstName,
+              item.lastName,
+              "Unnamed user",
+            );
+            return (
+              <span className="flex min-w-0 cursor-pointer items-center gap-3">
+                <AdminAvatar
+                  userId={item.id}
+                  name={formatFullName(item.firstName, item.lastName, "")}
+                  className="h-9 w-9 text-xs"
+                />
+                <span className="min-w-0">
+                  <span className="text-ink block truncate text-sm font-semibold">
+                    {fullName}
+                  </span>
+                  <span className="text-ink/60 block truncate text-xs">
+                    {item.email || "Dependent profile"}
+                  </span>
+                </span>
+              </span>
+            );
+          }}
+          onSelect={(item) => {
+            setFalse();
+            navigate(`/admin/users/${item.id}`);
+          }}
+          onSubmit={(query) => {
+            setFalse();
+            navigate(
+              query
+                ? `/admin/users?q=${encodeURIComponent(query)}`
+                : "/admin/users",
             );
           }}
         />

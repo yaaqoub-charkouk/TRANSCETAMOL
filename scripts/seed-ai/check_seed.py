@@ -97,3 +97,20 @@ for profile in seed.PROFILES.values():
     assert re.fullmatch(r'[a-zA-Z_]{1,100}', first), first
     assert re.fullmatch(r'[a-zA-Z_]{1,100}', last), last
 print('PASS: all fixture names satisfy RegistrationForm validation.')
+
+from collections import Counter
+from admin_data import FAMILY_REQUESTS, VERIFICATION_STATUSES, VERIFICATION_DOCUMENTS
+
+assert Counter(row[4] for row in FAMILY_REQUESTS) == {
+    'PENDING': 8, 'APPROVED': 4, 'REJECTED': 2,
+}
+assert Counter(VERIFICATION_STATUSES) == {
+    'SUBMITTED': 6, 'UNDER_REVIEW': 3, 'CHANGES_REQUESTED': 2,
+    'APPROVED': 2, 'REJECTED': 2,
+}
+assert len({row[:3] for row in FAMILY_REQUESTS}) == len(FAMILY_REQUESTS)
+assert dict(VERIFICATION_DOCUMENTS) == {
+    'IDENTITY_DOCUMENT': 'IDENTIFICATION', 'MEDICAL_DEGREE': 'OTHER',
+    'MEDICAL_LICENSE': 'OTHER',
+}
+print('PASS: admin review counts, distinct children and required document types.')

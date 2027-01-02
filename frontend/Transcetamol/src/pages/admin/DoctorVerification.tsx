@@ -1,5 +1,5 @@
 import { useParams, useSearchParams } from "react-router";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import AppointmentPagination from "../../components/features/appointments/AppointmentPagination";
 import Button from "../../components/ui/Button";
 import Select from "../../components/ui/Select";
 import { formatDate, formatLabel } from "../../utils/formatDisplay";
@@ -8,10 +8,9 @@ import {
   ReviewList,
   ReviewPanel,
   ReviewState,
-  useReview,
-  verificationPath,
 } from "./ReviewControls";
-import ApplicationReview, { doctorName } from "./ApplicationReview";
+import { doctorName, useReview, verificationPath } from "./adminReviewApi";
+import ApplicationReview from "./ApplicationReview";
 import DoctorAccess from "./DoctorAccess";
 import type { ApplicationPage } from "./ReviewTypes";
 
@@ -61,6 +60,8 @@ export default function DoctorVerification() {
   const search = params.size ? `?${params}` : "";
   const back = `${route}${search}`;
   const data = query.data;
+  const hasCustomFilters =
+    status !== "SUBMITTED" || Boolean(category) || order !== "oldest";
 
   return (
     <ReviewPanel
@@ -74,6 +75,18 @@ export default function DoctorVerification() {
           detail={id && <ApplicationReview key={id} id={id} />}
           filters={
             <>
+              {hasCustomFilters && (
+                <header className="flex justify-end">
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="ghost"
+                    onClick={() => setParams({})}
+                  >
+                    Clear filters
+                  </Button>
+                </header>
+              )}
               <Select
                 label="Status"
                 isProfileSettingForm
@@ -89,7 +102,7 @@ export default function DoctorVerification() {
                   </option>
                 ))}
               </Select>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+              <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
                 <Select
                   label="Category"
                   isProfileSettingForm
@@ -114,7 +127,7 @@ export default function DoctorVerification() {
                     </option>
                   ))}
                 </Select>
-              </div>
+              </section>
             </>
           }
         >
@@ -123,7 +136,8 @@ export default function DoctorVerification() {
           ) : (
             <>
               <p className="pb-2 text-sm text-gray-500">
-                {data.totalElements} applications
+                {data.totalElements}{" "}
+                {data.totalElements === 1 ? "application" : "applications"}
               </p>
               {data.content.length === 0 && (
                 <p className="text-sm text-gray-500">
@@ -145,34 +159,21 @@ export default function DoctorVerification() {
                     item.submittedAt && formatDate(item.submittedAt),
                   ]
                     .filter(Boolean)
-                    .join(" · ")}
+                    .join(", ")}
                 />
               ))}
-              {(data.totalPages > 1 || page > 0) && (
-                <div className="flex items-center justify-between pt-3 text-sm">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    aria-label="Previous page"
-                    disabled={page === 0}
-                    onClick={() => change("page", String(page - 1))}
-                  >
-                    <ChevronLeft size={18} />
-                  </Button>
-                  <span>
-                    {page + 1} of {Math.max(1, data.totalPages)}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    aria-label="Next page"
-                    disabled={page + 1 >= data.totalPages}
-                    onClick={() => change("page", String(page + 1))}
-                  >
-                    <ChevronRight size={18} />
-                  </Button>
-                </div>
-              )}
+              <AppointmentPagination
+                page={data.page ?? page}
+                size={data.size ?? 10}
+                totalElements={data.totalElements}
+                totalPages={data.totalPages}
+                itemLabel={{
+                  singular: "application",
+                  plural: "applications",
+                }}
+                disabled={query.isFetching}
+                onPageChange={(nextPage) => change("page", String(nextPage))}
+              />
             </>
           )}
         </ReviewList>

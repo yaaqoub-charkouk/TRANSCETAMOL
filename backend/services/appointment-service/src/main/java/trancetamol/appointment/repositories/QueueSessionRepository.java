@@ -39,15 +39,29 @@ public interface QueueSessionRepository
 
     @Modifying
     @Query(value = """
-        INSERT INTO queue_sessions
-            (id, doctor_id, session_date,
-             status, next_position, version)
-        VALUES
-            (:id, :doctorId, :date, 'OPEN', 1, 0)
-        ON CONFLICT (doctor_id, session_date)
-        DO NOTHING
-        """, nativeQuery = true)
-        //keep??
+    INSERT INTO queue_sessions (
+        id,
+        doctor_id,
+        session_date,
+        status,
+        next_position,
+        version,
+        created_at,
+        update_at
+    )
+    VALUES (
+        :id,
+        :doctorId,
+        :date,
+        'OPEN',
+        1,
+        0,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP
+    )
+    ON CONFLICT (doctor_id, session_date)
+    DO NOTHING
+    """, nativeQuery = true)
     int createIfAbsent(
             @Param("id") UUID id,
             @Param("doctorId") UUID doctorId,

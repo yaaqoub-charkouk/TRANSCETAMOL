@@ -30,6 +30,15 @@ appointment:
 services:
   user:
     url: http://${USER_SERVICE_HOST}:${USER_SERVICE_PORT}
+  communication:
+    url: ${COMMUNICATION_SERVICE_URL}
+    producer-id: appointment_service
+#    ADTODO: PRODUCER:
+
+queue-call:
+  delivery:
+    enabled: ${QUEUE_CALL_DELIVERY_ENABLED:false}
+    poll-delay-ms: ${QUEUE_CALL_DELIVERY_POLL_MS:5000}
 
 care-access:
   keycloak-url: http://${KEYCLOAK_SERVICE_INTERNAL_HOST}:${KEYCLOAK_SERVICE_PORT}

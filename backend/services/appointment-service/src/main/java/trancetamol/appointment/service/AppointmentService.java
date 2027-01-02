@@ -112,6 +112,7 @@ public class AppointmentService {
                 "success", true));
 
     }
+
     public ResponseEntity<Object> getConfiguredSchedule(UUID doctorId){
 
 

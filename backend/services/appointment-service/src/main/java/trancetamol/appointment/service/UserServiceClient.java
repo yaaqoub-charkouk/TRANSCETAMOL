@@ -23,13 +23,11 @@ public class UserServiceClient {
     public UserServiceClient(
             @Value("${services.user.url}") String userServiceUrl
     ) {
-        this.restClient = RestClient.builder()
-                .baseUrl(userServiceUrl)
-                .build();
+        this.restClient = ServiceHttpClientFactory.create(userServiceUrl);
     }
 
     public boolean isSecretaryAssignedToDoctor(
-            UUID secretaryId,
+//            UUID secretaryId,
             UUID doctorId,
             String accessToken
     ) {
@@ -165,6 +163,59 @@ public class UserServiceClient {
             throw new IllegalStateException(
                     "Unable to synchronize care access with User Service",
                     e
+            );
+        }
+    }
+
+    public record ActiveSecretariesResponse(
+            List<UUID> secretaryIds
+    ) {}
+
+    public List<UUID> getActiveSecretaryIds(
+            UUID doctorId,
+            String serviceAccessToken
+    ) {
+        if (doctorId == null
+                || serviceAccessToken == null
+                || serviceAccessToken.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Doctor ID and service token are required"
+            );
+        }
+
+        try {
+            var response = restClient.get()
+                    .uri(
+                            "/internal/doctors/{doctorId}/secretaries/active",
+                            doctorId
+                    )
+                    .headers(headers ->
+                            headers.setBearerAuth(serviceAccessToken)
+                    )
+                    .retrieve()
+                    .toEntity(ActiveSecretariesResponse.class);
+
+            ActiveSecretariesResponse body = response.getBody();
+
+            if (response.getStatusCode().value() != 200
+                    || body == null
+                    || body.secretaryIds() == null
+                    || body.secretaryIds().stream().anyMatch(id -> id == null)) {
+                throw new ResponseStatusException(
+                        HttpStatus.SERVICE_UNAVAILABLE,
+                        "Invalid active-secretaries response"
+                );
+            }
+
+            return body.secretaryIds().stream()
+                    .distinct()
+                    .toList();
+
+        } catch (RestClientException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Unable to retrieve active secretaries",
+                    ex
             );
         }
     }

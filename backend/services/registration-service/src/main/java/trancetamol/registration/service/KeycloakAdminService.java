@@ -1,8 +1,6 @@
 package trancetamol.registration.service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
@@ -553,6 +551,278 @@ public class KeycloakAdminService {
        }
     return ResponseEntity.status(HttpStatus.OK).body(Map.of("message", "password has been changed successfully"));
    }
+
+
+    public void                  adminUpdateUser(
+            String userId,
+            AdminUpdateUserRequest request
+    ) {
+        UUID id = UUID.fromString(userId);
+        ServiceToken token = getServiceToken();
+
+        Map<?, ?> existing = restClient.get()
+                .uri(
+                        keycloakAdminProperties.serverUrl()
+                                + "/admin/realms/{realm}/users/{userId}",
+                        keycloakAdminProperties.realm(),
+                        id
+                )
+                .headers(h -> h.setBearerAuth(token.accessToken()))
+                .retrieve()
+                .body(Map.class);
+
+        if (existing == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Invalid Keycloak response"
+            );
+        }
+
+        Map<String, Object> changes = new HashMap<>();
+
+        if (request.firstName() != null) {
+            if (request.firstName().isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "firstName cannot be blank"
+                );
+            }
+            changes.put("firstName", request.firstName());
+        }
+
+        if (request.lastName() != null) {
+            if (request.lastName().isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "lastName cannot be blank"
+                );
+            }
+            changes.put("lastName", request.lastName());
+        }
+
+        if (request.email() != null) {
+            if (request.email().isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "email cannot be blank"
+                );
+            }
+
+            changes.put("email", request.email());
+
+            if (!request.email().equalsIgnoreCase(
+                    Objects.toString(existing.get("email"), "")
+            )) {
+                changes.put("emailVerified", false);
+            }
+        }
+
+        if (changes.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "No fields to update"
+            );
+        }
+
+        restClient.put()
+                .uri(
+                        keycloakAdminProperties.serverUrl()
+                                + "/admin/realms/{realm}/users/{userId}",
+                        keycloakAdminProperties.realm(),
+                        id
+                )
+                .headers(h -> h.setBearerAuth(token.accessToken()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(changes)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+
+    public void                  adminChangeAccess(
+            String userId,
+            AdminAccessRequest request,
+            String adminId
+    ) {
+        UUID targetId = UUID.fromString(userId);
+        UUID callerId = UUID.fromString(adminId);
+
+        if (targetId.equals(callerId) && !request.enabled()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You cannot disable your own account"
+            );
+        }
+
+        ServiceToken token = getServiceToken();
+
+        // Verify the target user exists.
+        restClient.get()
+                .uri(
+                        keycloakAdminProperties.serverUrl()
+                                + "/admin/realms/{realm}/users/{userId}",
+                        keycloakAdminProperties.realm(),
+                        targetId
+                )
+                .headers(h -> h.setBearerAuth(token.accessToken()))
+                .retrieve()
+                .toBodilessEntity();
+
+        restClient.put()
+                .uri(
+                        keycloakAdminProperties.serverUrl()
+                                + "/admin/realms/{realm}/users/{userId}",
+                        keycloakAdminProperties.realm(),
+                        targetId
+                )
+                .headers(h -> h.setBearerAuth(token.accessToken()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("enabled", request.enabled()))
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+
+
+    public ResponseEntity<Object> changeDoctorAccess(
+            UUID userId,
+            boolean desiredAccess
+    ) {
+        ServiceToken serviceToken = getServiceToken();
+        String token = serviceToken.accessToken();
+
+        String baseUrl = keycloakAdminProperties.serverUrl()
+                + "/admin/realms/"
+                + keycloakAdminProperties.realm();
+
+        // Verify the target user exists.
+        restClient.get()
+                .uri(baseUrl + "/users/{userId}", userId)
+                .headers(h -> h.setBearerAuth(token))
+                .retrieve()
+                .toBodilessEntity();
+
+        String targetRole = desiredAccess
+                ? "DOCTOR"
+                : "DOCTOR_APPLICANT";
+
+        String previousRole = desiredAccess
+                ? "DOCTOR_APPLICANT"
+                : "DOCTOR";
+
+        // Retrieve both role representations from Keycloak.
+        RealmRole target = getRealmRole(
+                baseUrl, targetRole, token
+        );
+
+        RealmRole previous = getRealmRole(
+                baseUrl, previousRole, token
+        );
+
+        String mappingUrl = baseUrl
+                + "/users/{userId}/role-mappings/realm";
+
+        // Read directly assigned realm roles.
+        List<RealmRole> assignedRoles = restClient.get()
+                .uri(mappingUrl, userId)
+                .headers(h -> h.setBearerAuth(token))
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<RealmRole>>() {});
+
+        if (assignedRoles == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Unable to retrieve user roles"
+            );
+        }
+
+        boolean hasTarget = assignedRoles.stream()
+                .anyMatch(role -> targetRole.equals(role.name()));
+
+        boolean hasPrevious = assignedRoles.stream()
+                .anyMatch(role -> previousRole.equals(role.name()));
+
+        // Do not modify accounts outside the doctor workflow.
+        if (!hasTarget && !hasPrevious) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "User has no doctor-related role"
+            );
+        }
+
+        // Revocation: remove DOCTOR first.
+        if (!desiredAccess && hasPrevious) {
+            removeRealmRole(baseUrl, userId, previous, token);
+        }
+
+        // Add the desired role if it is missing.
+        if (!hasTarget) {
+            restClient.post()
+                    .uri(mappingUrl, userId)
+                    .headers(h -> h.setBearerAuth(token))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(List.of(target))
+                    .retrieve()
+                    .toBodilessEntity();
+        }
+
+        // Grant: remove DOCTOR_APPLICANT after adding DOCTOR.
+        // Revocation: remove any leftover opposite role.
+        if (desiredAccess && hasPrevious) {
+            removeRealmRole(baseUrl, userId, previous, token);
+        }
+
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "userId", userId,
+                "desiredAccess", desiredAccess,
+                "role", targetRole,
+                "message", desiredAccess
+                        ? "Doctor access granted"
+                        : "Doctor access revoked"
+        ));
+    }
+
+    private RealmRole getRealmRole(
+            String baseUrl,
+            String roleName,
+            String token
+    ) {
+        RealmRole role = restClient.get()
+                .uri(baseUrl + "/roles/{roleName}", roleName)
+                .headers(h -> h.setBearerAuth(token))
+                .retrieve()
+                .body(RealmRole.class);
+
+        if (role == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Cannot retrieve realm role: " + roleName
+            );
+        }
+
+        return role;
+    }
+
+    private void removeRealmRole(
+            String baseUrl,
+            UUID userId,
+            RealmRole role,
+            String token
+    ) {
+        restClient.method(HttpMethod.DELETE)
+                .uri(
+                        baseUrl + "/users/{userId}/role-mappings/realm",
+                        userId
+                )
+                .headers(h -> h.setBearerAuth(token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(List.of(role))
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+
 
 }
 

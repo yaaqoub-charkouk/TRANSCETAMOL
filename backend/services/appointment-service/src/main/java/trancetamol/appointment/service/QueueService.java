@@ -26,6 +26,7 @@ public class QueueService {
     private final DoctorSchedulePolicyRepository policyRepository;
     private final AppointmentSecurity appointmentSecurity;
     private final CareAccessOutboxService careAccessOutboxService;
+    private final QueueCallOutboxRepository queueCallOutboxRepository;
 
     private static final List<QueueEntryStatus> ACTIVE_STATUSES =
             List.of(
@@ -264,10 +265,12 @@ public class QueueService {
         ));
     }
 
+
     @Transactional
     public ResponseEntity<Object> callNextPatient(UUID sessionId) {
 
         QueueSession session = lockedSession(sessionId);
+
         requireStaffAccess(session.getDoctorId());
         requireOpenSession(session);
 
@@ -289,6 +292,14 @@ public class QueueService {
                 ));
 
         next.call();
+
+        // Save an event in the SAME database transaction.
+        QueueCallOutbox event = new QueueCallOutbox(
+                session,
+                next
+        );
+
+        queueCallOutboxRepository.save(event);
 
         return ResponseEntity.ok(Map.of(
                 "message", "Next patient called",

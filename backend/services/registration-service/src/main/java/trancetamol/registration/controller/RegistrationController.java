@@ -59,10 +59,10 @@ public class RegistrationController {
     return registrationService.deleteUser(jwt.getSubject());
    }
 
-   @PutMapping("/doctore-role/update/{userId}")
-   public ResponseEntity<Object> updateDoctorRole(@PathVariable String userId){
-    return registrationService.updateDoctorRole(userId);
-   }
+//   @PutMapping("/doctore-role/update/{userId}")
+//   public ResponseEntity<Object> updateDoctorRole(@PathVariable String userId){
+//    return registrationService.updateDoctorRole(userId);
+//   }
 
    @PatchMapping("user-info/update")
    public ResponseEntity<Object> updateUserInfo(@RequestBody UpdateInfoForm updateInfoForm) {
